@@ -1,0 +1,7 @@
+*.class linguist-language=Gambas
+*.module linguist-language=Gambas
+*.form linguist-language=Gambas
+.project linguist-language=Gambas
+.startup linguist-language=Gambas
+.version linguist-language=Gambas
+

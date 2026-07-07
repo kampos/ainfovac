@@ -1,0 +1,2152 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+Public probas As String
+Public PRODUCCION_ACUMULADA As Float
+Public hConn_valorresidual As Connection
+Private data_actual_inglesa As Date
+Public data_actual As Date
+Private cont As Integer
+Public pathenvio As String
+Private xtime As Integer
+Private contador As Integer
+Public hProc As Process
+Public t As Integer
+
+
+'variables carga datos xerais
+Public XERAL_NOME As String
+Public XERAL_RUA As String
+Public XERAL_NUMERO As String
+Public XERAL_CP As String
+Public XERAL_POBOACION As String
+Public XERAL_PROVINCIA As String
+Public XERAL_RESPONSABLE As String
+Public XERAL_CEA As String
+Public XERAL_MAIL As String
+Public XERAL_WEB As String
+Public XERAL_CONTROLLEITEIRO As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Public SAU As Float
+Public CUOTA As Integer
+' FIN VARIABLES XERAIS
+Private x As Integer
+Private descargado As String
+Private rexistro_codigo As String = ""
+Private rexistro_pais As String = ""
+Private rexistro_provincia As String = ""
+Private rexistro_localidade As String = ""
+Private rexistro_email As String = ""
+
+Private rexistrado As Boolean
+Private contador_avisos As Integer
+Public lineCtr As Integer
+Private data_control As Date
+
+Private hConn_ubica As Connection
+
+
+Public Sub editarcontas_Click()
+frmeditarcontas.ShowDialog
+End
+
+
+Private Sub Form_Open()
+  dbg.log("frminicial.Form_Open empresa=" & conn.empresa_traballo)
+  theme.ApplyForm(Me)
+  'Me.Background = &H1E1E1E
+
+
+  Me.WindowState = 2
+
+
+
+'ME.avisos()
+'ME.datos_xerais()
+'ME.calculos_cuota()
+'data_actual_inglesa = Date(Now)
+'data_actual = data_actual_inglesa
+'txtfecha.Text = data_actual
+'frminicial.text = conn.empresa_traballo
+'x = 0
+'descargado = "no"
+'navegador web
+'ME.descargar_datos()
+'actualizar stocks racionamento
+'ME.actualizar_stocks()
+'fin actualizar stocks racionamento
+
+End
+
+Public Sub Sair_Click()
+  Me.Close
+End
+
+Public Sub pedidos_Click()
+dbg.log("click pedidos before ShowDialog")
+frmpedidos.ShowDialog
+dbg.log("click pedidos after ShowDialog")
+End
+
+Public Sub Productos_Click()
+dbg.log("click Productos before ShowDialog")
+frmproductos.ShowDialog
+dbg.log("click Productos after ShowDialog")
+
+End
+
+Public Sub Proovedores_Click()
+frmproovedores.ShowDialog
+End
+
+Public Sub Contabilidade_Click()
+frmcodifica.ShowDialog
+End
+
+Public Sub Listarpedidos_Click()
+frmlistarpedidos.ShowDialog
+End
+
+Public Sub importar_facturas_pdf_Click()
+frmimportarpdf.ShowDialog
+End
+
+Public Sub Timer_Timer()
+contador = contador + 1
+
+txtinicio.Text = Hour(Now) & ":" & Minute(Now) & ":" & Second(Now)
+'descargar_datos()
+'contador = 0
+
+If (contador = 2) Then
+Try avisos()
+End If
+End
+
+Public Sub tb1_Click()
+Me.Close
+End
+
+Public Sub tb2_Click()
+dbg.log("click tb2 before ShowDialog")
+frmproductos.ShowDialog
+dbg.log("click tb2 after ShowDialog")
+End
+
+Public Sub tb3_Click()
+frmproovedores.ShowDialog
+End
+
+Public Sub tb4_Click()
+frmeditarcontas.ShowDialog
+End
+
+Public Sub tb5_Click()
+frmpedidos.ShowDialog
+End
+
+Public Sub tb6_Click()
+frmlistarpedidos.ShowDialog
+End
+
+Public Sub Abonos_Click()
+Frmanallistaparcelas.ShowDialog
+End
+
+Public Sub Menu1_Click()
+frmlistarfacturas.ShowDialog
+End
+
+Public Sub Acerca_Click()
+frmacercade.ShowDialog
+End
+
+Public Sub clientes_Click()
+frmclientes.ShowDialog
+End
+
+Public Sub Tesoureria_Click()
+frmtesoureria.ShowDialog
+End
+
+Public Sub Pagos_Click()
+frmpagos.ShowDialog
+End
+
+Public Sub Rexisventa_Click()
+frmventas.ShowDialog
+End
+
+Public Sub listados_Click()
+frmlistarventas.ShowDialog
+End
+
+Public Sub Altarotal_Click()
+frmganaderiaaltacrotal.ShowDialog
+End
+
+Public Sub Informeporcodigo_Click()
+frminformecodigo.ShowDialog
+End
+
+Public Sub Incidencias_Click()
+frmganaderiaincidencias.ShowDialog
+End
+
+Public Sub Listarincidencias_Click()
+frmganaderialistarincidencias.ShowDialog
+End
+
+Public Sub informeporconta_Click()
+frminformeporconta.ShowDialog
+End
+
+Public Sub informeventas_Click()
+frminformeventas.ShowDialog
+End
+
+Public Sub ive_Click()
+frmregularizarive.ShowDialog
+End
+
+Public Sub Button1_Click()
+frmproductos.ShowDialog
+End
+
+Public Sub informacion_Click()
+frmweb.ShowDialog
+End
+
+
+
+Public Sub control_leiteiro_Click()
+
+frmcontrolleiteiro.ShowDialog
+
+End
+
+Public Sub configuracion_Click()
+
+dbg.log("click configuracion before ShowDialog")
+frmainfograconfig.ShowDialog
+dbg.log("click configuracion after ShowDialog")
+
+End
+
+
+
+Public Function datos_xerais() As Boolean
+  Dim hResult As Result
+dbg.log("frminicial.datos_xerais start empresa=" & conn.empresa_traballo)
+If connempresa.cb_Empresas() Then Return
+hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Right$(conn.empresa_traballo, -4))
+If (hResult.Available = True) Then
+XERAL_NOME = hResult["nome"]
+XERAL_RUA = hResult["rua"]
+XERAL_NUMERO = hResult["numero"]
+XERAL_CP = hResult["cp"]
+XERAL_POBOACION = hResult["poboacion"]
+XERAL_PROVINCIA = hResult["provincia"]
+XERAL_RESPONSABLE = hResult["responsable"]
+XERAL_CEA = hResult["cea"]
+XERAL_MAIL = hResult["mail"]
+XERAL_WEB = hResult["web"]
+XERAL_CONTROLLEITEIRO = hResult["controlleiteiro"]
+XERAL_DIRECTORIO_INSTALACION = hResult["directorioinstalacion"]
+SAU = hResult["sau"]
+CUOTA = hResult["cuota"]
+frminicial.Caption = "AINFOGRA.COM" & "-" & frminicial.XERAL_NOME
+dbg.log("frminicial.datos_xerais loaded nome=" & frminicial.XERAL_NOME)
+
+conn.CerrarC_kfactura()
+End If
+Catch
+dbg.log("frminicial.datos_xerais catch error=" & Error.Text)
+End
+
+'WEB INICIAL
+
+Public Sub Menu2_Click()
+frmimprimirinformecompras.ShowDialog
+End
+Public Sub Menu5_Click()
+frmimprimirinformeventas.ShowDialog
+End
+Public Sub ListadodeClientes_Click()
+frmimprimirinformeclientes.ShowDialog
+End
+Public Sub LIstadoproovedore_Click()
+frmimprimirinformeproovedores.ShowDialog
+End
+Public Sub Listadocuentas_Click()
+frmimprimirinformecuentas.ShowDialog
+End
+Public Sub Listadoproductos_Click()
+frmimprimirinformeproductos.ShowDialog
+End
+Public Sub Pedido_Click()
+frmimprimirinformepedidos.ShowDialog
+End
+Public Sub Cobros_Click()
+frmimprimirinformecobros.ShowDialog
+End
+Public Sub Menu7_Click()
+frmimprimirinformepagos.ShowDialog
+End
+
+
+'AVISOS DO SISTEMA
+Public Function avisos() As Boolean
+Dim hResult As Result
+Dim hResult_vaca As Result
+Dim clave As String
+
+Dim data_final_supresion As Date
+Dim data_finalizacion As Date
+Dim tipo_supresion As String
+Dim data_traballo As Date
+Dim data_inseminacion As Date
+Dim hResult_ver_vacas As Result
+Dim hResult_ver_vacas_inseminacion As Result
+Dim hResult_diag As Result
+Dim hResult_aborto As Result
+Dim data_parto As Date
+Dim data_inseminacion_vaca As Date
+Dim hResult_PARTO_POSTERIOR As Result
+
+Dim hResult44 As Result
+Dim datacomparar As Date
+
+listavisos.Clear
+  listavisos.Columns.Count = 3
+  listavisos.Columns[0].Text = "Nº"
+  listavisos.Columns[0].Width = 100
+  listavisos.Columns[1].Text = "COD"
+  listavisos.Columns[1].Width = 120
+  listavisos.Columns[2].Text = "DESC"
+  listavisos.Columns[2].Width = 900
+
+'comezamos comprobando o stock dos productos
+ If conn.cb_kfactura() Then Return
+   Try hResult = conn.hConn_kfactura.Exec("select * from productos WHERE stock < stockminimo")
+    If (hResult.Available = True) Then
+    Do While hResult.Available
+    If (hResult["stockminimo"] <> 0 And hResult["stockminimo"] <> "") Then
+     Inc contador_avisos
+     Try Clave = contador_avisos
+     Try listavisos.Add(Clave, Clave, icona1.Picture)
+     Try listavisos[Clave][1] = hResult["id"]
+     Try listavisos[Clave][2] = "Stock baixo mínimos"
+      
+     End If
+      hResult.MoveNext
+    Loop
+    End If
+ conn.CerrarC_kfactura()
+'fin comprobando o stock dos productos            
+
+'comprobar impagos compras
+ If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from pagos WHERE data_pago<&1 and pagado=&2", Date(Now), False)
+    Do While hResult.Available
+    Inc contador_avisos
+       Clave = contador_avisos
+       listavisos.Add(Clave, Clave, icona2.Picture)
+       listavisos[Clave][1] = hResult["cod_factura"]
+       listavisos[Clave][2] = "Factura non Pagada"
+       hResult.MoveNext
+    Loop
+ conn.CerrarC_kfactura()
+' fin comprobar impagos compras
+'comprobar impagos ventas
+If conn.cb_kfactura() Then Return
+    hResult = conn.hConn_kfactura.Exec("select * from cobros WHERE data_cobro<&1 and cobrado=&2", Date(Now), 0)
+    Do While hResult.Available
+    Inc contador_avisos
+       Clave = contador_avisos
+       listavisos.Add(Clave, Clave, icona3.Picture)
+       listavisos[Clave][1] = hResult["cod_factura"]
+       listavisos[Clave][2] = "Venta sen cobrar"
+       hResult.MoveNext
+    Loop
+
+ conn.CerrarC_kfactura()
+' fin comprobar impagos compras
+
+' comprobar vacas próximas parto
+data_actual = Date(Now)
+data_finalizacion = DateAdd(data_actual, 5, 30)
+data_inseminacion = DateAdd(data_actual, 8, -11)
+If conn.cb_gando() Then Return
+
+hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+Do While hResult_ver_vacas.Available
+      hResult_ver_vacas_inseminacion = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo=&1 AND data>&2", hResult_ver_vacas["codigo"], data_inseminacion)
+      hResult_ver_vacas_inseminacion.MoveLast
+      If (hResult_ver_vacas_inseminacion.Available = True) Then
+      data_inseminacion_vaca = hResult_ver_vacas_inseminacion["data"]
+          hResult_diag = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+          hResult_diag.MoveLast
+          If (hResult_diag.Available = True) Then
+              hResult_aborto = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  If (hResult_aborto.Available = False) Then
+                      hResult_PARTO_POSTERIOR = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  If (hResult_PARTO_POSTERIOR.Available = False) Then
+                      data_parto = DateAdd(data_inseminacion_vaca, 8, 9)
+                        If (data_parto <= data_finalizacion) Then
+                                 Inc contador_avisos
+                                 Clave = contador_avisos
+                                 listavisos.Add(Clave, Clave, icona4.Picture)
+                                 'buscamos o nome da vaca
+                                  hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+                                  'fin buscar nome
+                                  listavisos[Clave][1] = hResult_ver_vacas["codigo"]
+                                  listavisos[Clave][2] = hResult_vaca["nome"] & "| Parto Previsto Para " & Day(data_parto) & "/" & Month(data_parto) & "/" & Year(data_parto)
+                        End If
+                      End If
+                  End If
+          End If
+      
+      End If
+hResult_ver_vacas.MoveNext
+Loop
+
+conn.CerrarC_gando
+' fin comprobar vacas proximas parto
+
+
+'Comprobamos supresion
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from supresion where data>&1", "01/01/2000")
+   Do While hResult.Available
+  
+   If (hResult["dias"] <> "") Then
+    Try data_traballo = hResult["data"]
+    Try data_final_supresion = DateAdd(data_traballo, 5, CInteger(hResult["dias"]))
+        If (Date(Now) >= hResult["data"] And Date(Now) <= data_final_supresion) Then
+         Inc contador_avisos
+         Clave = contador_avisos
+         If (hResult["tipo"] = 0) Then tipo_supresion = "Leite"
+         If (hResult["tipo"] = 1) Then tipo_supresion = "Carne"
+         listavisos.Add(Clave, Clave, icona5.Picture)
+         listavisos[Clave][1] = hResult["codigo"]
+         listavisos[Clave][2] = "SUPRESION DE " & tipo_supresion
+      End If
+    End If
+    hResult.MoveNext
+    Loop
+ conn.CerrarC_gando()
+'fin comprobar supresion
+
+
+'Comprobamos tratamento
+ If conn.cb_tratamentos() Then Return
+ hResult = conn.hConn_Tratamentos.Exec("select * from tratamentos where data=&1", Date(Now))
+   Do While hResult.Available
+         Inc contador_avisos
+         Clave = contador_avisos
+         listavisos.Add(Clave, Clave, icona6.Picture)
+         listavisos[Clave][1] = hResult["codigo"]
+         listavisos[Clave][2] = "TRATAMENTO " & hResult["descripcion"] & "(" & hResult["hora"] & ")"
+    hResult.MoveNext
+    Loop
+ conn.CerrarC_gando()
+'fin comprobar supresion
+
+'Aviso de amortizar vacas
+If conn.cb_gando() Then Return
+hResult44 = conn.hConn_gando.Exec("select * from amortizacions where ano=&1", Year(Now))
+datacomparar = "12/12/" & Year(Now)
+If (hResult44.Available = False And Date(Now) > datacomparar) Then
+    Inc contador_avisos
+         Clave = contador_avisos
+         listavisos.Add(Clave, Clave, icona3.Picture)
+         listavisos[Clave][1] = "Amortización"
+         listavisos[Clave][2] = "Lembrar Realizar Amortización Vacas"
+Endif
+
+
+
+'fin aviso amortizar vacas
+
+'comprobamos se hai avisos, do contrario poñemos texto neutro
+
+If (listavisos.Count = 0) Then
+ Clave = 0
+ listavisos.Add(clave, clave, icona1.Picture)
+ listavisos[Clave][2] = "INCIDENCIAS DO SISTEMA"
+  Clave = 1
+ listavisos.Add(clave, clave, icona1.Picture)
+ listavisos[Clave][2] = "Non hai incidencias"
+End If
+
+'fin comprobar falta de avisos
+contador_avisos = 0
+
+Try avisarcontrolleiteiro()
+
+End
+
+
+
+
+
+
+
+
+Public Sub listavisos_KeyRelease()
+
+ 
+  If key.code = key.Delete Then
+  If listavisos.Current = Null Then Return
+  If listavisos.Current.Selected = False Then Return
+  listavisos.Current.Delete()
+  End If
+
+End
+
+
+
+Public Sub Menu6_Click()
+
+  frmimprimirinformecobros.ShowDialog
+
+End
+
+Public Sub lstadocobros_Click()
+
+frmlistarcobros.ShowDialog
+
+End
+
+Public Sub racionamento_Click()
+
+frmganaderiaracionamento.ShowDialog
+
+End
+
+Public Sub maodeobra_Click()
+
+frmgfmaoobra.ShowDialog
+
+End
+
+Public Sub gastosfinanceiros_Click()
+
+frmgffinanceiros.ShowDialog
+
+End
+
+Public Sub tributos_Click()
+
+frmgftributos.ShowDialog
+
+End
+
+Public Sub arrendamentos_Click()
+
+frmgfarrendamentos.ShowDialog
+
+End
+
+Public Sub Maquinaria_Click()
+
+frmgfmaquinaria.ShowDialog
+
+
+End
+
+Public Sub cultivosa_Click()
+
+frmcultivosengadir.ShowDialog
+
+
+End
+
+Public Sub Contaresultados_Click()
+
+frmindices.ShowDialog
+
+
+End
+
+Public Sub consumosprevistos_Click()
+
+frmganaderiaconsumo.ShowDialog
+
+End
+
+Public Sub contaeproducto_Click()
+
+frmcodigicaecontas.ShowDialog
+
+End
+
+Public Sub instalacions_Click()
+
+frmgfinstalacions.ShowDialog
+
+End
+
+Public Sub contaresultadosreal_Click()
+
+frmcontaderesultadosreal.ShowDialog
+
+End
+
+Public Sub subvencions_Click()
+
+frmsubvencions.ShowDialog
+
+End
+
+Public Sub outrosingresos_Click()
+
+frmoutrosingresos.ShowDialog
+
+End
+
+Public Sub nominas_Click()
+
+frmgfnominas.ShowDialog
+
+
+End
+
+Public Sub seguros_Click()
+
+frmgfseguros.ShowDialog
+
+End
+
+Public Sub contaresultadoano_Click()
+
+frmcontaresultadosrealano.ShowDialog
+
+End
+
+Public Sub Form_Close()
+
+ Try seguridade.copia_seguridade()
+ Try hProc.Kill
+ 
+ 'gardamos a data do ultimo acceso e a empresa por defecto
+ Try editar_ultimo_aceso()
+ Try rexistrar_ultima_empresa()
+ ' fin gardar datos ultimo acceso
+FMain.Close
+End
+
+Public Sub tmweb_Timer()
+
+Dim ibyte As Byte
+
+
+ibyte = 0
+
+Inc x
+
+If (x = 100) Then
+  
+
+End If
+
+
+
+'TextArea1.Text = x
+End
+
+
+Public Sub facercopiaseguridad_Click()
+
+  frmcopiaseguridade.ShowDialog
+  
+
+End
+
+Public Sub restaurarcopiaseguridade_Click()
+
+  frmcopiaseguridaderestaurar.ShowDialog
+
+End
+
+Public Sub gandeiria_Click()
+
+  frmimprimirgandeiria.ShowDialog
+
+End
+
+Public Sub abortos_Click()
+
+  frmimprimirganaderiaabortos.ShowDialog
+  
+
+End
+
+Public Sub baixas_Click()
+
+  frmimprimirganaderiabaixas.ShowDialog
+
+End
+
+Public Sub DIAGNOSTICO_Click()
+
+  frmimprimirganaderiadiagnostico.ShowDialog
+
+End
+
+Public Sub embrions_Click()
+
+  frmimprimirganaderiaembrions.ShowDialog
+
+End
+
+Public Sub inseminacion_Click()
+
+  frmimprimirganaderiainseminacion.ShowDialog
+
+End
+
+Public Sub lactacion_Click()
+
+  frmimprimirganaderialactacion.ShowDialog
+
+End
+
+Public Sub parto_Click()
+
+  frmimprimirganaderiaparto.ShowDialog
+
+End
+
+Public Sub Menu4_Click()
+
+  frmimprimirganaderiaracionamento.ShowDialog
+
+End
+
+Public Sub secado_Click()
+
+  frmimprimirganaderiasecado.ShowDialog
+
+End
+
+Public Sub tratamento_Click()
+
+  frmimprimirganaderiatratamento.ShowDialog
+
+End
+
+Public Sub celo_Click()
+
+  frmimprimirganaderiacelo.ShowDialog
+
+End
+
+Public Sub Menu8_Click()
+
+  frmimprimircultivos.ShowDialog
+
+End
+
+Public Sub Menu10_Click()
+
+  frmimprimirgfarrendamentos.ShowDialog
+
+End
+
+Public Sub Menu11_Click()
+
+  frmimprimirgfgastosfinanceiros.ShowDialog
+
+End
+
+Public Sub Menu12_Click()
+
+  frmimprimirgfinstalacions.ShowDialog
+
+End
+
+Public Sub Menu9_Click()
+
+
+
+End
+
+Public Sub Menu13_Click()
+
+  frmimprimirgfnominas.ShowDialog
+
+End
+
+Public Sub persoal_Click()
+
+  frmimprimirgfpersoal.ShowDialog
+
+End
+
+Public Sub Menu14_Click()
+
+  frmimprimirgfseguros.ShowDialog
+
+End
+
+Public Sub Menu15_Click()
+
+  frmimprimirgftributos.ShowDialog
+
+End
+
+'CUOTA LACTEA E PRODUCCION
+
+Public Function calculos_cuota() As Boolean
+
+Dim hResult As Result
+Dim ano_actual As Integer
+Dim mes_actual As Integer
+Dim produccion As Float
+Dim data_primeira As Date
+Dim hResult2 As Result
+
+'cuota asignada
+If connempresa.cb_Empresas() Then Return
+hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Right$(conn.empresa_traballo, -4))
+
+If (hResult["cuota"] < 0) Then
+ lblcuota.Text = "0"
+Else
+lblcuota.Text = hResult["cuota"]
+End If
+'cuota producida
+ano_actual = Year(Now)
+mes_actual = Month(Now)
+data_actual = Date(Now)
+data_primeira = "1/1/" & ano_actual
+'se estamos antes de maio
+
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from ventas where data>=&1 and data<=&2", data_primeira, data_actual)
+  Do While hResult.Available
+      hResult2 = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1", hResult["factura"])
+      Do While hResult2.Available
+        If (hResult2["codigo"] = "701000") Then
+          produccion = produccion + hResult2["uds"]
+        End If
+      hResult2.MoveNext
+      Loop
+  hResult.MoveNext
+  Loop
+  conn.CerrarC_gando()
+  
+'representacion
+PRODUCCION_ACUMULADA = produccion
+lblproduccion.Text = produccion
+
+'porcentaxes
+Try lblporcentaxe.Text = Round((lblproduccion.Text / lblcuota.Text) * 100, -2)
+Try lblporcentaxe.Text = lblporcentaxe.Text & " %"
+End
+  
+Public Sub erros_Click()
+
+  frmerro.ShowDialog
+
+End
+
+Public Sub Menu16_Click()
+
+Try Exec ["evince", "/usr/share/ainfovac/documentacion/axuda.pdf"]
+
+End
+
+Public Sub Button3_Click()
+
+  frmproovedores.ShowDialog
+
+End
+
+Public Sub Button4_Click()
+
+  frmclientes.ShowDialog
+
+End
+
+Public Sub Button5_Click()
+
+  frmpedidos.ShowDialog
+
+End
+
+Public Sub Button6_Click()
+
+  frmlistarfacturas.ShowDialog
+
+End
+
+Public Sub Button11_Click()
+
+  frmventas.ShowDialog
+
+End
+
+Public Sub Button14_Click()
+
+  frmganaderiacentrogandeiro.ShowDialog
+
+End
+
+Public Sub Button9_Click()
+
+  frmcultivosgastos.ShowDialog
+
+End
+
+Public Sub Button15_Click()
+
+  frmgfmaquinaria.ShowDialog
+  
+End
+
+Public Sub Button10_Click()
+
+   frmimprimirCAP.ShowDialog
+
+End
+
+Public Sub Button13_Click()
+
+  frmcopiaseguridade.ShowDialog
+
+End
+
+Private Function editar_ultimo_aceso() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim codigo_empresas As String
+
+codigo_empresas = Right$(conn.empresa_traballo, -4)
+connempresa.cb_Empresas()
+  sCriteria = "codigo_empresa=&1"
+  parametro = codigo_empresas
+  connempresa.hConn_Empresas.Begin
+  hResult = connempresa.hConn_Empresas.Edit("data", sCriteria, parametro)
+  hResult["data"] = Date(Now)
+  hResult.Update
+  connempresa.hConn_Empresas.Commit
+  connempresa.Cerra_Empresas()
+  
+  If Error Then
+ '   frmerro.textoerro = ERROR.Text
+ '   frmerro.codigoerro = "00001"
+ '   frmerro.ShowDialog
+  End If
+
+End
+Private Function correxircultivosparcelas() As Boolean
+  
+  If conn.cb_cultivos2() Then Return
+ Try conn.hConn_cultivos2.Exec("delete from parcelas where catastro in (select catastro from parcelas where catastro is null or catastro='')")
+  conn.CerrarC_cultivos2()
+End
+  
+  
+
+
+Private Function rexistrar_ultima_empresa() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim codigo_empresas As String
+
+codigo_empresas = Right$(conn.empresa_traballo, -4)
+connempresa.cb_Empresas()
+  sCriteria = "id=&1" 'so temos unr rexistro en default
+  parametro = "1"
+  connempresa.hConn_Empresas.Begin
+  hResult = connempresa.hConn_Empresas.Edit("defecto", sCriteria, parametro)
+  hResult["codigo_empresa"] = codigo_empresas
+  Try hResult.Update
+  Try connempresa.hConn_Empresas.Commit
+ 
+
+  If Error Then
+    frmerro.textoerro = ERROR.Text
+    frmerro.codigoerro = "00001_1"
+    frmerro.ShowDialog
+  End If
+
+End
+
+
+
+Public Function actualizar_stocks() As Boolean
+Dim parametro As Integer
+Dim hResult As Result
+Dim sCriteria As String
+Dim hResult2 As Result
+Dim data_ultimo_acceso As Date
+Dim data_actual As Date
+Dim dias As Integer
+Dim stock_descontar As Float
+Dim codigo_empresas As String
+
+If connempresa.cb_Empresas() Then Return
+codigo_empresas = Right$(conn.empresa_traballo, -4)
+hResult = connempresa.hConn_Empresas.Exec("select * from data where codigo_empresa=&1", codigo_empresas)
+data_ultimo_acceso = hResult["data"]
+data_actual = Date(Now)
+
+dias = DateDiff(data_ultimo_acceso, data_actual, 5)
+If (dias > 0) Then
+  'PRODUCCION
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "produccion")
+  Do While hResult.Available
+  stock_descontar = hResult["kgmatseca"] * clasificaciongando.vacas_latacion() * dias
+  'editamos os datos
+    conn.cb_kfactura()
+    sCriteria = "id=&1"
+    parametro = hResult["codigo"]
+    conn.hConn_kfactura.Begin
+    hResult2 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+ Try hResult2["stock"] = hResult2["stock"] - stock_descontar
+Try hResult2.Update
+Try conn.hConn_kfactura.Commit
+ Try conn.CerrarC_kfactura()
+    'fin editar datos
+   hResult.MoveNext
+  Loop
+ conn.CerrarC_gando()
+  'FIN PRODUCCION 
+  stock_descontar = 0
+  
+   'SECAS
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "secas")
+  Do While hResult.Available
+  stock_descontar = hResult["kgmatseca"] * clasificaciongando.vacas_secas() * dias
+ 
+  'editamos os datos
+    conn.cb_kfactura()
+    sCriteria = "id=&1"
+  Try parametro = hResult["codigo"]
+    conn.hConn_kfactura.Begin
+    hResult2 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+  Try hResult2["stock"] = hResult2["stock"] - stock_descontar
+  Try hResult2.Update
+    conn.hConn_kfactura.Commit
+    conn.CerrarC_kfactura()
+    'fin editar datos
+   hResult.MoveNext
+  Loop
+ conn.CerrarC_gando()
+  'FIN SECAS 
+  stock_descontar = 0
+  
+  
+   'NOVILLAS
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "novillas")
+  Do While hResult.Available
+  stock_descontar = hResult["kgmatseca"] * clasificaciongando.vacas_novillas() * dias
+  
+      'editamos os datos
+    conn.cb_kfactura()
+    sCriteria = "id=&1"
+  Try parametro = hResult["codigo"]
+    conn.hConn_kfactura.Begin
+    hResult2 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+ Try hResult2["stock"] = hResult2["stock"] - stock_descontar
+Try hResult2.Update
+    conn.hConn_kfactura.Commit
+    conn.CerrarC_kfactura()
+    'fin editar datos
+   hResult.MoveNext
+  Loop
+  'FIN PRODUCCION 
+  
+  
+End If
+
+  
+End
+
+
+Public Sub listavisos_DblClick()
+
+If (listavisos.Selection.Count > 0) Then 
+
+If (listavisos.Current[2] Like "Factura*") Then
+frmpagos.dato_externo = listavisos.Current[1]
+frmpagos.ShowDialog
+End If
+
+If (listavisos.Current[2] Like "Venta*") Then
+frmlistarventas.dato_externo = listavisos.Current[1]
+frmlistarventas.ShowDialog
+End If
+
+If (listavisos.Current[2] Like "Stock*") Then
+frmproductos.ShowDialog
+End If
+
+If (listavisos.Current[2] Like "*Parto*") Then
+frmganaderiacentrogandeiro.codigo_externo = listavisos.Current[1]
+frmganaderiacentrogandeiro.ShowDialog
+End If
+
+If (listavisos.Current[2] Like "SUPRESION*") Then
+frmganaderiacentrogandeiro.codigo_externo = listavisos.Current[1]
+frmganaderiacentrogandeiro.ShowDialog
+End If
+
+If (listavisos.Current[2] Like "TRATAMENTO*") Then
+frmganaderiacentrogandeiro.codigo_externo = listavisos.Current[1]
+frmganaderiacentrogandeiro.ShowDialog
+End If
+
+If (listavisos.Current[1] Like "Control Leiteiro") Then
+frmcontrolleiteiro.ShowDialog
+End If
+
+If (listavisos.Current[1] Like "Amortización") Then
+frmganaderiaamortizacions.ShowDialog
+End If
+End If
+Catch
+  
+End
+
+Private Function ConectarBasetipobase() As Boolean
+  
+  If hConn_ubica <> Null Then Return False
+  hConn_ubica = New Connection
+  hConn_ubica.Host = System.User.Home &/ ".ainfovac"
+  hConn_ubica.Name = "ainfovacubica"
+  hConn_ubica.Type = "sqlite3"
+  
+  Try hConn_ubica.Open()
+  If Error Then
+    hConn_ubica = Null
+    Message.Error("Erro Nº: ubica-003")
+    Return True
+  End If
+  Return False
+End
+
+
+Public Sub Form_Show()
+
+Dim hResult As Result
+Dim hResultdatos As Result
+
+dbg.log("frminicial.Form_Show start empresa=" & conn.empresa_traballo)
+'Me.FullScreen = True
+Me.Center
+
+'comprobar se empregamos sqlite ou mysql
+If ConectarBasetipobase() Then Return
+hResultdatos = hConn_ubica.Exec("Select * from ubicacion where empresa=&1", Right$(conn.empresa_traballo, -4))
+
+If (hResultdatos.Available == True) Then
+  hResultdatos.MoveFirst
+conn.tipobase = hResultdatos["tipo"]
+conn.host = hResultdatos["host"]
+conn.port = hResultdatos["porto"]
+conn.usuario = hResultdatos["usuario"]
+conn.password = hResultdatos["contrasinal"]
+conn.basedatos = hResultdatos["basedatos"]
+Else
+  conn.tipobase = "sqlite"
+End If
+dbg.log("frminicial.Form_Show tipobase=" & conn.tipobase)
+'fin comprobacion
+
+If connempresa.cb_Empresas() Then Return
+hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Right$(conn.empresa_traballo, -4))
+Try Me.Text = "AinfoVac ->  " & hResult["nome"]
+dbg.log("frminicial.Form_Show config_available=" & hResult.Available & " text=" & Me.Text)
+connempresa.Cerra_Empresas()
+
+Try Me.datos_xerais()
+If Error Then dbg.log("frminicial.Form_Show datos_xerais error=" & Error.Text)
+Try Me.calculos_cuota()
+If Error Then dbg.log("frminicial.Form_Show calculos_cuota error=" & Error.Text)
+data_actual_inglesa = Date(Now)
+
+data_actual = data_actual_inglesa
+txtfecha.Text = Format(data_actual, "dd/mm/yyyy")
+
+x = 0
+descargado = "no"
+Try actualizar_stocks()
+If Error Then dbg.log("frminicial.Form_Show actualizar_stocks error=" & Error.Text)
+'fin actualizar stocks racionamento
+Try Me.avisos()
+If Error Then dbg.log("frminicial.Form_Show avisos error=" & Error.Text)
+
+Try correcions.correxir_campo_conafe()
+If Error Then dbg.log("frminicial.Form_Show correcions error=" & Error.Text)
+'correcionsbasesdatos()
+tmrexistro.Enabled = True
+
+dbg.log("frminicial.Form_Show end")
+
+
+End
+
+
+
+
+
+
+
+Public Sub Amortizacion_Animais_Click()
+
+  frmganaderiaamortizacions.ShowDialog
+
+End
+
+Public Sub xenetica_Click()
+
+  frmganaderiaxenetica.ShowDialog
+
+End
+
+Public Sub indicesreproductivos_Click()
+
+  frmganaderiaindicesreproductivos.ShowDialog
+
+End
+
+Public Sub altatoros_Click()
+
+  frmganaderiatoros.ShowDialog
+
+End
+
+Public Sub Marxeporlitro_Click()
+
+  frmcontaresultadosmarxes.ShowDialog
+
+End
+
+Public Sub InformeVentasDatas_Click()
+
+  frmimprimirinformeventasanos.ShowDialog
+
+End
+
+Public Sub InformeComprasDatas_Click()
+
+  frmimprimirinformescomprasanos.ShowDialog
+
+End
+
+
+
+
+
+Public Sub informedexestion_Click()
+
+  frmimprimirCAP.ShowDialog
+
+End
+
+Private Function comprobar_maquinaria_productos() As Boolean
+ ' introducir A MAQUINARIA coma producto
+ Dim descripcion As String
+ Dim hResult As Result
+ Dim hResult2 As Result
+ 
+ Dim codigo_producto_traba As Integer
+
+    If conn.cb_kfactura() Then Return
+    hResult = conn.hConn_kfactura.Exec("select * from productos where id>&1 and id<&2", 651999, 653000)
+    hResult.MoveLast
+    If (hResult.Available = False) Then
+    codigo_producto_traba = 651001
+    Else
+    codigo_producto_traba = CInt(hResult["id"]) + 1
+    End If
+ 
+  If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from maquinaria")
+   Do While (hResult.Available)
+    descripcion = hResult["descripcion"] & " (" & hResult["descripcion"] & ")"
+    If conn.cb_kfactura() Then Return
+      hResult2 = conn.hConn_gf.Exec("select * from productos where nome=&1", descripcion)
+      If (hResult2.Available = False) Then
+      Inc codigo_producto_traba
+          If conn.cb_kfactura() Then Return
+          conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", codigo_producto_traba, descripcion, hResult["coste_total_hora"], "0", "0", "652", "", "")
+    ' fin introducir traballadores coma producto
+      End If
+    hResult.MoveNext
+    Loop
+conn.CerrarC_kfactura()
+End
+
+Private Function cubrir_ceros_toros() As Boolean
+Dim hResult_toro As Result
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+ If conn.cb_xenes() Then Return
+    hResult_toro = conn.hConn_xenes.Exec("select * from toros")
+    Do While hResult_toro.Available
+       If (hResult_toro["numero_fillas"] = "" Or hResult_toro["numero_fillos"] = "" Or hResult_toro["lpi"] = "" Or hResult_toro["leite"] = "") Then
+       
+
+sCriteria = "codigo=&1"
+parametro = hResult_toro["codigo"]
+hResult = conn.hConn_xenes.Edit("toros", sCriteria, parametro)
+Try hResult["nome"] = hResult_toro["nome"]
+Try hResult["descripcion"] = hResult_toro["descripcion"]
+
+If (hResult_toro["numero_fillas"] = "") Then
+Try hResult["numero_fillas"] = "0"
+Else
+Try hResult["numero_fillas"] = hResult_toro["numero_fillas"]
+End If
+
+If (hResult["numero_fillos"] = "") Then
+Try hResult["numero_fillos"] = "0"
+Else
+Try hResult["numero_fillos"] = hResult_toro["numero_fillos"]
+End If
+
+If (hResult["lpi"] = "") Then
+Try hResult["lpi"] = "0"
+Else
+Try hResult["lpi"] = hResult_toro["lpi"]
+End If
+
+If (hResult["leite"] = "") Then
+Try hResult["leite"] = "0"
+Else
+Try hResult["leite"] = hResult_toro["leite"]
+End If
+
+If (hResult["grasa"] = "") Then
+Try hResult["grasa"] = "0"
+Else
+Try hResult["grasa"] = hResult_toro["grasa"]
+End If
+
+If (hResult["proteina"] = "") Then
+Try hResult["proteina"] = "0"
+Else
+Try hResult["proteina"] = hResult_toro["proteina"]
+End If
+
+If (hResult["facilidade_parto"] = "") Then
+Try hResult["facilidade_parto"] = "0"
+Else
+Try hResult["facilidade_parto"] = hResult_toro["facilidade_parto"]
+End If
+
+If (hResult["velocidade_ordeno"] = "") Then
+Try hResult["velocidade_ordeno"] = "0"
+Else
+Try hResult["velocidade_ordeno"] = hResult_toro["velocidade_ordeno"]
+End If
+
+If (hResult["fertilidade"] = "") Then
+Try hResult["fertilidade"] = "0"
+Else
+Try hResult["fertilidade"] = hResult_toro["fertilidade"]
+End If
+
+If (hResult["celulas_somaticas"] = "") Then
+Try hResult["celulas_somaticas"] = "0"
+Else
+Try hResult["celulas_somaticas"] = hResult_toro["celulas_somaticas"]
+End If
+
+If (hResult["vida_no_rebano"] = "") Then
+Try hResult["vida_no_rebano"] = "0"
+Else
+Try hResult["vida_no_rebano"] = hResult_toro["vida_no_rebano"]
+End If
+
+If (hResult["conformacion"] = "") Then
+Try hResult["conformacion"] = "0"
+Else
+Try hResult["conformacion"] = hResult_toro["conformacion"]
+End If
+
+If (hResult["fortaleza_leiteira"] = "") Then
+Try hResult["fortaleza_leiteira"] = "0"
+Else
+Try hResult["fortaleza_leiteira"] = hResult_toro["fortaleza_leiteira"]
+End If
+
+If (hResult["sistema_mamario"] = "") Then
+Try hResult["sistema_mamario"] = "0"
+Else
+Try hResult["sistema_mamario"] = hResult_toro["sistema_mamario"]
+End If
+
+If (hResult["membros_aplomos"] = "") Then
+Try hResult["membros_aplomos"] = "0"
+Else
+Try hResult["membros_aplomos"] = hResult_toro["membros_aplomos"]
+End If
+
+If (hResult["grupa"] = "") Then
+Try hResult["grupa"] = "0"
+Else
+Try hResult["grupa"] = hResult_toro["grupa"]
+End If
+
+If (hResult["estatura"] = "") Then
+Try hResult["estatura"] = "0"
+Else
+Try hResult["estatura"] = hResult_toro["estatura"]
+End If
+
+
+Try hResult["pai"] = hResult_toro["pai"]
+Try hResult["nai"] = hResult["nai"]
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_xenes.Commit
+  
+ 
+  
+       End If
+    hResult_toro.MoveNext
+    Loop
+conn.CerrarC_xenes()
+End
+
+
+
+Public Sub informexestion2_Click()
+
+    frmInformeCapAno.ShowDialog
+
+End
+
+Public Sub btsincronizar_Click()
+frmbuscandoandroid.ShowDialog
+End
+
+
+
+
+Public Sub btrexistro_Click()
+
+
+  
+
+End
+
+
+
+
+Private Function enviar_rexistro() As Boolean
+Dim sURL As String
+Dim hClient As HttpClient
+  
+'sURL = "http://www.efagalicia.org/prog_ainfovac/rexistro.php?codigo='" & rexistro_codigo & "'&pais='" & rexistro_pais & "'&provincia='" & rexistro_provincia & "'&localidade='" & rexistro_localidade & "'&email='" & rexistro_email & "'"
+sURL = "http://www.efagalicia.org/prog_ainfovac/rexistro.php?codigo=" & rexistro_codigo & "&pais=" & rexistro_pais & "&provincia=" & rexistro_provincia & "&localidade=" & rexistro_localidade & "&email=" & rexistro_email
+sURL = Replace(SURL, " ", "%")
+
+  hClient = New HttpClient As "hClient"
+  hClient.URL = sURL
+  hClient.Async = False
+  hClient.Timeout = 60
+  hClient.Get
+  If hClient.Status < 0 Then
+    rexistrado = "0"
+  Else
+    rexistrado = "1"
+  End If
+
+End
+
+
+
+
+
+Public Sub tmrexistro_Timer()
+
+
+Inc cont
+
+If (cont = 1) Then
+
+
+End If
+
+If (cont = 5) Then
+
+
+    If (rexistrado = "1") Then
+      If conn.cb_rexistro() Then Return
+      conn.hConn_rex.Exec("insert into publicado values (&1)", "7")
+      tmrexistro.Enabled = False
+    End If
+End If
+
+
+
+End
+
+Public Sub btsincronizar2_Click()
+
+
+End
+
+Public Sub btsincronizar3_Click()
+
+  frmcontaresultadosmarxes.ShowDialog
+
+End
+
+Public Sub btsincronizarainfohor_Click()
+
+  If running_in_snap() Then
+    Message.Info("A sincronizacion directa con AinfoHor mediante ADB non esta dispoñible nesta version Snap confinada.")
+    Return
+  End If
+
+  frmsincronizarainfohor.ShowDialog
+  
+
+End
+
+Private Function running_in_snap() As Boolean
+
+  Return Left$(Application.Path, 5) = "/snap"
+
+End
+
+
+Public Sub importar_censo_Click()
+
+  frmconafecenso.ShowDialog
+
+End
+
+Public Sub importarlactacions_Click()
+
+  frmconafelactacions.ShowDialog
+
+End
+
+Public Sub importarxenetica_Click()
+
+  frmconafexenetica.ShowDialog
+
+End
+
+
+
+
+
+
+
+
+Public Function envio_datos_economicos_xerais() As Boolean
+
+'wbrexistro2.Path = pathenvio
+'txtcomprobarrexistro2.Text = wbrexistro2.Path
+
+End
+
+
+
+
+
+Public Sub Datosxerais_Click()
+
+  winfdatosxerais.ShowDialog()
+
+End
+
+Public Sub capacidadeendeudamento_Click()
+
+  winfprestamos.ShowDialog()
+
+End
+
+Public Sub Horasmaquina_Click()
+
+  winfhorasmaquina.ShowDialog
+
+End
+
+Public Sub StockAlimentacion_Click()
+
+  winfstockalimentacion.ShowDialog
+
+End
+
+Public Sub Novillas_Click()
+
+  winfnovillas.ShowDialog
+
+End
+
+Public Sub vacas_Click()
+
+  winfvacas.ShowDialog
+
+End
+
+Public Sub Cultivos2_Click()
+
+  winfcultivos.ShowDialog
+
+End
+
+Public Sub Ventaleite_Click()
+
+  winfventaleite.ShowDialog
+
+End
+
+Public Sub VentaVacas_Click()
+
+  winfventavacas.ShowDialog
+
+End
+
+Public Sub Menu17_Click()
+
+  winfoutrosingresos.ShowDialog
+
+End
+
+Public Sub Subvencions2_Click()
+
+  winfsubvencions.ShowDialog
+
+End
+
+Public Sub segurosagrarios_Click()
+
+  winfseguros.ShowDialog
+
+End
+
+Public Sub Compramedicamento_Click()
+
+  winfcompramedicamentos.ShowDialog
+
+End
+
+Public Sub Veterinarios_Click()
+
+  winfveterinarios.ShowDialog
+
+End
+
+Public Sub outrosgastosveterinarios_Click()
+
+  winfoutrosveterinarios.ShowDialog
+
+End
+
+Public Sub GAstosemen_Click()
+
+  winfsemen.ShowDialog
+
+End
+
+Public Sub Compraproductoshigiene_Click()
+
+  winfhigiene.ShowDialog
+
+End
+
+Public Sub gastospodologia_Click()
+
+  winfpodoloxia.ShowDialog
+
+End
+
+Public Sub SumnistrosGasoleo_Click()
+
+  winfsuministrosgasoleo.ShowDialog
+
+End
+
+Public Sub suministrosoutros_Click()
+
+  winfsuministrosoutros.ShowDialog
+
+End
+
+Public Sub Nominas2_Click()
+
+  winfnominas.ShowDialog
+
+End
+
+Public Sub REparacions_Click()
+
+  winfreparacionsinstalacions.ShowDialog
+
+End
+
+Public Sub REparacionsmaquinaria_Click()
+
+  winfreparacionsmaquinaria.ShowDialog
+
+End
+
+Public Sub Gastosgenereales_Click()
+
+  
+
+End
+
+
+Public Sub alimentacion_Click()
+
+  winfalimentacion.ShowDialog
+
+End
+
+Public Sub listadocomprasproducto_Click()
+
+  wwinfcompras.ShowDialog
+
+End
+
+Public Sub ToggleButton1_Click()
+
+frmactualizarbases.Show
+End
+
+Public Sub txtcomprobarrexistro_KeyPress()
+
+  
+
+End
+
+Public Sub altalotes_Click()
+
+  frmganaderiaaltalotes.ShowDialog
+
+End
+
+Public Sub tmenviodatos_Timer()
+
+  
+
+End
+
+Public Sub tmenviodatosweb_Timer()
+Inc xtime
+
+If (xtime = 3) Then
+
+tmenviodatosweb.Enabled = False
+
+End If
+
+
+
+'tmenviodatosweb.Stop
+
+End
+
+Public Function correxirbasetoros() As Boolean
+
+    If conn.cb_xenes() Then Return
+     conn.hConn_xenes.Exec("delete from toros where codigo in (select codigo from toros where codigo is null or codigo='')")
+   
+End
+
+
+Public Sub VPanel1_MouseDown()
+
+  
+
+End
+
+
+
+Public Sub CentrocontrolGandeiro_Click()
+
+  frmganaderiacentrogandeiro.ShowDialog
+ 
+
+End
+
+Public Sub PictureBox12_MouseDown()
+
+  
+
+End
+
+Public Sub btrecargaravisos_Click()
+
+  Try avisos()
+
+End
+
+Public Sub analisismensual_Click()
+
+  frmcontaresulmeses.ShowDialog
+
+End
+
+Public Sub Parcelas_Click()
+
+  frmcultivosparcelas.ShowDialog
+
+End
+
+Public Sub cultivosalta_Click()
+
+  Try frmcultivoscultivos.ShowDialog
+
+End
+
+Public Sub cultivosgatos_Click()
+
+  frmcultivosgastos.ShowDialog
+
+End
+
+Public Sub Bienesinversion_Click()
+
+  
+
+End
+
+Public Sub parcelas2_Click()
+
+  frmimprimircultivosparcelas.ShowDialog
+
+End
+
+Public Sub cultivosgastos_Click()
+
+  frmimprimircultivosgastos.ShowDialog
+
+End
+
+Public Sub soporte_Click()
+
+  frmsoporte.ShowDialog
+
+End
+
+Public Sub Button8_Click()
+
+  enviar_rexistro()
+
+End
+
+
+
+Public Sub wweb_MouseUp()
+
+  
+Exec ["firefox", "http://efagalicia.org/web"]
+End
+
+Public Sub Panel2_MouseDown()
+
+  
+
+End
+
+Public Sub tmenviodatos2_Timer()
+
+  
+
+End
+
+Private Function avisarcontrolleiteiro() As Boolean
+
+Dim texto_posicion As String
+Dim texto_posicion2 As String
+Dim posicion As String[]
+Dim data_control_texto As String
+Dim i As Integer
+Dim dia As Integer
+Dim mes As Integer
+Dim ano As Integer
+Dim sURL As String
+Dim hFile As File
+Dim sInputLine As String
+Dim hResult As Result
+Dim clave_explotacion As String
+Dim clave As String
+Dim hResult2 As Result
+
+'temos que averiguar clave explotacion
+If connempresa.cb_Empresas() Then Return
+hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Right$(conn.empresa_traballo, -4))
+clave_explotacion = hResult["controlleiteiro"]
+connempresa.Cerra_Empresas()
+
+If (clave_explotacion <> "") Then
+tmweb.Enabled = True
+sURL = "http://www.cegacol.com/Coleite/pro/" & clave_explotacion & "PR.TXT"
+hProc = Exec ["curl", sURL, "-o", System.User.Home & "/" & clave_explotacion & "PR.txt"]
+Do While hProc.State = Process.Running
+  Wait 0.1
+Loop
+If hProc.State = Process.Stopped Then
+    Try hproc.Kill
+    Try hFile = Open System.User.Home & "/" & clave_explotacion & "PR.txt" For Read
+    While Not Eof(hFile)
+      Line Input #hFile, sInputLine
+      If lineCtr > 0 Then
+        Editor1.Text = Editor1.Text & sInputLine & "\n"
+      End If
+      Inc lineCtr
+    Wend
+    Close #hFile
+  
+  If (InStr(Editor1.Text, "<head>") = 0) Then
+  'buscamos a data do control
+    Try texto_posicion = Editor1.Text
+    Try texto_posicion2 = Replace$(texto_posicion, "\n", "*")
+    Try posicion = Split(texto_posicion2, " ", "*", 1)
+    Try i = 3
+    Try data_control_texto = Left(posicion[i], 10)
+    Try dia = Left(data_control_texto, 2)
+    Try mes = Mid(data_control_texto, 4, 2)
+    Try ano = Right(data_control_texto, 4)
+    Try data_control = mes & "/" & dia & "/" & ano
+'     txtdatadocontrol.Text = dia & "/" & mes & "/0" & ano
+ '    txtdatadocontrol.Text = dia & "/" & mes & "/" & ano
+  End If
+ 
+Try Kill System.User.Home & "/" & clave_explotacion & "PR.txt"
+ 
+
+'ano = "20" & ano
+'buscamos ultima data lactacions
+If conn.cb_gando() Then Return
+hResult2 = conn.hConn_gando.Exec("select * from lactacion where mes=&1 and ano=&2", mes, ano)
+  If (hResult2.Available = True) Then
+  
+  Else
+    Inc contador_avisos
+       Clave = contador_avisos
+       listavisos.Add(Clave, Clave, icona1.Picture)
+       listavisos[Clave][1] = "Control Leiteiro"
+       listavisos[Clave][2] = "Descargar Datos Control Leiteiro"
+  End If
+
+
+End If
+End If
+ 
+End
+
+Public Sub HPanel1_MouseDown()
+
+  
+
+End
+
+Public Sub listavisos_Click()
+
+  
+
+End
+
+
+
+
+
+
+
+
+
+
+
+Public Sub btsincronizar2_MouseUp()
+
+frmgraficasvacaenlactacion.ShowDialog
+btsincronizar2.Background = "-1"
+
+End
+
+Public Sub btsincronizar2_MouseDown()
+
+btsincronizar2.Background = Color.Orange
+
+End
+
+Public Sub wweb_MouseDown()
+
+  
+
+End
+
+
+
+Public Sub lactacions_Click()
+
+  frmgandarialactacions.ShowDialog
+
+End
+
+
+
+Public Sub revisarbasedatos_Click()
+
+  frmactualizarbases.ShowDialog
+  
+
+End
+
+Public Sub diasenelite_Click()
+
+  frmimprimirdiasenleite.ShowDialog
+
+End
+
+Public Sub PictureBox13_MouseDown()
+
+ 
+
+End
+
+Public Sub btsecados_Click()
+
+  frmganaderiaproximosecado.ShowDialog
+
+End
+
+Public Sub btpartos_Click()
+
+ frmganderiaproximoparto.ShowDialog
+
+End
+
+Public Sub btdiagnostico_Click()
+
+ frmganaderiaproximosdiagnosticos.ShowDialog()
+
+End
+
+Public Sub btcelos_Click()
+
+ frmganaderiaproximainseminacion.ShowDialog()
+
+End
+
+Public Sub bttratamentos_Click()
+
+ frmganaderiaproximostratamentos.ShowDialog
+
+End
+
+Public Sub HBox1_MouseDown()
+
+ 
+
+End
+
+
+
+Public Sub PictureBox4_MouseDown()
+
+ webview.url = "https://play.google.com/store/apps/details?id=com.kampos.AinfoHor&gl=ES"
+
+End
+
+Public Sub PictureBox5_MouseDown()
+
+ webview.url = "https://play.google.com/store/apps/details?id=com.kampos.xesad"
+
+End
+
+Public Sub PictureBox6_MouseDown()
+
+ webview.url = "https://play.google.com/store/apps/details?id=com.kampos.GAA"
+
+End
+Public Sub PictureBox7_MouseDown()
+
+webview.url = "https://play.google.com/store/apps/details?id=kampos.tractormap"
+
+End
+
+
+Public Sub PictureBox9_MouseDown()
+
+ webview.url = "https://play.google.com/store/apps/details?id=app.kampos.locksixpac.app"
+
+End
+
+Public Sub PictureBox8_MouseDown()
+
+ webview.url = "https://play.google.com/store/apps/details?id=com.kampos.cubica"
+
+End
+
+Public Sub HPanel2_MouseDown()
+
+ 
+
+End
+
+Public Sub HPanel4_MouseDown()
+
+ 
+
+End
+
+Public Sub configuracion_Show()
+
+ 
+
+End
+
+Private Sub Form_Activate()
+  Me.Text = "AINFOGRA.COM  AinfoVac"
+  theme.ApplyForm(Me)
+  If theme.IsDark() Then
+    Me.Background = &H1E1E1E
+    HBox1.Background = &H1E1E1E
+    Panel5.Background = &H1E1E1E
+    Panel9.Background = &H1E1E1E
+    Panel10.Background = &H1E1E1E
+    Panel6.Background = &H1E1E1E
+    HPanel4.Background = &H1E1E1E
+    Panel4.Background = &H1E1E1E
+    Panel3.Background = &H1E1E1E
+    HPanel2.Background = &H1E1E1E
+    HPanel3.Background = &H1E1E1E
+    listavisos.Background = &H1E1E1E
+    webview.Background = &H1E1E1E
+  Else
+    Me.Background = Color.Background
+    HBox1.Background = Color.Background
+    Panel5.Background = Color.Background
+    Panel9.Background = Color.Background
+    Panel10.Background = Color.Background
+    Panel6.Background = Color.Background
+    HPanel4.Background = Color.Background
+    Panel4.Background = Color.Background
+    Panel3.Background = Color.Background
+    HPanel2.Background = Color.Background
+    HPanel3.Background = Color.Background
+    listavisos.Background = Color.Background
+    webview.Background = Color.Background
+  End If
+
+End

@@ -1,0 +1,162 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String = ""
+Private datacomparar As Date
+Public Sub header()
+
+ 
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String, p7 As String, p8 As String, p9 As String)
+Dim titulo As String
+
+titulo = "Listado de Novillas  " & dcdata.Year
+Print #hFile, "<head> "
+Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='7' class='header'>" & titulo & "</td>"
+Print #hFile, "    <td class='header'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png' height='28' width='90 align='right'" & "</td>"
+Print #hFile, "  </tr> "
+
+Print #hFile, "  <tr " & cor_fila & "> "
+
+Print #hFile, "   <tr> <td> 1-3 MESES: </td> <td>" & p1 & "</td></tr>"
+Print #hFile, "   <tr> <td> 4-6 MESES: </td> <td>" & p2 & "</td></tr>"
+Print #hFile, "   <tr> <td> 7-9 MESES: </td> <td>" & p3 & "</td></tr>"
+Print #hFile, "   <tr> <td> 10-12 MESES: </td> <td>" & p4 & "</td></tr>"
+Print #hFile, "   <tr> <td> 13-15 MESES: </td> <td>" & p5 & "</td></tr>"
+Print #hFile, "   <tr> <td> 16-18 MESES: </td> <td>" & p6 & "</td></tr>"
+Print #hFile, "   <tr> <td> 19-21 MESES:</td> <td>" & p7 & "</td></tr>"
+Print #hFile, "   <tr> <td> 22-24 MESES: </td> <td>" & p8 & "</td></tr>"
+Print #hFile, "   <tr> <td> >24 MESES: </td> <td>" & p9 & "</td></tr>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim numcolor As Integer
+Dim valor1 As Integer
+Dim valor2 As Integer
+Dim valor3 As Integer
+Dim valor4 As Integer
+Dim valor5 As Integer
+Dim valor6 As Integer
+Dim valor7 As Integer
+Dim valor8 As Integer
+Dim valor9 As Integer
+
+Dim diasvida As Integer
+
+
+
+numcolor = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+diasvida = DateDiff(hResult["data_nacemento"], datacomparar, 5)
+
+If (diasvida < 91) Then Inc valor1
+If (diasvida > 90 And diasvida < 181) Then Inc valor2
+If (diasvida > 180 And diasvida < 271) Then Inc valor3
+If (diasvida > 270 And diasvida < 361) Then Inc valor4
+If (diasvida > 360 And diasvida < 451) Then Inc valor5
+If (diasvida > 450 And diasvida < 541) Then Inc valor6
+If (diasvida > 540 And diasvida < 631) Then Inc valor7
+If (diasvida > 630 And diasvida < 721) Then Inc valor8
+If (diasvida > 720) Then Inc valor9
+
+hResult.MoveNext
+Loop
+
+
+
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+       header()
+     
+       'imprimimos o contido
+      content(CStr(colorear), valor1, valor2, valor3, valor4, valor5, valor6, valor7, valor8, valor9)
+      
+ 
+Inc numcolor
+    
+        footer
+      Close #hFile
+      'show the report !
+       If (rbpdf.Value = True) Then
+        Dim sEntrada As String
+     Dim sSalida As String
+     
+     ' Definimos las rutas exactas
+     sEntrada = flname
+     sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+     
+     ' Borramos cualquier PDF previo por si acaso
+     Try Kill sSalida
+     
+     ' Ejecutamos la conversión. 
+     ' WeasyPrint no tiene problemas leyendo carpetas ocultas.
+     ' Sintaxis: weasyprint [entrada.html] [salida.pdf]
+     
+     Exec ["weasyprint", sEntrada, sSalida] Wait
+     
+     ' Verificación de seguridad
+     If Exist(sSalida) Then
+        ' Pequeña pausa para asegurar que el sistema de archivos terminó de escribir
+        Wait 0.5
+        Exec ["xdg-open", sSalida]
+     Else
+        Message.Error("Error crítico: WeasyPrint no generó el archivo." & gb.NewLine & "Asegúrate de haber instalado: sudo apt install weasyprint")
+     End If
+
+  Else If (rbcalc.Value = True) Then
+     ' Si es Calc, abrimos LibreOffice
+     Exec ["libreoffice", "-calc", flname]
+  End If
+  
+  ' Cerramos conexiones y formulario
+  conn.CerrarC_gf()
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+End
+
+Public Sub tbengadir_Click()
+
+ datacomparar = dcdata.Value
+ Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Persoal.htm"
+  Me.center
+ Try printit(False)
+End
+
+

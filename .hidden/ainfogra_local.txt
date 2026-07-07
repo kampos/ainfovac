@@ -1,0 +1,34 @@
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252" />
+<title>Untitled Document</title>
+<style type="text/css">
+<!--
+.style1 {font-family: Geneva, Arial, Helvetica, sans-serif}
+.style2 {font-family: Geneva, Arial, Helvetica, sans-serif; font-size: 12px; }
+-->
+</style>
+</head>
+
+<body bgcolor="#efdfff">
+<p align="center" class="style1" style="margin-bottom: 0cm"><font color="#cc6600"><font size="6"><b>AinfoVac</b></font></font> <strong><font size="2">3.5</font></strong></p>
+<p align="center" style="margin-bottom: 0cm"><font face="Arial"><font size="2"><b>Software
+  ERP Explotaci&oacute;ns Agrarias</b></font></font></p>
+<p align="center" class="style2" style="margin-bottom: 0cm">Se vostede disp&oacute;n
+  de conexi&oacute;n a Internete recibir&aacute; nesta vent&aacute; as &uacute;ltimas novidades
+  relacionadas co proxecto Ainfogra e co Medio Rural en xeral.</p>
+<p align="center" class="style2" style="margin-bottom: 0cm">&nbsp;</p>
+<div align="center">
+  <address>
+  </address>
+  <address>
+  <font size="2">www.ainfogra.com</font>
+  </address>
+  <address>
+  <font size="2">www.efagalicia.org</font>
+  </address>
+  <address style="margin-bottom: 0.5cm">
+  <font size="2">www.fonteboa.es</font>
+  </address>
+</div>
+</body>
+</html>

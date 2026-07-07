@@ -1,0 +1,367 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(15,23.8889,141,65)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Análise")
+  Icon = Picture["logos/ainfovac.xpm"]
+  Resizable = False
+  Stacking = Window.Above
+  Minimized = True
+  Maximized = True
+  Sticky = True
+  SkipTaskbar = True
+  { txtcod TextBox
+    MoveScaled(8,2,20.2222,3.1111)
+    Enabled = False
+  }
+  { Label1 Label
+    MoveScaled(32,8,12.2222,3.1111)
+    Text = ("Fósforo (ppm)")
+  }
+  { Label2 Label
+    MoveScaled(46,8,12.2222,3.1111)
+    Text = ("Potasio (ppm)")
+  }
+  { Label3 Label
+    MoveScaled(73,11,12.2222,3.2222)
+    Text = ("(cmol(+)/Kg)")
+  }
+  { Label4 Label
+    MoveScaled(73,8,12.2222,3.1111)
+    Text = ("Cálcio ")
+  }
+  { Label5 Label
+    MoveScaled(87,8,11.2222,3.1111)
+    Text = ("Magnesio")
+  }
+  { Label6 Label
+    MoveScaled(60,8,11.2222,3.1111)
+    Text = ("Potásio")
+  }
+  { Label7 Label
+    MoveScaled(60,11,12.2222,3.2222)
+    Text = ("(cmol(+)/Kg)")
+  }
+  { Label8 Label
+    MoveScaled(87,11,12.2222,3.2222)
+    Text = ("(cmol(+)/Kg)")
+  }
+  { Label9 Label
+    MoveScaled(101,8,11.2222,3.1111)
+    Text = ("Sodio")
+  }
+  { Label10 Label
+    MoveScaled(101,11,12.2222,3.2222)
+    Text = ("(cmol(+)/Kg)")
+  }
+  { Label11 Label
+    MoveScaled(116,8,14.8889,3.1111)
+    Text = ("Aluminio")
+  }
+  { Label12 Label
+    MoveScaled(116,11,12.2222,3.2222)
+    Text = ("(cmol(+)/Kg)")
+  }
+  { txtdatos1 TextBox
+    MoveScaled(32,15,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdatos2 TextBox
+    MoveScaled(46,15,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdatos3 TextBox
+    MoveScaled(60,15,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdatos4 TextBox
+    MoveScaled(73,15,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdatos5 TextBox
+    MoveScaled(87,15,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdatos6 TextBox
+    MoveScaled(101,15,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdatos7 TextBox
+    MoveScaled(114,15,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { Label13 Label
+    MoveScaled(6,15,18.1111,3.1111)
+    Text = ("Datos Análise Chan")
+  }
+  { Label14 Label
+    MoveScaled(6,21,18.1111,3.1111)
+    Text = ("Textura do Solo")
+  }
+  { chkareosa CheckBox
+    MoveScaled(7,24,12.2222,3.1111)
+    Font = Font["7"]
+    Text = ("Areosa")
+  }
+  { chkfrancoareosa CheckBox
+    MoveScaled(7,27,12.2222,3.1111)
+    Font = Font["7"]
+    Text = ("Franco Areosa")
+  }
+  { chkfranco CheckBox
+    MoveScaled(7,29,12.2222,3.1111)
+    Font = Font["7"]
+    Text = ("Franco")
+  }
+  { chkfrancoarcillosa CheckBox
+    MoveScaled(7,31,12.2222,3.1111)
+    Font = Font["7"]
+    Text = ("Franco Arcillosa")
+  }
+  { chkarcillosa CheckBox
+    MoveScaled(7,34,12.2222,3.1111)
+    Font = Font["7"]
+    Text = ("Arcillosa")
+  }
+  { txttextura1 TextBox
+    MoveScaled(32,21,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txttextura2 TextBox
+    MoveScaled(46,21,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txttextura4 TextBox
+    MoveScaled(73,21,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txttextura5 TextBox
+    MoveScaled(87,21,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txttextura6 TextBox
+    MoveScaled(101,21,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdiferencia1 TextBox
+    MoveScaled(32,28,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdiferencia4 TextBox
+    MoveScaled(73,28,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtdiferencia5 TextBox
+    MoveScaled(87,28,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { Label15 Label
+    MoveScaled(22,28,9.1111,3.1111)
+    Text = ("Diferencia")
+  }
+  { Label16 Label
+    MoveScaled(7,39,25.1111,3.1111)
+    Text = ("Peso do Chan según Textura")
+  }
+  { txtdiferencia2 TextBox
+    MoveScaled(46,28,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtpesochan TextBox
+    MoveScaled(32,39,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(45,39,9.1111,3.1111)
+    Text = ("Tm/Ha")
+  }
+  { Label17 Label
+    MoveScaled(7,43,19.2222,3.1111)
+    Text = ("Kg de Elemento Puro")
+  }
+  { txtkgpuro TextBox
+    MoveScaled(32,43,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(35,46,9,2)
+    Font = Font["8"]
+    Text = ("Kg P2O5")
+  }
+  { txtkgpuro2 TextBox
+    MoveScaled(32,48,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtkgpuro3 TextBox
+    MoveScaled(46,43,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txtkgpuro4 TextBox
+    MoveScaled(46,48,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(47,46,9,2)
+    Font = Font["8"]
+    Text = ("Kg P2O5")
+  }
+  { Label18 Label
+    MoveScaled(0,55,13.8889,3.1111)
+    Text = ("Tipo de Abono")
+  }
+  { Label19 Label
+    MoveScaled(15,53,3.1111,3.1111)
+    Text = ("N")
+  }
+  { Label20 Label
+    MoveScaled(21,53,3.1111,3.1111)
+    Text = ("P")
+  }
+  { Label21 Label
+    MoveScaled(26,53,3.1111,3.1111)
+    Text = ("K")
+  }
+  { txtn TextBox
+    MoveScaled(14,55,4.2222,3.1111)
+    Alignment = Align.Right
+  }
+  { txtp TextBox
+    MoveScaled(20,55,4.2222,3.1111)
+    Alignment = Align.Right
+  }
+  { txtk TextBox
+    MoveScaled(25,55,4.2222,3.1111)
+    Alignment = Align.Right
+  }
+  { Label22 Label
+    MoveScaled(32,52,25.1111,3.1111)
+    Text = ("Cantidade de Abono (Kg/Ha)")
+  }
+  { txtcantidadabono2 TextBox
+    MoveScaled(46,55,11.2222,3.1111)
+    Text = ("0")
+  }
+  { txtcantidadabono1 TextBox
+    MoveScaled(32,55,11.2222,3.1111)
+    Text = ("0")
+  }
+  { txtratio TextBox
+    MoveScaled(113,37,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { Label23 Label
+    MoveScaled(87,37,25.1111,3.1111)
+    Text = ("Relación Calcio / Magnesio")
+  }
+  { Label24 Label
+    MoveScaled(79,43,33.1111,3.1111)
+    Text = ("Porcentaxe de saturacion de aluminio")
+  }
+  { txtsaturacion TextBox
+    MoveScaled(113,43,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { Label25 Label
+    MoveScaled(102,48,11.2222,3.1111)
+    Text = ("Encalar con")
+  }
+  { txtencalar TextBox
+    MoveScaled(113,48,11.2222,3.1111)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { Label26 Label
+    MoveScaled(126,48,13.8889,3.1111)
+    Text = ("Kg/ha de caliza")
+  }
+  { lblfosforocompletar TextLabel
+    MoveScaled(32,31,11.2222,4.2222)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Completar con Fósforo")
+    Alignment = Align.Top
+  }
+  { lblpotasiocompletar TextLabel
+    MoveScaled(46,31,11.2222,4.2222)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Completar con Potasio")
+    Alignment = Align.Top
+  }
+  { lblmagnesiocompletar TextLabel
+    MoveScaled(87,31,11.2222,4.2222)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Completar con Magnesio")
+    Alignment = Align.Top
+  }
+  { lblfosforoexceso TextLabel
+    MoveScaled(32,31,11.2222,4.2222)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Exceso de Fósforo")
+    Alignment = Align.Top
+  }
+  { lblpotasioexceso TextLabel
+    MoveScaled(46,31,11.2222,4.2222)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Exceso de Potasio")
+    Alignment = Align.Top
+  }
+  { lblmagnesioexceso TextLabel
+    MoveScaled(87,31,11.2222,4.2222)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Exceso de Magnesio")
+    Alignment = Align.Top
+  }
+  { txtparcela TextBox
+    MoveScaled(8,5,32,3.1111)
+  }
+  { txtdata TextBox
+    MoveScaled(8,8,20.2222,3.1111)
+  }
+  { Label27 Label
+    MoveScaled(0,5,6.8889,3.1111)
+    Text = ("Parcela")
+  }
+  { Label28 Label
+    MoveScaled(0,8,6.8889,3.1111)
+    Text = ("Data")
+  }
+  { btgardar Button
+    MoveScaled(115,54,8,8)
+    Visible = False
+    Picture = Picture["icons/guardar.png"]
+    Border = False
+  }
+  { Label29 Label
+    MoveScaled(0,2,6.8889,3.1111)
+    Text = ("Código")
+  }
+}

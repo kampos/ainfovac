@@ -1,0 +1,864 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private hProc As Process
+Private x As Integer
+Private te As Integer
+Private t As Integer
+Public clave_explotacion As String
+Private TEXTO2 As String[]
+Public lineCtr As Integer
+Private non_traspasados As String[]
+Private data_control As Date
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim hResult As Result
+'txtdata.Text = Day(dcdata.Value) & "/" & Month(dcdata.Value) & "/" & Year(dcdata.Value)
+txtdata.Text = Format$(dcdata.Value, "dd/mm/yyyy")
+  Me.Center
+  t = 0
+  te = 0
+  Tabla.Clear()
+
+  Tabla.Columns.Count = 14
+  Tabla.Columns[0].Text = "Nº"
+  Tabla.Columns[0].Width = 15
+  Tabla.Columns[1].Text = "CIB"
+  
+  Tabla.Columns[2].Text = "F_PARTO"
+  Tabla.Columns[3].Text = "NP"
+  
+  Tabla.Columns[4].Text = "NC"
+  Tabla.Columns[5].Text = "LEITE"
+  Tabla.Columns[6].Text = "%G"
+  Tabla.Columns[7].Text = "%P"
+  
+  Tabla.Columns[8].Text = "RCS"
+  Tabla.Columns[9].Text = "DIAS"
+  Tabla.Columns[10].Text = "LE-AC"
+  Tabla.Columns[11].Text = "%G-AC"
+  Tabla.Columns[12].Text = "%P-AC"
+  
+  Tabla.Columns[13].Text = "NOME"
+ 
+ If connempresa.cb_Empresas() Then Return
+ hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Right$(conn.empresa_traballo, -4))
+ clave_explotacion = hResult["controlleiteiro"]
+ connempresa.Cerra_Empresas()
+ completar_combo()
+ 'txtdata.Text = Format(Date(Now), "dd/mm/yyyy")
+ 'se existe clave de control leiteiro lanzamos a descarga
+ 'QUITAMOS O INICIO AUTOMÁTICO DA DESCARGA, XA QUE O CAMBIO NO SISTEMA FAI QUE NON FUNCIONE
+ 'tmweb.Enabled = True
+ 'Timer1.Enabled = True
+ 'pnestado.Visible = True
+
+ 'Catch
+ 'descargar_datos()
+ End
+
+Public Function procesado_antiguo() As Boolean
+
+Dim TEXTO As String
+Dim TEXTOA As String
+Dim TEXTOB As String
+Dim TEXTOC As String
+Dim TEXTOD As String
+Dim TEXTO_NUM As String
+
+Dim lonxitude As Integer
+
+
+editor1.Begin
+
+TEXTO = Editor1.Text
+lonxitude = Len(TEXTO)
+
+' imos eliminar o superfluo
+TEXTO_NUM = Replace$(TEXTO, "CONSELLARÍA DO MEDIO RURAL", "")
+TEXTO_NUM = Replace$(TEXTO, "CONSELLAR??A DO MEDIO RURAL", "")
+TEXTO_NUM = Replace$(TEXTO, ",", ".")
+
+
+TEXTO = TEXTO_NUM
+TEXTO_NUM = Replace$(TEXTO, "CEA          CROTAL   F_NACIM.   F_PARTO    NP F_CONT.    NC LEITE  %G   %P   %L   RCS  DIAS  LE_AC  %G_AC %P_AC %L_AC NOME", "")
+TEXTO = TEXTO_NUM
+editor1.Text = TEXTO
+
+' o de adiante funciona a perfeccion
+TEXTOA = Replace$(TEXTO, "\n", " ")
+TEXTOB = Replace$(TEXTOA, "   ", " ")
+TEXTOC = Replace$(TEXTOB, "  ", " ")
+TEXTOD = Replace$(TEXTOC, "  ", " ")
+TEXTO2 = Split(TEXTOD, " ", "n", 1)
+
+' temos que solucionar o do nome final e historia
+procesado2()
+Catch
+  Message.Error(Error.Text)
+End
+ 
+
+Public Function procesado2_antiguo() As Boolean
+Dim i As Integer
+Dim clave As String
+Dim x As Integer
+Dim comprobar_crotal As Integer
+'lineas = 0
+i = 1
+Tabla.Clear()
+
+For x = 1 To 100000
+
+ 
+If i = texto2.Count Then
+Break
+End If
+'comprobamos que non sexa un rexitro vacio, do contrario paramos
+If (Len(TEXTO2[i]) = 0) Then
+Break
+End If
+
+'fi comprobacion
+
+  Clave = x
+  Tabla.Add(Clave, Clave)
+  comprobar_crotal = Len(TEXTO2[i])
+      If comprobar_crotal > 8 Then
+         i = i + 1
+      End If
+  Tabla[Clave][1] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][2] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][3] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][4] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][5] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][6] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][7] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][8] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][9] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][10] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][11] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][12] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][13] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][14] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][15] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][16] = TEXTO2[i]
+  i = i + 1
+  Tabla[Clave][17] = TEXTO2[i]
+  i = i + 2
+
+Next
+
+Catch
+End
+
+
+
+Private Function descargar_datos() As Boolean
+
+Dim sURL As String
+
+
+tmweb.Enabled = True
+'sURL = "http://www.xunta.es/conselle/ag/coleite/PRO/" & clave_explotacion & "PR.TXT"
+'sURL = "http://emediorural.xunta.es/Coleite/pro/" & clave_explotacion & "PR.TXT"
+sURL = "http://www.cegacol.com/Coleite/pro/" & clave_explotacion & "PR.TXT"
+
+hProc = Exec ["curl", sURL, "-o", System.User.Home & "/" & clave_explotacion & "PR.txt"]
+  
+  Do While hProc.State = Process.Running
+    pbar.Value = pbar.Value + 0.05
+    Wait 0.1
+  Loop
+
+If hProc.State = Process.Stopped Then
+      Try hproc.Kill
+      tmweb.Enabled = False
+      pnestado.Visible = False
+      cargar_datos()
+
+
+
+End If
+
+
+Catch
+   txtestado.Text = "Non se atopou a información do Control Leiteiro"
+    pnestado.Visible = True
+    btdiscoduro.Visible = True
+    btmanual.Visible = True
+    btcancelar.Visible = True
+End
+
+
+
+Private Function cargar_datos() As Boolean
+
+ Dim hFile As File
+ Dim sInputLine As String
+  
+  hFile = Open System.User.Home & "/" & clave_explotacion & "PR.txt" For Read
+  While Not Eof(hFile)
+  Line Input #hFile, sInputLine
+  If lineCtr > 0 Then
+  Editor1.Text = Editor1.Text & sInputLine & "\n"
+  ' Editor1.Text = Editor1.Text & sInputLine & "\n"
+  End If
+   
+  Inc lineCtr
+  Wend
+  Close #hFile
+  'antes de procesalo comprobamos que non sexa un html sen nada
+  If (InStr(Editor1.Text, "<head>") = 0) Then
+  'fin comprobacion
+  procesado()
+  Else
+    txtestado.Text = "Non se atoparon os datos do Control Leiteiro"
+    pnestado.Visible = True
+    btdiscoduro.Visible = True
+    btmanual.Visible = True
+    btcancelar.Visible = True
+   
+  End If
+ Try Kill System.User.Home & "/" & clave_explotacion & "PR.txt"
+ 
+End
+
+Private Function cargar_datos_manual() As Boolean
+
+
+ Dim hFile As File
+ Dim sInputLine As String
+                        
+Editor1.Clear
+
+'Editor1.Begin
+  hFile = Open filec.Value For Read
+   While Not Eof(hFile)
+   Line Input #hFile, sInputLine
+   If lineCtr > 0 Then
+   Editor1.Text = Editor1.Text & sInputLine & "\n"
+   ' Editor1.Text = Editor1.Text & sInputLine & "\n"
+   End If
+   
+    Inc lineCtr
+  Wend
+  Close #hFile
+  procesado()
+
+'Catch
+ '  frmerro.textoerro = "Produciuse un erro na lectura dos datos"
+  '  frmerro.codigoerro = "0012"
+   ' frmerro.Show
+
+End
+
+Private Function inserir_rexistro() As Boolean
+Dim ano As String
+Dim mes As String
+Dim dia As String
+Dim fecha As Date
+Dim x As Integer
+Dim id As Integer
+Dim hResult As Result
+Dim continuar As String
+Dim existe As Boolean
+Dim z As Integer
+Dim houbo_non_traspasados As Boolean
+Dim texto_traspasos As String
+Dim i As Integer
+Dim hrexisteparto As Result
+Dim hrparto As Result
+Dim hrcodigo As Result
+Dim codigo As String
+Dim id2 As Integer
+Dim partomes As String
+Dim partodia As String
+Dim partoano As String
+
+'comprobamos se existe dato do control, se vimos da descarga de internet
+If (data_control = "") Then
+data_control = dcdata.Value
+End If
+'fin
+non_traspasados = New String[]
+non_traspasados.Resize(Tabla.Count)
+z = 0
+
+existe = False
+continuar = "si"
+'inicializacion variables
+id = 0
+x = 0
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from lactacion")
+If (hResult.Available = True) Then
+ hResult.MoveLast
+ id = hResult["id"]
+ Inc id
+End If
+conn.CerrarC_gando()
+
+Tabla.MoveFirst()
+
+
+'Tabla[1].Selected = True
+
+Tabla.MoveFirst
+For x = 1 To Tabla.Count
+'comprobamos se existe xa datos
+ano = Year(data_control)
+mes = Month(data_control)
+dia = Day(data_control)
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1 and ano=&2 and mes=&3 and fnacimiento=&4", Tabla.item[1], ano, mes, dia)
+
+If (hResult.Available = True) Then
+  existe = True
+  houbo_non_traspasados = True
+  non_traspasados[z] = Tabla.item[1]
+  Inc z
+End If
+conn.CerrarC_gando()
+
+If (existe = True) Then
+  tabla.MoveNext
+Else
+  If conn.cb_gando() Then Return
+  conn.hConn_gando.Exec("insert into lactacion values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16},&{17},&{18},&{19})", id, Tabla.Item[1], dia, Tabla.Item[2], Tabla.Item[3], ano, mes, Tabla.Item[4], Tabla.Item[5], Tabla.Item[6], Tabla.Item[7], "0", Tabla.Item[8], Tabla.Item[9], Tabla.Item[10], Tabla.Item[11], Tabla.Item[12], "0", Tabla.Item[13])
+  Inc id
+  'imos inxerir o parto, para elo comprobamos que non exista xa e dámolo de alta
+    'buscamos o codigo da vaca segundo o crotal
+      conn.cb_gando()
+      hrcodigo = conn.hConn_gando.Exec("select * from gando where rexistro=&1", Tabla.item[1])
+      If (hrcodigo.Available = True) Then
+        codigo = hrcodigo["codigo"]
+        partoano = Right$(Tabla.Item[2], 2)
+        partoano = "20" & partoano
+        partodia = Left$(Tabla.Item[2], 2)
+        partomes = Mid$(Tabla.Item[2], 4, 2)
+        Try fecha = partomes & "/" & partodia & "/" & partoano
+        hrexisteparto = conn.hConn_gando.Exec("Select * from parto where codigo=&1 and data=&2", codigo, fecha)
+        If (hrexisteparto.Available = False) Then
+          hrparto = conn.hConn_gando.Exec("select * from parto")
+          If (hrparto.Available = True) Then
+            hrparto.MoveLast
+            id2 = hrparto[0]
+            Inc id2
+          Else
+            id2 = 0
+          End If
+          
+          conn.hConn_gando.Exec("insert into parto values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10)", id2, fecha, codigo, "", "", "", "", "", "", "")
+        End If
+  'fin inxerir parto
+      End If
+  Tabla.MoveNext
+End If
+
+conn.CerrarC_gando()
+existe = False
+Next
+Message.Info("Datos Traspasados Correctamente")
+Tabla.Clear
+
+'borramos o ficheiro
+Try Kill User.Home & "/" & clave_explotacion & "PR.txt"
+
+conn.CerrarC_gando()
+
+If (houbo_non_traspasados = True) Then
+  For i = 0 To z - 1
+    texto_traspasos = texto_traspasos & "  |  " & non_traspasados[i]
+  Next
+
+  txtnontraspasos.Text = "<p><p><p><b>Non se traspasaron os datos dos seguintes crotais por duplicidade</b> " & "<p><p>" & texto_traspasos
+  txtnontraspasos.Visible = True
+End If
+
+
+End
+
+Public Sub tgbgardar_Click()
+Inc Application.Busy
+Try inserir_rexistro()
+txtdatadocontrol.Text = ""
+
+Dec Application.Busy
+
+
+'fin do envio
+
+End
+
+Public Sub tmweb_Timer()
+
+Inc t
+
+If t = 15 Then
+ tmweb.Enabled = False
+Try hProc.Kill
+Try hProc.Close
+    txtestado.Text = "Non se atopou unha conexión a Internet válida"
+    pnestado.Visible = True
+    btdiscoduro.Visible = True
+    btmanual.Visible = True
+    btcancelar.Visible = True
+    
+End If
+ 
+End
+
+
+
+Public Sub Timer1_Timer()
+Inc te
+  
+  If te = 2 Then
+  descargar_datos()
+  End If
+  
+
+End
+
+Public Sub btcancelar_Click()
+
+pnestado.Visible = False
+'frmcontrolleiteiro.Hide
+
+End
+
+Public Sub Button1_Click()
+
+pnmanual.Visible = False
+Editor1.Clear
+Tabla.Clear
+'editor1.End
+cargar_datos_manual()
+
+End
+
+Public Sub btdiscoduro_Click()
+
+tmweb.Enabled = False
+pnestado.Visible = False
+pnmanual.Visible = True
+
+
+
+End
+
+Public Sub Button2_Click()
+
+  
+
+End
+
+Public Sub btengadirtabla_Click()
+Dim clave As String
+Dim continuar As Integer
+continuar = 1
+
+x = Tabla.Count
+'comprobamos que non estean vacios
+If (txtcrotal.Text = "") Then continuar = 0
+If (cbnome.Text = "") Then continuar = 0
+If (txtdata.Text = "") Then continuar = 0
+If (txtleite.Text = "") Then txtleite.Text = "0"
+If (txtgrasa.Text = "") Then txtgrasa.Text = "0"
+If (txtproteina.Text = "") Then txtproteina.Text = "0"
+If (txtrcs.Text = "") Then txtrcs.Text = "0"
+
+
+If (continuar = 1) Then
+Inc x
+ Clave = x
+  Tabla.Add(Clave, Clave)
+ 
+  Tabla[Clave][1] = txtcrotal.Text
+  Tabla[Clave][2] = ""
+  Tabla[Clave][3] = ""
+  Tabla[Clave][4] = ""
+  Tabla[Clave][5] = txtleite.Text
+  Tabla[Clave][6] = txtgrasa.Text
+  Tabla[Clave][7] = txtproteina.Text
+  Tabla[Clave][8] = txtrcs.Text
+  Tabla[Clave][9] = ""
+  Tabla[Clave][10] = ""
+  Tabla[Clave][11] = ""
+  Tabla[Clave][12] = ""
+  Tabla[Clave][13] = ""
+  Tabla[Clave][14] = ""
+  Tabla[Clave][15] = ""
+  Tabla[Clave][16] = ""
+Else
+Message.Info("Non hai datos que engadir")
+End If
+
+limpar()
+
+End
+
+Public Sub btmanual_Click()
+Me.Height = Me.Height + 150
+Me.Center
+
+Try hproc.Kill
+t = 0
+te = 0
+tmweb.Enabled = False
+tmweb.Stop
+Timer1.Stop
+Timer1.Enabled = False
+Editor1.Clear
+'Editor1.End
+Editor1.Refresh
+Tabla.Clear
+pnamao.Visible = True
+pnestado.Visible = False
+  
+
+End
+
+Public Sub Tabla_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If Tabla.Current = Null Then Return
+  If Tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then
+  Tabla.Current.Delete()
+End If
+End If
+ 
+
+End
+
+
+
+
+
+Public Sub tbcerrar_Click()
+'pnestado.Visible = TRUE
+pnmanual.Visible = False
+
+
+End
+
+Public Sub tbcerrar2_Click()
+
+pnamao.Visible = False
+'pnestado.Visible = TRUE 
+
+End
+
+Public Sub Tabla_Click()
+
+  
+
+End
+
+Public Sub Form_Close()
+Dim hdel As Integer
+If (Tabla.Count > 0) Then
+hdel = Message.Warning("Hai datos sen gardar, ¿Seguro que quere Pechar?", "Si", "Non")
+  If hdel = 2 Then
+  Stop Event
+  End If
+End If
+Try hProc.Kill
+
+End
+
+Public Sub pnamao_MouseDown()
+
+  dcdata.Visible = False
+
+End
+Private Function completar_combo() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cbnome.Add("Escoller", 0)
+   'fin
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando")
+  Do While hResult.Available
+  cbnome.Add(hResult["nome"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+
+Loop
+ 
+conn.CerrarC_gando()
+  
+End
+
+
+Public Sub cbnome_Change()
+
+  Dim hResult As Result
+ 
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando WHERE nome=&1", cbnome.Text)
+  If (hResult.Available = True) Then
+  txtcrotal.Text = hResult["rexistro"]
+  End If
+   
+conn.CerrarC_gando()
+  
+
+
+End
+
+Public Sub btdiscoduro2_Click()
+If (clave_explotacion <> "") Then
+If (Tabla.Count = 0) Then
+Try hproc.Kill
+editor1.Clear
+t = 0
+te = 0
+tmweb.Enabled = False
+tmweb.Stop
+Timer1.Stop
+Timer1.Enabled = False
+pbar.Value = 0
+txtestado.Text = "Reintentando conexión ao Control Leiteiro"
+tmweb.Enabled = True
+tmweb.Start
+Timer1.Enabled = True
+Timer1.Start
+pnestado.Visible = True
+End If
+Else
+Message.Info("Rexistre a súa clave de acceso ao Control Leiteiro na Configuración da Empresa")
+End If
+
+End
+
+Public Sub limpar() As Boolean
+txtcrotal.Text = ""
+cbnome.Text = ""
+txtleite.Text = ""
+txtgrasa.Text = ""
+txtproteina.Text = ""
+txtrcs.Text = ""
+
+  
+End
+
+Public Function procesado() As Boolean
+
+Dim TEXTO As String
+Dim TEXTOA As String
+Dim TEXTOB As String
+Dim TEXTOC As String
+Dim TEXTOD As String
+Dim TEXTO_NUM As String
+Dim texto_posicion As String
+Dim texto_posicion2 As String
+Dim posicion As String[]
+Dim data_control_texto As String
+Dim i As Integer
+Dim lonxitude As Integer
+Dim dia As Integer
+Dim mes As Integer
+Dim ano As Integer
+
+
+'buscamos a data do control
+'posicion = RInStr(TEXTO, "Data de control:")
+Try texto_posicion = Editor1.Text
+Try texto_posicion2 = Replace$(texto_posicion, "\n", "*")
+Try posicion = Split(texto_posicion2, " ", "*", 1)
+Try i = 3
+
+Try data_control_texto = Left(posicion[i], 10)
+Try dia = Left(data_control_texto, 2)
+Try mes = Mid(data_control_texto, 4, 2)
+Try ano = Right(data_control_texto, 4)
+
+Try data_control = mes & "/" & dia & "/" & ano
+'txtdatadocontrol.Text = dia & "/" & mes & "/0" & ano
+txtdatadocontrol.Text = dia & "/" & mes & "/" & ano
+
+'editor1.Begin
+
+TEXTO = Editor1.Text
+lonxitude = Len(TEXTO)
+
+' imos eliminar o superfluo
+TEXTO_NUM = Replace$(TEXTO, "CONSELLARÍA DO MEDIO RURAL", "")
+TEXTO_NUM = Replace$(TEXTO, "CONSELLAR??A DO MEDIO RURAL", "")
+TEXTO_NUM = Replace$(TEXTO, "CONSELLAR?A DO MEDIO RURAL", "")
+TEXTO_NUM = Replace$(TEXTO, "CONSELLARÍA DO MEDIO RURAL", "")
+
+TEXTO_NUM = Replace$(TEXTO, ",", ".")
+
+
+TEXTO = TEXTO_NUM
+TEXTO_NUM = Replace$(TEXTO, "CEA          CIB            F_PARTO  NP NC LEITE  %G   %P   RCS  DIAS LE_AC %G_AC %P_AC NOME", "")
+TEXTO_NUM = Replace$(TEXTO_NUM, "Data de control: ", "")
+TEXTO = TEXTO_NUM
+editor1.Text = TEXTO
+
+' o de adiante funciona a perfeccion
+TEXTOA = Replace$(TEXTO, "\n", " ")
+TEXTOB = Replace$(TEXTOA, "   ", " ")
+TEXTOC = Replace$(TEXTOB, "  ", " ")
+TEXTOD = Replace$(TEXTOC, "  ", " ")
+TEXTO2 = Split(TEXTOD, " ", "\n", 1)
+
+procesado2()
+
+Catch
+  Message.Error(Error.Text)
+End
+
+Public Function procesado2() As Boolean
+Dim i As Integer
+Dim clave As String
+Dim x As Integer
+Dim comprobar_crotal As Integer
+'lineas = 0
+i = 0
+Tabla.Clear()
+
+For x = 1 To 100000
+
+ 
+If i = TEXTO2.Count Then
+Break
+End If
+'comprobamos que non sexa un rexitro vacio, do contrario paramos
+If (Len(TEXTO2[i]) = 0) Then
+Break
+End If
+ Clave = x
+'fi comprobacion
+  comprobar_crotal = Len(TEXTO2[i])
+      If (comprobar_crotal = 14) Then
+      
+        Tabla.Add(Clave, Clave)
+       
+        Tabla[Clave][1] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][2] = TEXTO2[i]
+         i = i + 1
+  
+         Tabla[Clave][3] = TEXTO2[i]
+           i = i + 1
+         Tabla[Clave][4] = TEXTO2[i]
+         i = i + 1
+
+         Tabla[Clave][5] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][6] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][7] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][8] = TEXTO2[i]
+         i = i + 1
+ 
+         Tabla[Clave][9] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][10] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][11] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][12] = TEXTO2[i]
+         i = i + 1
+         Tabla[Clave][13] = TEXTO2[i]
+         i = i + 1
+      Else
+         Inc i
+      End If
+      
+ 
+ 
+
+Next
+
+Catch
+End
+
+Public Sub txt4_KeyPress()
+
+  
+
+End
+
+Public Sub txtdata_MouseDown()
+
+  dcdata.Visible = True
+
+End
+
+Public Sub dcdata_MouseUp()
+
+  
+  
+
+End
+
+Public Sub txtcrotal_GotFocus()
+
+  dcdata.Visible = False
+
+End
+
+Public Sub dcdata_Change()
+
+  data_control = dcdata.Value
+  txtdata.Text = Day(dcdata.Value) & "/" & Month(dcdata.Value) & "/" & Year(dcdata.Value)
+
+End
+
+Public Sub txtdata_Change()
+
+  txtdatadocontrol.Text = txtdata.Text
+
+End
+
+Public Sub txtnontraspasos_MouseDown()
+
+ 
+
+End
+
+Public Sub Panel1_MouseDown()
+
+ 
+
+End

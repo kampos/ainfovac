@@ -1,0 +1,25 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,64,23)
+  Font = Font["Helvetica Condensed"]
+  { lbano ListBox
+    MoveScaled(1,2,12,17)
+  }
+  { Button1 Button
+    MoveScaled(59,2,4,17)
+    Text = (">>")
+  }
+  { cvcultivos ColumnView
+    MoveScaled(14,2,44,17)
+  }
+  { rbcalc RadioButton
+    MoveScaled(19,19,17,4)
+    Text = ("Calc")
+  }
+  { rbpdf RadioButton
+    MoveScaled(1,19,17,4)
+    Text = ("Imprimir (Pdf)")
+    Value = True
+  }
+}

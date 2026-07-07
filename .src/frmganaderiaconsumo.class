@@ -1,0 +1,110 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+
+Me.Center
+
+ txtvacaslactacion.Text = Round(clasificaciongando.vacas_latacion(), -2)
+ txtvacasecas.Text = Round(clasificaciongando.vacas_secas(), -2)
+ txtvacasnovillas.Text = Round(clasificaciongando.vacas_novillas(), -2)
+ txtvacaslactacioncoste.Text = Round(costeracionamento.racionamento_latacion_coste(), -2)
+ txtvacasnovillascoste.Text = Round(costeracionamento.racionamento_novillas_coste(), -2)
+ txtvacassecascoste.Text = Round(costeracionamento.racionamento_secas_coste(), -2)
+ txtvacaslactacionkg.Text = Round(costeracionamento.racionamento_latacion_kg(), -2)
+ txtvacasnovillaskg.Text = Round(costeracionamento.racionamento_novillas_kg(), -2)
+ txtvacassecaskg.Text = Round(costeracionamento.racionamento_secas_kg(), -2)
+ txtlactaciontotalkg.Text = Round(txtvacaslactacionkg.Text * txtvacaslactacion.Text, -2)
+ txtsecastotalkg.Text = Round(txtvacassecaskg.Text * txtvacasecas.Text, -2)
+ txtnovillastotalkg.Text = Round(txtvacasnovillaskg.Text * txtvacasnovillas.Text, -2)
+ txtvacaslactaciontotal.Text = Round(txtvacaslactacion.Text * txtvacaslactacioncoste.Text, -2)
+ txtvacasnovillastotal.Text = Round(txtvacasnovillas.Text * txtvacasnovillascoste.Text, -2)
+ txtvacassecastotal.Text = Round(txtvacasecas.Text * txtvacassecascoste.Text, -2)
+
+ txtotal.Text = Round(txtvacaslactaciontotal.Text + txtvacassecastotal.Text + txtvacasnovillastotal.Text, -2)
+
+completar_tabla()
+End
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim hResult_prod As Result
+  Dim Clave As String
+  Dim duracion As Float
+  Dim consumo_diario As Float
+  Tabla.Clear()
+ consumo_diario = 0
+  
+  If conn.cb_kfactura() Then Return
+  If conn.cb_gando() Then Return
+  Tabla.Columns.Count = 5
+  Tabla.Columns[0].Text = "ID"
+  tabla.Columns[0].Width = 60
+  Tabla.Columns[1].Text = "PRODUCTO"
+  Tabla.Columns[1].Width = 200
+  Tabla.Columns[2].Text = "STOCK ACTUAL"
+  tabla.Columns[2].Alignment = 2
+  Tabla.Columns[3].Text = "CONSUMO DIARIO"
+  tabla.Columns[3].Alignment = 2
+  Tabla.Columns[4].Text = "DURACIÓN (días)"
+  tabla.Columns[4].Alignment = 2
+  
+  hResult_prod = conn.hConn_kfactura.Exec("select * from productos")
+  
+  Do While hResult_prod.Available
+     
+      hResult = conn.hConn_gando.Exec("select * from racionamento where codigo=&1", hResult_prod["id"])
+      
+     
+      Do While hResult.Available
+            If (hResult["nomeracionamento"] = "produccion") Then
+             Try duracion = Round(hResult_prod["stock"] / (hResult["kgmatseca"] * clasificaciongando.vacas_latacion()))
+             consumo_diario = consumo_diario + (hResult["kgmatseca"] * clasificaciongando.vacas_latacion())
+            End If
+            If (hResult["nomeracionamento"] = "secas") Then
+             Try duracion = Round(hResult_prod["stock"] / (hResult["kgmatseca"] * txtvacasecas.Text))
+             consumo_diario = consumo_diario + (hResult["kgmatseca"] * txtvacasecas.Text)
+            End If
+            If (hResult["nomeracionamento"] = "novillas") Then
+             Try duracion = Round(hResult_prod["stock"] / (hResult["kgmatseca"] * clasificaciongando.vacas_novillas()))
+             consumo_diario = consumo_diario + (hResult["kgmatseca"] * clasificaciongando.vacas_novillas())
+             
+            End If
+      hResult.MoveNext
+      Loop
+     
+      If (consumo_diario > 0) Then
+        Clave = hResult_prod["id"]
+        If (duracion < 0) Then
+        Tabla.Add(Clave, Clave, PictureBox1.Picture)
+        Else
+        Tabla.Add(Clave, Clave)
+        End If
+        Tabla[Clave][1] = hResult_prod["nome"]
+        Tabla[Clave][2] = hResult_prod["stock"]
+        Tabla[Clave][3] = consumo_diario
+        Tabla[Clave][4] = duracion
+      End If
+  hResult_prod.MoveNext
+  consumo_diario = 0
+  Loop
+conn.CerrarC_gando()
+conn.CerrarC_kfactura()
+End
+
+Public Sub Panel1_MouseDown()
+
+ 
+
+End

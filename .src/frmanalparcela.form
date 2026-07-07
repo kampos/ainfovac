@@ -1,0 +1,283 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(39.1111,2.7778,91,70)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Análise")
+  Icon = Picture["logos/ainfovac.xpm"]
+  { TextLabel1 TextLabel
+    MoveScaled(44,1,9.1111,3.1111)
+    Text = ("Nitróxeno")
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(61,1,9.1111,3.1111)
+    Text = ("Fósforo")
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(79,1,9.1111,3.1111)
+    Text = ("Potasio")
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(1,4,33,4)
+    Text = ("Composición media do purin (Kg/10 m3)")
+  }
+  { TextLabel5 TextLabel
+    MoveScaled(1,8,20.3333,3.3333)
+    Text = ("Dose de purín aportada")
+  }
+  { TextLabel6 TextLabel
+    MoveScaled(31,8,8,3.1111)
+    Text = (" litros/ ha")
+  }
+  { txtpurin TextBox
+    MoveScaled(21,7,8,4)
+    Alignment = Align.Right
+  }
+  { txtnitroxeno TextBox
+    MoveScaled(44,4,8,3.1111)
+    Text = ("10")
+    Alignment = Align.Right
+  }
+  { txtfosforo TextBox
+    MoveScaled(61,4,8,3.1111)
+    Text = ("10")
+    Alignment = Align.Right
+  }
+  { txtpotasio TextBox
+    MoveScaled(78,4,8,3.1111)
+    Text = ("10")
+    Alignment = Align.Right
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(1,11,37.7778,3.1111)
+    Text = ("Aportes fertilizantes do purín")
+  }
+  { txtaportefosforo TextBox
+    MoveScaled(61,11,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtaportepotasio TextBox
+    MoveScaled(78,11,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtaportenitroxeno TextBox
+    MoveScaled(44,11,8,3.1111)
+    Alignment = Align.Right
+  }
+  { TextLabel8 TextLabel
+    MoveScaled(1,14,20.3333,3.1111)
+    Text = ("Necesidades do cultivo")
+  }
+  { txtnecesidadesfosforo TextBox
+    MoveScaled(61,14,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtnecesidadespotasio TextBox
+    MoveScaled(78,14,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtnecesidadesnitroxeno TextBox
+    MoveScaled(44,14,8,3.1111)
+    Alignment = Align.Right
+  }
+  { cb1 ComboBox
+    MoveScaled(22,14,17.1111,2.1111)
+    List = [("Seleccionar"), ("Pradeira 1º Corte"), ("Pradeira 2º Corte"), ("Millo")]
+    Text = (" ")
+  }
+  { TextLabel9 TextLabel
+    MoveScaled(1,18,40,3.1111)
+    Text = ("Cantidade de nutrintes a cubrir co abono")
+  }
+  { txtabonofosforo TextBox
+    MoveScaled(61,18,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtabonopotasio TextBox
+    MoveScaled(78,18,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtabononitroxeno TextBox
+    MoveScaled(44,18,8,3.1111)
+    Alignment = Align.Right
+  }
+  { TextLabel10 TextLabel
+    MoveScaled(1,26,12.3333,3.1111)
+    Text = ("Tipo de Abono")
+  }
+  { txttipoabono1 TextBox
+    MoveScaled(15,26,3.3333,3.1111)
+    Text = ("15")
+  }
+  { txttipoabono2 TextBox
+    MoveScaled(20,26,3.3333,3.1111)
+    Text = ("15")
+  }
+  { txttipoabono3 TextBox
+    MoveScaled(24,26,3.3333,3.1111)
+    Text = ("15")
+  }
+  { txtkgha TextBox
+    MoveScaled(31,26,5.7778,3.1111)
+    Alignment = Align.Right
+  }
+  { TextLabel11 TextLabel
+    MoveScaled(38,26,5.7778,3.1111)
+    Font = Font["8"]
+    Text = ("Kg/Ha")
+  }
+  { txttabonop TextBox
+    MoveScaled(61,22,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txttabonok TextBox
+    MoveScaled(78,22,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txttabonon TextBox
+    MoveScaled(44,22,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txttipoabonop TextBox
+    MoveScaled(61,26,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txttipoabonok TextBox
+    MoveScaled(78,26,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txttipoabonon TextBox
+    MoveScaled(44,26,8,3.1111)
+    Alignment = Align.Right
+  }
+  { TextLabel12 TextLabel
+    MoveScaled(12,30,30.7778,3.1111)
+    Text = ("Déficit a correxir con abono simple")
+  }
+  { txtdeficitp TextBox
+    MoveScaled(61,30,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtdeficitk TextBox
+    MoveScaled(78,30,8,3.1111)
+    Alignment = Align.Right
+  }
+  { txtdeficitn TextBox
+    MoveScaled(44,30,8,3.1111)
+    Alignment = Align.Right
+  }
+  { lblcompletarn TextLabel
+    MoveScaled(44,34,9.1111,4.3333)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Completar con Nitróxeno")
+    Alignment = Align.Top
+  }
+  { lblcompletarp TextLabel
+    MoveScaled(61,34,8,4.3333)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Completar con Fósforo")
+    Alignment = Align.Top
+  }
+  { lblcompletark TextLabel
+    MoveScaled(78,34,8,4.3333)
+    Visible = False
+    Font = Font["7"]
+    Text = ("Completar con Potasio")
+    Alignment = Align.Top
+  }
+  { txtvalornac TextBox
+    MoveScaled(20,43,5.7778,3.1111)
+    Alignment = Align.Right
+  }
+  { TextLabel14 TextLabel
+    MoveScaled(26,43,5.7778,3.1111)
+    Font = Font["8"]
+    Text = ("Kg/Ha")
+  }
+  { txtnac ComboBox
+    MoveScaled(4,43,14.7778,3.3333)
+    List = [("NAC 27%"), ("UREA 46%")]
+    Text = (" ")
+  }
+  { TextLabel13 TextLabel
+    MoveScaled(4,48,15,3)
+    Text = ("Superfosfato do")
+  }
+  { txtsuperfosfato TextBox
+    MoveScaled(20,48,5.7778,3.1111)
+    Text = ("46")
+    Alignment = Align.Right
+  }
+  { txtsuperfosfato2 TextBox
+    MoveScaled(28,48,5.7778,3.1111)
+    Alignment = Align.Right
+  }
+  { TextLabel15 TextLabel
+    MoveScaled(34,48,5.7778,3.1111)
+    Font = Font["8"]
+    Text = ("Kg/Ha")
+  }
+  { TextLabel16 TextLabel
+    MoveScaled(44,52,42.1111,3.1111)
+    Text = ("RESULTADOS DEFINITIVOS")
+    Alignment = Align.Bottom
+  }
+  { TextLabel17 TextLabel
+    MoveScaled(29,56,12.3333,3.1111)
+    Text = ("Tipo de Abono")
+  }
+  { TextLabel18 TextLabel
+    MoveScaled(29,59,12.3333,3.1111)
+    Text = ("Kg/Ha")
+  }
+  { TextLabel19 TextLabel
+    MoveScaled(29,62,12.3333,3.1111)
+    Text = ("Sacos Ha")
+  }
+  { txtrdtipoabono1 TextBox
+    MoveScaled(44,56,5.7778,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdtipoabono2 TextBox
+    MoveScaled(50,56,5.7778,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdtipoabono3 TextBox
+    MoveScaled(57,56,5.7778,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdkgha1 TextBox
+    MoveScaled(44,59,19.3333,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdsacos1 TextBox
+    MoveScaled(44,62,19.3333,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdtipoabono4 TextBox
+    MoveScaled(65,56,9.1111,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdkgha2 TextBox
+    MoveScaled(65,59,9.1111,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdsacos2 TextBox
+    MoveScaled(65,62,9.1111,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdtipoabono5 TextBox
+    MoveScaled(77,56,12.3333,3.1111)
+    Text = ("Superfosfato")
+  }
+  { txtrdkgha3 TextBox
+    MoveScaled(77,59,12.3333,3.1111)
+    Alignment = Align.Right
+  }
+  { txtrdsacos3 TextBox
+    MoveScaled(77,62,12.3333,3.1111)
+    Alignment = Align.Right
+  }
+}

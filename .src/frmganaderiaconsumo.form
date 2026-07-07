@@ -1,0 +1,159 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,96,56)
+  Font = Font["Helvetica Condensed"]
+  Text = ("RACIONAMENTO - CUSTE DIARIO")
+  Icon = Picture["icons/22-racionamento.png"]
+  Arrangement = Arrange.Column
+  { Panel2 Panel
+    MoveScaled(0,0,96,57)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { Panel1 Panel
+      MoveScaled(0,0,96,22)
+      { txtvacaslactacion TextBox
+        MoveScaled(18,5,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { Label1 Label
+        MoveScaled(3,5,14,3)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Vacas en Lactación")
+      }
+      { txtvacasecas TextBox
+        MoveScaled(18,8,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { Label2 Label
+        MoveScaled(3,8,14,3)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Vacas Secas")
+      }
+      { txtvacasnovillas TextBox
+        MoveScaled(18,11,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { Label3 Label
+        MoveScaled(3,11,12,3)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Novillas")
+      }
+      { Label4 Label
+        MoveScaled(19,1,8,4)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Número")
+      }
+      { Label5 Label
+        MoveScaled(33,1,14,4)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Kg. Racionamento")
+      }
+      { txtvacaslactacionkg TextBox
+        MoveScaled(34,5,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtvacassecaskg TextBox
+        MoveScaled(34,8,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtvacasnovillaskg TextBox
+        MoveScaled(34,11,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtvacaslactacioncoste TextBox
+        MoveScaled(50,5,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtvacassecascoste TextBox
+        MoveScaled(50,8,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtvacasnovillascoste TextBox
+        MoveScaled(50,11,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { Label6 Label
+        MoveScaled(50,1,10,4)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Coste/Ración")
+      }
+      { txtvacaslactaciontotal TextBox
+        MoveScaled(78,5,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtvacassecastotal TextBox
+        MoveScaled(78,8,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtvacasnovillastotal TextBox
+        MoveScaled(78,11,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { Label7 Label
+        MoveScaled(78,1,8,4)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Total")
+      }
+      { txtotal TextBox
+        MoveScaled(71,16,17,4)
+        Font = Font["Helvetica Condensed,Bold"]
+        Alignment = Align.Right
+      }
+      { Label8 Label
+        MoveScaled(54,16,17,4)
+        Font = Font["Helvetica Condensed,Bold"]
+        Text = ("Custo Total Diario")
+      }
+      { txtlactaciontotalkg TextBox
+        MoveScaled(64,5,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtsecastotalkg TextBox
+        MoveScaled(64,8,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { txtnovillastotalkg TextBox
+        MoveScaled(64,11,10,3)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+      }
+      { Label10 Label
+        MoveScaled(64,1,9,4)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Total Kg")
+      }
+    }
+    { VBox1 VBox
+      MoveScaled(0,22,96,35)
+      Font = Font["Helvetica Condensed"]
+      Expand = True
+      { Tabla ColumnView
+        MoveScaled(0,0,93,32)
+        Expand = True
+        Sorted = True
+        Editable = True
+      }
+    }
+  }
+  { PictureBox1 PictureBox
+    MoveScaled(99,2,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/nook.png")
+  }
+}

@@ -1,0 +1,404 @@
+' Gambas class file
+
+Public IMPORTPDF_CONTA_SUXERIDA As String
+Public IMPORTPDF_TIPO_DOCUMENTO As String
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+ Me.Height = 392
+Try completar_arbol()
+
+If (frmengadir.ENGADIR_PRODUCTO_NOME <> "") Then
+  txtnome.Text = frmengadir.ENGADIR_PRODUCTO_NOME
+End If
+If (frmengadirmodificado.ENGADIR_PRODUCTO_NOME <> "") Then
+  txtnome.Text = frmengadirmodificado.ENGADIR_PRODUCTO_NOME
+End If
+If (frmengadirventas.ENGADIR_PRODUCTO_NOME_ventas <> "") Then
+ txtnome.Text = frmengadirventas.ENGADIR_PRODUCTO_NOME_ventas
+End If
+If (frmengadirventasmodificado.ENGADIR_PRODUCTO_NOME_ventas <> "") Then
+ txtnome.Text = frmengadirventasmodificado.ENGADIR_PRODUCTO_NOME_ventas
+End If
+If (frmimportarpdf.ENGADIR_PRODUCTO_NOME <> "") Then
+ txtnome.Text = frmimportarpdf.ENGADIR_PRODUCTO_NOME
+End If
+If (frmcultivoscultivos.ENGADIR_PRODUCTO_NOME <> "") Then
+txtnome.Text = frmcultivoscultivos.ENGADIR_PRODUCTO_NOME
+End If
+
+If Not en_modo_importpdf() Then
+  IMPORTPDF_CONTA_SUXERIDA = ""
+  IMPORTPDF_TIPO_DOCUMENTO = ""
+Else
+  Try autoconfigurar_conta_importpdf()
+End If
+
+End
+
+
+Private Function completar_arbol() As Boolean
+    Dim hResult As Result
+    Dim picprincipal As Picture
+    Dim nomea As String
+    Dim nomeb As String
+    Dim nomec As String
+   
+  picprincipal = Picture["icons/flecha_mini.png"]
+ 
+  tvcontas.Clear
+  
+    
+ If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from cuentas")
+  
+  Do While hResult.Available
+  nomea = hResult["id"]
+  nomeb = hResult["nome"]
+  nomec = hResult["raiz"]
+  tvcontas.Add(nomea, nomeb, picprincipal, nomec)
+  hResult.MoveNext
+  Loop
+
+conn.CerrarC_kfactura()
+  
+End
+
+Private Function en_modo_importpdf() As Boolean
+
+Return (Trim(frmimportarpdf.ENGADIR_PRODUCTO_NOME) <> "")
+
+End
+
+Private Function normalizar_conta(conta As String) As String
+
+Dim i As Integer
+Dim ch As String
+Dim so_numeros As String
+
+conta = Trim(conta)
+For i = 1 To Len(conta)
+  ch = Mid$(conta, i, 1)
+  If (ch >= "0" And ch <= "9") Then so_numeros &= ch
+Next
+
+If (Len(so_numeros) >= 3) Then
+  so_numeros = Left$(so_numeros, 3)
+End If
+
+Return so_numeros
+
+End
+
+Private Function conta_restrinxida(conta As String) As Boolean
+
+conta = normalizar_conta(conta)
+Return (conta = "451" Or conta = "704" Or conta = "351" Or conta = "401" Or conta = "651" Or conta = "652")
+
+End
+
+Private Function avisar_conta_restrinxida(conta As String) As Boolean
+
+conta = normalizar_conta(conta)
+
+If (conta = "704") Then
+  Message.Info("Para inxerir unha subvención emprege o menú Vendas - Subvencións")
+Else If (conta = "351") Then
+  Message.Info("Para inxerir custos de persoal emprege o menú Gastos Fixos - Man de Obra")
+Else If (conta = "401") Then
+  Message.Info("Para inxerir un préstamo emprege o menú Gastos Fixos - Préstamos")
+Else If (conta = "651") Then
+  Message.Info("Para inxerir unha amortización de instalacións emprege o menú Gastos Fixos - Instalacións")
+Else If (conta = "652") Then
+  Message.Info("Para inxerir unha amortización de maquinaria emprege o menú Gastos Fixos - Maquinaria")
+Else If (conta = "451") Then
+  Message.Info("Para inxerir unha impostos emprege o menú Gastos Fixos - Facenda")
+End If
+
+End
+
+Private Function conta_defecto_tipo() As String
+
+If (UCase$(Trim(IMPORTPDF_TIPO_DOCUMENTO)) = "VENDA") Then Return "700"
+Return "600"
+
+End
+
+Private Function obter_conta_por_nome_produto() As String
+
+Dim hResult As Result
+Dim conta As String
+Dim descricion As String
+
+descricion = Trim(txtnome.Text)
+If (descricion = "") Then Return ""
+
+If conn.cb_kfactura() Then Return ""
+
+hResult = conn.hConn_kfactura.Exec("select * from productos where nome=&1", descricion)
+If (hResult.Available = True) Then
+  conta = Trim(hResult["conta"])
+  conn.CerrarC_kfactura()
+  Return normalizar_conta(conta)
+End If
+
+hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", "%" & descricion & "%")
+If (hResult.Count = 1) Then
+  hResult.MoveFirst
+  conta = Trim(hResult["conta"])
+  conn.CerrarC_kfactura()
+  Return normalizar_conta(conta)
+End If
+
+conn.CerrarC_kfactura()
+Return ""
+
+End
+
+Private Function obter_conta_frecuente_tipo() As String
+
+Dim hResult As Result
+Dim prefixo As String
+Dim conta As String
+
+If (UCase$(Trim(IMPORTPDF_TIPO_DOCUMENTO)) = "VENDA") Then
+  prefixo = "7"
+Else
+  prefixo = "6"
+End If
+
+If conn.cb_kfactura() Then Return ""
+hResult = conn.hConn_kfactura.Exec("select conta, count(*) as total from productos where conta LIKE &1 group by conta order by total desc, conta", prefixo & "%")
+If (hResult.Available = True) Then conta = Trim(hResult["conta"])
+conn.CerrarC_kfactura()
+
+Return normalizar_conta(conta)
+
+End
+
+Private Function conta_suxerida_automatica() As String
+
+Dim conta As String
+
+conta = normalizar_conta(IMPORTPDF_CONTA_SUXERIDA)
+If (Len(conta) = 3) Then Return conta
+
+conta = obter_conta_por_nome_produto()
+If (Len(conta) = 3) Then Return conta
+
+conta = obter_conta_frecuente_tipo()
+If (Len(conta) = 3) Then Return conta
+
+Return conta_defecto_tipo()
+
+End
+
+Private Function asegurar_conta_existe(conta As String) As Boolean
+
+Dim hResult As Result
+Dim nome As String
+Dim raiz As String
+
+conta = normalizar_conta(conta)
+If (conta = "") Then Return False
+
+If conn.cb_kfactura() Then Return False
+
+hResult = conn.hConn_kfactura.Exec("select * from cuentas where id=&1", conta)
+If (hResult.Available = True) Then
+  conn.CerrarC_kfactura()
+  Return True
+End If
+
+raiz = Left$(conta, 2)
+If (UCase$(Trim(IMPORTPDF_TIPO_DOCUMENTO)) = "VENDA") Then
+  nome = "VENDAS AUTO " & conta
+Else
+  nome = "COMPRAS AUTO " & conta
+End If
+
+Try conn.hConn_kfactura.Exec("insert into cuentas values (&1,&2,&3)", conta, nome, raiz)
+If Error Then
+  conn.CerrarC_kfactura()
+  Return False
+End If
+
+conn.CerrarC_kfactura()
+Try completar_arbol()
+Return True
+
+End
+
+Private Function calcular_seguinte_codigo_conta(conta As String) As String
+
+Dim hResult As Result
+Dim ultimo_codigo As String
+Dim novo_codigo As String
+
+conta = normalizar_conta(conta)
+If (Len(conta) <> 3) Then Return ""
+
+If conn.cb_kfactura() Then Return ""
+hResult = conn.hConn_kfactura.Exec("select * from productos where conta=&1 order by id", conta)
+hResult.MoveLast
+Try ultimo_codigo = Trim(hResult["id"])
+conn.CerrarC_kfactura()
+
+If (ultimo_codigo <> "") Then
+  novo_codigo = CStr(CInt(ultimo_codigo) + 1)
+Else
+  novo_codigo = conta & "000"
+End If
+
+If (Len(novo_codigo) < 6) Then novo_codigo = ""
+Return novo_codigo
+
+End
+
+Private Function preparar_conta_e_codigo(conta As String, Optional crear_conta_se_falta As Boolean = False) As Boolean
+
+conta = normalizar_conta(conta)
+If (conta = "") Then Return False
+
+txtconta.Text = conta
+txtid.Text = ""
+
+If conta_restrinxida(conta) Then
+  avisar_conta_restrinxida(conta)
+  Return False
+End If
+
+If (Len(conta) <> 3) Then Return False
+
+If (crear_conta_se_falta = True) Then
+  If Not asegurar_conta_existe(conta) Then Return False
+End If
+
+txtid.Text = calcular_seguinte_codigo_conta(conta)
+If (txtid.Text <> "") Then
+  Me.Height = 650
+  Me.Center
+End If
+
+Return (txtid.Text <> "")
+
+End
+
+Private Function autoconfigurar_conta_importpdf() As Boolean
+
+Dim conta As String
+
+If Not en_modo_importpdf() Then Return False
+
+conta = conta_suxerida_automatica()
+If (conta = "") Then Return False
+
+Return preparar_conta_e_codigo(conta, True)
+
+End
+
+Public Sub tvcontas_DblClick()
+
+Try preparar_conta_e_codigo(tvcontas.Key, False)
+
+End
+
+Public Sub tvcontas_Click()
+
+txtid.Text = ""
+
+End
+
+Private Function inserir_rexistro() As Boolean
+
+txtconta.Text = normalizar_conta(txtconta.Text)
+
+If (txtconta.Text = "") Then
+  If en_modo_importpdf() Then
+    If Not autoconfigurar_conta_importpdf() Then
+      Message.Error("Non se puido asignar automaticamente a conta contable do novo produto. Escolla unha conta no panel.")
+      Return True
+    End If
+  Else
+    Message.Error("Debe escoller unha conta contable para crear o produto")
+    Return True
+  End If
+End If
+
+If conta_restrinxida(txtconta.Text) Then
+  avisar_conta_restrinxida(txtconta.Text)
+  Return True
+End If
+
+If (Len(txtconta.Text) <> 3) Then
+  Message.Error("A conta contable do produto debe ter 3 díxitos")
+  Return True
+End If
+
+If Not asegurar_conta_existe(txtconta.Text) Then
+  Message.Error("Non se puido crear/validar a conta contable " & txtconta.Text)
+  Return True
+End If
+
+If (Trim(txtid.Text) = "") Then txtid.Text = calcular_seguinte_codigo_conta(txtconta.Text)
+If (Trim(txtid.Text) = "" Or txtid.Length <> 6) Then
+  Message.Error("Non se puido xerar un código de produto válido para a conta " & txtconta.Text)
+  Return True
+End If
+
+If conn.cb_kfactura() Then Return
+ conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", txtid.Text, txtnome.Text, txtprezo.Text, txtstock.Text, txtive.Text, txtconta.Text, txtobservacions.Text, txtstockminimo.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+      If (frmengadir.ENGADIR_PRODUCTO_NOME <> "") Then
+        frmengadir.codigo_producto_alta = txtid.Text
+        frmengadir.actualizar_producto_alta()
+      End If
+      
+      If (frmengadirmodificado.ENGADIR_PRODUCTO_NOME <> "") Then
+        frmengadirmodificado.codigo_producto_alta = txtid.Text
+        frmengadirmodificado.actualizar_producto_alta()
+      End If
+      If (frmengadirventas.ENGADIR_PRODUCTO_NOME_ventas <> "") Then
+        frmengadirventas.codigo_producto_alta = txtid.Text
+        frmengadirventas.actualizar_producto_alta()
+      End If
+      If (frmengadirventasmodificado.ENGADIR_PRODUCTO_NOME_ventas <> "") Then
+        frmengadirventasmodificado.codigo_producto_alta = txtid.Text
+        frmengadirventasmodificado.actualizar_producto_alta()
+      End If
+      If (frmimportarpdf.ENGADIR_PRODUCTO_NOME <> "") Then
+        frmimportarpdf.codigo_producto_alta = txtid.Text
+        frmimportarpdf.actualizar_producto_alta()
+      End If
+If (frmcultivoscultivos.ENGADIR_PRODUCTO_NOME <> "") Then
+  frmcultivoscultivos.recuperaraltaproducto()
+  End If
+  
+
+Try Me.Close
+Try Me.Hide
+  End If
+conn.CerrarC_kfactura()
+End
+
+Public Sub Button1_Click()
+
+ Try inserir_rexistro()
+
+End
+
+Public Sub txtid_Change()
+
+  If (txtid.Text = "") Then Button1.Enabled = False
+  If (txtid.Text <> "") Then Button1.Enabled = True
+
+End
+
+Public Sub TextLabel7_MouseDown()
+
+  
+
+End

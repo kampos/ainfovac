@@ -1,0 +1,141 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private codigo_conta As Integer
+
+Private Function completar_tabla() As Boolean
+    Dim hResult As Result
+    Dim picprincipal As Picture
+    Dim nomea As String
+    Dim nomeb As String
+    Dim nomec As String
+ 
+  picprincipal = Picture["icons/mas.png"]
+ 
+  tvcontas.Clear
+    
+ If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from cuentas")
+  Do While hResult.Available
+  nomea = hResult["id"]
+  nomeb = hResult["nome"]
+  nomec = hResult["raiz"]
+  tvcontas.Add(nomea, nomeb, picprincipal, nomec)
+  hResult.MoveNext
+  Loop
+
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+completar_tabla()
+End
+
+Private Function inserir_rexistro() As Boolean
+
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("insert into cuentas values (&1,&2,&3)", txtcodigo.Text, txtdescripcion.Text, txtraiz.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  completar_tabla()
+  End If
+End
+
+
+Public Sub tbgardar_Click()
+
+If (txtraiz.Length = 2) Then
+Try calcular_codigo()
+inserir_rexistro()
+completar_tabla()
+Else
+Message.Info("Seleccione un dos apartados principais")
+End If
+
+End
+Private Function calcular_codigo() As Boolean
+Dim hResult As Result
+
+If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from cuentas where raiz=&1", tvcontas.Key)
+ hResult.MoveLast
+ codigo_conta = hResult["id"]
+ Inc codigo_conta
+ txtcodigo.Text = codigo_conta
+  
+  
+End
+
+Public Sub tvcontas_Click()
+
+txtraiz.Text = tvcontas.Key
+If (txtraiz.Length = 2) Then
+  Try calcular_codigo()
+End If
+
+End
+
+Public Sub tvcontas_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tvcontas.Current = Null Then Return
+  If tvcontas.Current.Selected = False Then Return
+  
+   
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+  
+  conn.CerrarC_kfactura()
+End
+
+Private Function borrar_registro() As Boolean
+
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("delete from cuentas where id=&1", tvcontas.Key)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  completar_tabla()
+  End If
+End
+
+
+Public Sub Button1_Click()
+Dim hdel As Integer
+  If tvcontas.Current = Null Then Return
+  If tvcontas.Current.Selected = False Then Return
+  If (Len(tvcontas.Key) = 2) Then
+     message.Info("Non se poden eliminar os grupos principais")
+  Else
+  hdel = Message.Warning("Eliminar subgrupos pode provocar <p> un mal funcionamento do programa <p> Desaconsellase a eliminación se non <p> sabe exactamente o que está a facer.<p>. Desexa Continuar?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+
+  conn.CerrarC_kfactura()
+  End If
+End
+
+Public Sub tvcontas_Select()
+
+  tvcontas_Click()
+
+End
+
+Public Sub HBox1_MouseDown()
+
+  
+
+End

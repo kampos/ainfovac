@@ -1,0 +1,339 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,87,82)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Configuración")
+  Icon = Picture["logos/ainfovac.xpm"]
+  Resizable = False
+  Arrangement = Arrange.Vertical
+  { HBox1 HBox
+    MoveScaled(0,0,87,27)
+    AutoResize = True
+    { Tabla ColumnView
+      MoveScaled(0,0,87,26)
+      Font = Font["Helvetica Condensed,+1"]
+      ToolTip = ("Dobre clic para cambiar a empresa activa")
+      Expand = True
+      Sorted = True
+      Editable = True
+      Resizable = True
+    }
+  }
+  { HBox2 HBox
+    MoveScaled(0,27,93,55)
+    Expand = True
+    { TabStrip1 TabStrip
+      MoveScaled(0,0,87,55)
+      AutoResize = True
+      Count = 2
+      Index = 0
+      Text = ("Empresa")
+      Picture = Picture["icons/configuracion.png"]
+      { txtcodigo TextBox
+        MoveScaled(14,1,15,3.7778)
+        Alignment = Align.Right
+        ReadOnly = True
+      }
+      { txtnome TextBox
+        MoveScaled(22,5,53,4)
+      }
+      { txtrua TextBox
+        MoveScaled(13,10,43,3.7778)
+        Font = Font["-1"]
+      }
+      { Label2 Label
+        MoveScaled(5,6,17,3)
+        Text = ("Nome Comercial")
+      }
+      { Label3 Label
+        MoveScaled(5,10,6,4)
+        Text = ("Rua")
+      }
+      { Label4 Label
+        MoveScaled(5,14,13,3)
+        Text = ("Código Postal")
+      }
+      { Label5 Label
+        MoveScaled(42,14,10,3)
+        Text = ("Poboación")
+      }
+      { Label6 Label
+        MoveScaled(5,17,12,3)
+        Text = ("Provincia")
+      }
+      { Label7 Label
+        MoveScaled(5,22,12,3)
+        Text = ("Responsable")
+      }
+      { Label8 Label
+        MoveScaled(57,10,4,4)
+        Text = ("Nº")
+      }
+      { Label9 Label
+        MoveScaled(5,25,11,3)
+        Text = ("CEA")
+      }
+      { Label10 Label
+        MoveScaled(5,36,13,4)
+        Text = ("Observacións")
+      }
+      { txtnumero TextBox
+        MoveScaled(60,10,15,3.7778)
+        Font = Font["-1"]
+      }
+      { txtcp TextBox
+        MoveScaled(18,14,15,3)
+        Font = Font["-1"]
+      }
+      { txtpoboacion TextBox
+        MoveScaled(53,14,22,3)
+        Font = Font["-1"]
+      }
+      { txtprovincia TextBox
+        MoveScaled(18,17,31,3)
+        Font = Font["-1"]
+      }
+      { txtresponsable TextBox
+        MoveScaled(18,22,31,3)
+        Font = Font["-1"]
+      }
+      { txtcea TextBox
+        MoveScaled(18,25,31,3)
+        Font = Font["-1"]
+      }
+      { txtmail TextBox
+        MoveScaled(18,28,31,3)
+        Font = Font["-1"]
+      }
+      { txtweb TextBox
+        MoveScaled(18,31,31,3)
+        Font = Font["-1"]
+      }
+      { txtobservacions TextBox
+        MoveScaled(18,36,57,4)
+      }
+      { txtsau TextBox
+        MoveScaled(18,41,15,3.7778)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label11 Label
+        MoveScaled(5,28,11,3)
+        Text = ("Email")
+      }
+      { Label12 Label
+        MoveScaled(5,31,11,3)
+        Text = ("Web")
+      }
+      { Label13 Label
+        MoveScaled(5,41,7,4)
+        Text = ("S.A.U.")
+      }
+      { txtclave TextBox
+        MoveScaled(30,45,24,3.7778)
+        Alignment = Align.Right
+      }
+      { Label1 Label
+        MoveScaled(5,45,33,4)
+        Text = ("Clave do titular do Control Leiteiro")
+      }
+      { Label14 Label
+        MoveScaled(41,41,15,4)
+        Text = ("Produción Obxectivo")
+      }
+      { txtcuota TextBox
+        MoveScaled(57,41,18,3.7778)
+        Alignment = Align.Right
+      }
+      { txtdirectorioinstalacion TextBox
+        MoveScaled(66,47,14,4)
+        Visible = False
+      }
+      { Label15 Label
+        MoveScaled(5,1,8,4)
+        Text = ("CÓDIGO")
+      }
+      { tbnovaempresa ToolButton
+        MoveScaled(79,5,7,7)
+        Font = Font["Arial"]
+        ToolTip = ("Crear unha Nova Empresa")
+        Drop = True
+        Expand = True
+        Ignore = True
+        Picture = Picture["icons/engadir.png"]
+      }
+      { btgardar ToolButton
+        MoveScaled(79,14,7,7)
+        Visible = False
+        ToolTip = ("Gardar os Cambios")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { btgardar2 ToolButton
+        MoveScaled(79,22,7,7)
+        Visible = False
+        ToolTip = ("Cancelar")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+      { bteliminar ToolButton
+        MoveScaled(79,36,7,7)
+        ToolTip = ("Eliminar Empresa")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      Index = 1
+      Text = ("Base de Datos")
+      { frmmysql Frame
+        MoveScaled(2,13,82,36)
+        Enabled = False
+        Text = ("Mysql")
+        { Label17 Label
+          MoveScaled(2,4,15,4)
+          Text = ("Type")
+        }
+        { Label18 Label
+          MoveScaled(2,9,15,4)
+          Text = ("Host")
+        }
+        { Label19 Label
+          MoveScaled(2,19,14,4)
+          Text = ("User")
+        }
+        { Label20 Label
+          MoveScaled(2,24,14,4)
+          Text = ("Password")
+        }
+        { btnConnect Button
+          MoveScaled(49,23,13,4)
+          Enabled = False
+          Text = ("Traspasar Datos")
+        }
+        { cmbType ComboBox
+          MoveScaled(18,4,24,4)
+          List = [("mysql")]
+          Text = ("mysql")
+        }
+        { txtHost TextBox
+          MoveScaled(18,9,24,4)
+          Text = ("127.0.0.1")
+        }
+        { txtUser TextBox
+          MoveScaled(18,19,24,4)
+          Text = ("root")
+          MaxLength = 16
+        }
+        { txtPassword TextBox
+          MoveScaled(18,24,24,4)
+          Text = ("j89io")
+          Password = True
+        }
+        { Label21 Label
+          MoveScaled(2,14,15,4)
+          Text = ("Port")
+        }
+        { txtPort TextBox
+          MoveScaled(18,14,24,4)
+          Text = ("3306")
+        }
+        { TextArea1 TextArea
+          MoveScaled(3,36,6,5)
+          Text = ("TextArea1")
+        }
+        { btcomprobarconexion Button
+          MoveScaled(49,4,13,4)
+          Text = ("Probar Conexión")
+        }
+      }
+      { frmlocal Frame
+        MoveScaled(3,2,77,10)
+        Enabled = False
+        Text = ("SQlite")
+        { lblbasedatoslocal Label
+          MoveScaled(22,4,52,4)
+        }
+        { Label22 Label
+          MoveScaled(0,4,18,4)
+          Text = ("Base de Datos Local:")
+        }
+      }
+      { frmtraspasando Panel
+        MoveScaled(2,17,81,30)
+        Visible = False
+        Background = Color.Background
+        { Label16 Label
+          MoveScaled(7,1,68,5)
+          Text = ("Traspasando datos a mysql. Este proceso puede demorar más de 10 minutos. Por favor espere.") & "..."
+        }
+        { Label23 Label
+          MoveScaled(18,9,21,3)
+          Text = ("Procesando Base de Datos:")
+        }
+        { lblaviso Label
+          MoveScaled(38,9,34,3)
+          Text = ("Iniciando")
+        }
+        { pbar ProgressBar
+          MoveScaled(6,15,69,2)
+        }
+        { txtfinal TextLabel
+          MoveScaled(7,20,53,8)
+          Visible = False
+          Text = ("Proceso Finalizado Correctamente. Por favor compruebe que el traspaso se haya realizado correctamente. Si encuentra algún problema se puede volver a recuperar los datos existentes en sqlite")
+        }
+        { btaceptar Button
+          MoveScaled(65,21,9,4)
+          Visible = False
+          Text = ("Aceptar")
+        }
+      }
+      { frmlocal2 Frame
+        MoveScaled(2,2,81,10)
+        Visible = False
+        Text = ("SQlite")
+        { Label24 Label
+          MoveScaled(-1,2,80,5)
+          Font = Font["-1"]
+          Alignment = Align.Center
+          Text = ("Emprege esta opción para recuperar os datos de SQlite se ha migración a MySql non se realizou correctamente ")
+        }
+        { btrecuperarsqlite ToggleButton
+          MoveScaled(30,6,22,3)
+          Text = ("Recuperar Datos")
+        }
+        { txtcontinuar TextLabel
+          MoveScaled(22,14,33,14)
+          Visible = False
+          Text = ("Esta operación restaurará os datos a versión que hay en SQlite. Todos os datos introducidos dende o traspaso a MySQL se perderán. \n¿Está seguro de querer Continuar?")
+          Alignment = Align.Center
+        }
+        { btcontinuar ToggleButton
+          MoveScaled(22,28,9,3)
+          Visible = False
+          Text = ("Continuar")
+        }
+        { btcancelar ToggleButton
+          MoveScaled(32,28,22,3)
+          Visible = False
+          Text = ("Cancelar")
+        }
+      }
+      { frmaviso Frame
+        MoveScaled(1,1,84,48)
+        Text = ("Empregar Bases de Datos MySql")
+        { TextLabel1 TextLabel
+          MoveScaled(15,9,54,11)
+          Text = ("Atención: Realizar modificacións na configuración das bases de datos da súa empresa pode provocar a perda de todos os datos introducidos, así como un funcionamento incorrecto do programa.. ")
+        }
+        { TextLabel2 TextLabel
+          MoveScaled(21,20,46,5)
+          Font = Font["Bold"]
+          Text = ("Continúe só SI ESTÁ SEGURO do que está a facer")
+        }
+        { Button1 Button
+          MoveScaled(27,26,24,4)
+          Text = ("Continuar -->")
+        }
+      }
+      Index = 0
+    }
+  }
+}

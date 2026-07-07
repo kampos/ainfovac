@@ -1,0 +1,1059 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private intervalo_entre_partos As Integer
+Private intervalo_parto_inseminacionfecundante As Integer
+Private fecha_investigacion As Date
+Private datadenacemento As Date
+Private indice_fertilidade_primeira_cubricion As Float
+Private indice_numero_inseminacions_por_gestacion As Integer
+Private indice_estado_reproductivo_rebano As Float
+Private datainicial As Date
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+dbdata.Value = Date(Now)
+
+
+End
+
+Private Function calcular()
+'fecha_investigacion = Now
+fecha_investigacion = dbdata.Value
+datadenacemento = DateAdd(fecha_investigacion, 10, -2)
+datainicial = DateAdd(fecha_investigacion, 10, -2)
+Try calcular_intervalo_entre_partos()
+Try calcular_intervalo_parto_inseminacionfecundante()
+Try porcentaje_animales_gestantes()
+' media_dias_lactacion()
+' cull_rate_productivo()
+' vacas_problema()
+' indice_abortos()
+Try edad_primeira_ocupacion()
+Try edad_primer_parto()
+Try numero_inseminacions_por_gestacion()
+Try fertilidade_primeira_cubricion()
+Try porcentaxe_vacas_repetidoras()
+Try intervalo_parto_primeiro_servicio()
+Try animales_negativos()
+Try intervalo_intercelo()
+Try porcentaje_deteccion_celos_24dias()
+Try taxa_celos_detectados()
+Try indice_ciclos_perdidos()
+Try estado_reproductivo_rebano()
+Try indice_fertilidade_kruiff()
+Try fertex()
+Try porcentaje_deteccion_celos_24dias()
+End
+
+Private Function calcular_intervalo_entre_partos() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim dias_totales As Integer
+Dim total_crotales As Integer
+dias_totales = 0
+total_crotales = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+If (hResult["causa_baixa"] = "") Then
+
+    If conn.cb_gando() Then Return
+    hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data >=&2 and data <=&3", hResult[0], datainicial, fecha_investigacion)
+        If (hResult2.Available = True And hResult2.Count > 1) Then
+        hResult2.MoveLast
+        fecha1 = hResult2["data"]
+        hResult2.MovePrevious
+        fecha2 = hResult2["data"]
+        dias_totales = dias_totales + DateDiff(fecha2, fecha1, 5)
+        Inc total_crotales
+        End If
+
+End If
+hResult.MoveNext
+Loop
+Try intervalo_entre_partos = dias_totales / total_crotales
+txtpp.Text = intervalo_entre_partos
+txtppvariacion.Text = intervalo_entre_partos - 400
+If (intervalo_entre_partos < 355) Then txtppobservacions.Text = "muy bajo"
+If (intervalo_entre_partos < 391 And intervalo_entre_partos > 360) Then txtppobservacions.Text = "óptimo"
+If (intervalo_entre_partos < 406 And intervalo_entre_partos > 399) Then txtppobservacions.Text = "ligero problema"
+If (intervalo_entre_partos < 421 And intervalo_entre_partos > 409) Then txtppobservacions.Text = "problema moderado"
+If (intervalo_entre_partos > 425) Then txtppobservacions.Text = "problema grave"
+
+conn.CerrarC_gando()
+End
+
+
+Private Function calcular_intervalo_parto_inseminacionfecundante() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim total_crotales As Integer
+Dim dias_totales As Integer
+
+total_crotales = 0
+dias_totales = 0
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+If (hResult["causa_baixa"] = "") Then
+          hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data >= &2 And data <= &3", hResult[0], datainicial, fecha_investigacion)
+          hResult2.MoveLast
+          If (hResult2.Available = True) Then
+                hResult3 = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>&2", hResult[0], hResult2["data"])
+                hResult3.MoveLast
+                If (hResult3.Available = True) Then
+                    fecha1 = hResult2["data"]
+                    fecha2 = hResult3["data"]
+                    dias_totales = dias_totales + DateDiff(fecha1, fecha2, 5)
+                    Inc total_crotales
+                End If
+          End If
+End If
+hResult.MoveNext
+Loop
+
+Try intervalo_parto_inseminacionfecundante = dias_totales / total_crotales
+txtpif.Text = intervalo_parto_inseminacionfecundante
+txtpifvariacion.Text = intervalo_parto_inseminacionfecundante - 100
+
+If (intervalo_parto_inseminacionfecundante < 85) Then txtpifobservacions.Text = "demasiado bajo"
+If (intervalo_parto_inseminacionfecundante < 111 And intervalo_parto_inseminacionfecundante > 84) Then txtpifobservacions.Text = "óptimo"
+If (intervalo_parto_inseminacionfecundante < 121 And intervalo_parto_inseminacionfecundante > 110) Then txtpifobservacions.Text = "ligero problema"
+If (intervalo_parto_inseminacionfecundante < 145 And intervalo_parto_inseminacionfecundante > 120) Then txtpifobservacions.Text = "problema moderado"
+If (intervalo_parto_inseminacionfecundante > 145) Then txtpifobservacions.Text = "problema grave"
+conn.CerrarC_gando()
+End
+
+
+Private Function porcentaje_animales_gestantes() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+Dim crotais_totais As Integer
+Dim crotais_gestantes As Integer
+Dim porcentaje_animais_xestantes As Integer
+crotais_gestantes = 0
+crotais_totais = 0
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento<&1", datainicial)
+Do While hResult.Available
+If (hResult["causa_baixa"] = "") Then
+Inc crotais_totais
+    hResult2 = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and resultado=&2", hResult[0], "1")
+    hResult2.MoveLast
+        If (hResult2.Available = True) Then
+        hResult3 = conn.hConn_gando.Exec("select * from parto where codigo=&1", hResult[0])
+        hResult3.MoveLast
+        If (hResult3.Available = True) Then
+            If (hResult3["data"] < hResult2["data"]) Then
+                 hResult4 = conn.hConn_gando.Exec("select * from aborto where codigo=&1", hResult[0])
+                 If (hResult4.Available = True) Then
+                 hResult4.MoveLast
+                    If (hResult4["data"] < hResult2["data"]) Then
+                    Inc crotais_gestantes
+                    End If
+                 End If
+            End If
+        End If
+        End If
+End If
+hResult.MoveNext
+Loop
+
+Try porcentaje_animais_xestantes = (crotais_gestantes / crotais_totais) * 100
+Try txtax.Text = porcentaje_animais_xestantes & "%"
+Try txtaxvariacion.Text = porcentaje_animais_xestantes - 50
+Try txtaxvariacion.Text = txtaxvariacion.Text & "%"
+If (porcentaje_animais_xestantes > 50) Then
+txtaxobservacions.Text = "optimo"
+Else
+txtaxobservacions.Text = "NON optimo"
+End If
+conn.CerrarC_gando()
+End
+
+
+''Dim fecha2 As Date
+'sumatorio_vacas_lactando = 0
+'total_crotais = 0
+''fecha1 = Day(Now) & "/" & Month(Now) & "/" & Year(Now)
+'fecha1 = Now
+'Do While hResult.Available
+'
+'    hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data >=&2 and data <=&3", hResult[0], datainicial, fecha_investigacion)
+'        hResult2.MoveLast
+'        hResult3 = conn.hConn_gando.Exec("select * from baixas where codigo=&1 and data>&2", hResult[0], hResult2["data"])
+'             hResult4 = conn.hConn_gando.Exec("select * from secado where codigo=&1 and data>&2", hResult[0], hResult2["data"])
+'             sumatorio_vacas_lactando = sumatorio_vacas_lactando + DateDiff(hResult2["data"], fecha1, 5)
+'Loop
+'txtdel.Text = media_dias_lactacion
+'txtdelvariacion.Text = media_dias_lactacion - 165
+'
+'txtdelobservacions.Text = "Non óptimo"
+'txtdelobservacions.Text = "Óptimo"
+
+
+Private Function cull_rate_productivo() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim fecha1 As Date
+Dim total_baixas As Integer
+Dim total_vacas As Integer
+Dim cull_rate_productivo As Integer
+
+fecha1 = DateAdd(dbdata.Value, 10, -1)
+total_baixas = 0
+total_vacas = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+    If (hResult["causa_baixa"] = "") Then
+        Inc total_vacas
+    End If
+    hResult2 = conn.hConn_gando.Exec("select * from baixas where codigo=&1 and data>&2", hResult[0], fecha1)
+    If (hResult2.Available = True) Then
+       Inc total_baixas
+       Inc total_vacas
+    End If
+hResult.MoveNext
+Loop
+Try cull_rate_productivo = (total_baixas / total_vacas) * 100
+txtcr.Text = cull_rate_productivo
+txtcrvariacion.Text = 15 - cull_rate_productivo
+If (cull_rate_productivo > 15) Then txtcrobservacions.Text = "Non óptimo"
+If (cull_rate_productivo < 16) Then txtcrobservacions.Text = "Óptimo"
+conn.CerrarC_gando()
+End
+
+Private Function vacas_problema() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+Dim fecha1 As Date
+Dim vacas_abertas As Integer
+Dim vacas_totais As Integer
+Dim vacas_problema As Integer
+
+fecha1 = DateAdd(dbdata.Value, 5, -150)
+vacas_abertas = 0
+vacas_totais = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+If (hResult["causa_baixa"] = "") Then
+Do While hResult.Available
+Inc vacas_totais
+      hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data<&2", hResult[0], fecha1)
+      hResult2.MoveLast
+      If (hResult2.Available = True) Then
+          hResult3 = conn.hConn_gando.Exec("select * from baixas where codigo=&1 and data>&2", hResult[0], fecha1)
+          If (hResult3.Available = False) Then
+               hResult4 = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and resultado=&2 and data>&3", hResult[0], "1", fecha1)
+               If (hResult4.Available = False) Then
+                  Inc vacas_abertas
+               End If
+          End If
+      End If
+
+hResult.MoveNext
+Loop
+End If
+Try vacas_problema = (vacas_abertas / vacas_totais) * 100
+txtvpvariacion.Text = vacas_problema - 15
+txtvp.Text = vacas_problema
+If (vacas_problema > 15) Then txtvpobservacions.Text = "Non óptimo"
+If (vacas_problema < 16) Then txtvpobservacions.Text = "Óptimo"
+conn.CerrarC_gando()
+End
+
+
+Private Function indice_abortos() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim numero_diagnosticos As Integer
+Dim numero_abortos As Integer
+Dim indice_abortos As Integer
+Dim vacas_totais As Integer
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+If (hResult["causa_baixa"] = "" And hResult["data_nacemento"] < datadenacemento) Then
+Do While hResult.Available
+Inc vacas_totais
+
+      hResult2 = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and resultado=&2 anda data>=&3 and data<=&4", hResult[0], "1", datainicial, fecha_investigacion)
+      Do While hResult2.Available
+      Inc numero_diagnosticos
+      hResult2.MoveNext
+      Loop
+      
+      hResult3 = conn.hConn_gando.Exec("select * from aborto where codigo=&1 anda data>=&2 and data<0&3", hResult[0], datainicial, fecha_investigacion)
+      Do While hResult3.Available
+      Inc numero_abortos
+      hResult3.MoveNext
+      Loop
+hResult.MoveNext
+Loop
+End If
+Try indice_abortos = (numero_abortos / numero_diagnosticos) * 100
+txtia.Text = indice_abortos
+txtiavariacion.Text = indice_abortos - 5
+If (indice_abortos > 5) Then txtiaobservacions.Text = "Non óptimo"
+If (indice_abortos < 6) Then txtiaobservacions.Text = "Óptimo"
+conn.CerrarC_gando()
+       
+End
+
+Private Function edad_primeira_ocupacion() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim fecha1 As Date
+Dim idade_primeira_ocupacion As Integer
+Dim total_dias As Float
+Dim total_novillas As Integer
+total_dias = 0
+total_novillas = 0
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento<&1", datainicial)
+    Do While hResult.Available
+          fecha1 = DateAdd(hResult["data_nacemento"], 8, 24)
+          hResult2 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data<&2", hResult["codigo"], fecha1)
+            If (hResult2.Available = True) Then
+                total_dias = DateDiff(hResult["data_nacemento"], hResult2["data"], 5)
+                Inc total_novillas
+            End If
+    hResult.MoveNext
+    Loop
+
+Try idade_primeira_ocupacion = total_dias / total_novillas
+txtpc.Text = idade_primeira_ocupacion
+txtpcvariacion.Text = idade_primeira_ocupacion - 14
+If (idade_primeira_ocupacion < 12 Or idade_primeira_ocupacion > 15) Then txtpcobservacions.Text = "Non óptimo"
+If (idade_primeira_ocupacion > 11 And idade_primeira_ocupacion < 16) Then txtpcobservacions.Text = "Óptimo"
+conn.CerrarC_gando()
+End
+
+
+Private Function edad_primer_parto() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim suma_dias_parto As Float
+Dim total_novillas As Integer
+Dim idade_primeiro_parto_novillas As Float
+Dim fecha1 As Date
+
+
+total_novillas = 0
+suma_dias_parto = 0
+idade_primeiro_parto_novillas = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento<&1", datainicial)
+    Do While hResult.Available
+        fecha1 = DateAdd(hResult["data_nacemento"], 8, 28)
+        hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data<&2", hResult["codigo"], fecha1)
+        If (hResult2.Available = True) Then
+          suma_dias_parto = suma_dias_parto + DateDiff(hResult["data_nacemento"], hResult2["data"], 5)
+          Inc total_novillas
+        End If
+    hResult.MoveNext
+    Loop
+Try idade_primeiro_parto_novillas = Format$((suma_dias_parto / total_novillas), "#")
+txtppn.Text = idade_primeiro_parto_novillas
+txtppnvariacion.Text = idade_primeiro_parto_novillas - 23
+If (idade_primeiro_parto_novillas < 22 Or idade_primeiro_parto_novillas > 24) Then txtppnobservacions.Text = "Non óptimo"
+If (idade_primeiro_parto_novillas > 21 And idade_primeiro_parto_novillas < 25) Then txtppnobservacions.Text = "Óptimo"
+conn.CerrarC_gando()
+End
+
+
+Private Function fertilidade_primeira_cubricion() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+Dim vaca_primeira_inseminacions As Integer
+Dim vacas_inseminadas_totales As Integer
+
+vaca_primeira_inseminacions = 0
+vacas_inseminadas_totales = 0
+indice_fertilidade_primeira_cubricion = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento<&1", datainicial)
+Do While hResult.Available
+      hResult2 = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and resultado=&2", hResult["codigo"], "1")
+      If (hResult2.Available = True) Then
+            hResult2.MoveLast
+            hResult3 = conn.hConn_gando.Exec("select * from parto where codigo=&1", hResult["codigo"])
+            If (hResult3.Available = True) Then
+                  hResult3.MoveLast
+                        hResult4 = conn.hConn_gando.Exec("select * from inseminacion where data>&1 and data<&2", hResult3["data"], hresult2["data"])
+                        If (hResult4.Count = 1) Then
+                        Inc vaca_primeira_inseminacions
+                        End If
+                        Inc vacas_inseminadas_totales
+            End If
+            
+      End If
+hResult.MoveNext
+Loop
+Try indice_fertilidade_primeira_cubricion = (vaca_primeira_inseminacions * 100) / vacas_inseminadas_totales
+txtfer.Text = Format$(indice_fertilidade_primeira_cubricion, "#0.###")
+txtfervariacion.Text = indice_fertilidade_primeira_cubricion - 40
+
+If (indice_fertilidade_primeira_cubricion > 29 And indice_fertilidade_primeira_cubricion < 46) Then
+txtferobservacions.Text = "Óptimo"
+Else
+txtferobservacions.Text = "Non Óptimo"
+End If
+  
+  
+  
+  
+  
+  
+  
+  
+  
+End
+
+Private Function numero_inseminacions_por_gestacion() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim fecha1 As Date
+Dim numero_inseminacions As Integer
+Dim numero_gestantes As Integer
+Dim ano As Integer
+
+'problema coa data en xaneiro, non recupera a data
+ano = Year(dbdata.Value)
+Dec ano
+If (Month(dbdata.Value) = 1) Then
+fecha1 = Day(dbdata.Value) & "/" & Month(dbdata.Value) & "/" & ano
+Else
+fecha1 = DateAdd(dbdata.Value, 8, -12)
+End If
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from inseminacion where data>&1", fecha1)
+    Do While hResult.Available
+    Inc numero_inseminacions
+    hResult.MoveNext
+    Loop
+
+If conn.cb_gando() Then Return
+hResult2 = conn.hConn_gando.Exec("select * from diagnostico where resultado=&1 and data>&2", "1", fecha1)
+    Do While hResult2.Available
+    Inc numero_gestantes
+    hResult2.MoveNext
+    Loop
+
+Try indice_numero_inseminacions_por_gestacion = numero_inseminacions / numero_gestantes
+txtnig.Text = indice_numero_inseminacions_por_gestacion
+txtnigvariacion.Text = indice_numero_inseminacions_por_gestacion - 2.5
+If (indice_numero_inseminacions_por_gestacion > 2.49) Then txtnigobservacions.Text = "Non óptimo"
+If (indice_numero_inseminacions_por_gestacion < 2.5) Then txtnigobservacions.Text = "Óptimo"
+conn.CerrarC_gando()
+End
+
+Private Function porcentaxe_vacas_repetidoras() As Boolean
+Dim hResult As Result
+Dim hResult4 As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim vacas_totais As Integer
+Dim numero_vacas_repetidoras As Integer
+Dim indice_porcentaxe_vacas_repetidoras As Integer
+vacas_totais = 0
+numero_vacas_repetidoras = 0
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando  where data_nacemento<&1", datainicial)
+If (hResult["causa_baixa"] = "") Then
+Do While hResult.Available
+Inc vacas_totais
+      hResult2 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1", hResult[0])
+      Do While hResult2.Available
+          fecha1 = DateAdd(hResult2["data"], 8, 2)
+          hResult3 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2 and data <&3", hResult[0], hResult2["data"], fecha1)
+              Do While hResult3.Available
+                  fecha2 = DateAdd(hResult3["data"], 8, 2)
+                  hResult4 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2 and data <&3", hResult[0], hResult3["data"], fecha2)
+                      Do While hResult4.Available
+                        Inc numero_vacas_repetidoras
+                      hResult4.MoveNext
+                      Loop
+              hResult3.MoveNext
+              Loop
+      hResult2.MoveNext
+      Loop
+hResult.MoveNext
+Loop
+indice_porcentaxe_vacas_repetidoras = (numero_vacas_repetidoras / vacas_totais) * 100
+txtpvr.Text = indice_porcentaxe_vacas_repetidoras
+txtpvrvariacion.Text = indice_porcentaxe_vacas_repetidoras - 15
+If (indice_porcentaxe_vacas_repetidoras > 15) Then txtpvrobservacions.Text = "Non óptimo"
+If (indice_porcentaxe_vacas_repetidoras < 15) Then txtpvrobservacions.Text = "Óptimo"
+End If
+conn.CerrarC_gando()
+  
+End
+
+
+
+
+Private Function intervalo_parto_primeiro_servicio() As Boolean
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim hResult As Result
+Dim hResult2 As Result
+Dim suma_dias As Integer
+Dim numero_animais_cubertos As Integer
+Dim indice_intervalo_parto_primeiro_servicio As Integer
+numero_animais_cubertos = 0
+suma_dias = 0
+
+fecha1 = "01/01/" & Year(dbdata.Value)
+fecha2 = "12/31/" & Year(dbdata.Value)
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from parto where data>&1 and data <&2", fecha1, fecha2)
+Do While hResult.Available
+Inc numero_animais_cubertos
+      hResult2 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2", hResult[0], hResult["data"])
+      If (hResult2.Available = True) Then
+      suma_dias = suma_dias + DateDiff(hResult["data"], hResult2["data"], 5)
+      End If
+hResult.MoveNext
+Loop
+Try indice_intervalo_parto_primeiro_servicio = suma_dias / numero_animais_cubertos
+txtiv1.Text = indice_intervalo_parto_primeiro_servicio
+txtiv1variacion.Text = indice_intervalo_parto_primeiro_servicio - 52
+If (indice_intervalo_parto_primeiro_servicio > 34 And indice_intervalo_parto_primeiro_servicio < 71) Then
+txtiv1observacions.Text = "Óptimo"
+Else
+txtiv1observacions.Text = "Non óptimo"
+End If
+conn.CerrarC_gando()
+End
+
+
+Private Function animales_negativos() As Boolean
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim hResult As Result
+Dim numero_negativos As Integer
+Dim numero_total As Integer
+Dim animais_negativos_ao_diagnostico As Integer
+numero_negativos = 0
+numero_total = 0
+
+fecha1 = "01/01/" & Year(dbdata.Value)
+fecha2 = "12/31/" & Year(dbdata.Value)
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from diagnostico where data>&1 and data <&2", fecha1, fecha2)
+Do While hResult.Available
+    If (hResult["resultado"] = "2") Then
+    Inc numero_negativos
+    End If
+    Inc numero_total
+hResult.MoveNext
+Loop
+Try animais_negativos_ao_diagnostico = (numero_negativos / numero_total) * 100
+txtand.Text = animais_negativos_ao_diagnostico
+txtandvariacion.Text = animais_negativos_ao_diagnostico - 45
+If (animais_negativos_ao_diagnostico < 36) Then txtandobservacions.Text = "Óptimo"
+If (animais_negativos_ao_diagnostico < 51) Then txtandobservacions.Text = "Bueno"
+If (animais_negativos_ao_diagnostico > 50) Then txtandobservacions.Text = "Non óptimo"
+conn.CerrarC_gando()
+End
+
+Private Function intervalo_intercelo() As Boolean
+  
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim fecha3 As Date
+Dim fecha_tope As Date
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+Dim hResult5 As Result
+Dim hResult6 As Result
+Dim hResult7 As Result
+Dim hResult8 As Result
+Dim DA As Integer
+Dim numeroif As Integer
+Dim numero_negativos As Integer
+Dim numero_total As Integer
+Dim DPS As Integer
+Dim indice_intervalo_intercelo As Integer
+numero_negativos = 0
+numero_total = 0
+
+'fecha1 = "01/01/" & Year(Now)
+fecha1 = "01/01/05"
+fecha2 = "12/31/" & Year(dbdata.Value)
+
+' calculamos DA
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from diagnostico where data>&1 and data <&2 and resultado=&3", fecha1, fecha2, "1")
+Do While hResult.Available
+        fecha_tope = DateAdd(hResult["data"], 5, 4)
+        hResult2 = conn.hConn_gando.Exec("select * from inseminacion where data<&1 and data >&2 and codigo=&3", hResult["data"], fecha_tope, hResult["codigo"])
+        Do While hResult2.Available
+              fecha_tope = DateAdd(hResult["data"], 5, 4)
+              hResult3 = conn.hConn_gando.Exec("select * from parto where data<&1 and data >&2 and codigo=&3", hResult2["data"], fecha_tope, hResult["codigo"])
+                 If (hResult3.Available = True) Then
+                      DA = DA + DateDiff(hResult2["data"], hResult3["data"], 5)
+                      Inc numero_total
+                 End If
+        hResult2.MoveNext
+        Loop
+hResult.MoveNext
+Loop
+Try DA = DA / numero_total
+numero_total = 0
+' calculamos DPS
+hResult3 = conn.hConn_gando.Exec("select * from gando")
+Do While hResult3.Available
+      hResult4 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2 and data <&3", hResult3["codigo"], fecha1, fecha2)
+      If (hResult4.Available = True) Then
+      hResult4.MoveLast
+             hResult5 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2", hResult3["codigo"], hResult4["data"])
+              If (hResult5.Available = True) Then
+                  DPS = DPS + DateDiff(hResult4["data"], hResult5["data"], 5)
+                  Inc numero_total
+              End If
+      End If
+hResult3.MoveNext
+Loop
+Try DPS = DPS / numero_total
+numero_total = 0
+'calculo I/F
+hResult6 = conn.hConn_gando.Exec("select * from gando")
+Do While hResult6.Available
+      hResult7 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2 and data <&3", hResult6["codigo"], fecha1, fecha2)
+      If (hResult7.Available = True) Then
+      hResult7.MoveLast
+      Try fecha3 = DateAdd(hResult7["data"], 8, -14)
+      hResult8 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data<&2 and data>&3", hResult6["codigo"], hResult7["data"], fecha3)
+              Do While hResult8.Available
+              Inc numeroif
+              hResult8.MoveNext
+              Loop
+              Inc numero_total
+      End If
+hResult6.MoveNext
+Loop
+Try numeroif = numeroif / numero_total
+Try indice_intervalo_intercelo = (da - dps) / (numeroif - 1)
+txtbi.Text = indice_intervalo_intercelo
+txtbivariacion.Text = indice_intervalo_intercelo - 40
+If (indice_intervalo_intercelo < 30) Then txtbiobservacions.Text = "Posibilidad de cubriciones en vacas que no están en celo"
+If (indice_intervalo_intercelo > 45) Then txtbiobservacions.Text = "Mala detección de celos"
+If (indice_intervalo_intercelo > 29 And indice_intervalo_intercelo < 46) Then txtbiobservacions.Text = "Óptimo"
+conn.CerrarC_gando()
+End
+
+
+Private Function porcentaje_deteccion_celos_24dias() As Boolean
+Dim numero_celosa_24dias As Integer
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+Dim hresul3 As Result
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim total_vacas_24dias As Integer
+Dim indice_porcentaje_deteccion_celos_24dias As Float
+Dim paso_celo As Boolean
+Dim non_numero_celosa_24dias As Integer
+indice_porcentaje_deteccion_celos_24dias = 0
+paso_celo = 1
+
+
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento<&1", datainicial)
+
+Do While hResult.Available
+      hresult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>=&2 and data<=&3", hResult["codigo"], datainicial, fecha_investigacion)
+      If (hResult2.Available = True)
+      hResult2.MoveLast
+              hResult3 = conn.hConn_gando.Exec("select * from celo where codigo=&1 and data>&2", hresult["codigo"], hresult2["data"])
+              If (hresult3.Available = True)
+              fecha1 = DateAdd(hresult3["data"], 5, 16)
+              fecha2 = DateAdd(hresult3["data"], 5, 25)
+                    hresult4 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2 and data <&3", hresult["codigo"], fecha1, fecha2)
+                    Inc numero_celosa_24dias
+                     hresult4 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data<=&2 and data>=&3", hresult["codigo"], fecha1, fecha2)
+                    Inc non_numero_celosa_24dias
+              Else
+              paso_celo = 1
+              End If
+            ' fin celos
+          
+           If (paso_celo = 1) Then
+              hResult3 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2", hresult["codigo"], hresult2["data"])
+              If (hresul3.Available = True)
+              fecha1 = DateAdd(hresul3["data"], 5, 16)
+              fecha2 = DateAdd(hresul3["data"], 5, 25)
+                    hresult4 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2 and data <&3", hresult["codigo"], fecha1, fecha2)
+                    Inc numero_celosa_24dias
+                     hresult4 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2 and data <&3", hresult["codigo"], fecha1, fecha2)
+                    Inc non_numero_celosa_24dias
+              Else
+              paso_celo = 0
+              End If
+              
+           End If
+    End If
+Inc total_vacas_24dias
+
+hresult.MoveNext
+Loop
+
+Try indice_porcentaje_deteccion_celos_24dias = (numero_celosa_24dias / non_numero_celosa_24dias) * 100
+txtpdc.Text = indice_porcentaje_deteccion_celos_24dias
+
+conn.CerrarC_gando()
+End
+
+Private Function taxa_celos_detectados() As Boolean
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim indice_tasa_celos_detectados As Integer
+Dim numero_inseminacions As Integer
+Dim numero_animais As Integer
+
+fecha1 = "01/01/" & Year(dbdata.Value)
+fecha2 = "12/31/" & Year(dbdata.Value)
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+Inc numero_animais
+      hResult2 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data>&2 and data <&3", hResult["codigo"], fecha1, fecha2)
+      numero_inseminacions = numero_inseminacions + hResult2.Count
+
+      hResult3 = conn.hConn_gando.Exec("select * from celo where codigo=&1 and data>&2 and data <&3", hResult["codigo"], fecha1, fecha2)
+      numero_inseminacions = numero_inseminacions + hResult3.Count
+
+hResult.MoveNext
+Loop
+indice_tasa_celos_detectados = (numero_inseminacions / numero_animais) * 100
+txttcd.Text = indice_tasa_celos_detectados
+conn.CerrarC_gando()
+End
+
+
+Private Function indice_ciclos_perdidos() As Boolean
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult4 As Result
+Dim total_inseminacions As Integer
+Dim servicios_concepcion As Integer
+Dim numero_crotais As Integer
+Dim fecha3 As Date
+Dim indice_ciclos_perdidos As Integer
+
+total_inseminacions = 0
+fecha1 = "01/01/" & Year(dbdata.Value)
+fecha2 = "12/31/" & Year(dbdata.Value)
+
+'inseminacions por vaca
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+      hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2 and data<&3", hResult["codigo"], fecha1, fecha2)
+      If (hResult2.Available = True) Then
+      hResult2.MoveLast
+     Try fecha3 = DateAdd(hResult2["data"], 8, -14)
+      hResult4 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 and data<&2 and data>&3", hResult["codigo"], hResult2["data"], fecha3)
+              Do While hResult4.Available
+              Inc total_inseminacions
+              hResult4.MoveNext
+              Loop
+              Inc numero_crotais
+      End If
+hResult.MoveNext
+Loop
+Try servicios_concepcion = total_inseminacions / numero_crotais
+indice_ciclos_perdidos = intervalo_entre_partos - 60 - 11 - ((servicios_concepcion - 1) * 21)
+txticp.Text = indice_ciclos_perdidos
+txticpvariacion.Text = ""
+conn.CerrarC_gando()
+  
+End
+
+Private Function estado_reproductivo_rebano() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+Dim data_incidencia As Date
+Dim data_incidencia2 As Date
+Dim data_incidencia_final As Date
+Dim total_vacas As Integer
+Dim data1 As Date
+Dim data2 As Date
+Dim total_dias As Integer
+
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+      hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>=&2 and data<=&3", hResult["codigo"], datainicial, fecha_investigacion)
+      If (hResult2.Available = True) Then
+      hResult2.MoveLast
+      data_incidencia = hResult2["data"]
+      End If
+      hResult3 = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>=&2 and data<=&3", hResult["codigo"], datainicial, fecha_investigacion)
+      If (hResult3.Available = True) Then
+      hresult3.MoveLast
+      data_incidencia2 = hResult3["data"]
+      End If
+      If (data_incidencia > data_incidencia2) Then
+      data_incidencia_final = data_incidencia
+      Else
+      data_incidencia_final = data_incidencia2
+      End If
+      'comprobamos diagnostico
+      data1 = data_incidencia_final
+      data2 = DateAdd(data_incidencia_final, 5, 101)
+      hResult4 = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>&2 and data<&3 and resultado=&4", hResult["codigo"], data1, data2, "1")
+      If (hResult4.Available = True) Then
+      total_dias = total_dias + DateDiff(data1, Now, 5)
+      Inc total_vacas
+      End If
+hResult.MoveNext
+Loop
+Try indice_estado_reproductivo_rebano = 100 - (1.75 * (total_dias / total_vacas))
+txterr.Text = Format$(indice_estado_reproductivo_rebano, "#0,###")
+txterrvariacion.Text = 65 - indice_estado_reproductivo_rebano
+If (indice_estado_reproductivo_rebano > 64) Then txterrobservaciones.Text = "Óptimo"
+If (indice_estado_reproductivo_rebano < 65) Then txterrobservaciones.Text = "Non Óptimo"
+  
+End
+
+Private Function indice_fertilidade_kruiff() As Boolean
+Dim indice_kruiff As Float
+
+ Try indice_kruiff = (indice_fertilidade_primeira_cubricion / indice_numero_inseminacions_por_gestacion) - (intervalo_parto_inseminacionfecundante - 125)
+ txtkru.Text = Format$(indice_kruiff, "#0.###")
+ txtkruvariacion.Text = Format$((indice_kruiff - 45), "#0.###")
+ If (indice_kruiff > 44) Then
+ txtkruobservaciones.Text = "Óptimo"
+ Else
+ txtkruobservaciones.Text = "NON Óptimo"
+ End If
+  
+End
+
+
+Private Function fertex() As Boolean
+Dim hresult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+
+Dim fecha1 As Date
+Dim fecha2 As Date
+Dim imp As Integer
+Dim si As Integer
+Dim numero_rexistros As Integer
+Dim numero_vacas_inseminadas As Integer
+Dim total_baixas_reproduccion As Integer
+Dim sc As Integer
+Dim indice_fertex As Float
+Dim intervalo As Integer
+
+imp = 0
+numero_rexistros = 0
+numero_vacas_inseminadas = 0
+total_baixas_reproduccion = 0
+intervalo = 0
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+      hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>=&2 and data<=&3", hResult["codigo"], datainicial, fecha_investigacion)
+      If (hResult2.Count > 1) Then
+            Inc numero_rexistros
+            hresult2.MoveLast
+            fecha1 = hResult2["data"]
+            hResult2.MovePrevious
+            fecha2 = hResult2["data"]
+            intervalo = intervalo + DateDiff(fecha2, fecha1, 5)
+      End If
+hResult.MoveNext
+Loop
+Try imp = intervalo / numero_rexistros
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+    hResult4 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>=&2 and data<=&3", hResult["codigo"], datainicial, fecha_investigacion)
+    If (hResult4.Available = True) Then
+    Inc numero_vacas_inseminadas
+    End If
+hResult.MoveNext
+Loop
+
+ hResult3 = conn.hConn_gando.Exec("select * from baixas where causabaixa=&1 and data>=&2 and data<=&3", "1", datainicial, fecha_investigacion)
+ If (hResult3.Available = True) Then
+ total_baixas_reproduccion = hResult3.Count
+ End If
+Try si = total_baixas_reproduccion / numero_vacas_inseminadas
+sc = indice_numero_inseminacions_por_gestacion
+
+indice_fertex = ((imp - 360) * 3) + ((si - 8) * 762) + ((sc - 2) * 20)
+txtfertex.Text = Format$(indice_fertex, "#0.###")
+txtfertexvariacion.Text = 0 - indice_fertex
+If (indice_fertex > 0) Then
+txtfertexobservacions.Text = "Non Óptimo"
+Else
+txtfertexobservacions.Text = "Óptimo"
+End If
+
+End
+
+
+
+
+Public Sub txttcdvariacion_KeyPress()
+
+  
+
+End
+
+Public Sub Label51_MouseDown()
+
+  
+
+End
+
+Public Sub dbdata_Change()
+limpar()
+  calcular()
+
+End
+
+Private Function limpar()
+   intervalo_entre_partos = 0
+ intervalo_parto_inseminacionfecundante = 0
+ fecha_investigacion = 0
+ datadenacemento = 0
+ indice_fertilidade_primeira_cubricion = 0
+ indice_numero_inseminacions_por_gestacion = 0
+ indice_estado_reproductivo_rebano = 0
+  
+  txtpp.Text = ""
+  txtand.Text = ""
+  txtandobservacions.Text = ""
+  
+  txtandvariacion.Text = ""
+  txtax.Text = ""
+  txtaxobservacions.Text = ""
+  
+  txtaxvariacion.Text = ""
+  txtbi.Text = ""
+  txtbiobservacions.Text = ""
+  
+  txtbivariacion.Text = ""
+  txtcr.Text = ""
+  txtcrobservacions.Text = ""
+  txtcrvariacion.Text = ""
+  txtdel.Text = ""
+  txtdelobservacions.Text = ""
+  txtdelvariacion.Text = ""
+  txterr.Text = ""
+  txterrobservaciones.Text = ""
+  txterrvariacion.Text = ""
+  txtfer.Text = ""
+  txtferobservacions.Text = ""
+  txtfertex.Text = ""
+  txtfertexobservacions.Text = ""
+  txtfertexvariacion.Text = ""
+  txtfervariacion.Text = ""
+  txtia.Text = ""
+  txtiaobservacions.Text = ""
+  txtiavariacion.Text = ""
+  txticp.Text = ""
+  txticpobservacions.Text = ""
+  txticpvariacion.Text = ""
+  txtiv1.Text = ""
+  txtiv1observacions.Text = ""
+  txtiv1variacion.Text = ""
+  txtkru.Text = ""
+  txtkruobservaciones.Text = ""
+  txtkruvariacion.Text = ""
+  txtnig.Text = ""
+  txtnigobservacions.Text = ""
+  txtnigvariacion.Text = ""
+  txtpc.Text = ""
+  txtpcobservacions.Text = ""
+  txtpcvariacion.Text = ""
+  txtpdc.Text = ""
+  txtpdcobservacions.Text = ""
+  
+  txtpdcvariacion.Text = ""
+  txtpif.Text = ""
+  txtpifobservacions.Text = ""
+  txtpifvariacion.Text = ""
+  txtpp.Text = ""
+  txtppn.Text = ""
+  txtppn.Text = ""
+  txtppnobservacions.Text = ""
+  txtppnvariacion.Text = ""
+  txtpvr.Text = ""
+  txtpvrobservacions.Text = ""
+  txtpvrvariacion.Text = ""
+  txttcd.Text = ""
+  txttcdobservacions.Text = ""
+  txttcdvariacion.Text = ""
+  txtvp.Text = ""
+  txtvpobservacions.Text = ""
+  txtvpvariacion.Text = ""
+
+End
+
+Public Sub txtdel_KeyPress()
+
+  
+
+End
+
+Public Sub Frame1_MouseDown()
+
+ 
+
+End

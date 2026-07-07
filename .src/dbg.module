@@ -1,0 +1,25 @@
+' Gambas module file
+
+Public Function log(mensagem As String) As Boolean
+
+Dim ruta As String
+Dim hLog As File
+
+If (Trim(mensagem) = "") Then Return False
+
+Try Mkdir System.User.Home &/ ".ainfovac"
+ruta = System.User.Home &/ ".ainfovac/ainfovac-debug.log"
+
+If Not Exist(ruta) Then
+  Try File.Save(ruta, "")
+End If
+
+Try hLog = Open ruta For Append
+If Error Then Return False
+
+Print #hLog, Format(Now, "yyyy-mm-dd hh:nn:ss") & " | " & mensagem
+Close #hLog
+
+Return True
+
+End

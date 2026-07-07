@@ -1,0 +1,24 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,40,16)
+  Font = Font["Helvetica Condensed,+1"]
+  { pb1 ProgressBar
+    MoveScaled(0,0,40,4)
+    Visible = False
+  }
+  { rbpdf RadioButton
+    MoveScaled(3,5,17,4)
+    Text = ("Imprimir (Pdf)")
+    Value = True
+  }
+  { rbcalc RadioButton
+    MoveScaled(21,5,17,4)
+    Text = ("Calc")
+  }
+  { ToggleButton1 ToggleButton
+    MoveScaled(18,10,5,5)
+    Font = Font["Ubuntu,+1"]
+    Picture = Picture["icons/oktablas.png"]
+  }
+}

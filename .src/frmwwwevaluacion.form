@@ -1,0 +1,318 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,95,66)
+  Font = Font["Helvetica Condensed"]
+  { txtcultivos TextBox
+    MoveScaled(17,4,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtcostecultivos TextBox
+    MoveScaled(17,7,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtaborto TextBox
+    MoveScaled(17,10,7.1111,4)
+    Text = ("txtaborto")
+  }
+  { txtamortizanimais TextBox
+    MoveScaled(17,13,7.1111,4)
+    Text = ("txtamortizaanimais")
+  }
+  { txtbaixa TextBox
+    MoveScaled(17,16,7.1111,4)
+    Text = ("txtbaixas")
+  }
+  { txtcelo TextBox
+    MoveScaled(17,19,7.1111,4)
+    Text = ("txtcelo")
+  }
+  { txtdiagnostico TextBox
+    MoveScaled(17,22,7.1111,4)
+    Text = ("txtdiagnostico")
+  }
+  { txtembrions TextBox
+    MoveScaled(17,25,7.1111,4)
+    Text = ("txtembrions")
+  }
+  { txtgando TextBox
+    MoveScaled(17,28,7.1111,4)
+    Text = ("txtgando")
+  }
+  { txtinseminacions TextBox
+    MoveScaled(17,31,7.1111,4)
+    Text = ("txtins")
+  }
+  { txtlactacion TextBox
+    MoveScaled(17,34,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtparto TextBox
+    MoveScaled(17,37,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtracionamento TextBox
+    MoveScaled(17,40,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtsecado TextBox
+    MoveScaled(17,43,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtsupresion TextBox
+    MoveScaled(41,4,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txttratamento TextBox
+    MoveScaled(41,7,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtarrendamentos TextBox
+    MoveScaled(41,16,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtgastosfinanceiros TextBox
+    MoveScaled(41,19,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtinstalacions TextBox
+    MoveScaled(41,22,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtmaquinaria TextBox
+    MoveScaled(41,25,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtnominas TextBox
+    MoveScaled(41,28,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtpersonal TextBox
+    MoveScaled(41,31,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtseguros TextBox
+    MoveScaled(41,34,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txttributos TextBox
+    MoveScaled(41,37,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtcliente TextBox
+    MoveScaled(68,4,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtcobros TextBox
+    MoveScaled(68,7,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtfacturas TextBox
+    MoveScaled(68,10,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtlineafactura TextBox
+    MoveScaled(68,13,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtlineapedido TextBox
+    MoveScaled(68,16,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtlineaventas TextBox
+    MoveScaled(68,19,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtpagos TextBox
+    MoveScaled(68,22,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtpedidos TextBox
+    MoveScaled(68,25,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtproductos TextBox
+    MoveScaled(68,28,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtproovedores TextBox
+    MoveScaled(68,31,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtsubvencions TextBox
+    MoveScaled(68,34,7.1111,4)
+    Text = ("TextBox1")
+  }
+  { txtventas TextBox
+    MoveScaled(68,37,7,4)
+    Text = ("TextBox1")
+  }
+  { txtoutrosingresos TextBox
+    MoveScaled(68,40,7,4)
+    Text = ("TextBox1")
+  }
+  { Label1 Label
+    MoveScaled(4,5,13,3)
+    Text = ("Cultivos")
+  }
+  { Label2 Label
+    MoveScaled(4,8,13,3)
+    Text = ("Coste Cultivos")
+  }
+  { Label3 Label
+    MoveScaled(4,11,13,3)
+    Text = ("Aborto")
+  }
+  { Label4 Label
+    MoveScaled(4,14,13,3)
+    Text = ("Amorti animais")
+  }
+  { Label5 Label
+    MoveScaled(4,17,13,3)
+    Text = ("baixas")
+  }
+  { Label6 Label
+    MoveScaled(4,20,13,3)
+    Text = ("Celos")
+  }
+  { Label7 Label
+    MoveScaled(4,23,13,3)
+    Text = ("Diganosticos")
+  }
+  { Label8 Label
+    MoveScaled(4,26,13,3)
+    Text = ("Embrions")
+  }
+  { Label9 Label
+    MoveScaled(4,29,13,3)
+    Text = ("gando")
+  }
+  { Label10 Label
+    MoveScaled(4,32,13,3)
+    Text = ("inseminacions")
+  }
+  { Label11 Label
+    MoveScaled(4,35,13,3)
+    Text = ("lactacion")
+  }
+  { Label12 Label
+    MoveScaled(4,38,13,3)
+    Text = ("parto")
+  }
+  { Label13 Label
+    MoveScaled(4,41,13,3)
+    Text = ("racionamento")
+  }
+  { Label14 Label
+    MoveScaled(4,44,13,3)
+    Text = ("secado")
+  }
+  { Label15 Label
+    MoveScaled(27,5,13,3)
+    Text = ("Supresion")
+  }
+  { Label16 Label
+    MoveScaled(27,8,13,3)
+    Text = ("Tratamentos")
+  }
+  { Label17 Label
+    MoveScaled(27,17,13,3)
+    Text = ("arrendamentos")
+  }
+  { Label18 Label
+    MoveScaled(27,20,13,3)
+    Text = ("Gastos financeiros")
+  }
+  { Label19 Label
+    MoveScaled(27,23,13,3)
+    Text = ("instalacions")
+  }
+  { Label20 Label
+    MoveScaled(27,26,13,3)
+    Text = ("maquinaria")
+  }
+  { Label21 Label
+    MoveScaled(27,29,13,3)
+    Text = ("nominas")
+  }
+  { Label22 Label
+    MoveScaled(27,32,13,3)
+    Text = ("persoal")
+  }
+  { Label23 Label
+    MoveScaled(27,35,13,3)
+    Text = ("seguros")
+  }
+  { Label24 Label
+    MoveScaled(27,38,13,3)
+    Text = ("tributos")
+  }
+  { Label26 Label
+    MoveScaled(55,5,13,3)
+    Text = ("Clientes")
+  }
+  { Label27 Label
+    MoveScaled(55,8,13,3)
+    Text = ("Cobros")
+  }
+  { Label28 Label
+    MoveScaled(55,11,13,3)
+    Text = ("facturas")
+  }
+  { Label29 Label
+    MoveScaled(55,14,13,3)
+    Text = ("lineafacturas")
+  }
+  { Label30 Label
+    MoveScaled(55,17,13,3)
+    Text = ("lineapedido")
+  }
+  { Label31 Label
+    MoveScaled(55,20,13,3)
+    Text = ("ventas")
+  }
+  { Label32 Label
+    MoveScaled(55,23,13,3)
+    Text = ("pagos")
+  }
+  { Label33 Label
+    MoveScaled(55,26,13,3)
+    Text = ("pedidos")
+  }
+  { Label34 Label
+    MoveScaled(55,29,13,3)
+    Text = ("productos")
+  }
+  { Label35 Label
+    MoveScaled(55,32,13,3)
+    Text = ("provedores")
+  }
+  { Label36 Label
+    MoveScaled(55,35,13,3)
+    Text = ("subvencions")
+  }
+  { Label38 Label
+    MoveScaled(55,38,13,3)
+    Text = ("ventas")
+  }
+  { Label39 Label
+    MoveScaled(55,41,13,3)
+    Text = ("outrosingersos")
+  }
+  { TXTTOTAL TextBox
+    MoveScaled(31,53,24,4)
+    Text = ("TextBox1")
+  }
+  { Label37 Label
+    MoveScaled(3,54,26,3)
+    Text = ("TOTAL REXISTROS UNICOS")
+  }
+  { Label42 Label
+    MoveScaled(65,50,16,3)
+    Text = ("SEN CONAFE")
+  }
+  { TXTTOTAL2 TextBox
+    MoveScaled(60,53,24,4)
+    Text = ("TextBox1")
+  }
+}

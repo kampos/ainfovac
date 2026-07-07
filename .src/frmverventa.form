@@ -1,0 +1,109 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,108,59)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Venda")
+  Icon = Picture["logos/ainfovac.xpm"]
+  { txtpedido TextBox
+    MoveScaled(13,1,12,4)
+    Border = False
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(1,1,11,4)
+    Font = Font["Helvetica Condensed"]
+    Text = ("Factura")
+    Alignment = Align.Left
+  }
+  { txtdata TextBox
+    MoveScaled(39,1,19,4)
+    Border = False
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(27,1,11,4)
+    Text = ("Data")
+    Alignment = Align.Left
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(1,5,11,4)
+    Text = ("Cliente")
+    Alignment = Align.Left
+  }
+  { txtproovedor TextBox
+    MoveScaled(13,5,13,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsubtotal TextBox
+    MoveScaled(91,44,16,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(76,44,9,3)
+    Text = ("Subtotal")
+    Alignment = Align.Left
+  }
+  { txtive TextBox
+    MoveScaled(91,47,16,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel5 TextLabel
+    MoveScaled(76,47,5,3)
+    Text = ("IVE")
+    Alignment = Align.Left
+  }
+  { txttotal TextBox
+    MoveScaled(91,54,16,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel6 TextLabel
+    MoveScaled(76,54,9,4)
+    Text = ("Total")
+    Alignment = Align.Left
+  }
+  { cvproductos ColumnView
+    MoveScaled(0,9,108,35)
+    Drop = True
+    Expand = True
+    Editable = True
+    Resizable = True
+    AutoResize = False
+    Border = False
+    ScrollBar = Scroll.Vertical
+  }
+  { cbproovedor TextBox
+    MoveScaled(27,5,29,4)
+    Border = False
+  }
+  { bmp_nonfacturado TextLabel
+    MoveScaled(7,48,26,6)
+    Visible = False
+    Font = Font["Helvetica Condensed,+7"]
+    Text = ("Non Cobrado")
+    Alignment = Align.Top
+  }
+  { bmp_facturado TextLabel
+    MoveScaled(7,48,26,6)
+    Visible = False
+    Font = Font["Helvetica Condensed,+7"]
+    Text = ("Cobrado")
+    Alignment = Align.Top
+  }
+  { txtretencion TextBox
+    MoveScaled(91,50,16,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(76,50,13,3)
+    Text = ("Retención")
+    Alignment = Align.Left
+  }
+  { btimprimir ToolButton
+    MoveScaled(45,48,9,7)
+    Picture = Picture["icons/iconfinportada_imprimir.png"]
+  }
+}

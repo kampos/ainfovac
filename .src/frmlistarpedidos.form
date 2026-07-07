@@ -1,0 +1,112 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,138,78)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Listado de Pedidos")
+  Icon = Picture["icons/8-listarpedidos.png"]
+  Arrangement = Arrange.Column
+  { Panel1 Panel
+    MoveScaled(0,0,8,61)
+    Expand = True
+    { tbfacturartodo ToggleButton
+      MoveScaled(1,53,6,6)
+      Visible = False
+      Background = Color.Foreground
+      ToolTip = ("Marcar todos como facturados")
+      Picture = Picture["icon:/32/warning"]
+    }
+    { tbfacturar ToolButton
+      MoveScaled(1,6,6,6)
+      ToolTip = ("Facturar Pedido")
+      Picture = Picture["icons/facturacion.png"]
+    }
+    { tbdesfacturar ToolButton
+      MoveScaled(1,14,6,6)
+      ToolTip = ("Desfacturar o Pedido")
+      Picture = Picture["icons/desfacturar.png"]
+    }
+  }
+  { Panel2 Panel
+    MoveScaled(8,0,123,61)
+    Expand = True
+    Arrangement = Arrange.Column
+    { HBox2 HBox
+      MoveScaled(0,0,120,5)
+      AutoResize = True
+      Margin = True
+      { Pedido Label
+        MoveScaled(2,0,8,4)
+        Font = Font["Ubuntu Condensed"]
+        Alignment = Align.Right
+        Text = ("Pedido")
+      }
+      { txtbpedido TextBox
+        MoveScaled(12,0,10,4)
+        Font = Font["Ubuntu Condensed"]
+        Alignment = Align.Center
+      }
+      { Pedido3 Label
+        MoveScaled(29,0,10,4)
+        Font = Font["Ubuntu Condensed"]
+        Alignment = Align.Right
+        Text = ("Ped. Prov.")
+      }
+      { txtbpedidoproovedor TextBox
+        MoveScaled(40,0,10,4)
+        Font = Font["Ubuntu Condensed"]
+      }
+      { Pedido2 Label
+        MoveScaled(53,0,6,4)
+        Font = Font["Ubuntu Condensed"]
+        Alignment = Align.Right
+        Text = ("Data")
+      }
+      { txtbdata TextBox
+        MoveScaled(60,0,10,4)
+        Font = Font["Ubuntu Condensed"]
+      }
+      { Pedido5 Label
+        MoveScaled(68,0,11,4)
+        Font = Font["Ubuntu Condensed"]
+        Alignment = Align.Right
+        Text = ("Provedor")
+      }
+      { txtbproovedor TextBox
+        MoveScaled(79,0,15,4)
+        Font = Font["Ubuntu Condensed"]
+      }
+      { Pedido4 Label
+        MoveScaled(96,0,9,4)
+        Font = Font["Ubuntu Condensed"]
+        Alignment = Align.Right
+        Text = ("Facturado")
+      }
+      { txtbfacturado ComboBox
+        MoveScaled(106,0,13,4)
+        Font = Font["Ubuntu Condensed"]
+        List = [("Todos"), ("Facturado"), ("Non Facturado")]
+        Text = ("Todos")
+      }
+    }
+    { HBox1 HBox
+      MoveScaled(0,5,121,54)
+      Font = Font["Helvetica Condensed"]
+      Expand = True
+      { cvpedidos ColumnView
+        MoveScaled(0,0,120,51)
+        Font = Font["Ubuntu Condensed,+1"]
+        Expand = True
+        Sorted = True
+        Resizable = True
+        AutoResize = False
+        ShowLines = True
+      }
+    }
+  }
+  { png PictureBox
+    MoveScaled(10,63,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/ok-compras.png")
+  }
+}

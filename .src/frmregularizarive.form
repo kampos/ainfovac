@@ -1,0 +1,100 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,71,55)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Regularización IVE")
+  Icon = Picture["logos/ainfovac.xpm"]
+  Resizable = False
+  { Panel2 Panel
+    MoveScaled(-3,22,52,33)
+  }
+  { Panel1 Panel
+    MoveScaled(0,0,71,22)
+  }
+  { txttotalcompras TextBox
+    MoveScaled(5,31,20,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalventas TextBox
+    MoveScaled(27,31,20,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtivesoportado TextBox
+    MoveScaled(5,38,20,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtiverepercutido TextBox
+    MoveScaled(27,38,20,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtregularizacion TextBox
+    MoveScaled(14,47,21,4)
+    Foreground = Color.SelectedBackground
+    Alignment = Align.Right
+    Border = False
+  }
+  { Label3 Label
+    MoveScaled(2,28,18,4)
+    Text = ("Total Compras")
+  }
+  { Label4 Label
+    MoveScaled(27,28,18,4)
+    Text = ("Total Vendas")
+  }
+  { Label5 Label
+    MoveScaled(2,35,18,4)
+    Text = ("IVE Soportado")
+  }
+  { Label6 Label
+    MoveScaled(27,35,18,4)
+    Text = ("IVE Repercutido")
+  }
+  { Label7 Label
+    MoveScaled(15,44,21,4)
+    Alignment = Align.Center
+    Text = ("Regularización")
+  }
+  { Frame1 Frame
+    MoveScaled(17,1,37,19)
+    Text = ("Seleccione Intervalo de Datas")
+    { Label1 Label
+      MoveScaled(5,5,15,4)
+      Text = ("Data Inicial")
+    }
+    { Label2 Label
+      MoveScaled(5,11,13,4)
+      Text = ("Data Final")
+    }
+    { txtfechaincial DateBox
+      MoveScaled(17,5,13,4)
+    }
+    { txtfechafinal DateBox
+      MoveScaled(17,11,13,4)
+    }
+  }
+  { rbpdf RadioButton
+    MoveScaled(54,36,14,4)
+    Text = ("Imprimir (Pdf)")
+    Value = True
+  }
+  { rbcalc RadioButton
+    MoveScaled(54,31,11,4)
+    Text = ("Calc")
+  }
+  { btcalcular ToolButton
+    MoveScaled(41,46,6,6)
+    ToolTip = ("Calcular")
+    Expand = True
+    Picture = Picture["icons/aceptar.png"]
+  }
+  { TBimprimir ToolButton
+    MoveScaled(56,45,8,7)
+    ToolTip = ("Imprimir informe")
+    Picture = Picture["icons/iconfinportada_imprimir.png"]
+  }
+}

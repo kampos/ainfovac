@@ -1,0 +1,979 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(44,10.5556,254,142)
+  Font = Font["Helvetica Condensed,+1"]
+  Background = Color.Background
+  Foreground = Color.Foreground
+  Text = ("AINFOGRA.COM  AinfoVac")
+  Icon = Picture["logos/novo_logo_ainfovac.png"]
+  Maximized = True
+  Arrangement = Arrange.Vertical
+  Centered = True
+  { Ficheiro Menu
+    Text = ("Ficheiro")
+    Toggle = True
+    Checked = True
+    { configuracion Menu
+      Text = ("Configuración")
+      Picture = Picture["icons/configuracion.png"]
+    }
+    { Importar_Conafe Menu
+      Text = ("Importar Conafe")
+      Picture = Picture["icons/importarconfae.png"]
+      { importar_censo Menu
+        Text = ("Importar Censo")
+        Picture = Picture["icons/importarconfae.png"]
+      }
+      { importarlactacions Menu
+        Text = ("Importar Lactacións")
+        Picture = Picture["icons/importarconfae.png"]
+      }
+      { importarxenetica Menu
+        Text = ("Importar Calificacións")
+        Picture = Picture["icons/importarconfae.png"]
+      }
+    }
+    { Sair Menu
+      Text = ("Sair")
+      Picture = Picture["icons/iconfin_sair.png"]
+    }
+  }
+  { Datos Menu
+    Text = ("Datos")
+    { Productos Menu
+      Text = ("Produtos")
+      Picture = Picture["icons/iconfin_produtos.png"]
+    }
+    { Proovedores Menu
+      Text = ("Provedores")
+      Picture = Picture["icons/iconfin_provedor.png"]
+    }
+    { clientes Menu
+      Text = ("Clientes")
+      Picture = Picture["icons/cliente.png"]
+    }
+    { Contabilidade Menu
+      Text = ("Contabilidade")
+      Picture = Picture["icons/contabilidad.png"]
+    }
+    { contaeproducto Menu
+      Text = ("Produtos por Conta")
+      Picture = Picture["icons/produtosporconta.png"]
+    }
+  }
+  { compras Menu
+    Text = ("Compras")
+    { pedidos Menu
+      Text = ("Pedidos")
+      Picture = Picture["icons/pedidos.png"]
+    }
+    { Listarpedidos Menu
+      Text = ("Listar Pedidos")
+      Picture = Picture["icons/listarpedidos.png"]
+    }
+    { importar_facturas_pdf Menu
+      Text = ("Importar Facturas PDF")
+      Picture = Picture["icons/importarconfae.png"]
+    }
+    { _______________ Menu
+      Text = ("______________")
+    }
+    { Menu1 Menu
+      Text = ("Facturación")
+      Picture = Picture["icons/iconfin_facturacion.png"]
+    }
+    { Pagos Menu
+      Text = ("Pagos")
+      Picture = Picture["icons/iconfin_pagos.png"]
+    }
+    { Tesoureria Menu
+      Text = ("Tesourería")
+      Picture = Picture["icons/tesoreria.png"]
+    }
+    { Menu3 Menu
+      Text = ("______________")
+    }
+    { Informeporcodigo Menu
+      Text = ("Informe por Código")
+      Picture = Picture["icons/informecodigo.png"]
+    }
+    { informeporconta Menu
+      Text = ("Informe por Conta")
+      Picture = Picture["icons/informeconta.png"]
+    }
+  }
+  { ventas Menu
+    Text = ("Vendas")
+    { Rexisventa Menu
+      Text = ("Facturar")
+      Picture = Picture["icons/facturar.png"]
+    }
+    { listados Menu
+      Text = ("Listado Facturas")
+      Picture = Picture["icons/listadofacturas.png"]
+    }
+    { lstadocobros Menu
+      Text = ("Listado Cobros")
+      Picture = Picture["icons/iconfin_listadocobros.png"]
+    }
+    { subvencions Menu
+      Text = ("Subvencións")
+      Picture = Picture["icons/subvencions.png"]
+    }
+    { outrosingresos Menu
+      Text = ("Outros Ingresos")
+      Picture = Picture["icons/outrosingresos.png"]
+    }
+    { separador2 Menu
+      Text = ("_________________")
+    }
+    { informeventas Menu
+      Text = ("Informe Vendas")
+      Picture = Picture["icons/informeventas.png"]
+    }
+    { ive Menu
+      Text = ("Regularización IVE")
+      Picture = Picture["icons/regularizacionive.png"]
+    }
+  }
+  { Ganaderia Menu
+    Text = ("Gandaría")
+    { CentrocontrolGandeiro Menu
+      Text = ("Centro Control Gandeiro")
+      Picture = Picture["icons/centrocontrolgandeiro.png"]
+    }
+    { Altarotal Menu
+      Text = ("Alta Crotal")
+      Picture = Picture["icons/altacrotal.png"]
+    }
+    { altalotes Menu
+      Text = ("Alta Lotes")
+      Picture = Picture["icons/Altalotes.png"]
+    }
+    { altatoros Menu
+      Text = ("Alta Toros")
+      Picture = Picture["icons/altatoros.png"]
+    }
+    { xenetica Menu
+      Text = ("Xenética")
+      Picture = Picture["icons/iconfin_xenetica.png"]
+    }
+    { racionamento Menu
+      Text = ("Racionamento")
+      Picture = Picture["icons/racionamento.png"]
+    }
+    { consumosprevistos Menu
+      Text = ("Consumo Previsto")
+      Picture = Picture["icons/consumoprevisto.png"]
+    }
+    { control_leiteiro Menu
+      Text = ("Control Leiteiro")
+      Picture = Picture["icons/controlleiteiro.png"]
+    }
+    { lactacions Menu
+      Text = ("Lactacións")
+      Picture = Picture["icons/lactacions.png"]
+    }
+    { Amortizacion_Animais Menu
+      Text = ("Amortización Animais")
+      Picture = Picture["icons/amortizaanimais.png"]
+    }
+    { indicesreproductivos Menu
+      Text = ("Indices Reproductivos")
+      Picture = Picture["icons/indicesreproductivos.png"]
+    }
+  }
+  { cultivos Menu
+    Text = ("Cultivos")
+    { Parcelas Menu
+      Text = ("Parcelas")
+      Picture = Picture["icons/parcelas.png"]
+    }
+    { cultivosalta Menu
+      Text = ("Cultivos")
+      Picture = Picture["icons/iconfin_cultivos.png"]
+    }
+    { cultivosgatos Menu
+      Text = ("Cultivos Gastos")
+      Picture = Picture["icons/gastos.png"]
+    }
+  }
+  { inmovilizado Menu
+    Text = ("Gastos Xerais")
+    { maodeobra Menu
+      Text = ("Man de Obra")
+      Picture = Picture["icons/mandeobra.png"]
+    }
+    { nominas Menu
+      Text = ("Nóminas")
+      Picture = Picture["icons/nominas.png"]
+    }
+    { gastosfinanceiros Menu
+      Text = ("Gastos Financeiros")
+      Picture = Picture["icons/gastosfinanceiros.png"]
+    }
+    { seguros Menu
+      Text = ("Seguros")
+      Picture = Picture["icons/seguros.png"]
+    }
+    { tributos Menu
+      Text = ("Tributos")
+      Picture = Picture["icons/tributos.png"]
+    }
+    { arrendamentos Menu
+      Text = ("Arrendamentos")
+      Picture = Picture["icons/alugueres.png"]
+    }
+    { instalacions Menu
+      Text = ("Instalacións")
+      Picture = Picture["icons/instalacions.png"]
+    }
+    { Maquinaria Menu
+      Text = ("Maquinaria")
+      Picture = Picture["icons/maquinaria.png"]
+    }
+  }
+  { informes Menu
+    Text = ("Informes")
+    { informedexestion Menu
+      Text = ("Balance de Situación")
+      Picture = Picture["icons/balancedesituacion.png"]
+    }
+    { informexestion2 Menu
+      Text = ("Resultados Anuais")
+      Picture = Picture["icons/iconfin_resultadosanuales.png"]
+    }
+    { contaresultadosreal Menu
+      Text = ("Conta de Resultados")
+      Picture = Picture["icons/iconfin_resultadosanuales.png"]
+      Visible = False
+    }
+    { analisismensual Menu
+      Text = ("Análise Tesouraría")
+      Picture = Picture["icons/analisesmensual.png"]
+    }
+    { Marxeporlitro Menu
+      Text = ("Marxe Por Litro Leite")
+      Picture = Picture["icons/marxeporlitrodeleite.png"]
+    }
+    { Contaresultados Menu
+      Text = ("Índices de Rendibilidade")
+      Picture = Picture["icons/38.indices.png"]
+      Visible = False
+    }
+    { InformesdeCompraVenta Menu
+      Text = ("Informes de Compra-Venda")
+      Picture = Picture["icons/imprimir.png"]
+      { InformeVentasDatas Menu
+        Text = ("Informe Vendas Datas")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { InformeComprasDatas Menu
+        Text = ("Informe Compras Datas")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { listadocomprasproducto Menu
+        Text = ("Compras por Ano")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { ListadodeClientes Menu
+        Text = ("Listado de Clientes")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { LIstadoproovedore Menu
+        Text = ("Listado de Provedores")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Listadocuentas Menu
+        Text = ("LIstado Contas Contables")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Listadoproductos Menu
+        Text = ("Listado de Produtos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Pedido Menu
+        Text = ("Pedidos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu2 Menu
+        Text = ("Compras")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu5 Menu
+        Text = ("Vendas")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu6 Menu
+        Text = ("Cobros")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu7 Menu
+        Text = ("Pagos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+    }
+    { informesganaderia Menu
+      Text = ("Informes Gandaría")
+      Picture = Picture["icons/imprimir.png"]
+      { gandeiria Menu
+        Text = ("Gandaría")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { abortos Menu
+        Text = ("Abortos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { baixas Menu
+        Text = ("Baixas")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { celo Menu
+        Text = ("Celo")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { DIAGNOSTICO Menu
+        Text = ("Diagnóstico")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { embrions Menu
+        Text = ("Embrións")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { inseminacion Menu
+        Text = ("Inseminación")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { lactacion Menu
+        Text = ("Lactación")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { parto Menu
+        Text = ("Partos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu4 Menu
+        Text = ("Racionamento")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { secado Menu
+        Text = ("Secado")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { tratamento Menu
+        Text = ("Tratamento")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { diasenelite Menu
+        Text = ("Días en Leite")
+        Picture = Picture["icons/imprimir.png"]
+      }
+    }
+    { informesforraxes Menu
+      Text = ("Informes Produción Agraría")
+      Picture = Picture["icons/imprimir.png"]
+      { parcelas2 Menu
+        Text = ("Parcelas")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu8 Menu
+        Text = ("Cultivos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { cultivosgastos Menu
+        Text = ("Cultivos Gastos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+    }
+    { InformesInmobilizado Menu
+      Text = ("Informes Gastos Xerais")
+      Picture = Picture["icons/imprimir.png"]
+      { Menu10 Menu
+        Text = ("Arrendamentos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu11 Menu
+        Text = ("Gastos Financeiros")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu12 Menu
+        Text = ("Instalacións")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu9 Menu
+        Text = ("Maquinaria")
+        Picture = Picture["icons/imprimir.png"]
+        Visible = False
+      }
+      { Menu13 Menu
+        Text = ("Nóminas")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { persoal Menu
+        Text = ("Persoal")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu14 Menu
+        Text = ("Seguros")
+        Picture = Picture["icons/imprimir.png"]
+      }
+      { Menu15 Menu
+        Text = ("Tributos")
+        Picture = Picture["icons/imprimir.png"]
+      }
+    }
+    { outrosinformes Menu
+      Text = ("Outros Informes")
+      Picture = Picture["icons/imprimir.png"]
+      { Datosxerais Menu
+        Text = ("Datos Xerais")
+      }
+      { capacidadeendeudamento Menu
+        Text = ("Prestamos")
+      }
+      { Horasmaquina Menu
+        Text = ("Horas Maquina")
+      }
+      { StockAlimentacion Menu
+        Text = ("Stocks Alimentacion")
+      }
+      { Novillas Menu
+        Text = ("Novillas")
+      }
+      { vacas Menu
+        Text = ("Vacas")
+      }
+      { Cultivos3 Menu
+        Text = ("Cultivos")
+      }
+      { Ventaleite Menu
+        Text = ("Venda Leite")
+      }
+      { VentaVacas Menu
+        Text = ("Venda Vacas")
+      }
+      { Menu17 Menu
+        Text = ("Outros Ingresos")
+      }
+      { Subvencions2 Menu
+        Text = ("Subvencións")
+      }
+      { segurosagrarios Menu
+        Text = ("Seguros Agrarios")
+      }
+      { Compramedicamento Menu
+        Text = ("Compra Medicamentos")
+      }
+      { outrosgastosveterinarios Menu
+        Text = ("Compra Outros Gastos Veterinarios/sanidade")
+      }
+      { GAstosemen Menu
+        Text = ("Gasto en Semen")
+      }
+      { Veterinarios Menu
+        Text = ("Servicios Veterinarios - Operacións")
+      }
+      { gastospodologia Menu
+        Text = ("Gastos Podoloxía")
+      }
+      { Compraproductoshigiene Menu
+        Text = ("Compra Higiene Limpieza")
+      }
+      { SumnistrosGasoleo Menu
+        Text = ("Suministros Gasoleo")
+      }
+      { suministrosoutros Menu
+        Text = ("Suministros Outros")
+      }
+      { Nominas2 Menu
+        Text = ("Nóminas")
+      }
+      { REparacions Menu
+        Text = ("Reparacións Instalacions")
+      }
+      { REparacionsmaquinaria Menu
+        Text = ("Reparacións Maquinaria")
+      }
+      { Gastosgenereales Menu
+        Text = ("Gastos Xerais")
+      }
+      { alimentacion Menu
+        Text = ("Alimentación")
+      }
+    }
+  }
+  { Utilidades Menu
+    Text = ("Utilidades")
+    { Abonos Menu
+      Text = ("Abonado")
+      Picture = Picture["icons/abonos.png"]
+    }
+    { copiaseguridad Menu
+      Text = ("Seguridade")
+      Picture = Picture["icons/seguridade.png"]
+      { facercopiaseguridad Menu
+        Text = ("Facer Copia de Seguridade")
+        Picture = Picture["icons/facercopiaseguridade.png"]
+      }
+      { restaurarcopiaseguridade Menu
+        Text = ("Restaurar Copia de Seguridade")
+        Picture = Picture["icons/restaurarcopiaseguridade.png"]
+      }
+    }
+  }
+  { Axuda Menu
+    Text = ("Axuda")
+    { Menu16 Menu
+      Text = ("Axuda")
+      Picture = Picture["icons/iconfin_axuda.png"]
+    }
+    { informacion Menu
+      Text = ("Novidades")
+      Picture = Picture["icons/novidades.png"]
+      Visible = False
+    }
+    { erros Menu
+      Text = ("Comunicar Erros")
+      Picture = Picture["icons/comunicarerros.png"]
+    }
+    { soporte Menu
+      Text = ("Soporte")
+      Picture = Picture["icons/soporte.png"]
+    }
+    { revisarbasedatos Menu
+      Text = ("Analizar Base")
+      Picture = Picture["icons/revisarbase.png"]
+    }
+  }
+  { acercade Menu
+    Text = ("Acerca de")
+    { Acerca Menu
+      Text = ("..Acerca De..")
+      Picture = Picture["icons/acercade.png"]
+    }
+  }
+  { HPanel3 HPanel
+    MoveScaled(0,0,190,8)
+    Font = Font["Helvetica Condensed,+1"]
+    { Panel2 Panel
+      MoveScaled(0,1,190,9)
+      Mouse = Cursor.Pointing
+      Expand = True
+      { Button2 Button
+        MoveScaled(104,51,5,5)
+        Font = Font["Bold,-1"]
+        Background = Color.Background
+        Picture = Picture["icons/pedidos.jpg"]
+      }
+      { Button1 ToolButton
+        MoveScaled(0,0,7.8889,8)
+        Background = Color.SelectedForeground
+        ToolTip = ("Produtos")
+        Expand = True
+        Picture = Picture["icons/produtos.png"]
+      }
+      { Button3 ToolButton
+        MoveScaled(8,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Proovedores")
+        Picture = Picture["icons/provedor.png"]
+      }
+      { Button4 ToolButton
+        MoveScaled(16,0,7.8889,8)
+        Background = Color.SelectedForeground
+        ToolTip = ("Clientes")
+        Picture = Picture["icons/iconfinportada_cliente.png"]
+      }
+      { Button5 ToolButton
+        MoveScaled(24,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Introducir Pedidos")
+        Picture = Picture["icons/iconfinportada_pedidos.png"]
+      }
+      { Button6 ToolButton
+        MoveScaled(32,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Listar Facturas")
+        Picture = Picture["icons/iconfinportada_listarpedidos.png"]
+      }
+      { Button11 ToolButton
+        MoveScaled(40,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Factura de Venda")
+        Picture = Picture["icons/iconfinportada_facturar.png"]
+      }
+      { Button14 ToolButton
+        MoveScaled(48,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Gandaría Incidencias")
+        Picture = Picture["icons/iconfinportada_centrocontrolgandeiro.png"]
+      }
+      { Button9 ToolButton
+        MoveScaled(56,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Cultivos")
+        Picture = Picture["icons/iconfinportada_cultivos.png"]
+      }
+      { Button15 ToolButton
+        MoveScaled(64,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Maquinaria")
+        Picture = Picture["icons/iconfinportada_maquinaria.png"]
+      }
+      { Button10 ToolButton
+        MoveScaled(72,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Balance de Situación")
+        Picture = Picture["icons/resultadosanuales.png"]
+      }
+      { btsincronizar3 ToolButton
+        MoveScaled(80,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Marxes por Litro")
+        Picture = Picture["icons/iconfinportada_marxeporlitrodeleite.png"]
+      }
+      { Button13 ToolButton
+        MoveScaled(88,0,7.8889,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Copia de Seguridade")
+        Picture = Picture["icons/iconfinportada_facercopiaseguridade.png"]
+      }
+      { btsincronizar ToolButton
+        MoveScaled(96,0,17,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Sincronizar con AinfoVac no Android")
+        Picture = Picture["icons/sincronizarainfovac.png"]
+      }
+      { btsincronizarainfohor ToolButton
+        MoveScaled(113,0,17,8)
+        Font = Font["Bold,-1"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Sincronizar con AinfoHor no Android")
+        Picture = Picture["icons/sincronizarainfohor.png"]
+      }
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(0,9,190,82)
+    Background = Color.Background
+    Expand = True
+    AutoResize = True
+    Centered = True
+    { Panel1 Panel
+      MoveScaled(0,0,8,167)
+      { btsincronizar2 ToolButton
+        MoveScaled(0,48,7.8889,8)
+        Tracking = True
+        ToolTip = ("Gráfico evolución vacas en lactación")
+        Picture = Picture["icons/portadagrafica.png"]
+      }
+      { btrecargaravisos ToolButton
+        MoveScaled(0,0,7.8889,8)
+        Font = Font["Ubuntu Condensed"]
+        Background = Color.SelectedForeground
+        ToolTip = ("Actualizar avisos")
+        Expand = True
+        Picture = Picture["icons/portadaactualizar.png"]
+      }
+      { btsecados ToolButton
+        MoveScaled(0,8,7.8889,8)
+        Background = Color.SelectedForeground
+        ToolTip = ("Listado próximos secados")
+        Expand = True
+        Picture = Picture["icons/portadasecado.png"]
+      }
+      { btpartos ToolButton
+        MoveScaled(0,16,7.8889,8)
+        Background = Color.SelectedForeground
+        ToolTip = ("Listado próximos partos")
+        Expand = True
+        Picture = Picture["icons/portadapartos.png"]
+      }
+      { btdiagnostico ToolButton
+        MoveScaled(0,24,7.8889,8)
+        Background = Color.SelectedForeground
+        ToolTip = ("Listado próximos diagnosticos")
+        Expand = True
+        Picture = Picture["icons/portadadiagnosticos.png"]
+      }
+      { btcelos ToolButton
+        MoveScaled(0,32,7.8889,8)
+        Background = Color.SelectedForeground
+        ToolTip = ("Listado próximos celos")
+        Expand = True
+        Picture = Picture["icons/portadacelos.png"]
+      }
+      { bttratamentos ToolButton
+        MoveScaled(0,40,7.8889,8)
+        Background = Color.SelectedForeground
+        ToolTip = ("Listado próximos tratamentos")
+        Expand = True
+        Picture = Picture["icons/portadatratamentos.png"]
+      }
+    }
+    { Panel5 Panel
+      MoveScaled(8,0,93,77)
+      Background = Color.Background
+      Expand = True
+      Arrangement = Arrange.Vertical
+      AutoResize = True
+      { Panel10 Panel
+        MoveScaled(0,0,93,67)
+        Expand = True
+        Arrangement = Arrange.Vertical
+        AutoResize = True
+        { VBox1 VBox
+          MoveScaled(-1,1,94,5)
+        }
+        { listavisos ColumnView
+          MoveScaled(0,6,88,69)
+          Font = Font["Ubuntu,+1"]
+          Expand = True
+          Editable = True
+          Header = False
+          Resizable = True
+          AutoResize = False
+          Border = False
+          ScrollBar = Scroll.Vertical
+          ShowLines = True
+        }
+      }
+    }
+    { Panel9 Panel
+      MoveScaled(102,1,28,115)
+      Background = Color.Background
+      Arrangement = Arrange.Vertical
+      Padding = 10
+      { PictureBox5 PictureBox
+        MoveScaled(0,-8,26,15)
+        Picture = Picture.Load("softainfogra/xesad.png")
+        Stretch = True
+      }
+      { Panel11 Panel
+        MoveScaled(0,0,30,4)
+      }
+      { PictureBox4 PictureBox
+        MoveScaled(0,0,28,13)
+        Picture = Picture.Load("softainfogra/ainfohor.png")
+        Stretch = True
+      }
+      { PictureBox9 PictureBox
+        MoveScaled(0,13,28,14)
+        Picture = Picture.Load("softainfogra/gpssixpac.png")
+        Stretch = True
+      }
+      { PictureBox8 PictureBox
+        MoveScaled(0,27,28,14)
+        Picture = Picture.Load("softainfogra/cubica.png")
+        Stretch = True
+      }
+      { PictureBox6 PictureBox
+        MoveScaled(-2,41,30,19)
+        Picture = Picture.Load("softainfogra/gaa.png")
+        Stretch = True
+      }
+      { PictureBox7 PictureBox
+        MoveScaled(-1,60,29,15)
+        Picture = Picture.Load("softainfogra/tractormap.png")
+        Stretch = True
+      }
+    }
+    { Panel6 Panel
+      MoveScaled(135,-2,78,77)
+      Expand = True
+      Arrangement = Arrange.Fill
+      AutoResize = True
+      { Expander1 Expander
+        MoveScaled(0,-1,54,60)
+        Expand = True
+        Arrangement = Arrange.Fill
+        AutoResize = True
+        { webview WebView
+          MoveScaled(0,0,48,54)
+          Font = Font["-2"]
+          Background = Color.Background
+          Expand = True
+          Url = "http://www.ainfogra.com"
+        }
+      }
+    }
+  }
+  { HPanel4 HPanel
+    MoveScaled(0,94,190,13)
+    Background = Color.Background
+    { Panel7 Panel
+      MoveScaled(0,-4,8,20)
+    }
+    { Panel4 Panel
+      MoveScaled(12,0,126,12)
+      Background = Color.Background
+      Expand = True
+      { lblcuota Label
+        MoveScaled(1,4,17,5)
+        Background = Color.Background
+        ToolTip = ("Cuota Láctea")
+        Alignment = Align.Center
+        Border = Border.Plain
+        Text = ("Cuota Láctea")
+      }
+      { lblproduccion Label
+        MoveScaled(19,4,17,5)
+        Background = Color.Background
+        ToolTip = ("Litros Vendidos dende o 1 de Xaneiro deste ano")
+        Alignment = Align.Center
+        Border = Border.Plain
+        Text = ("Produción")
+      }
+      { lblporcentaxe Label
+        MoveScaled(37,4,10,5)
+        Background = Color.Background
+        Alignment = Align.Center
+        Border = Border.Plain
+        Text = ("%")
+      }
+      { Label1 Label
+        MoveScaled(1,1,17,3)
+        Font = Font["-1"]
+        Alignment = Align.Center
+        Text = ("Produción Obxectivo")
+      }
+      { Label2 Label
+        MoveScaled(19,1,17,3)
+        Font = Font["-1"]
+        Alignment = Align.Center
+        Text = ("Produción ")
+      }
+      { Label3 Label
+        MoveScaled(37,1,10,3)
+        Font = Font["-1"]
+        Alignment = Align.Center
+        Text = ("%")
+      }
+      { txtinicio TextLabel
+        MoveScaled(52,3,23,6)
+        Font = Font["Titillium Web,Bold,+8"]
+        Background = Color.Background
+        Text = ("Hora")
+        Alignment = Align.Center
+      }
+      { txtfecha TextLabel
+        MoveScaled(75,3,32,6)
+        Font = Font["Titillium Web,Bold,+8"]
+        Background = Color.Background
+        Text = ("Data")
+        Alignment = Align.Center
+      }
+    }
+  }
+  { HPanel2 HPanel
+    MoveScaled(0,112,190,17)
+    { Panel8 Panel
+      MoveScaled(0,0,8,17)
+    }
+    { VPanel1 VPanel
+      MoveScaled(8,3,152,13)
+      { Panel3 Panel
+        MoveScaled(0,4,149,8)
+        Background = Color.Background
+        { PictureBox1 PictureBox
+          MoveScaled(20,0,20,7)
+          Expand = True
+          Picture = Picture.Load("logos/portada/logo_ainfogra.png")
+          Stretch = True
+        }
+        { PictureBox10 PictureBox
+          MoveScaled(43,1,8,6)
+          Expand = True
+          Picture = Picture.Load("logos/portada/efa.png")
+          Stretch = True
+        }
+        { PictureBox11 PictureBox
+          MoveScaled(54,1,22,6)
+          Expand = True
+          Picture = Picture.Load("logos/fonteboa.png")
+          Stretch = True
+        }
+        { PictureBox12 PictureBox
+          MoveScaled(1,0,17,7)
+          Expand = True
+          Picture = Picture.Load("logos/portada/logo_idtr.png")
+          Stretch = True
+        }
+        { PictureBox2 PictureBox
+          MoveScaled(79,1,21,6)
+          Expand = True
+          Picture = Picture.Load("logos/portada/innovacion.png")
+          Stretch = True
+        }
+        { PictureBox3 PictureBox
+          MoveScaled(105,1,7,6)
+          Expand = True
+          Picture = Picture.Load("logos/fundesar.png")
+          Stretch = True
+        }
+      }
+    }
+  }
+  { Editor1 TextEdit
+    MoveScaled(156,128,10,6)
+    Visible = False
+  }
+  { icona1 PictureBox
+    MoveScaled(6,130,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/iconfinvi_produtos.png")
+    Stretch = True
+  }
+  { icona2 PictureBox
+    MoveScaled(15,130,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/iconfinvi_pagos.png")
+  }
+  { icona3 PictureBox
+    MoveScaled(19,130,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/cobros.png")
+  }
+  { icona4 PictureBox
+    MoveScaled(23,130,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/iconfinvi_partos.png")
+  }
+  { icona5 PictureBox
+    MoveScaled(27,130,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/supresionleite.png")
+  }
+  { icona6 PictureBox
+    MoveScaled(11,130,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/iconfinvi_tratamentos.png")
+  }
+  { tmrexistro #Timer
+    #MoveScaled(160,1)
+    Enabled = True
+  }
+  { Timer #Timer
+    #MoveScaled(146,1)
+    Enabled = True
+  }
+  { tmenviodatosweb #Timer
+    #MoveScaled(153,1)
+    Enabled = True
+  }
+  { tmweb #Timer
+    #MoveScaled(167,1)
+  }
+}

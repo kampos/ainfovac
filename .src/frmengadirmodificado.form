@@ -1,0 +1,85 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,83,7)
+  Font = Font["Ubuntu Condensed"]
+  { txtdes TextBox
+    MoveScaled(12,3,29,4)
+    ToolTip = ("Enter para engadir un producto novo")
+  }
+  { txtcod TextBox
+    MoveScaled(0,3,9,4)
+    Alignment = Align.Right
+  }
+  { txtuds TextBox
+    MoveScaled(42,3,9,4)
+    Alignment = Align.Right
+  }
+  { txtpu TextBox
+    MoveScaled(52,3,9,4)
+    Alignment = Align.Right
+  }
+  { txttotal TextBox
+    MoveScaled(62,3,11,4)
+    Alignment = Align.Right
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(0,0,12,3)
+    Text = ("Código")
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(12,0,12,3)
+    Text = ("Descripción")
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(43,0,8,3)
+    Text = ("Uds")
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(53,0,8,3)
+    Text = ("P. U.")
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(63,0,10,3)
+    Text = ("Total")
+  }
+  { tbcancelar ToolButton
+    MoveScaled(79,3,4,4)
+    Font = Font["Helvetica Condensed,+1"]
+    ToolTip = ("Cancelar Liña Factura")
+    Picture = Picture["icons/iconfinbt_cancelar.png"]
+    Border = True
+  }
+  { txtcontabilidade TextBox
+    MoveScaled(70,0,5,3)
+    Visible = False
+    Font = Font["Ubuntu,+1"]
+    Alignment = Align.Right
+  }
+  { tbaceptar PictureBox
+    MoveScaled(74,3,4,4)
+    Font = Font["Ubuntu,+1"]
+    ToolTip = ("Engadir Liña a Factura")
+    Picture = Picture.Load("icons/guardar.png")
+    Stretch = True
+    Alignment = Align.Center
+  }
+  { tmcod #Timer
+    #MoveScaled(1,4)
+    Delay = 100
+  }
+  { Tabla ColumnView
+    MoveScaled(12,7,61,12)
+    Font = Font["Ubuntu"]
+    Expand = True
+    Sorted = True
+    Editable = True
+    Header = False
+    Resizable = True
+    Border = False
+  }
+  { btvisualizarproductos ToolButton
+    MoveScaled(9,2,3,4)
+    Picture = Picture["icons/iconfinbt_buscar.png"]
+  }
+}

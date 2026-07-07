@@ -1,0 +1,47 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  Move(0,0,423,432)
+  #Scaled = False
+  #Translate = False
+  Enabled = False
+  Font = Font["Titillium Web"]
+  Icon = Picture["logos/novo_logo_ainfovac.png"]
+  Resizable = False
+  Border = False
+  Stacking = Window.Above
+  Sticky = True
+  SkipTaskbar = True
+  Opacity = 80
+  Centered = True
+  { PictureBox2 PictureBox
+    Move(0,0,423,432)
+    Picture = Picture.Load("logos/logo_2026.png")
+    Stretch = True
+  }
+  { lblversion Label
+    Move(225,333,153,72)
+    Font = Font["Akazan,+10"]
+    Foreground = Color.LightForeground
+    Alignment = Align.Center
+    Text = ("22.0")
+  }
+  { tmefecto #Timer
+    #Move(296,8)
+    Delay = 100
+  }
+  { tmTheme #Timer
+  }
+  { pb1 ProgressBar
+    Move(0,414,423,18)
+    Label = False
+    Border = False
+  }
+  { lblversion2 Label
+    Move(63,351,153,36)
+    Font = Font["Clear Sans,+2"]
+    Foreground = Color.LightForeground
+    Alignment = Align.Center
+    Text = ("ainfogra.com")
+  }
+}

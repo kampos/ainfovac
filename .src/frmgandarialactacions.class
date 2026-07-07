@@ -1,0 +1,295 @@
+' Gambas class file
+
+Private ejeX As New String[]
+Private datos As New Float[]
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+dbfin.Value = Date(Now)
+dbinicio.Value = DateAdd(Date(Now), 8, -6)
+
+ CVPRODUCCION.Clear()
+  CVPRODUCCION.Refresh
+  CVPRODUCCION.Columns.Count = 9
+  CVPRODUCCION.Columns[0].Text = "NUM"
+  CVPRODUCCION.Columns[0].Width = 0
+  CVPRODUCCION.Columns[0].Alignment = 2
+  CVPRODUCCION.Columns[1].Text = "ANO"
+  CVPRODUCCION.Columns[1].Alignment = 2
+  CVPRODUCCION.Columns[1].Width = 40
+  CVPRODUCCION.Columns[2].Text = "MES"
+  CVPRODUCCION.Columns[2].Alignment = 2
+  CVPRODUCCION.Columns[2].Width = 40
+  CVPRODUCCION.Columns[3].Text = "LEITE"
+  CVPRODUCCION.Columns[3].Alignment = 2
+  CVPRODUCCION.Columns[3].Width = 40
+  CVPRODUCCION.Columns[4].Text = "GRA"
+  CVPRODUCCION.Columns[4].Alignment = 2
+  CVPRODUCCION.Columns[4].Width = 40
+  CVPRODUCCION.Columns[5].Text = "PRO"
+  CVPRODUCCION.Columns[5].Alignment = 2
+  CVPRODUCCION.Columns[5].Width = 40
+  CVPRODUCCION.Columns[6].Text = "RC"
+  CVPRODUCCION.Columns[6].Alignment = 2
+  CVPRODUCCION.Columns[6].Width = 40
+  CVPRODUCCION.Columns[7].Text = "Var.RC"
+  CVPRODUCCION.Columns[7].Alignment = 2
+  CVPRODUCCION.Columns[7].Width = 40
+ 
+  
+Try completar_Datos()
+End
+
+Private Function completar_Datos() As Boolean
+  Dim hResult As Result
+  Dim prodmaxima As Float
+  Dim prodminima As Float
+  Dim leite As Float
+  Dim grasa As Float
+  Dim proteina As Float
+  Dim leiteacumulado As Float
+  Dim grasaacumulada As Float
+  Dim proteinaacumulada As Float
+  Dim rcs As Float
+  Dim contador As Integer
+  Dim mesx As Integer
+  Dim anox As Integer
+  Dim mesinicial As Integer
+  Dim leiteinter As Float
+  Dim pinter As Float
+  Dim ginter As Float
+  Dim rcsinter As Float
+  Dim a As Integer
+  Dim m As Integer
+
+  contador = 0
+  Dim rcsanterior As Float
+  Dim contadointer As Integer
+ Dim contadorinterno As Integer
+  
+  CVPRODUCCION.Clear
+  txtg.Text = ""
+  txtga.Text = ""
+  txtl.Text = ""
+  txtla.Text = ""
+  txtp.Text = ""
+  txtpa.Text = ""
+  txtpromaxima.Text = ""
+  txtprominima.Text = ""
+  txtrcs.Text = ""
+  contadointer = 0
+ contadorinterno = 0
+ 
+  mesx = Month(DateAdd(dbinicio.Value, 8, -1))
+  
+  'mesx = Month(dbinicio.Value)
+  anox = Year(DateAdd(dbinicio.Value, 8, -1))
+  prodminima = 10000
+  mesinicial = mesx
+  
+
+  
+  For a = 1 To 100
+    If (anox > Year(dbfin.value)) Then Break
+    
+    For m = 1 To 12
+      If (anox = Year(dbfin.value) And mesx > Month(dbfin.Value)) Then Break
+      Inc contadorinterno
+      If conn.cb_gando() Then Return
+      hResult = conn.hConn_gando.Exec("select * from lactacion where mes=&1 and ano=&2", mesx, anox)
+  
+      Do While hResult.Available
+ 
+        If (hResult["leite"] <> 0) Then
+        End If
+   
+        If (mesinicial <> hResult["mes"]) Then
+            If (contadointer = 0) Then Inc contadointer
+            CVPRODUCCION.Add(contadorinterno, contadointer)
+            CVPRODUCCION[contadorinterno][1] = hResult["ano"]
+            CVPRODUCCION[contadorinterno][2] = hResult["mes"]
+            CVPRODUCCION[contadorinterno][3] = Round(leiteinter / contadointer, 0)
+            CVPRODUCCION[contadorinterno][4] = Round(ginter / contadointer, -1)
+            CVPRODUCCION[contadorinterno][5] = Round(pinter / contadointer, -1)
+            CVPRODUCCION[contadorinterno][6] = Round(rcsinter / contadointer, -1)
+            If (rcsanterior <> 0) Then
+              CVPRODUCCION[contadointer][7] = Round((rcsinter / contadointer) - rcsanterior, -1)
+            End If
+            rcsanterior = (rcsinter / contadointer)
+            leiteinter = 0
+            ginter = 0
+            pinter = 0
+            rcsinter = 0
+         
+            mesinicial = hResult["mes"]
+            contadointer = 0
+        End If
+      
+        If (hResult["leite"] > prodmaxima) Then
+          prodmaxima = hResult["leite"]
+        Endif
+    
+        If (hResult["leite"] < prodminima) Then
+          prodminima = hResult["leite"]
+        Endif
+    
+        leite = leite + hResult["leite"]
+        grasa = grasa + hResult["g"]
+        proteina = proteina + hResult["p"]
+    
+        leiteinter = leiteinter + hResult["leite"]
+        ginter = ginter + hResult["g"]
+        pinter = pinter + hResult["p"]
+        Try rcsinter = rcsinter + hResult["rcs"]
+    
+        Try leiteacumulado = leiteacumulado + hResult["leac"]
+        Try grasaacumulada = grasaacumulada + hResult["gac"]
+        Try proteinaacumulada = proteinaacumulada + hResult["pac"]
+    
+        Try rcs = rcs + hResult["rcs"]
+      
+  
+     Inc contadointer
+    hResult.MoveNext
+    Loop
+  
+    Inc mesx
+    If (mesx = 13) Then
+      mesx = 1
+      Inc anox
+      Break
+    End If
+  
+    Next
+  Next
+  
+  txtpromaxima.Text = prodmaxima
+  txtprominima.Text = prodminima
+  
+  Try txtl.Text = Round((leite / contador), 0)
+  Try txtg.Text = Round((grasa / contador), -1)
+  Try txtp.Text = Round(proteina / contador, -1)
+  
+ Try txtla.Text = Round(leiteacumulado / contador, 0)
+ Try txtga.Text = Round(grasaacumulada / contador, -1)
+ Try txtpa.Text = Round(proteinaacumulada / contador, -1)
+  
+ Try txtrcs.Text = Round(rcs / contador, -1)
+  
+ Try datos_graficas() 
+ 
+End
+
+
+Public Sub btcalculo_Click()
+CVPRODUCCION.Clear()
+CVPRODUCCION.Refresh()
+ completar_Datos()
+
+End
+
+
+
+Private Sub dibujar() 'funcion para redibujar el grafico
+  
+  dw.Clear 'limpiamos el area de dibujo
+  Draw.Begin(dw) 'iniciamos el trazado
+  Chart.Count = ejeX.Count 'le inidcamos al grafico cuantos valores tiene el eje X
+  Chart.Headers.Values = ejeX  'le asignamos los valores a ser mostrados por el eje X
+  Chart[0].Values = datos  'asignamos los valores a ser mostrados
+  Chart[0].Text = "" 'colocamos el nombre de nuestra serie en la leyenda
+  Chart.Proportionnal = True
+  Chart.Title.Text = "" 'Le indicamos el titulo de nuestro grafico
+  Chart.Legend.Visible = False ' le indicamos que la leyenda sera visible
+  Chart.Type = ChartType.Areas 'le indicamos el tipo de grafico
+  Chart.Style = ChartStyle.Default 'el estilo de grafico perosnalizado
+  chart.Legend.Title = "" 'colocamos el titulo a la leyenda
+  'chart.Legend.Position = chart.Legend.Bottom 'indicamos donde queremos la leyenda
+  Chart.YAxe.ShowIntervalLines = False 'le indicamos que no muestre las lienas de refrencia del eje y
+  Chart.Width = dw.W
+  Chart.Height = dw.h
+ Try Chart.Draw() 'dibujamos el grafico
+  Draw.End 'terminamos el trazado
+
+End
+
+
+Private Function datos_graficas() As Boolean
+Dim i As Integer
+Dim z As Integer
+z = 0
+
+
+dw.Clear
+ejeX.Clear
+datos.Clear
+
+
+ CVPRODUCCION.MoveFirst
+
+ For i = 0 To CVPRODUCCION.Count - 1
+
+  If (CVPRODUCCION.Item[2] = 1) Then ejeX.Add("X(" & CVPRODUCCION.Item[1] & ")")
+  If (CVPRODUCCION.Item[2] = 2) Then ejeX.Add("F")
+  If (CVPRODUCCION.Item[2] = 3) Then ejeX.Add("M")
+  If (CVPRODUCCION.Item[2] = 4) Then ejeX.Add("A")
+  If (CVPRODUCCION.Item[2] = 5) Then ejeX.Add("M")
+  If (CVPRODUCCION.Item[2] = 6) Then ejeX.Add("X")
+  If (CVPRODUCCION.Item[2] = 7) Then ejeX.Add("X")
+  If (CVPRODUCCION.Item[2] = 8) Then ejeX.Add("A")
+  If (CVPRODUCCION.Item[2] = 9) Then ejeX.Add("S")
+  If (CVPRODUCCION.Item[2] = 10) Then ejeX.Add("O")
+  If (CVPRODUCCION.Item[2] = 11) Then ejeX.Add("N")
+  If (CVPRODUCCION.Item[2] = 12) Then ejeX.Add("D")
+  
+  If (rbleite.Value = True) Then datos.Add(CFloat(CVPRODUCCION.Item[3]), i)
+  If (rbgrasa.Value = True) Then datos.Add(CFloat(CVPRODUCCION.Item[4]), i)
+  If (rbproteina.Value = True) Then datos.Add(CFloat(CVPRODUCCION.Item[5]), i)
+  If (rbrcs.Value = True) Then Try datos.Add(CFloat(CVPRODUCCION.Item[6]), i)
+
+  CVPRODUCCION.MoveNext
+Next
+
+
+  
+Try dibujar()
+ 
+End
+
+Public Sub rbrcs_Click()
+
+Try datos_graficas()
+
+End
+
+Public Sub rbproteina_Click()
+
+Try datos_graficas()
+
+End
+
+Public Sub rbgrasa_Click()
+
+ Try datos_graficas()
+
+End
+
+Public Sub rbleite_Click()
+
+Try datos_graficas()
+
+End
+
+Public Sub Frame2_MouseDown()
+
+ 
+
+End
+
+Public Sub dw_Draw()
+
+ 
+
+End

@@ -1,0 +1,96 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,107,52)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Factura")
+  Icon = Picture["logos/ainfovac.xpm"]
+  { txtpedido TextBox
+    MoveScaled(15,1,17,4)
+    Border = False
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(2,1,13,4)
+    Text = ("Nº Pedido")
+    Alignment = Align.Left
+  }
+  { txtdata TextBox
+    MoveScaled(90,6,11,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(80,6,6,4)
+    Text = ("Data")
+    Alignment = Align.Left
+  }
+  { txtproovedor TextBox
+    MoveScaled(15,7,27,3)
+    Alignment = Align.Left
+    Border = False
+  }
+  { txtsubtotal TextBox
+    MoveScaled(90,41,17,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(76,41,11,3)
+    Text = ("Subtotal")
+    Alignment = Align.Left
+  }
+  { txtive TextBox
+    MoveScaled(90,44,17,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel5 TextLabel
+    MoveScaled(76,44,5,3)
+    Text = ("IVE")
+    Alignment = Align.Left
+  }
+  { txttotal TextBox
+    MoveScaled(90,47,17,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel6 TextLabel
+    MoveScaled(76,47,10,4)
+    Text = ("Total")
+    Alignment = Align.Left
+  }
+  { cvproductos ColumnView
+    MoveScaled(0,11,107,30)
+    Drop = True
+    Expand = True
+    Editable = True
+    Border = False
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(2,7,12,3)
+    Text = ("Proovedor")
+    Alignment = Align.Left
+  }
+  { txtpedproovedor TextBox
+    MoveScaled(15,4,17,3)
+    Border = False
+  }
+  { cbproovedor TextBox
+    MoveScaled(43,7,28.1111,3)
+    Border = False
+  }
+  { bmp_nonfacturado TextLabel
+    MoveScaled(4,43,37,7)
+    Visible = False
+    Font = Font["Ubuntu,+1"]
+    Text = ("Non Pagado")
+    Alignment = Align.Top
+  }
+  { bmp_facturado TextLabel
+    MoveScaled(4,43,37,7)
+    Visible = False
+    Font = Font["Helvetica Condensed,+7"]
+    Text = ("Pagado")
+    Alignment = Align.Top
+  }
+}

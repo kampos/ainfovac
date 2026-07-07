@@ -1,0 +1,414 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+Public dato_externo As String
+Private bfactura As String
+Private bdataemision As String
+Private bdatapago As String
+Private bcantidad As String
+Private posicion As String
+Private bpago As String
+
+Private Function completar_tabla() As Boolean
+  Dim fecha As String
+  Dim Clave As String
+  Dim hResul As Result
+  Dim hResult2 As Result
+  
+  
+  cvpagos.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  cvpagos.Columns.Count = 8
+  cvpagos.Columns[0].Text = "Factura"
+  cvpagos.Columns[0].Width = 80
+  cvpagos.Columns[1].Text = "Proovedor"
+  cvpagos.Columns[1].Width = 290
+   cvpagos.Columns[2].Text = "Fac. Proovedor"
+  cvpagos.Columns[2].Width = 100
+   cvpagos.Columns[2].Alignment = "2"
+  cvpagos.Columns[3].Text = "Data Emisión"
+  cvpagos.Columns[3].Width = 90
+  cvpagos.Columns[3].Alignment = "2"
+  cvpagos.Columns[4].Text = "Data Pago"
+  cvpagos.Columns[4].Width = 80
+  cvpagos.Columns[4].Alignment = "2"
+  cvpagos.Columns[5].Text = "Pagado"
+  cvpagos.Columns[5].Width = 80
+  cvpagos.Columns[5].Alignment = "3"
+  cvpagos.Columns[6].Text = "Data Pagado"
+  cvpagos.Columns[6].Width = 90
+  cvpagos.Columns[6].Alignment = "2"
+  cvpagos.Columns[7].Text = "Cantidad"
+  cvpagos.Columns[7].Width = 80
+  cvpagos.Columns[7].Alignment = "2"
+ 
+ 
+  'hResul = conn.hConn_kfactura.Exec("select * from pagos")
+ hResul = conn.hConn_kfactura.Exec("select * from pagos where cod_factura LIKE &1 and data_emision LIKE &2 and data_pago LIKE &3 and cantidad LIKE &4 and pagado LIKE &5", bfactura, bdataemision, bdatapago, bcantidad, bpago)
+ 
+  Do While hResul.Available
+  Clave = hResul["cod_factura"]
+  cvpagos.Add(Clave, Clave)
+  hResult2 = conn.hConn_kfactura.Exec("select * from facturas where pedido=&1", hResul["cod_factura"])
+  cvpagos[Clave][1] = hResult2["proovedor"]
+  cvpagos[Clave][2] = hResult2["pedido_proovedor"]
+  
+  fecha = Day(hResul["data_emision"]) & "/" & Month(hResul["data_emision"]) & "/" & Year(hResul["data_emision"])
+  cvpagos[Clave][3] = Format(Date(hResul["data_emision"]), "dd/mm/yyyy")
+  'cvpagos[Clave][3] = fecha
+  
+  fecha = Day(hResul["data_pago"]) & "/" & Month(hResul["data_pago"]) & "/" & Year(hResul["data_pago"])
+  'cvpagos[Clave][4] = fecha
+  cvpagos[Clave][4] = Format(Date(hResul["data_pago"]), "dd/mm/yyyy")
+  
+  cvpagos[Clave][5] = hResul["pagado"]
+  
+  fecha = Day(hResul["data_pagado"]) & "/" & Month(hResul["data_pagado"]) & "/" & Year(hResul["data_pagado"])
+  'cvpagos[Clave][6] = fecha
+  cvpagos[Clave][6] = Format(Date(hResul["data_pagado"]), "dd/mm/yyyy")
+  
+  cvpagos[Clave][7] = Format$(hResul["cantidad"], "#.###")
+hResul.MoveNext
+
+Loop
+
+
+conn.cb_kfactura()
+
+End
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+bfactura = "%"
+bdataemision = "%"
+bdatapago = "%"
+bcantidad = "%"
+bpago = "%"
+txtbfactura.Text = Year(Now)
+completar_tabla()
+
+If (dato_externo <> "") Then
+txtbfactura.Text = dato_externo
+txtbfactura_Change()
+completar_tabla()
+End If
+
+
+End
+
+Public Sub tbfacturar_Click()
+
+If cvpagos.Current = Null Then Return
+posicion = cvpagos.Current.key
+
+  If cvpagos.Current = Null Then Return
+ If cvpagos.Current.Selected = False Then Return
+If (cvpagos.Current[3] = True) Then
+  Message.Warning("Pedido XA Pagado")
+  Else
+    fecha_pago.Visible = True
+     data_pago.Text = dcpedidos.Day & "/" & dcpedidos.Month & "/" & dcpedidos.Year
+      
+End If
+
+End
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim i As Integer
+
+conn.cb_kfactura()
+
+
+  ' Same as Select * from tblDEFAULT where id = [parameter value]
+  sCriteria = "cod_factura=&1"
+  parametro = cvpagos.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("pagos", sCriteria, parametro)
+  hResult["pagado"] = True
+  hResult["data_pagado"] = dcpedidos.Value
+' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+ 
+  If Error Then
+   frmerro.textoerro = "Produciuse un erro non determinado, Por favor, volva intentalo"
+    frmerro.codigoerro = "0151"
+    frmerro.Show
+     End If
+     
+  completar_tabla()
+  conn.CerrarC_kfactura()
+  
+
+fecha_pago.Visible = False
+
+cvpagos.MoveFirst
+For i = 0 To cvpagos.Count
+If (cvpagos.Item.Key = posicion) Then
+cvpagos.item.Picture = png.Picture
+cvpagos.Item.Selected = True
+Break
+Else
+cvpagos.MoveAfter
+End If
+Next
+
+End
+
+
+Private Function borrar_pago() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim i As Integer
+
+
+If cvpagos.Current = Null Then Return
+If cvpagos.Current.Selected = False Then Return
+
+conn.cb_kfactura()
+If (cvpagos.Current[3] = False) Then
+  Message.Warning("Pedido NON Pagado")
+  Else
+  ' Same as Select * from tblDEFAULT where id = [parameter value]
+  sCriteria = "cod_factura=&1"
+  parametro = cvpagos.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("pagos", sCriteria, parametro)
+  hResult["pagado"] = False
+  hResult["data_pagado"] = ""
+' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+ 
+  If Error Then
+    frmerro.textoerro = "Produciuse un erro non determinado, Por favor, volva intentalo"
+    frmerro.codigoerro = "0151"
+    frmerro.Show
+   
+  End If
+  
+   completar_tabla()
+  conn.CerrarC_kfactura()
+End If
+
+cvpagos.MoveFirst
+For i = 0 To cvpagos.Count
+If (cvpagos.item.Key = posicion) Then
+cvpagos.item.Picture = png.Picture
+cvpagos.Item.Selected = True
+Break
+Else
+cvpagos.MoveNext
+End If
+Next
+
+
+End
+
+Public Sub tbdesfacturar_Click()
+posicion = cvpagos.Current.key
+borrar_pago()
+
+End
+
+
+Public Sub ToolButton2_Click()
+
+ Try editar_datos()
+
+End
+
+Public Sub ToolButton1_Click()
+
+  fecha_pago.Visible = False
+
+End
+
+Public Sub dcpedidos_Change()
+
+data_pago.Text = dcpedidos.Day & "/" & dcpedidos.Month & "/" & dcpedidos.Year
+
+End
+
+
+
+
+Public Sub txtbfactura_Change()
+
+  bfactura = "%" & txtbfactura.Text & "%"
+  If (txtbfactura.Text = "") Then
+  bfactura = "%"
+  End If
+  Try completar_tabla()
+  
+
+End
+
+Public Sub txtbdataemision_Change()
+
+   'bdataemision = "%" & txtbdataemision.Text & "%"
+  Dim dataintermedia As String[]
+
+   'bdata = "%" & txtbdata.Text & "%"
+    dataintermedia = Split(txtbdataemision.Text, "/", "", 0)
+     
+     If (dataintermedia.Count = 0) Then 
+       bdataemision = "%"
+     End If
+     If (dataintermedia.Count = 1) Then 
+       bdataemision = "%-" & dataintermedia[0] & "%"
+     End If
+      If (dataintermedia.Count = 2) Then 
+       bdataemision = "%-" & dataintermedia[1] & "%-" & dataintermedia[0] & "%"
+     End If
+     If (dataintermedia.Count = 3) Then 
+       bdataemision = "%" & dataintermedia[2] & "%-" & dataintermedia[1] & "-" & dataintermedia[0] & "%"
+     End If
+  
+  
+  
+  
+  
+  If (txtbdataemision.Text = "") Then
+  bdataemision = "%"
+  End If
+  Try completar_tabla()
+
+End
+
+Public Sub txtbdatapago_Change()
+
+   'bdatapago = "%" & txtbdatapago.Text & "%"
+   
+   Dim dataintermedia As String[]
+
+   'bdata = "%" & txtbdata.Text & "%"
+    dataintermedia = Split(txtbdatapago.Text, "/", "", 0)
+     
+     If (dataintermedia.Count = 0) Then 
+       bdatapago = "%"
+     End If
+     If (dataintermedia.Count = 1) Then 
+       bdatapago = "%-" & dataintermedia[0] & "%"
+     End If
+      If (dataintermedia.Count = 2) Then 
+       bdatapago = "%-" & dataintermedia[1] & "%-" & dataintermedia[0] & "%"
+     End If
+     If (dataintermedia.Count = 3) Then 
+       bdatapago = "%" & dataintermedia[2] & "%-" & dataintermedia[1] & "-" & dataintermedia[0] & "%"
+     End If
+   
+   
+  If (txtbdatapago.Text = "") Then
+  bdatapago = "%"
+  End If
+  Try completar_tabla()
+
+End
+
+Public Sub txtbcantidad_Change()
+
+   bcantidad = "%" & txtbcantidad.Text & "%"
+  If (txtbcantidad.Text = "") Then
+  bcantidad = "%"
+  End If
+ Try completar_tabla()
+
+End
+Public Sub txtbpagos_Change()
+  If (txtbpagos.Text = "Todos") Then bpago = "%"
+  If (txtbpagos.Text = "Pagado") Then bpago = 1
+  If (txtbpagos.Text = "Non pagado") Then bpago = 0
+ 
+ 
+  Try completar_tabla()
+ 
+ If (txtbpagos.Text = "Non pagado") Then
+ tbpagartodo.Visible = True
+ Else
+ tbpagartodo.Visible = False
+ End If
+
+End
+
+
+Public Sub tbpagartodo_Click()
+Dim i As Integer
+Dim rexistros As Integer
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+
+Try rexistros = cvpagos.Count
+
+For i = 1 To rexistros
+
+ cvpagos.MoveFirst
+ cvpagos.item.Selected = True
+
+
+conn.cb_kfactura()
+
+
+  ' Same as Select * from tblDEFAULT where id = [parameter value]
+  sCriteria = "cod_factura=&1"
+  parametro = cvpagos.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("pagos", sCriteria, parametro)
+  hResult["pagado"] = True
+  hResult["data_pagado"] = dcpedidos.Value
+' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+ 
+  If Error Then
+   frmerro.textoerro = "Produciuse un erro non determinado, Por favor, volva intentalo"
+    frmerro.codigoerro = "0151"
+    frmerro.Show
+     End If
+     
+ Try completar_tabla()
+  conn.CerrarC_kfactura()
+
+
+
+
+
+Next
+
+ Try completar_tabla()
+
+ 
+ 
+
+
+End
+
+Public Sub Panel2_MouseDown()
+
+ 
+
+End
+
+Public Sub HBox1_MouseDown()
+
+ 
+
+End

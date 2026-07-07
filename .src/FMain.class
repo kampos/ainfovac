@@ -1,0 +1,265 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+'PARA O TRASPASO DE DATOS DE TOROS
+Public hConn_empkantigo As Connection
+'FIN TRASPASO TOROS
+
+
+Private i As Integer
+Private hConn As Connection
+Private hInicial As Frminicial
+
+Public Sub Form_Open()
+dbg.log("FMain.Form_Open HOME=" & System.User.Home & " APP=" & Application.Path)
+Env["QT_STYLE_OVERRIDE"] = "Fusion"
+Env["QT_QPA_PLATFORMTHEME"] = "gtk3"
+If theme.IsDark() Then
+  Env["GTK_THEME"] = "Adwaita:dark"
+Else
+  Env["GTK_THEME"] = ""
+End If
+theme.ApplyForm(Me)
+tmTheme.Delay = 200
+tmTheme.Enabled = True
+
+ Dim binaryFile As File
+ 
+  ' Me.WindowState = 2
+
+Me.Center
+
+If (Exist(System.User.Home &/ ".ainfovac")) Then
+
+  Try Kill System.User.Home &/ ".ainfovac/ainfogra_local.html"
+  Try Kill System.User.Home &/ ".ainfovac/informes/config.css"
+  Try Kill System.User.Home &/ ".ainfovac/informes/config_small.css"
+  Try Kill System.User.Home &/ ".ainfovac/sql.sql"
+  Try Copy "/usr/share/ainfovac/informes/logo.png" To System.User.Home &/ ".ainfovac/informes/logo.png"
+  Try Copy "/usr/share/ainfovac/ainfogra_local.txt" To System.User.Home &/ ".ainfovac/ainfogra_local.html"
+  Try Copy "/usr/share/ainfovac/informes/config.css" To System.User.Home &/ ".ainfovac/informes/config.css"
+  Try Copy "/usr/share/ainfovac/informes/config.css" To System.User.Home &/ ".ainfovac/informes/config_small.css"
+  Try Copy "/usr/share/ainfovac/sql.sql" To System.User.Home &/ ".ainfovac/sql.sql"
+  'mysql
+  Try Kill System.User.Home &/ ".ainfovac/sql.sql"
+  Try Copy "/usr/share/ainfovac/sql.sql" To System.User.Home &/ ".ainfovac/sql.sql"
+  
+  Try mdl.datos_xerais() ' revisar se hay que activala ou non
+
+  i = 0
+ 
+  'engadir_conta_compra_gando()
+  If (Exist(System.User.Home &/ ".ainfovac/emprex")) Then
+   Else
+    If conn.cb_rexistro() Then Return
+    Try conn.hConn_rex.Exec("delete from publicado where publicado=&1", "7")
+    binaryFile = Open System.User.Home &/ ".ainfovac/emprex" For Create
+    Write #binaryFile, "1"
+  End If
+
+ 
+ 
+End If
+tmefecto.Enabled = True
+
+End
+
+
+
+Public Sub tmefecto_Timer()
+ Dim binaryFile As File
+i = i + 1
+
+
+pb1.Value = i / 10
+
+If (i = 3) Then
+  If (Exist(System.User.Home &/ ".ainfovac/pasqlite3")) Then
+  Else
+    Try actualizarempk()
+   Try binaryFile = Open System.User.Home &/ ".ainfovac/pasqlite3" For Create
+   Try Write #binaryFile, "1"
+  End If
+End If
+
+If (i = 4) Then
+ 
+End If
+
+If (i = 6) Then
+  If (Exist(System.User.Home &/ ".ainfovac/emp_001")) Then
+   actualizarcoeficientes()
+  End If
+End If
+
+If (i = 10) Then
+Try comprobar_bases_datos()
+frmainfograconfig.empresa_seleccionada = "1"
+
+Me.Hide
+
+tmefecto.Enabled = False
+i = 0
+End If
+
+End
+
+Private Function actualizarempk() As Boolean
+
+ Dim hresult_antigo As Result
+ 
+ 'copiamos empkantiguo con outro nome
+   Copy System.User.Home &/ ".ainfovac/empk" To System.User.Home &/ ".ainfovac/empkbase"
+  'borramos empk
+   Kill System.User.Home &/ ".ainfovac/empk"
+  'descargamos de shared o novo empk
+   Copy "/usr/share/ainfovac/empk" To System.User.Home &/ ".ainfovac/empk"
+  
+  'copiamos os datos
+  If hConn_empkantigo <> Null Then Return False
+  hConn_empkantigo = New Connection
+  hConn_empkantigo.Host = System.User.Home & "/.ainfovac"
+  hConn_empkantigo.Name = "empkbase"
+  hConn_empkantigo.Type = "sqlite3"
+  hConn_empkantigo.Open()
+  If Error Then
+    hConn_empkantigo = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "Empkant-0298"
+    frmerro.Show
+    Return True
+  End If
+  
+  connempresa.cb_Empresas()
+  connempresa.hConn_Empresas.Exec("DELETE FROM configuracion WHERE id='001'")
+  connempresa.hConn_Empresas.Exec("delete from data WHERE codigo_empresa='*'")
+  connempresa.hConn_Empresas.Exec("delete from defecto WHERE id='*'")
+  connempresa.Cerra_Empresas()
+  
+      hresult_antigo = hConn_empkantigo.Exec("select * from configuracion")
+      Do While hresult_antigo.Available
+        connempresa.cb_Empresas() 
+        Try connempresa.hConn_Empresas.Exec("insert into configuracion values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16})", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"], hresult_antigo["14"], hresult_antigo["15"])
+        hresult_antigo.MoveNext
+      Loop
+      connempresa.Cerra_Empresas()
+      
+      hresult_antigo = hConn_empkantigo.Exec("select * from data")
+      Do While hresult_antigo.Available
+        If connempresa.cb_Empresas() Then Return
+        connempresa.hConn_Empresas.Exec("insert into data values (&1,&2)", hresult_antigo["0"], hresult_antigo["1"])
+        hresult_antigo.MoveNext
+      Loop
+        
+        connempresa.Cerra_Empresas()
+      hresult_antigo = hConn_empkantigo.Exec("select * from defecto")
+      Do While hresult_antigo.Available
+        If connempresa.cb_Empresas() Then Return
+        Try connempresa.hConn_Empresas.Exec("insert into defecto values (&1,&2)", hresult_antigo["0"], hresult_antigo["1"])
+        hresult_antigo.MoveNext
+      Loop
+  
+   connempresa.Cerra_Empresas()
+End
+
+Private Function comprobar_bases_datos() As Boolean
+
+  dbg.log("FMain.comprobar_bases_datos empresa=" & conn.empresa_traballo & " emp_001=" & Exist(System.User.Home &/ ".ainfovac/emp_001") & " bases=" & Exist(System.User.Home &/ ".ainfovac/bases"))
+  If (Exist(System.User.Home &/ ".ainfovac/emp_001")) Then
+    If (Exist(System.User.Home &/ ".ainfovac/bases")) Then
+      frmzprimeiraapertura.Show
+      tmefecto.Enabled = False
+      
+      Else
+      
+      cargar_empresa_defecto()
+      dbg.log("FMain.cargar_empresa_defecto result empresa=" & conn.empresa_traballo)
+      
+      tmefecto.Enabled = False
+      
+      dbg.log("FMain before new frminicial")
+      hInicial = New Frminicial
+      dbg.log("FMain after new frminicial")
+      Me.Hide
+      dbg.log("FMain before hInicial.Show")
+      hInicial.Show
+      dbg.log("FMain after hInicial.Show")
+
+    End If
+  
+  Else
+  hConn = Null
+  frmzprimeiraapertura.Show
+  tmefecto.Enabled = False
+  'ME.Hide
+  End If
+  
+  
+End
+  
+Private Function cargar_empresa_defecto() As Boolean
+Dim hresult As Result
+
+  If connempresa.cb_Empresas() Then Return
+  hresult = connempresa.hConn_Empresas.Exec("select * from defecto")
+  conn.empresa_traballo = "emp_" & hresult["codigo_empresa"]
+  If (conn.empresa_traballo = "") Then conn.empresa_traballo = "emp_" & "001"
+  dbg.log("FMain.cargar_empresa_defecto row_available=" & hresult.Available & " empresa=" & conn.empresa_traballo)
+connempresa.Cerra_Empresas()
+End
+
+
+
+
+
+
+
+Private Function actualizarcoeficientes()
+Dim hresultz As Result
+Dim localizacion As String
+
+  If connempresa.cb_Empresas() Then Return
+    hresultz = connempresa.hConn_Empresas.Exec("select * from configuracion")
+    
+    If Exist("/usr/share/ainfovac/bases/coeficientes") Then
+      Do While hresultz.Available
+        localizacion = System.User.Home &/ ".ainfovac/emp_" & hresultz["id"] &/ "coeficientes" 
+        Try Kill localizacion
+        Try Copy "/usr/share/ainfovac/bases/coeficientes" To localizacion
+        hresultz.MoveNext
+        Loop
+   End If
+  
+    
+ 
+End
+
+
+Public Sub lblversion_MouseDown()
+
+  
+
+End
+
+Public Sub PictureBox2_MouseDown()
+
+ 
+
+End
+
+Public Sub pb1_MouseDown()
+
+ 
+
+End
+
+Public Sub tmTheme_Timer()
+  theme.ApplyForm(Me)
+  tmTheme.Enabled = False
+End

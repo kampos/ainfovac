@@ -1,0 +1,324 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Public Sub tbinserir_Click()
+If (txtsanocompra.Text = "" Or txtdescripcion.Text = "" Or txtamortizacionanual.Text = "") Then
+message.Info("Faltan Datos")
+Else
+If (txtvaloractual.Text = "") Then txtvaloractual.Text = "0"
+If (txtvidautil.Text = "") Then txtvidautil.Text = "0"
+If (txtvalorresidual.Text = "") Then txtvalorresidual.Text = "0"
+If (txtperiodoamortizacion.Text = "") Then txtperiodoamortizacion.Text = "1"
+If (txtamortizacionanual.Text = "") Then txtamortizacionanual.Text = "0"
+Try inserir_rexistro()
+tbinserir.Visible = False
+btcancelar.Visible = False
+Panel1.Enabled = False
+End If
+
+
+End
+Private Function inserir_rexistro() As Boolean
+Dim hresult As Result
+Dim id As Integer
+id = 0
+
+If conn.cb_gf() Then Return
+Try hresult = conn.hConn_gf.Exec("select * from instalacions")
+Try hresult.MoveLast
+Try id = hresult["id"]
+Inc id
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("insert into instalacions values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", id, txtdescripcion.Text, txtsanocompra.Text, txtvaloractual.Text, txtvidautil.Text, txtvalorresidual.Text, txtperiodoamortizacion.Text, txtamortizacionanual.Text, txtobservacions.Text)
+
+  If Error Then
+  frmerro.textoerro = "Erro ao conectar coa base de datos"
+    frmerro.codigoerro = "0075"
+    frmerro.Show
+  Else
+  completar_tabla()
+  End If
+conn.CerrarC_gf()
+End
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_gf() Then Return
+  Tabla.Columns.Count = 9
+  Tabla.Columns[0].Text = "COD"
+  Tabla.Columns[0].Width = 40
+  Tabla.Columns[1].Text = "DESCRIPCIÓN"
+  Tabla.Columns[1].Width = 350
+  Tabla.Columns[2].Text = "ANO COMPRA"
+  Tabla.Columns[3].Text = "VALOR ACTUAL"
+  Tabla.Columns[4].Text = "VIDA UTIL"
+  Tabla.Columns[5].Text = "VALOR RESIDUAL"
+  Tabla.Columns[6].Text = "PER. A"
+  Tabla.Columns[7].Text = "A. ANUAL"
+  Tabla.Columns[8].Text = "OBSERVACIONS"
+  
+  hResult = conn.hConn_gf.Exec("select * from instalacions")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["descripcion"]
+  Tabla[Clave][2] = hResult["anocompra"]
+  Tabla[Clave][3] = hResult["valoractual"]
+  Tabla[Clave][4] = hResult["vidautil"]
+  Tabla[Clave][5] = hResult["valorresidual"]
+  Tabla[Clave][6] = hResult["periodoamortizacion"]
+  Tabla[Clave][7] = hResult["amortizacionanual"]
+  Tabla[Clave][8] = hResult["observacions"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+completar_tabla()
+Panel1.Enabled = False
+End
+
+Private Function borrar_rexistro() As Boolean
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("delete from instalacions where id=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  btmodificar.Visible = False
+  tbinserir.Visible = False
+  Panel1.Enabled = False
+  btcancelar.Visible = False
+  limpar()
+  End If
+conn.CerrarC_gf()
+End
+
+Public Sub Tabla_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+   
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+  End If
+    
+End
+
+Public Sub txtcalcularamortizacionlineal_Click()
+Dim valor1 As Float
+Dim valor2 As Float
+
+lblaviso.Visible = True
+Try valor1 = txtvaloractual.Text - txtvalorresidual.Text
+Try valor2 = valor1 / txtperiodoamortizacion.Text
+Try txtamortizacionanual.Text = Format$(valor2, "-#.###")
+
+End
+
+Public Sub txtvaloractual_KeyPress()
+
+  If (Key.Code = "44") Then
+txtvaloractual.Text = "0"
+End If
+
+End
+
+Public Sub txtvidautil_KeyPress()
+
+If (Key.Code = "44") Then
+txtvidautil.Text = "0"
+End If
+
+End
+
+
+Public Sub txtvalorresidual_KeyPress()
+
+  If (Key.Code = "44") Then
+txtvalorresidual.Text = "0"
+End If
+
+End
+
+Public Sub txtperiodoamortizacion_KeyPress()
+
+
+
+End
+
+Public Sub txtvaloractual_KeyRelease()
+
+  Dim texto_anterior As String
+texto_anterior = txtvaloractual.Text
+If (Key.Code = "44") Then
+txtvaloractual.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub txtvalorresidual_KeyRelease()
+
+   Dim texto_anterior As String
+texto_anterior = txtvalorresidual.Text
+If (Key.Code = "44") Then
+txtvalorresidual.Text = Replace(texto_anterior, ",", ".")
+End If
+ 
+
+End
+
+
+Private Function completar_txt() As Boolean
+
+txtdescripcion.Text = tabla.Current[1]
+txtsanocompra.Text = tabla.Current[2]
+txtvaloractual.Text = tabla.Current[3]
+txtvidautil.Text = tabla.Current[4]
+txtvalorresidual.Text = tabla.Current[5]
+txtperiodoamortizacion.Text = tabla.Current[6]
+txtamortizacionanual.Text = tabla.Current[7]
+txtobservacions.Text = tabla.Current[8]
+
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim total As Float  
+
+conn.cb_gf()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_gf.Begin
+  hResult = conn.hConn_gf.Edit("instalacions", sCriteria, parametro)
+  hResult["descripcion"] = txtdescripcion.Text
+  hResult["anocompra"] = txtsanocompra.Text
+  hResult["valoractual"] = txtvaloractual.Text
+  hResult["vidautil"] = txtvidautil.text
+  hResult["valorresidual"] = txtvalorresidual.Text
+  hResult["periodoamortizacion"] = txtperiodoamortizacion.Text
+  total = Replace(txtamortizacionanual.text, ",", ".")
+  hResult["amortizacionanual"] = total
+  hResult["observacions"] = txtobservacions.text
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gf.Commit
+  
+
+If Error Then
+    frmerro.textoerro = "Produciuse un erro na actualización dos datos"
+    frmerro.codigoerro = "0081"
+    frmerro.Show
+End If
+   conn.CerrarC_gf()
+   
+completar_tabla()
+End
+
+Private Function limpar() As Boolean
+  
+   
+txtsanocompra.Text = ""
+txtdescripcion.Text = ""
+txtperiodoamortizacion.Text = ""
+txtvaloractual.Text = ""
+txtvidautil.text = ""
+txtvalorresidual.Text = ""
+txtamortizacionanual.Text = ""
+  txtobservacions.Text = ""
+End
+
+Public Sub Tabla_Click()
+
+  completar_txt()
+  btmodificar.Visible = True
+  btcancelar.Visible = True
+  Panel1.Enabled = True
+tabla.SetFocus
+End
+
+Public Sub btmodificar_Click()
+
+  Try editar_datos()
+  Try btmodificar.Visible = False
+  Try limpar()
+  Panel1.Enabled = False
+  btcancelar.Visible = False
+  btmodificar.Visible = False
+End
+
+Public Sub btmodificar3_Click()
+txtamortizacionanual.Enabled = True
+txtcalcularamortizacionlineal.Enabled = True
+txtdescripcion.Enabled = True
+txtobservacions.Enabled = True
+txtperiodoamortizacion.Enabled = True
+txtsanocompra.Enabled = True
+txtvaloractual.Enabled = True
+txtvalorresidual.Enabled = True
+txtvidautil.Enabled = True
+
+  tbinserir.Visible = True
+  btmodificar.Visible = False
+  btcancelar.Visible = True
+  Panel1.Enabled = True
+limpar()
+End
+
+Public Sub btcancelar_Click()
+
+  tbinserir.Visible = False
+  btmodificar.Visible = False
+  btcancelar.Visible = False
+  limpar()
+  Panel1.Enabled = False
+Try Tabla.Current.Selected = Null
+End
+
+Public Sub Button1_Click()
+
+   Dim hdel As Integer
+
+  
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+
+End
+
+Public Sub Tabla_Select()
+
+  Tabla_Click()
+
+End

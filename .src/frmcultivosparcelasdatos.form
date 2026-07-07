@@ -1,0 +1,13 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,76,48)
+  Font = Font["Helvetica Condensed"]
+  { Tabla ColumnView
+    MoveScaled(0,0,76,48)
+    Expand = True
+    Sorted = True
+    Editable = True
+    Resizable = True
+  }
+}

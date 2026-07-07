@@ -1,0 +1,915 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private costeporhora As Float
+Public hConn_valorresidual As Connection
+
+Private Function completar_combo() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cbmaquina.Add("Escoller", 0)
+   'fin
+  If conn.cb_coeficientes() Then Return
+  hResult = conn.hConn_coeficientes.Exec("select * from maquinaria")
+  Do While hResult.Available
+  cbmaquina.Add(hResult["maquina"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+
+Loop
+ 
+conn.CerrarC_gf()
+  
+End
+Private Function completar_combo2() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ Dim buscar As String
+ buscar = "351%"
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cbtraballadores.Add("Escoller", 0)
+   'fin
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos where id like &1", buscar)
+  Do While hResult.Available
+  cbtraballadores.Add(hResult["nome"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+
+Loop
+ 
+conn.CerrarC_kfactura()
+  
+End
+
+
+Private Function completar_combo3() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ Dim buscar As String
+ buscar = "%Tractor%"
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cbtractores.Add("Escoller", 0)
+   'fin
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from maquinaria where clasificacion like &1", buscar)
+  Do While hResult.Available
+  cbtractores.Add(hResult["descripcion"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+  Loop
+ 
+conn.CerrarC_gf()
+  
+End
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+completar_combo()
+completar_combo2()
+completar_combo3()
+completar_tabla()
+Try actualizar_indices_maquinaria()
+End
+
+  Public Function cb_valorresidual() As Boolean
+  
+  If hConn_valorresidual <> Null Then Return False
+  hConn_valorresidual = New Connection
+  hConn_valorresidual.Host = System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo
+  hConn_valorresidual.Name = "coeficientes"
+  hConn_valorresidual.Type = "sqlite3"
+  
+  Try hConn_valorresidual.Open()
+  'hConn_kfactura.Open()
+  If Error Then
+    hConn_valorresidual = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-001-coef"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Cerrarvalorresidual()
+  If hConn_valorresidual = Null Then Return
+  hConn_valorresidual.Close()
+  hConn_valorresidual = Null
+End
+
+   Private Function actualizar_indices_maquinaria() As Boolean
+  
+  'incrementar os datos nos coeficientes de valor residual de maquinaria 14  20  10  8  9
+If cb_valorresidual() Then Return
+Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "13", "23", "12", "10", "11")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "14", "20", "10", "8", "9")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "15", "18", "8", "6", "7")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "16", "16", "6", "4", "5")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "17", "14", "4", "2", "3")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "18", "12", "2", "0", "1")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "19", "10", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "20", "8", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "21", "6", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "22", "4", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "23", "2", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "24", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "25", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "26", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "27", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "28", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "29", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "30", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "31", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "32", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "33", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "34", "0", "0", "0", "0")
+ Try hConn_valorresidual.Exec("insert into valor_residual values (&1,&2,&3,&4,&5)", "35", "0", "0", "0", "0")
+Cerrarvalorresidual()
+  
+End
+ 
+
+Public Sub cbmaquina_Change()
+TabStrip1.Enabled = True
+   buscar_id_maquina()
+
+End
+
+Private Function buscar_id_maquina() As Boolean
+Dim hResult As Result
+
+  If conn.cb_coeficientes() Then Return
+  hResult = conn.hConn_coeficientes.Exec("select * from maquinaria where maquina=&1", cbmaquina.Text)
+  If (hResult.Available = True) Then
+  TXTID.Text = hResult["id"]
+  txtgrupovalorresidual.Text = hResult["gvr"]
+  txtvelocidade.Text = hResult["vl"]
+  txtcargamedia.Text = hResult["cm"]
+  txtrf1.Text = hResult["rf1"]
+  txtrf2.Text = hResult["rf2"]
+  txtvidautil.Text = hResult["vu"]
+  End If
+conn.CerrarC_gf()
+End
+
+
+Private Function calculos() As Boolean
+  Dim anos_vida As Integer
+  Dim hResult As Result
+  Dim hResultcoef As Result
+  Dim coeficiente_valor_residual As Float
+  Dim dato_intermedio As Float
+  
+ Dim rf2 As Float
+  
+  
+Try txtvidaeconomica.Text = Round(txtvidautil.Text / txthorasusoanual.Text, 0)
+
+'dato = txtvidaeconomica.Text
+  If (CInt(txtvidaeconomica.Text) > 20) Then
+  txtvidaeconomica2.Background = 16711680
+  Else
+  txtvidaeconomica2.Background = 13885419
+  End If
+ 
+ 
+Try txtvidaeconomica2.Text = Round((txtvidautil.Text / txthorasusoanual.Text), 0)
+  
+  'calcular o grupo residual
+   'ano_Actual = Year(Now)
+   'anos_vida = ano_Actual - txtano.Text
+   'anos_vida = 1
+   anos_vida = CInt(txtvidaeconomica.Text)
+   If (anos_vida > 35) Then
+   anos_vida = 35
+   End If
+   
+  If conn.cb_coeficientes() Then Return
+  hResultcoef = conn.hConn_coeficientes.Exec("select * from valor_residual where ano=&1", anos_vida)
+  If (txtgrupovalorresidual.Text = "1") Then
+  Try coeficiente_valor_residual = hResultcoef["grupo1"]
+  End If
+  If (txtgrupovalorresidual.Text = "2") Then
+  Try coeficiente_valor_residual = hResultcoef["grupo2"]
+  End If
+  If (txtgrupovalorresidual.Text = "3") Then
+  Try coeficiente_valor_residual = hResultcoef["grupo3"]
+  End If
+  If (txtgrupovalorresidual.Text = "4") Then
+  Try coeficiente_valor_residual = hResultcoef["grupo4"]
+  End If
+conn.CerrarC_gf()
+ 'anos de uso
+ txtanosuso.Text = Year(Now) - txtano.Text
+ 
+   txtvaloresidual.Text = Round(txtvaloradquisicion.Text * (coeficiente_valor_residual / 100), -2)
+  ' fin valor residual
+  
+  'capacidade efectiva
+  If (txtvelocidade.Text = "0" Or txtvelocidade.Text = "") Then
+  Else
+Try txtcapacidadeefectiva.Text = Round((10 / txtanchuratraballo.Text) / txtvelocidade.Text, -2)
+  End If
+  'fin capacidade efectiva
+  
+  'consumo específico
+Try txtconsumoespecifico.Text = Round(2.64 * (txtcargamedia.Text / 100) + 3.91 - 0.203 * Sqr(738 * (txtcargamedia.Text / 100) + 173), -2)
+Try txtconsumoespecifico2.Text = Round((2.64 * (txtcargamedia.Text / 100) + 3.91 - 0.203 * Sqr(738 * (txtcargamedia.Text / 100) + 173)), -2)
+  'fin consumoespecifico
+  'amortizacion anual
+Try txtamortizacionanual.Text = Round((txtvaloradquisicion.Text - txtvaloresidual.Text) / txtvidaeconomica.Text, -2)
+Try txtamortizacionanual2.Text = Round(((txtvaloradquisicion.Text - txtvaloresidual.Text) / txtvidaeconomica.Text), -2)
+  'amortizacion por hora
+Try txtamortizacionporhora.Text = Round(((txtvaloradquisicion.Text - txtvaloresidual.Text) / txtvidaeconomica.Text / txthorasusoanual.Text), -2)
+  'intereses do capital
+Try txtinteresesdocapital.Text = Round((txtvaloradquisicion.Text + txtvaloresidual.Text) / 2 * (txttipointeres.Text / 100), -2)
+Try txtinteresesdocapital2.text = Round((txtvaloradquisicion.Text + txtvaloresidual.Text) / 2 * (txttipointeres.Text / 100), -2)
+  'intereses do capital por hora
+Try txtinteresesdocapitalporhora.Text = Round((txtinteresesdocapital.Text / txthorasusoanual.Text), -2)
+  'aloxamento 
+Try txtaloxamento.Text = Round(((0.75 / 100) * txtvaloradquisicion.Text), -2)
+Try txtaloxamento2.Text = Round(((0.75 / 100) * txtvaloradquisicion.Text), -2)
+   
+Try txtaloxamentoporhora.Text = Round((txtaloxamento.Text / txthorasusoanual.Text), -2)
+  'seguros e impostos 
+Try txtseguros.Text = Round((1.25 / 100 * txtvaloradquisicion.Text), -2)
+Try txtseguros2.Text = Round((1.25 / 100 * txtvaloradquisicion.Text), -2)
+   
+Try txtsegurosporhora.Text = Round((txtseguros.Text / txthorasusoanual.Text), -2)
+  
+  'reparacions e mantemento
+  
+  txtrf1.Text = Replace(txtrf1.Text, ",", ".")
+  txtrf2.Text = Replace(txtrf2.Text, ",", ".")
+  txtrf2.Text = Replace(txtrf2.Text, " ", "")
+  rf2 = txtrf2.Text
+  'dato_intermedio = Round(((txthorasusoanual.Text * txtvidaeconomica.Text) / 1000), -2)
+  dato_intermedio = ((txthorasusoanual.Text * txtvidaeconomica.Text) / 1000)
+  txtreparacions.Text = Round(((txtvaloradquisicion.Text * txtrf1.Text * (dato_intermedio ^ rf2)) / txtvidautil.Text), -2)
+Try txtreparacions2.Text = Round(((txtvaloradquisicion.Text * txtrf1.Text * (dato_intermedio ^ rf2)) / txtvidaeconomica.Text), -2)
+  'combustible
+Try txtcombustible.Text = Round(txtconsumoespecifico.Text * txtpotencianominal.Text * (txtcargamedia.Text / 100) * txtprezocombustible.Text, -2)
+Try txtcombustible2.Text = Round((txtconsumoespecifico.Text * txtpotencianominal.Text * (txtcargamedia.Text / 100) * txtprezocombustible.Text) * txthorasusoanual.Text, -2)
+  'lubricante
+Try txtlubricante.Text = Round(((0.00059 * txtpotencianominal.Text + 0.19) * txtprezolubricante.Text), -2)
+Try txtlubricante2.Text = Round(((0.00059 * txtpotencianominal.Text + 0.19) * txthorasusoanual.Text), -2)
+
+  'man de obra
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from productos where nome=&1", cbtraballadores.text)
+If hResult.Available = True Then txtmandeobra.Text = hResult["prezo"]
+'facemos o mesmo coa maquinaria
+hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", cbtractores.text & "%")
+If hResult.Available = True Then txttraccion.Text = hResult["prezo"]
+conn.cb_kfactura()
+
+' COSTE TOTAL
+ 
+Try txtcostetotalanual.Text = Round(CFloat(txtreparacions2.Text + txtcombustible2.Text + txtlubricante2.Text + (txtmandeobra.Text * txthorasusoanual.Text) + (txttraccion.Text * txthorasusoanual.Text) + txtamortizacionanual2.Text + txtinteresesdocapital2.Text + txtaloxamento2.Text + txtseguros2.Text), -2)
+Try dato_intermedio = Round((txtreparacions.Text + (txtcombustible.Text * txthorasusoanual.Text) + txtlubricante.Text + (txtmandeobra.Text * txthorasusoanual.Text) + (txttraccion.Text * txthorasusoanual.Text) + txtamortizacionanual.Text + txtinteresesdocapital.Text + txtaloxamento.Text + txtseguros.Text), -2)
+Try txtcostetotalhora.Text = Round((txtcostetotalanual.Text / CFloat(txthorasusoanual.Text)), -2)
+Try txtcostetotalhectarea.Text = Round((txtcostetotalanual.Text / CFloat(txtsuperficieatraballar.Text)), -2)
+Try costeporhora = txtcostetotalhora.Text
+ 'costetotalanual = CFloat(txtcostetotalanual.Text)
+ 'txtcostetotalanual.Text = Format$(costetotalhora, "#0.###")
+ 
+End
+
+Public Sub ToggleButton1_Click()
+
+ ' calculos()
+
+End
+
+
+
+Public Sub tbinserir_Click()
+cbmaquina.Enabled = False
+If (txtdescripcion.Text = "" Or txtidentificador.Text = "") Then
+message.Info("Falta cubrir a descripción ou o descriptor")
+Else
+If (CInt(txtvidaeconomica.Text) > 20) Then
+  'aviso de mala configuracion na maquinaria
+  message.Warning("Os datos desta máquina non son correctos, a vida económica non pode sobrepasar os 20 anos, por favor revise os datos introducidos")
+Else
+inserir_rexistro()
+completar_tabla()
+btcancelar.Visible = False
+Button2.Visible = True
+button2.Enabled = True
+End If
+End If
+
+End
+
+Private Function inserir_rexistro() As Boolean
+  Dim hResult As Result
+  Dim hResultcomprobar As Result
+  Dim id As Integer
+  
+  If conn.cb_gf() Then Return
+ hResultcomprobar = conn.hConn_gf.Exec("select * from maquinaria where identificador=&1", txtidentificador.Text)
+ If (hResultcomprobar.Count == 0) Then
+  
+  
+  
+If conn.cb_gf() Then Return
+ hResult = conn.hConn_gf.Exec("select * from maquinaria")
+ If (hResult.Available = True) Then
+ hResult.MoveLast
+ id = hResult["id"]
+ Inc id
+ Else
+ id = 0
+ End If
+conn.CerrarC_gf()
+ 
+If conn.cb_gf() Then Return
+ Try conn.hConn_gf.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16},&{17},&{18},&{19},&{20})", id, cbmaquina.Text, txtdescripcion.Text, txtidentificador.Text, txtano.Text, txtvaloradquisicion.Text, txtvidautil.Text, txtanchuratraballo.Text, txtsuperficieatraballar.Text, txthorasusoanual.Text, txtpotencianominal.Text, txtprezocombustible.Text, txtprezolubricante.Text, txttipointeres.Text, cbtraballadores.Text, cbtractores.Text, txtcostetotalhora.Text, txtcostetotalhectarea.Text, txtcostetotalanual.Text, txtamortizacionanual.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+   ' temos que gardar a maquinaria coma un producto mais
+     introducir_maquinaria_productos()
+   ' fin gardar maquinaria
+  End If
+conn.CerrarC_gf()
+Else
+ Message.Error("Xa existe un rexistro con ese identificador")
+End If
+
+End
+  
+
+
+Public Sub tmcalculos_Timer()
+
+  
+  
+
+End
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_coeficientes() Then Return
+  Tabla.Columns.Count = 19
+  Tabla.Columns[0].Text = "ID"
+  Tabla.Columns[0].Width = 0
+  Tabla.Columns[1].Text = "CLA."
+  Tabla.Columns[1].Width = 150
+  Tabla.Columns[2].Text = "DESCRIPCIÓN"
+  Tabla.Columns[2].Width = 280
+  Tabla.Columns[3].Text = "IDENTIFICADOR"
+  Tabla.Columns[4].Text = "ANO C."
+  Tabla.Columns[5].Text = "VALOR A."
+  Tabla.Columns[6].Text = "V.U."
+  Tabla.Columns[7].Text = "A.T."
+  Tabla.Columns[8].Text = "S.T.A"
+  Tabla.Columns[9].Text = "H.U.A"
+  Tabla.Columns[10].Text = "P.N"
+  Tabla.Columns[11].Text = "P.C"
+  Tabla.Columns[12].Text = "P.L"
+  Tabla.Columns[13].Text = "T.I"
+  Tabla.Columns[14].Text = "TRABA."
+  Tabla.Columns[15].Text = "TRACCIÓN"
+  Tabla.Columns[16].Text = "C.T.HO"
+  Tabla.Columns[17].Text = "C.T.HA"
+  Tabla.Columns[18].Text = "C.T.A"
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from maquinaria")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["clasificacion"]
+  Tabla[Clave][2] = hResult["descripcion"]
+  Tabla[Clave][3] = hResult["identificador"]
+  Tabla[Clave][4] = hResult["ano_compra"]
+  Tabla[Clave][5] = hResult["valor_adquisicion"]
+  Tabla[Clave][6] = hResult["vida_util"]
+  Tabla[Clave][7] = hResult["anchura_traballo"]
+  Tabla[Clave][8] = hResult["superficie_traballo_ano"]
+  Tabla[Clave][9] = hResult["hora_uso_anual"]
+  Tabla[Clave][10] = hResult["potencia_nominal"]
+  Tabla[Clave][11] = hResult["prezo_combustible"]
+  Tabla[Clave][12] = hResult["prezo_lubricante"]
+  Tabla[Clave][13] = hResult["tipo_interes"]
+  Tabla[Clave][14] = hResult["traballador"]
+  Tabla[Clave][15] = hResult["traccion"]
+  Tabla[Clave][16] = hResult["coste_total_hora"]
+  Tabla[Clave][17] = hResult["coste_total_ha"]
+  Tabla[Clave][18] = hResult["coste_total_anual"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+  
+End
+
+
+Private Function completar_txt() As Boolean
+  
+cbmaquina.Text = Tabla.Current[1]
+txtdescripcion.Text = Tabla.Current[2]
+txtidentificador.Text = Tabla.Current[3]
+txtano.Text = Tabla.Current[4]
+txtvaloradquisicion.Text = Tabla.Current[5]
+txtvidautil.text = Tabla.Current[6]
+txtanchuratraballo.text = Tabla.Current[7]
+txtsuperficieatraballar.text = Tabla.Current[8]
+txthorasusoanual.text = Tabla.Current[9]
+txtpotencianominal.text = Tabla.Current[10]
+txtprezocombustible.text = Tabla.Current[11]
+txtprezolubricante.text = Tabla.Current[12]
+txttipointeres.text = Tabla.Current[13]
+cbtraballadores.text = Tabla.Current[14]
+cbtractores.text = Tabla.Current[15]
+
+  
+End
+
+Public Sub Tabla_Click()
+limpar()
+TabStrip1.Enabled = True
+txtconsumoespecifico2.Visible = True
+txtcombustible2.Visible = True
+txtamortizacionanual2.Visible = True
+txtlubricante2.Visible = True
+'txtmandeobra2.Visible = TRUE
+txtcombustible2.Visible = True
+txtreparacions2.Visible = True
+txtvidaeconomica2.Visible = True
+txtinteresesdocapital2.Visible = True
+txtseguros2.Visible = True
+txtaloxamento2.Visible = True
+
+Button1.Enabled = True
+ completar_txt()
+Try calculos()
+horas_rexistradas()
+ 'actualizar_datos()
+End
+
+Public Sub Tabla_KeyRelease()
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+
+End
+Private Function borrar_registro() As Boolean
+Dim buscar As String
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("delete from maquinaria where id=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  If conn.cb_kfactura() Then Return
+  buscar = tabla.Current[2] & " (" & tabla.Current[3] & ")"
+  
+  conn.hConn_kfactura.Exec("delete from productos where nome=&1", buscar)
+  tabla.Current.Delete()
+
+  End If
+  conn.CerrarC_gf()
+End
+
+Private Function actualizar_datos() As Boolean
+  
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim posicion_inicial As Integer
+  posicion_inicial = Tabla.Current[0]
+If conn.cb_gf() Then Return
+
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_gf.Begin
+  hResult = conn.hConn_gf.Edit("maquinaria", sCriteria, parametro)
+  hResult["ano_compra"] = txtano.Text
+  hResult["valor_adquisicion"] = txtvaloradquisicion.Text
+  hResult["vida_util"] = txtvidautil.Text
+  hResult["anchura_traballo"] = txtanchuratraballo.Text
+  hResult["superficie_traballo_ano"] = txtsuperficieatraballar.Text
+  hResult["hora_uso_anual"] = txthorasusoanual.Text
+  hResult["potencia_nominal"] = txtpotencianominal.Text
+  hResult["prezo_combustible"] = txtprezocombustible.Text
+  hResult["prezo_lubricante"] = txtprezolubricante.Text
+  hResult["tipo_interes"] = txttipointeres.Text
+  hResult["traballador"] = cbtraballadores.Text
+  hResult["traccion"] = cbtractores.Text
+  'Replace$(txtcostetotalhora.Text, ",", ".")
+Try hResult["coste_total_hora"] = Replace$(txtcostetotalhora.Text, ",", ".")
+Try hResult["coste_total_ha"] = Replace$(txtcostetotalhectarea.Text, ",", ".")
+Try hResult["coste_total_anual"] = Replace$(txtcostetotalanual.Text, ",", ".")
+Try hResult["amortizacionanual"] = Replace$(txtamortizacionanual.Text, ",", ".")
+   ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gf.Commit
+  
+  If Error Then
+    frmerro.textoerro = "Erro ao tentar actualizar os datos"
+    frmerro.codigoerro = "0085"
+    frmerro.Show
+ End If
+ actualizar_prezo_productos()
+completar_tabla()
+conn.CerrarC_gf()
+
+
+
+End
+Private Function actualizar_prezo_productos() As Boolean
+Dim parametro As String
+Dim hResul As Result
+Dim sCriteria As String
+Dim buscar As String
+Dim prezo_novo As Float
+prezo_novo = Replace$(txtcostetotalhora.Text, ",", ".")
+buscar = tabla.Current[2] & " (" & tabla.Current[3] & ")"
+
+If conn.cb_kfactura() Then Return
+sCriteria = "nome=&1"
+parametro = buscar
+conn.hConn_kfactura.Begin
+hResul = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+Try hResul["prezo"] = prezo_novo
+Try hResul.Update
+Try conn.hConn_kfactura.Commit
+conn.CerrarC_kfactura()
+
+  If Error Then
+    frmerro.textoerro = "Erro ao tentar actualizar o prezo do producto asociado"
+    frmerro.codigoerro = "0085-1"
+    frmerro.Show
+  End If
+End
+  
+
+  
+
+
+Public Sub Button1_Click()
+
+If (txtdescripcion.Text = "" Or txtano.Text = "") Then
+message.Info("Comlete a descripción e o identificador da máquina")
+Else
+If (CInt(txtvidaeconomica.Text) > 30) Then
+  'aviso de mala configuracion na maquinaria
+  message.Warning("Os datos desta máquina non son correctos, a vida económica non debe sobrepasar os 30 anos, por favor revise os datos introducidos")
+Else
+  Try actualizar_datos()
+  TabStrip1.Enabled = False
+Button1.Enabled = False
+  If Error Then
+  message.Error("Non se puido actualizar o rexistro, por favor revise os datos introducidos")
+  End If
+  End If
+End If
+
+
+End
+
+Public Sub Button2_Click()
+Button2.Enabled = False
+cbmaquina.Enabled = True
+TabStrip1.Enabled = False
+btcancelar.Visible = True
+'cbmaquina.SetFocus
+'txtconsumoespecifico2.Visible = FALSE
+'txtcombustible2.Visible = FALSE
+'txtamortizacionanual2.Visible = FALSE
+' txtlubricante2.Visible = FALSE
+'txtmandeobra2.Visible = FALSE
+'txtcombustible2.Visible = FALSE
+'txtreparacions2.Visible = FALSE
+'txtvidaeconomica2.Visible = FALSE
+'txtinteresesdocapital2.Visible = FALSE
+'txtseguros2.Visible = FALSE
+'txtaloxamento2.Visible = FALSE
+
+
+tbinserir.Enabled = True
+Button1.Enabled = False
+txtdescripcion.Text = ""
+cbmaquina.Text = "Escoller"
+txtidentificador.Text = ""
+txtano.Text = Year(Now)
+txtvaloradquisicion.Text = "0"
+txtvidautil.Text = "0"
+txtanchuratraballo.Text = "0"
+txtsuperficieatraballar.Text = "0"
+txthorasusoanual.Text = "0"
+txtpotencianominal.Text = "0"
+txtprezocombustible.Text = "0"
+txtprezolubricante.Text = "0"
+txttipointeres.Text = "0"
+txtmandeobra.Text = "0"
+txttraccion.Text = "0"
+txtcostetotalhora.Text = "0"
+txtcostetotalhectarea.Text = "0"
+txtcostetotalanual.Text = "0"
+
+End
+
+'ACTUALIZAR OS DATOS
+
+Public Sub txttipointeres_GotFocus()
+
+  Try calculos()
+
+End
+
+
+
+Public Sub txtmandeobra_Change()
+
+   Try calculos()
+
+End
+
+Public Sub txttraccion_Change()
+
+   Try calculos()
+
+End
+
+Public Sub txtvaloradquisicion_KeyRelease()
+
+   If (Key.Code = "44") Then
+txtvaloradquisicion.Text = "0"
+End If
+
+End
+
+Public Sub txtanchuratraballo_KeyRelease()
+
+   If (Key.Code = "44") Then
+txtanchuratraballo.Text = "0"
+End If
+Try calculos()
+End
+
+Public Sub txtsuperficieatraballar_KeyRelease()
+
+   If (Key.Code = "44") Then
+txtsuperficieatraballar.Text = "0"
+End If
+Try calculos()
+End
+
+Public Sub txthorasusoanual_KeyRelease()
+
+   If (Key.Code = "44") Then
+txthorasusoanual.Text = "0"
+End If
+Try calculos()
+End
+
+Public Sub txtpotencianominal_KeyRelease()
+
+   If (Key.Code = "44") Then
+txtpotencianominal.Text = "0"
+End If
+Try calculos()
+
+End
+
+Public Sub txtprezocombustible_KeyRelease()
+
+   If (Key.Code = "44") Then
+txtprezocombustible.Text = "0"
+End If
+Try calculos()
+End
+
+Public Sub txtprezolubricante_KeyRelease()
+
+   If (Key.Code = "44") Then
+txtprezolubricante.Text = "0"
+End If
+Try calculos()
+End
+
+Public Sub txttipointeres_KeyRelease()
+
+   If (Key.Code = "44") Then
+txttipointeres.Text = "0"
+End If
+Try calculos()
+End
+
+Public Sub cbtraballadores_Change()
+Dim hResult As Result
+  'man de obra
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos where nome=&1", cbtraballadores.text)
+  If hResult.Available = True Then txtmandeobra.Text = Format$((hResult["prezo"] * txthorasusoanual.Text), "#0.###")
+  conn.CerrarC_kfactura()
+
+Try calculos()
+End
+
+Public Sub cbtractores_Change()
+Dim hResult As Result
+Dim buscar As String
+
+
+  'man de obra
+  If conn.cb_kfactura() Then Return
+  buscar = "%" & cbtractores.Text & "%"
+  hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", buscar)
+  If hResult.Available = True Then txttraccion.Text = Round(hResult["prezo"], -2)
+  conn.CerrarC_kfactura()
+  
+Try calculos()
+End
+Private Function introducir_maquinaria_productos() As Boolean
+ ' introducir A MAQUINARIA coma producto
+ Dim descripcion As String
+ Dim hResult As Result
+ Dim codigo_producto_traba As Integer
+
+    If conn.cb_kfactura() Then Return
+    hResult = conn.hConn_kfactura.Exec("select * from productos where id>&1 and id<&2", 651999, 653000)
+    hResult.MoveLast
+    If (hResult.Available = False) Then
+    codigo_producto_traba = 651001
+    Else
+    codigo_producto_traba = CInt(hResult["id"]) + 1
+    End If
+ 
+    descripcion = txtdescripcion.Text & " (" & txtidentificador.Text & ")"
+ 
+    If conn.cb_kfactura() Then Return
+    conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", codigo_producto_traba, descripcion, costeporhora, txtvidautil.Text, "0", "652", "", "")
+    ' fin introducir traballadores coma producto
+conn.CerrarC_kfactura()
+End
+
+Public Sub Button3_Click()
+
+  Try calculos()
+
+End
+
+Public Sub TabStrip1_Click()
+
+ Try calculos()
+
+End
+
+Public Sub Button4_Click()
+
+  
+
+End
+
+Public Sub btcancelar_Click()
+cbmaquina.Enabled = False
+Button2.Enabled = True
+  btcancelar.Visible = False
+  TabStrip1.Enabled = False
+tbinserir.Enabled = True
+Button1.Enabled = False
+txtdescripcion.Text = ""
+cbmaquina.Text = "Escoller"
+txtidentificador.Text = ""
+txtano.Text = Year(Now)
+txtvaloradquisicion.Text = "0"
+txtvidautil.Text = "0"
+txtanchuratraballo.Text = "0"
+txtsuperficieatraballar.Text = "0"
+txthorasusoanual.Text = "0"
+txtpotencianominal.Text = "0"
+txtprezocombustible.Text = "0"
+txtprezolubricante.Text = "0"
+txttipointeres.Text = "0"
+txtmandeobra.Text = "0"
+txttraccion.Text = "0"
+txtcostetotalhora.Text = "0"
+txtcostetotalhectarea.Text = "0"
+txtcostetotalanual.Text = "0"
+Try Tabla.Current.Selected = Null
+End
+
+Public Sub Tabla_Select()
+
+  Try Tabla_Click()
+
+End
+Private Function limpar() As Boolean
+  
+txtdescripcion.Text = ""
+cbmaquina.Text = "Escoller"
+txtidentificador.Text = ""
+txtano.Text = ""
+txtvaloradquisicion.Text = "0"
+txtvidautil.Text = "0"
+txtanchuratraballo.Text = "0"
+txtsuperficieatraballar.Text = "0"
+txthorasusoanual.Text = "0"
+txtpotencianominal.Text = "0"
+txtprezocombustible.Text = "0"
+txtprezolubricante.Text = "0"
+txttipointeres.Text = "0"
+txtmandeobra.Text = "0"
+txttraccion.Text = "0"
+txtcostetotalhora.Text = "0"
+txtcostetotalhectarea.Text = "0"
+txtcostetotalanual.Text = "0"
+  
+End
+
+Public Sub txtvidautil_KeyRelease()
+
+  Try calculos()
+
+End
+
+
+Private Function horas_rexistradas() As Boolean
+Dim hResult As Result
+Dim descripcion As String
+Dim totalhoras As Float
+Dim fechainicial As Date
+Dim fechafinal As Date
+Dim dias_totales As Integer
+'txthorasusoanual.Text = ""
+txthorasusorexistradasanual.Text = ""
+dias_totales = 0
+totalhoras = 0
+descripcion = txtdescripcion.Text & " (" & txtidentificador.Text & ")"
+
+    If conn.cb_cultivos2() Then Return
+
+    hResult = conn.hConn_cultivos2.Exec("select * from maquinaria where maquinaria LIKE &1 ORDER BY data ASC", descripcion)
+If (hResult.Available = True) Then
+    Do While hResult.Available
+   Try totalhoras = totalhoras + hResult["uds"]
+    hResult.MoveNext
+    Loop
+
+    hResult.MoveLast
+    fechafinal = hResult["data"]
+    hResult.MoveFirst
+    fechainicial = hResult["data"]
+    dias_totales = DateDiff(fechainicial, fechafinal, 5)
+    If (dias_totales = 0) Then dias_totales = 1
+    If (dias_totales < 365) Then dias_totales = 365
+    txthorasusorexistradas.Text = totalhoras
+    txthorasusorexistradasanual.Text = totalhoras / (dias_totales / 365)
+End If
+
+End
+
+
+Public Sub Label29_MouseDown()
+
+  
+
+End
+
+Public Sub tbinserir2_Click()
+
+ 
+
+End
+
+Public Sub HBox1_MouseDown()
+
+ 
+
+End

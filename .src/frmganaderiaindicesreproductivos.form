@@ -1,0 +1,695 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,116,86)
+  Font = Font["Helvetica Condensed"]
+  Text = ("INDICES REPRODUCTIVOS")
+  { Frame1 Frame
+    MoveScaled(1,3,114,27)
+    Text = ("Índices Reproductivos Xerais")
+    Alignment = Align.Top
+    { Label1 Label
+      MoveScaled(1,6,27,3)
+      Font = Font["-1"]
+      Text = ("Intervalo entre Partos (P-P)")
+    }
+    { Label7 Label
+      MoveScaled(1,8,34,3)
+      Font = Font["-1"]
+      Text = ("Intervalo Parto-Inse. Fecundante (P-If)")
+    }
+    { Label14 Label
+      MoveScaled(1,16,35,3)
+      Font = Font["-1"]
+      Text = ("% > 150 días lactación e non Xestantes")
+    }
+    { Label17 Label
+      MoveScaled(1,20,48,3)
+      Font = Font["-1"]
+      Text = ("Idade da primeira cubrición en novillas")
+    }
+    { Label2 Label
+      MoveScaled(3,3,27,4)
+      Font = Font["Bold"]
+      Text = ("DESCRIPCION")
+    }
+    { Label13 Label
+      MoveScaled(26,14,21,3)
+      Font = Font["-2"]
+      Text = ("% de reposición por reproducción")
+    }
+    { Label11 Label
+      MoveScaled(26,12,14,3)
+      Font = Font["-2"]
+      Text = ("Días en Leche (DEL)")
+    }
+    { Label8 Label
+      MoveScaled(26,8,12,3)
+      Font = Font["-2"]
+      Text = ("(Días Abertos)")
+    }
+    { Label15 Label
+      MoveScaled(26,16,11,3)
+      Font = Font["-2"]
+      Text = ("Vacas problema")
+    }
+    { Label3 Label
+      MoveScaled(48,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("ÍNDICE")
+    }
+    { txtpp TextBox
+      MoveScaled(49,6,8,2)
+      Alignment = Align.Right
+    }
+    { Label4 Label
+      MoveScaled(59,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OPTIMO")
+    }
+    { Label5 Label
+      MoveScaled(70,3,11,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("VARIACIÓN")
+    }
+    { txtppvariacion TextBox
+      MoveScaled(71,6,8,2)
+      Alignment = Align.Right
+    }
+    { txtppobservacions TextBox
+      MoveScaled(81,6,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label6 Label
+      MoveScaled(85,3,22,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OBSERVACIÓNS")
+    }
+    { txtppoptimo TextBox
+      MoveScaled(59,6,10,2)
+      Font = Font["-1"]
+      Text = ("<400")
+      Alignment = Align.Center
+    }
+    { txtpif TextBox
+      MoveScaled(49,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtpifoptimo TextBox
+      MoveScaled(59,8,10,2)
+      Font = Font["-1"]
+      Text = ("85 - 115")
+      Alignment = Align.Center
+    }
+    { txtpifvariacion TextBox
+      MoveScaled(71,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtpifobservacions TextBox
+      MoveScaled(81,8,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label9 Label
+      MoveScaled(1,10,34,3)
+      Font = Font["-1"]
+      Text = ("Porcentaxe de animais xestantes")
+    }
+    { txtax TextBox
+      MoveScaled(49,10,8,2)
+      Alignment = Align.Right
+    }
+    { txtaxoptimo TextBox
+      MoveScaled(59,10,10,2)
+      Font = Font["-1"]
+      Text = ("> 50 %")
+      Alignment = Align.Center
+    }
+    { txtaxvariacion TextBox
+      MoveScaled(71,10,8,2)
+      Alignment = Align.Right
+    }
+    { txtaxobservacions TextBox
+      MoveScaled(81,10,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label10 Label
+      MoveScaled(1,12,22,3)
+      Font = Font["-1"]
+      Text = ("Media de días de lactación ")
+    }
+    { txtdel TextBox
+      MoveScaled(49,12,8,2)
+      Alignment = Align.Right
+    }
+    { txtdeloptimo TextBox
+      MoveScaled(59,12,10,2)
+      Font = Font["-1"]
+      Text = ("155 - 175")
+      Alignment = Align.Center
+    }
+    { txtdelvariacion TextBox
+      MoveScaled(71,12,8,2)
+      Alignment = Align.Right
+    }
+    { txtdelobservacions TextBox
+      MoveScaled(81,12,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label12 Label
+      MoveScaled(1,14,20,3)
+      Font = Font["-1"]
+      Text = ("Cull Rate Reproductivo")
+    }
+    { txtcr TextBox
+      MoveScaled(49,14,8,2)
+      Alignment = Align.Right
+    }
+    { txtcroptimo TextBox
+      MoveScaled(59,14,10,2)
+      Font = Font["-1"]
+      Text = ("< 15 %")
+      Alignment = Align.Center
+    }
+    { txtcrvariacion TextBox
+      MoveScaled(71,14,8,2)
+      Alignment = Align.Right
+    }
+    { txtcrobservacions TextBox
+      MoveScaled(81,14,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { txtvp TextBox
+      MoveScaled(49,16,8,2)
+      Alignment = Align.Right
+    }
+    { txtvpoptimo TextBox
+      MoveScaled(59,16,10,2)
+      Font = Font["-1"]
+      Text = ("< 15 %")
+      Alignment = Align.Center
+    }
+    { txtvpvariacion TextBox
+      MoveScaled(71,16,8,2)
+      Alignment = Align.Right
+    }
+    { txtvpobservacions TextBox
+      MoveScaled(81,16,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label16 Label
+      MoveScaled(1,18,35,3)
+      Font = Font["-1"]
+      Text = ("Índice de Abortos")
+    }
+    { txtia TextBox
+      MoveScaled(49,18,8,2)
+      Alignment = Align.Right
+    }
+    { txtiaoptimo TextBox
+      MoveScaled(59,18,10,2)
+      Font = Font["-1"]
+      Text = ("< 5 %")
+      Alignment = Align.Center
+    }
+    { txtiavariacion TextBox
+      MoveScaled(71,18,8,2)
+      Alignment = Align.Right
+    }
+    { txtiaobservacions TextBox
+      MoveScaled(81,18,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { txtpc TextBox
+      MoveScaled(49,20,8,2)
+      Alignment = Align.Right
+    }
+    { txtpcoptimo TextBox
+      MoveScaled(59,20,10,2)
+      Font = Font["-1"]
+      Text = ("12 - 15")
+      Alignment = Align.Center
+    }
+    { txtpcvariacion TextBox
+      MoveScaled(71,20,8,2)
+      Alignment = Align.Right
+    }
+    { txtpcobservacions TextBox
+      MoveScaled(81,20,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label18 Label
+      MoveScaled(1,22,48,3)
+      Font = Font["-1"]
+      Text = ("Idade primeiro parto en novillas")
+    }
+    { txtppn TextBox
+      MoveScaled(49,22,8,2)
+      Alignment = Align.Right
+    }
+    { txtppnoptimo TextBox
+      MoveScaled(59,22,10,2)
+      Font = Font["-1"]
+      Text = ("22 - 24")
+      Alignment = Align.Center
+    }
+    { txtppnvariacion TextBox
+      MoveScaled(71,22,8,2)
+      Alignment = Align.Right
+    }
+    { txtppnobservacions TextBox
+      MoveScaled(81,22,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+  }
+  { Frame2 Frame
+    MoveScaled(1,31,114,20)
+    Text = ("Eficiencia das cubricións")
+    Alignment = Align.Top
+    { Label19 Label
+      MoveScaled(1,6,40,3)
+      Font = Font["-1"]
+      Text = ("Fertilidade na 1ª cubrición")
+    }
+    { Label26 Label
+      MoveScaled(1,8,46,3)
+      Font = Font["-1"]
+      Text = ("Nº de Inseminacións por Gestación")
+    }
+    { Label24 Label
+      MoveScaled(3,3,27,4)
+      Font = Font["Bold"]
+      Text = ("DESCRIPCION")
+    }
+    { Label25 Label
+      MoveScaled(30,8,19,3)
+      Font = Font["-2"]
+      Text = ("(Índice de Concepción)")
+    }
+    { Label31 Label
+      MoveScaled(30,14,15,3)
+      Font = Font["-2"]
+      Text = ("(Intervalo Parto 1era IA)")
+    }
+    { Label29 Label
+      MoveScaled(30,12,16,3)
+      Font = Font["-2"]
+      Text = ("(Repeater Breeders)")
+    }
+    { Label27 Label
+      MoveScaled(30,10,19,3)
+      Font = Font["-2"]
+      Text = ("(Serv. por Concepción)")
+    }
+    { Label23 Label
+      MoveScaled(48,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("ÍNDICE")
+    }
+    { txtfer TextBox
+      MoveScaled(49,6,8,2)
+      Alignment = Align.Right
+    }
+    { txtferoptimo TextBox
+      MoveScaled(59,6,10,2)
+      Font = Font["-1"]
+      Text = ("30 - 45")
+      Alignment = Align.Center
+    }
+    { txtfervariacion TextBox
+      MoveScaled(71,6,8,2)
+      Alignment = Align.Right
+    }
+    { Label21 Label
+      MoveScaled(70,3,11,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("VARIACIÓN")
+    }
+    { txtferobservacions TextBox
+      MoveScaled(81,6,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label20 Label
+      MoveScaled(88,3,22,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OBSERVACIÓNS")
+    }
+    { Label22 Label
+      MoveScaled(59,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OPTIMO")
+    }
+    { txtnig TextBox
+      MoveScaled(49,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtnigoptimo TextBox
+      MoveScaled(59,8,10,2)
+      Font = Font["-1"]
+      Text = ("< 2.5")
+      Alignment = Align.Center
+    }
+    { txtnigvariacion TextBox
+      MoveScaled(71,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtnigobservacions TextBox
+      MoveScaled(81,8,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label28 Label
+      MoveScaled(1,10,46,3)
+      Font = Font["-1"]
+      Text = ("Porcentaxe vacas repetidoras")
+    }
+    { txtpvr TextBox
+      MoveScaled(49,10,8,2)
+      Alignment = Align.Right
+    }
+    { txtpvroptimo TextBox
+      MoveScaled(59,10,10,2)
+      Font = Font["-1"]
+      Text = ("< 15 %")
+      Alignment = Align.Center
+    }
+    { txtpvrvariacion TextBox
+      MoveScaled(71,10,8,2)
+      Alignment = Align.Right
+    }
+    { txtpvrobservacions TextBox
+      MoveScaled(81,10,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label30 Label
+      MoveScaled(1,12,27,3)
+      Font = Font["-1"]
+      Text = ("Intervalo parto 1er Servicio")
+    }
+    { txtiv1 TextBox
+      MoveScaled(49,12,8,2)
+      Alignment = Align.Right
+    }
+    { txtiv1optimo TextBox
+      MoveScaled(59,12,10,2)
+      Font = Font["-1"]
+      Text = ("< 3.3")
+      Alignment = Align.Center
+    }
+    { txtiv1variacion TextBox
+      MoveScaled(71,12,8,2)
+      Alignment = Align.Right
+    }
+    { txtiv1observacions TextBox
+      MoveScaled(81,12,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label32 Label
+      MoveScaled(1,14,22,3)
+      Font = Font["-1"]
+      Text = ("Animales negativos al diagnóstico de gestación")
+    }
+    { txtand TextBox
+      MoveScaled(49,14,8,2)
+      Alignment = Align.Right
+    }
+    { txtandoptimo TextBox
+      MoveScaled(59,14,10,2)
+      Font = Font["-1"]
+      Text = ("< 35-50 %")
+      Alignment = Align.Center
+    }
+    { txtandvariacion TextBox
+      MoveScaled(71,14,8,2)
+      Alignment = Align.Right
+    }
+    { txtandobservacions TextBox
+      MoveScaled(81,14,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+  }
+  { Frame3 Frame
+    MoveScaled(1,52,114,17)
+    Text = ("Eficiencia na detección de Celos")
+    Alignment = Align.Top
+    { Label33 Label
+      MoveScaled(1,6,40,3)
+      Font = Font["-1"]
+      Text = ("Intervalo Intercelo (BI)")
+    }
+    { Label40 Label
+      MoveScaled(1,8,46,3)
+      Font = Font["-1"]
+      Text = ("Porcentaje de detección de celos a 24 días")
+    }
+    { Label38 Label
+      MoveScaled(3,3,27,4)
+      Font = Font["Bold"]
+      Text = ("DESCRIPCION")
+    }
+    { Label39 Label
+      MoveScaled(20,6,19,3)
+      Font = Font["-2"]
+      Text = ("(Intervalo entre Celos)")
+    }
+    { Label37 Label
+      MoveScaled(48,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("ÍNDICE")
+    }
+    { txtbi TextBox
+      MoveScaled(49,6,8,2)
+      Alignment = Align.Right
+    }
+    { txtbioptimo TextBox
+      MoveScaled(59,6,10,2)
+      Font = Font["-1"]
+      Text = ("35-45")
+      Alignment = Align.Center
+    }
+    { txtbivariacion TextBox
+      MoveScaled(71,6,8,2)
+      Alignment = Align.Right
+    }
+    { Label35 Label
+      MoveScaled(70,3,11,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("VARIACIÓN")
+    }
+    { txtbiobservacions TextBox
+      MoveScaled(81,6,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label34 Label
+      MoveScaled(88,3,22,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OBSERVACIÓNS")
+    }
+    { Label36 Label
+      MoveScaled(59,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OPTIMO")
+    }
+    { txtpdc TextBox
+      MoveScaled(49,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtpdcoptimo TextBox
+      MoveScaled(59,8,10,2)
+      Font = Font["-1"]
+      Text = (">80-85%")
+      Alignment = Align.Center
+    }
+    { txtpdcvariacion TextBox
+      MoveScaled(71,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtpdcobservacions TextBox
+      MoveScaled(81,8,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { Label42 Label
+      MoveScaled(1,10,46,3)
+      Font = Font["-1"]
+      Text = ("Tasa de celos detectados")
+    }
+    { txttcd TextBox
+      MoveScaled(49,10,8,2)
+      Alignment = Align.Right
+    }
+    { txttcdoptimo TextBox
+      MoveScaled(59,10,10,2)
+      Font = Font["-1"]
+      Alignment = Align.Center
+    }
+    { txttcdvariacion TextBox
+      MoveScaled(71,10,8,2)
+      Alignment = Align.Right
+    }
+    { txttcdobservacions TextBox
+      MoveScaled(81,10,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+    { txticp TextBox
+      MoveScaled(49,12,8,2)
+      Alignment = Align.Right
+    }
+    { Label41 Label
+      MoveScaled(1,12,46,3)
+      Font = Font["-1"]
+      Text = ("Ïndice de ciclos perdidos")
+    }
+    { txticpoptimo TextBox
+      MoveScaled(59,12,10,2)
+      Font = Font["-1"]
+      Alignment = Align.Center
+    }
+    { txticpvariacion TextBox
+      MoveScaled(71,12,8,2)
+      Alignment = Align.Right
+    }
+    { txticpobservacions TextBox
+      MoveScaled(81,12,30,2)
+      Font = Font["-1"]
+      Alignment = Align.Left
+    }
+  }
+  { Frame4 Frame
+    MoveScaled(1,70,114,15)
+    Text = ("ÍNDICES COMBINADOS")
+    Alignment = Align.Top
+    { Label43 Label
+      MoveScaled(1,6,40,3)
+      Font = Font["-1"]
+      Text = ("Estado Reproductivo del Rebaño")
+    }
+    { Label50 Label
+      MoveScaled(1,8,46,3)
+      Font = Font["-1"]
+      Text = ("Índice de Fertilidad de Kruiff")
+    }
+    { Label48 Label
+      MoveScaled(3,3,27,4)
+      Font = Font["Bold"]
+      Text = ("DESCRIPCION")
+    }
+    { Label49 Label
+      MoveScaled(29,6,10,3)
+      Font = Font["-2"]
+      Text = ("H.R.E")
+    }
+    { Label47 Label
+      MoveScaled(48,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("ÍNDICE")
+    }
+    { txterr TextBox
+      MoveScaled(49,6,8,2)
+      Alignment = Align.Right
+    }
+    { txterroptimo TextBox
+      MoveScaled(59,6,10,2)
+      Font = Font["-1"]
+      Text = (">65%")
+      Alignment = Align.Center
+    }
+    { txterrvariacion TextBox
+      MoveScaled(71,6,8,2)
+      Alignment = Align.Right
+    }
+    { Label45 Label
+      MoveScaled(71,3,11,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("VARIACIÓN")
+    }
+    { txterrobservaciones TextBox
+      MoveScaled(81,6,30,2)
+      Alignment = Align.Left
+    }
+    { Label44 Label
+      MoveScaled(88,3,22,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OBSERVACIÓNS")
+    }
+    { Label46 Label
+      MoveScaled(59,3,10,4)
+      Font = Font["Bold"]
+      Alignment = Align.Center
+      Text = ("OPTIMO")
+    }
+    { txtkru TextBox
+      MoveScaled(49,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtkruoptimo TextBox
+      MoveScaled(59,8,10,2)
+      Font = Font["-1"]
+      Text = (">45%")
+      Alignment = Align.Center
+    }
+    { txtkruvariacion TextBox
+      MoveScaled(71,8,8,2)
+      Alignment = Align.Right
+    }
+    { txtkruobservaciones TextBox
+      MoveScaled(81,8,30,2)
+      Alignment = Align.Left
+    }
+    { Label51 Label
+      MoveScaled(1,10,46,3)
+      Font = Font["-1"]
+      Text = ("Fertex")
+    }
+    { txtfertex TextBox
+      MoveScaled(49,10,8,2)
+      Alignment = Align.Right
+    }
+    { txtfertexoptimo TextBox
+      MoveScaled(59,10,10,2)
+      Font = Font["-1"]
+      Text = ("<=0")
+      Alignment = Align.Center
+    }
+    { txtfertexvariacion TextBox
+      MoveScaled(71,10,8,2)
+      Alignment = Align.Right
+    }
+    { txtfertexobservacions TextBox
+      MoveScaled(81,10,30,2)
+      Alignment = Align.Left
+    }
+  }
+  { dbdata DateBox
+    MoveScaled(98,1,17,4)
+  }
+}

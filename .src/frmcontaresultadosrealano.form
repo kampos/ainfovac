@@ -1,0 +1,806 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,111,68)
+  Font = Font["Helvetica Condensed,+1"]
+  Icon = Picture["icons/36-contaresultados.png"]
+  { Label1 Label
+    MoveScaled(0,0,113,3)
+    Font = Font["Bold,+1"]
+    Alignment = Align.Center
+    Text = ("CONTA DE RESULTADOS")
+  }
+  { Label2 Label
+    MoveScaled(0,7,26,4)
+    Font = Font["Bold"]
+    Text = ("PRODUCTO BRUTO")
+  }
+  { Label3 Label
+    MoveScaled(0,10,26,3)
+    Font = Font["-1"]
+    Text = ("VENTA DE LEITE")
+  }
+  { Label4 Label
+    MoveScaled(0,12,26,3)
+    Font = Font["-1"]
+    Text = ("VENTA DE GANDO")
+  }
+  { Label5 Label
+    MoveScaled(0,14,26,3)
+    Font = Font["-1"]
+    Text = ("SUBVENCIÓNS")
+  }
+  { Label6 Label
+    MoveScaled(0,16,26,3)
+    Font = Font["-1"]
+    Text = ("INGRESOS VARIOS")
+  }
+  { Label7 Label
+    MoveScaled(0,18,26,3)
+    Font = Font["-1"]
+    Text = ("VARIACIÓN INVENTARIO")
+  }
+  { Label8 Label
+    MoveScaled(0,21,26,4)
+    Font = Font["Bold"]
+    Text = ("GASTOS VARIABLES")
+  }
+  { Label10 Label
+    MoveScaled(0,24,26,3)
+    Font = Font["-1"]
+    Text = ("GASTOS ALIMENTACIÓN")
+  }
+  { Label11 Label
+    MoveScaled(0,26,26,3)
+    Font = Font["-1"]
+    Text = ("CONCENTRADOS")
+  }
+  { Label12 Label
+    MoveScaled(0,28,26,3)
+    Font = Font["-1"]
+    Text = ("MEZCLAS")
+  }
+  { Label13 Label
+    MoveScaled(0,30,26,3)
+    Font = Font["-1"]
+    Text = ("FORRAXES")
+  }
+  { Label14 Label
+    MoveScaled(0,32,26,3)
+    Font = Font["-1"]
+    Text = ("VETERINARIOS E MEDICIÑAS")
+  }
+  { Label15 Label
+    MoveScaled(0,34,26,3)
+    Font = Font["-1"]
+    Text = ("SEMILLAS ABONOS FITOSANI.")
+  }
+  { Label16 Label
+    MoveScaled(0,36,26,3)
+    Font = Font["-1"]
+    Text = ("OUTROS SUMINISTROS")
+  }
+  { Label17 Label
+    MoveScaled(0,39,26,4)
+    Font = Font["Bold"]
+    Text = ("MARXE BRUTA")
+  }
+  { Label18 Label
+    MoveScaled(0,43,26,4)
+    Font = Font["Bold"]
+    Text = ("GASTOS FIXOS")
+  }
+  { Label19 Label
+    MoveScaled(0,46,26,3)
+    Font = Font["-1"]
+    Text = ("MAN DE OBRA")
+  }
+  { Label20 Label
+    MoveScaled(0,48,26,3)
+    Font = Font["-1"]
+    Text = ("SEGURIDADE SOCIAL")
+  }
+  { Label21 Label
+    MoveScaled(0,50,26,3)
+    Font = Font["-1"]
+    Text = ("FINANCEIROS")
+  }
+  { Label9 Label
+    MoveScaled(0,52,26,3)
+    Font = Font["-1"]
+    Text = ("TRIBUTOS")
+  }
+  { Label22 Label
+    MoveScaled(0,54,26,3)
+    Font = Font["-1"]
+    Text = ("ARRENDAMENTOS")
+  }
+  { Label23 Label
+    MoveScaled(0,56,26,3)
+    Font = Font["-1"]
+    Text = ("REPARACIÓNS")
+  }
+  { Label24 Label
+    MoveScaled(0,58,26,3)
+    Font = Font["-1"]
+    Text = ("CARBURANTES")
+  }
+  { Label25 Label
+    MoveScaled(0,60,26,3)
+    Font = Font["-1"]
+    Text = ("OUTROS GASTOS")
+  }
+  { Label26 Label
+    MoveScaled(0,62,26,3)
+    Font = Font["-1"]
+    Text = ("AMORTIZACIÓNS")
+  }
+  { Label27 Label
+    MoveScaled(0,65,26,4)
+    Font = Font["Bold,+1"]
+    Text = ("MARXE NETA")
+  }
+  { txtpb1 TextBox
+    MoveScaled(27,7,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { lblano1 Label
+    MoveScaled(26,3,20,4)
+    Font = Font["Bold"]
+    Alignment = Align.Center
+    Text = ("ANO 1")
+  }
+  { lblano2 Label
+    MoveScaled(48,3,20,4)
+    Font = Font["Bold"]
+    Alignment = Align.Center
+    Text = ("ANO 2")
+  }
+  { lblano3 Label
+    MoveScaled(70,3,20,4)
+    Font = Font["Bold"]
+    Alignment = Align.Center
+    Text = ("ANO 3")
+  }
+  { lblanoxeral Label
+    MoveScaled(92,3,20,4)
+    Font = Font["Bold"]
+    Alignment = Align.Center
+    Text = ("ANO XERAL")
+  }
+  { txtleite1 TextBox
+    MoveScaled(27,10,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgando1 TextBox
+    MoveScaled(27,12,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsubvencions1 TextBox
+    MoveScaled(27,14,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtingresosvarios1 TextBox
+    MoveScaled(27,16,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtvariacioninventario1 TextBox
+    MoveScaled(27,18,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosvariables1 TextBox
+    MoveScaled(27,21,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosalimentacion1 TextBox
+    MoveScaled(27,24,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtconcentrados1 TextBox
+    MoveScaled(27,26,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmezclas1 TextBox
+    MoveScaled(27,28,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtforraxes1 TextBox
+    MoveScaled(27,30,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtveterinarios1 TextBox
+    MoveScaled(27,32,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsemillas1 TextBox
+    MoveScaled(27,34,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsuministros1 TextBox
+    MoveScaled(27,36,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxebruta1 TextBox
+    MoveScaled(27,39,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalgastosfixos1 TextBox
+    MoveScaled(27,43,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmandeobra1 TextBox
+    MoveScaled(27,46,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtss1 TextBox
+    MoveScaled(27,48,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtfinanceiros1 TextBox
+    MoveScaled(27,50,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttributos1 TextBox
+    MoveScaled(27,52,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtarrendamentos1 TextBox
+    MoveScaled(27,54,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtreparacions1 TextBox
+    MoveScaled(27,56,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtcarburantes1 TextBox
+    MoveScaled(27,58,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtoutrosgastos1 TextBox
+    MoveScaled(27,60,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalamortizacions1 TextBox
+    MoveScaled(27,62,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxeneta1 TextBox
+    MoveScaled(27,65,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtpb2 TextBox
+    MoveScaled(49,7,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtleite2 TextBox
+    MoveScaled(49,10,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgando2 TextBox
+    MoveScaled(49,12,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsubvencions2 TextBox
+    MoveScaled(49,14,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtingresosvarios2 TextBox
+    MoveScaled(49,16,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtvariacioninventario2 TextBox
+    MoveScaled(49,18,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosvariables2 TextBox
+    MoveScaled(49,21,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosalimentacion2 TextBox
+    MoveScaled(49,24,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtconcentrados2 TextBox
+    MoveScaled(49,26,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmezclas2 TextBox
+    MoveScaled(49,28,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtforraxes2 TextBox
+    MoveScaled(49,30,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtveterinarios2 TextBox
+    MoveScaled(49,32,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsemillas2 TextBox
+    MoveScaled(49,34,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsuministros2 TextBox
+    MoveScaled(49,36,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxebruta2 TextBox
+    MoveScaled(49,39,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalgastosfixos2 TextBox
+    MoveScaled(49,43,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmandeobra2 TextBox
+    MoveScaled(49,46,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtss2 TextBox
+    MoveScaled(49,48,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtfinanceiros2 TextBox
+    MoveScaled(49,50,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttributos2 TextBox
+    MoveScaled(49,52,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtarrendamentos2 TextBox
+    MoveScaled(49,54,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtreparacions2 TextBox
+    MoveScaled(49,56,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtcarburantes2 TextBox
+    MoveScaled(49,58,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtoutrosgastos2 TextBox
+    MoveScaled(49,60,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalamortizacions2 TextBox
+    MoveScaled(49,62,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxeneta2 TextBox
+    MoveScaled(49,65,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtpb3 TextBox
+    MoveScaled(71,7,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtleite3 TextBox
+    MoveScaled(71,10,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgando3 TextBox
+    MoveScaled(71,12,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsubvencions3 TextBox
+    MoveScaled(71,14,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtingresosvarios3 TextBox
+    MoveScaled(71,16,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtvariacioninventario3 TextBox
+    MoveScaled(71,18,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosvariables3 TextBox
+    MoveScaled(71,21,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosalimentacion3 TextBox
+    MoveScaled(71,24,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtconcentrados3 TextBox
+    MoveScaled(71,26,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmezclas3 TextBox
+    MoveScaled(71,28,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtforraxes3 TextBox
+    MoveScaled(71,30,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtveterinarios3 TextBox
+    MoveScaled(71,32,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsemillas3 TextBox
+    MoveScaled(71,34,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsuministros3 TextBox
+    MoveScaled(71,36,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxebruta3 TextBox
+    MoveScaled(71,39,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalgastosfixos3 TextBox
+    MoveScaled(71,43,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmandeobra3 TextBox
+    MoveScaled(71,46,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtss3 TextBox
+    MoveScaled(71,48,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtfinanceiros3 TextBox
+    MoveScaled(71,50,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttributos3 TextBox
+    MoveScaled(71,52,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtarrendamentos3 TextBox
+    MoveScaled(71,54,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtreparacions3 TextBox
+    MoveScaled(71,56,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtcarburantes3 TextBox
+    MoveScaled(71,58,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtoutrosgastos3 TextBox
+    MoveScaled(71,60,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalamortizacions3 TextBox
+    MoveScaled(71,62,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxeneta3 TextBox
+    MoveScaled(71,65,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtpb TextBox
+    MoveScaled(93,7,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtleite TextBox
+    MoveScaled(93,10,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgando TextBox
+    MoveScaled(93,12,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsubvencions TextBox
+    MoveScaled(93,14,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtingresosvarios TextBox
+    MoveScaled(93,16,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtvariacioninventario TextBox
+    MoveScaled(93,18,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosvariables TextBox
+    MoveScaled(93,21,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtgastosalimentacion TextBox
+    MoveScaled(93,24,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtconcentrados TextBox
+    MoveScaled(93,26,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmezclas TextBox
+    MoveScaled(93,28,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtforraxes TextBox
+    MoveScaled(93,30,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtveterinarios TextBox
+    MoveScaled(93,32,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsemillas TextBox
+    MoveScaled(93,34,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtsuministros TextBox
+    MoveScaled(93,36,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxebruta TextBox
+    MoveScaled(93,39,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalgastosfixos TextBox
+    MoveScaled(93,43,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmandeobra TextBox
+    MoveScaled(93,46,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtss TextBox
+    MoveScaled(93,48,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtfinanceiros TextBox
+    MoveScaled(93,50,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttributos TextBox
+    MoveScaled(93,52,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtarrendamentos TextBox
+    MoveScaled(93,54,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtreparacions TextBox
+    MoveScaled(93,56,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtcarburantes TextBox
+    MoveScaled(93,58,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtoutrosgastos TextBox
+    MoveScaled(93,60,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotalamortizacions TextBox
+    MoveScaled(93,62,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { txtmarxeneta TextBox
+    MoveScaled(93,65,18,3)
+    Font = Font["-1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { pnbase Panel
+    MoveScaled(0,0,112,68)
+    { cbano ComboBox
+      MoveScaled(51,29,13,4)
+      Font = Font["Bold"]
+      List = [("1990"), ("1991"), ("1992"), ("1993"), ("1994"), ("1995"), ("1996"), ("1997"), ("1998"), ("1999"), ("2000"), ("2001"), ("2002"), ("2003"), ("2004"), ("2005"), ("2006"), ("2007"), ("2008"), ("2009"), ("2010"), ("2011")]
+      Text = ("Ano")
+    }
+    { btaceptar ToolButton
+      MoveScaled(54,34,7,7)
+      Font = Font["Bold,-1"]
+      ToolTip = ("ACEPTAR")
+      Picture = Picture["icons/aceptar.png"]
+    }
+  }
+}

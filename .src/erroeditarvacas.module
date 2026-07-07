@@ -1,0 +1,69 @@
+' Gambas module file
+
+
+
+
+'variable = Split(TextBox1.Text, "    ")
+'TextBox2.Text = variable[0]
+Public Function errovacas() As Boolean
+Dim hResult As Result
+Dim hResultvaca As Result
+Dim sCriteria As String
+Dim parametro As String
+Dim variable As String[]
+
+If conn.cb_gando() Then Return
+hResultvaca = conn.hConn_gando.Exec("select * from gando")
+Do While hResultvaca.Available
+
+
+conn.cb_gando()
+  sCriteria = "codigo=&1"
+  parametro = hResultvaca["codigo"]
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+ 
+If (RInStr(hResultvaca["pai"], "   (") > 0) Then
+  Try variable = Split(hResultvaca["pai"], "    ")
+  Try hResult["pai"] = variable[0]
+  End If
+  
+If (RInStr(hResultvaca["nai"], "   (") > 0) Then
+  Try variable[0] = ""
+  Try variable = Split(hResultvaca["nai"], "    ")
+  Try hResult["nai"] = variable[0]
+  End If
+  
+If (RInStr(hResultvaca["paiabo"], "   (") > 0) Then
+  Try variable[0] = ""
+  Try variable = Split(hResultvaca["paiabo"], "    ")
+  Try hResult["paiabo"] = variable[0]
+  End If
+  
+If (RInStr(hResultvaca["paiaboa"], "   (") > 0) Then
+  Try variable[0] = ""
+  Try variable = Split(hResultvaca["paiaboa"], "    ")
+  Try hResult["paiaboa"] = variable[0]
+  End If
+  
+If (RInStr(hResultvaca["naiabo"], "   (") > 0) Then
+  Try variable[0] = ""
+  Try variable = Split(hResultvaca["naiabo"], "    ")
+  Try hResult["naiabo"] = variable[0]
+  End If
+  
+If (RInStr(hResultvaca["naiaboa"], "   (") > 0) Then
+  Try variable[0] = ""
+  Try variable = Split(hResultvaca["naiaboa"], "    ")
+  Try hResult["naiaboa"] = variable[0]
+  End If
+  
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gando.Commit
+
+hResultvaca.MoveNext
+Loop
+
+End

@@ -1,0 +1,49 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(61,9.1111,79,55)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Contas")
+  Icon = Picture["icons/5-contabilidad.png"]
+  Resizable = False
+  { Tabla ColumnView
+    MoveScaled(0,0,79,44)
+    Sorted = True
+    Editable = True
+  }
+  { txtid TextBox
+    MoveScaled(13,45,32,3.1111)
+  }
+  { txtconta TextBox
+    MoveScaled(13,48,32,3.1111)
+  }
+  { txtdescripcion TextBox
+    MoveScaled(13,51,32,3.1111)
+  }
+  { tbinserir ToolButton
+    MoveScaled(48,48,6,6)
+    Font = Font["Arial"]
+    ToolTip = ("Gardar conta")
+    Picture = Picture["icons/guardar.png"]
+    Border = True
+  }
+  { Id TextLabel
+    MoveScaled(1,45,11.1111,3.1111)
+    Text = ("Id")
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(1,48,11.1111,3.1111)
+    Text = ("Conta")
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(1,51,11.1111,3.1111)
+    Text = ("Descripcion")
+  }
+  { btmodificar ToolButton
+    MoveScaled(48,48,6,6)
+    Visible = False
+    Font = Font["Arial"]
+    ToolTip = ("Gardar os Cambios")
+    Picture = Picture["icons/modificar.png"]
+  }
+}

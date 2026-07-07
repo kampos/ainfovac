@@ -1,0 +1,215 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,124,73)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Gastos Fixos - Man de Obra")
+  Icon = Picture["icons/28-mandeobra.png"]
+  Arrangement = Arrange.Vertical
+  { HBox1 HBox
+    MoveScaled(0,0,124,38)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,39)
+      { tbinserir ToolButton
+        MoveScaled(1,23,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar o rexistro")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(2,3,4,4)
+        ToolTip = ("Eliminar o rexistro")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      { btmodificar2 ToolButton
+        MoveScaled(1,12,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Novo Rexistro")
+        Picture = Picture["icons/engadir.png"]
+      }
+      { btmodificar ToolButton
+        MoveScaled(1,23,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar os cambios")
+        Picture = Picture["icons/modificar.png"]
+      }
+      { btcancelar ToolButton
+        MoveScaled(1,31,6,6)
+        Visible = False
+        ToolTip = ("Cancelar")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+    }
+    { Tabla ColumnView
+      MoveScaled(8,0,110,38)
+      Expand = True
+      Sorted = True
+      Editable = True
+      Resizable = True
+      Border = False
+    }
+  }
+  { HBox2 HBox
+    MoveScaled(0,38,124,35)
+    { Panel1 Panel
+      MoveScaled(0,-1,124,35)
+      Enabled = False
+      { txtdni TextBox
+        MoveScaled(25,1,17,3)
+      }
+      { txtnome TextBox
+        MoveScaled(25,4,17,3)
+      }
+      { txtapelidos TextBox
+        MoveScaled(54,4,28,3)
+      }
+      { TextLabel7 TextLabel
+        MoveScaled(9,31,13,3)
+        Text = ("Coste Total")
+        Alignment = Align.Left
+      }
+      { TextLabel2 TextLabel
+        MoveScaled(9,28,14,3)
+        Text = ("Seguridad Soc.")
+        Alignment = Align.Left
+      }
+      { TextLabel13 TextLabel
+        MoveScaled(9,25,14,3)
+        Text = ("Salario B. Mes")
+        Alignment = Align.Left
+      }
+      { TextLabel9 TextLabel
+        MoveScaled(9,22,16,3)
+        Text = ("Xornada Laboral")
+        Alignment = Align.Left
+      }
+      { TextLabel12 TextLabel
+        MoveScaled(9,17,11.1111,3.1111)
+        Text = ("Data Alta")
+        Alignment = Align.Left
+      }
+      { TextLabel10 TextLabel
+        MoveScaled(9,13,11.1111,3.1111)
+        Text = ("Tlf")
+        Alignment = Align.Left
+      }
+      { TextLabel8 TextLabel
+        MoveScaled(9,10,11.1111,3.1111)
+        Text = ("Dirección")
+        Alignment = Align.Left
+      }
+      { TextLabel5 TextLabel
+        MoveScaled(9,7,16,3)
+        Text = ("Data Nacemento")
+        Alignment = Align.Left
+      }
+      { TextLabel1 TextLabel
+        MoveScaled(9,4,11.1111,3.1111)
+        Text = ("Nome")
+        Alignment = Align.Left
+      }
+      { Id TextLabel
+        MoveScaled(9,1,11.1111,3.1111)
+        Text = ("DNI")
+        Alignment = Align.Left
+      }
+      { txtdatanacemento TextBox
+        MoveScaled(25,7,17,3)
+        ReadOnly = True
+      }
+      { txtnacionalidade TextBox
+        MoveScaled(61,7,21,3)
+      }
+      { txtdireccion TextBox
+        MoveScaled(25,10,57,3)
+      }
+      { txttelefono TextBox
+        MoveScaled(25,13,17,3)
+      }
+      { txtdataalta TextBox
+        MoveScaled(25,17,16,3)
+        Alignment = Align.Right
+        ReadOnly = True
+      }
+      { txtdatabaixa TextBox
+        MoveScaled(66,17,16,3)
+        Alignment = Align.Right
+        ReadOnly = True
+      }
+      { txtxornada TextBox
+        MoveScaled(25,22,17,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtsalario TextBox
+        MoveScaled(25,25,17,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtss TextBox
+        MoveScaled(25,28,17,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtcostetotal TextBox
+        MoveScaled(25,31,17,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { TextLabel14 TextLabel
+        MoveScaled(49,26,13,4)
+        Text = ("Coste / Hora")
+        Alignment = Align.Left
+      }
+      { TextLabel11 TextLabel
+        MoveScaled(42,22,11.1111,3.1111)
+        Text = ("Horas / día")
+        Alignment = Align.Left
+      }
+      { TextLabel4 TextLabel
+        MoveScaled(45,4,8,3)
+        Text = ("Apelidos")
+        Alignment = Align.Left
+      }
+      { TextLabel3 TextLabel
+        MoveScaled(47,7,13,3)
+        Text = ("Nacionalidade")
+        Alignment = Align.Left
+      }
+      { TextLabel6 TextLabel
+        MoveScaled(54,17,11,3)
+        Text = ("Data Baixa")
+      }
+      { txtcostehora TextBox
+        MoveScaled(61,26,11,4)
+        Enabled = False
+        Font = Font["Ubuntu,+1"]
+        Alignment = Align.Right
+      }
+      { dcdatanacemento DateChooser
+        MoveScaled(85,4,37,26)
+        Visible = False
+        Font = Font["Arial"]
+        Border = False
+      }
+      { dcdataalta DateChooser
+        MoveScaled(86,4,37,26)
+        Visible = False
+        Font = Font["Arial"]
+        Border = False
+      }
+      { dcdatabaixa DateChooser
+        MoveScaled(85,4,38,26)
+        Visible = False
+        Border = False
+      }
+      { Panel3 Panel
+        MoveScaled(0,0,8,35)
+        Expand = True
+      }
+    }
+  }
+}

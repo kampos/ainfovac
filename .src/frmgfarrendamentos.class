@@ -1,0 +1,392 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+Public Sub tbinserir_Click()
+Dim continuar As Boolean
+
+If (txtdescripcion.Text = "" Or txttotal.Text = "") Then
+message.Info("Faltan Datos")
+Else
+
+continuar = 0
+If (txtdatainicio.Text = "") Then
+message.Info("Data de Inicio obrigatoria")
+continuar = 1
+End If
+
+If (txtdatafin.Text = "") Then
+message.Info("Data de Finalización obrigatoria")
+continuar = 1
+End If
+
+If (continuar = 0) Then
+inserir_rexistro()
+tbinserir.Visible = False
+btcancelar.Visible = False
+Panel1.Enabled = False
+End If
+End If
+End
+
+Private Function inserir_rexistro() As Boolean
+Dim hresult As Result
+Dim id As Integer
+id = 0
+
+If conn.cb_gf() Then Return
+Try hresult = conn.hConn_gf.Exec("select * from arrendamentos")
+Try hresult.MoveLast
+Try id = hresult["id"]
+Inc id
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("insert into arrendamentos values (&1,&2,&3,&4,&5,&6,&7,&8)", id, cbtipo.Text, txtdescripcion.Text, dcdatainicio.Value, dcdatafin.Value, txtuds.Text, txtcosteunitario.Text, txttotal.Text)
+  If Error Then
+  frmerro.textoerro = "Erro ao conectar coa base de datos"
+    frmerro.codigoerro = "0071"
+    frmerro.Show
+  Else
+  completar_tabla()
+  End If
+conn.CerrarC_gf()
+End
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+    Dim buscara As Date
+  Tabla.Clear()
+  
+  If conn.cb_gf() Then Return
+  Tabla.Columns.Count = 8
+  Tabla.Columns[0].Text = "ID"
+  Tabla.Columns[0].Width = 40
+  Tabla.Columns[1].Text = "TIPO"
+  Tabla.Columns[1].Width = 80
+  Tabla.Columns[2].Text = "DESCRIPCIÓN"
+  Tabla.Columns[2].Width = 250
+  Tabla.Columns[3].Text = "DATA INICIO"
+  Tabla.Columns[4].Text = "DATA FIN"
+  Tabla.Columns[5].Text = "UDS"
+  tabla.Columns[5].Alignment = 2
+  Tabla.Columns[6].Text = "C.U"
+  tabla.Columns[6].Alignment = 2
+  Tabla.Columns[7].Text = "TOTAL"
+  tabla.Columns[7].Alignment = 2
+     
+  If (txtfano.Length < 4) Then
+  buscara = "01/01/1500 00:00:00"
+ Else
+Try buscara = "01/01/" & txtfano.Text & " 00:00:00"
+  End If
+    hResult = conn.hConn_gf.Exec("SELECT * FROM arrendamentos WHERE data_fin >= &1", buscara)
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["tipo"]
+  Tabla[Clave][2] = hResult["descripcion"]
+  Tabla[Clave][3] = Format$(hResult["data_inicio"], "dd/mm/yyyy")
+  Tabla[Clave][4] = Format$(hResult["data_fin"], "dd/mm/yyyy")
+  Tabla[Clave][5] = hResult["uds"]
+  Tabla[Clave][6] = hResult["costeunitario"]
+  Tabla[Clave][7] = hResult["total"]
+  
+      
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+  
+End
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+txtfano.Text = Year(Now)
+txtdatainicio.Text = Format(dcdatainicio.Value, "dd/mm/yyyy")
+completar_tabla()
+
+End
+
+Public Sub Tabla_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  
+   
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+  End If
+
+End
+Private Function borrar_rexistro() As Boolean
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("delete from arrendamentos where id=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  limpar()
+  btmodificar.Visible = False
+  tbinserir.Visible = False
+  btcancelar.Visible = False
+  End If
+End
+
+
+Public Sub txtdatainicio_GotFocus()
+
+dcdatainicio.Visible = True
+dcdatafin.Visible = False
+End
+
+Public Sub txtdatainicio_KeyRelease()
+
+txtdatainicio.Text = ""
+dcdatainicio.Visible = True
+
+End
+
+Public Sub dcdatainicio_Change()
+
+txtdatainicio.Text = dcdatainicio.Day & "/" & dcdatainicio.Month & "/" & dcdatainicio.Year
+txtdatainicio.SetFocus
+
+End
+
+Public Sub txtdatafin_GotFocus()
+
+dcdatafin.Visible = True
+dcdatainicio.Visible = False
+End
+
+Public Sub txtdatafin_KeyRelease()
+
+txtdatafin.Text = ""
+dcdatafin.Visible = True
+
+End
+
+
+Public Sub dcdatafin_Change()
+
+txtdatafin.Text = dcdatafin.Day & "/" & dcdatafin.Month & "/" & dcdatafin.Year
+txtdatafin.SetFocus
+
+End
+
+Public Sub txtuds_Change()
+
+Try txttotal.Text = txtuds.Text * txtcosteunitario.Text
+  
+
+End
+
+Public Sub txtcosteunitario_Change()
+
+Try txttotal.Text = txtuds.Text * txtcosteunitario.Text
+
+End
+
+Public Sub txttotal_Change()
+
+Try txttotal.Text = txtuds.Text * txtcosteunitario.Text
+
+End
+
+Public Sub txtcosteunitario_KeyPress()
+
+If (Key.Code = "44") Then
+txtcosteunitario.Text = "0"
+End If
+
+End
+
+Public Sub txtuds_KeyPress()
+
+If (Key.Code = "44") Then
+txtuds.Text = "0"
+End If
+
+End
+
+Public Sub txtuds_KeyRelease()
+
+Dim texto_anterior As String
+texto_anterior = txtuds.Text
+If (Key.Code = "44") Then
+txtuds.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub txtcosteunitario_KeyRelease()
+  Dim texto_anterior As String
+texto_anterior = txtcosteunitario.Text
+If (Key.Code = "44") Then
+txtcosteunitario.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub Panel1_MouseDown()
+
+  
+
+End
+
+Public Sub HBox2_MouseDown()
+
+  
+
+End
+
+Public Sub Tabla_Click()
+Panel1.Enabled = True
+btmodificar.Visible = True
+btcancelar.Visible = True
+txtdescripcion.SetFocus
+btmodificar.Visible = True
+completar_txt()
+dcdatafin.Visible = False
+dcdatainicio.Visible = False
+tabla.SetFocus
+End
+
+Public Sub btmodificar_Click()
+Try editar_datos()
+limpar()
+completar_tabla()
+btmodificar.Visible = False
+btcancelar.Visible = False
+Panel1.Enabled = False
+
+
+End
+
+Private Function completar_txt() As Boolean
+Dim hresult As Result
+
+cbtipo.Text = tabla.Current[1]
+txtdescripcion.Text = tabla.Current[2]
+txtdatainicio.Text = tabla.Current[3]
+conn.cb_gf()
+hresult = conn.hConn_gf.Exec("select * from arrendamentos where id=&1", tabla.Current[0])
+If (hresult.Available = True) Then
+dcdatainicio.Value = hresult["data_inicio"]
+dcdatafin.Value = hresult["data_fin"]
+End If
+txtuds.text = tabla.Current[5]
+txtcosteunitario.Text = tabla.Current[6]
+txttotal.Text = tabla.Current[7]
+
+dcdatafin.Visible = False
+dcdatainicio.Visible = False
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_gf()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_gf.Begin
+  hResult = conn.hConn_gf.Edit("arrendamentos", sCriteria, parametro)
+  hResult["tipo"] = cbtipo.Text
+  hResult["descripcion"] = txtdescripcion.Text
+  hResult["data_inicio"] = dcdatainicio.Value
+  hResult["data_fin"] = dcdatafin.Value
+  Try hResult["uds"] = txtuds.Text
+  Try hResult["costeunitario"] = txtcosteunitario.Text
+  hResult["total"] = txttotal.text
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gf.Commit
+  
+ 
+If Error Then
+    frmerro.textoerro = "Produciuse un erro na actualización dos datos"
+    frmerro.codigoerro = "00819"
+    frmerro.Show
+End If
+  conn.CerrarC_gf()
+   
+completar_tabla()
+End
+
+Private Function limpar() As Boolean
+  
+   
+cbtipo.Text = ""
+txtdescripcion.Text = ""
+'txtdatainicio.Text = ""
+txtdatafin.Text = ""
+txtuds.text = ""
+txtcosteunitario.Text = ""
+txttotal.Text = ""
+dcdatafin.Visible = False
+dcdatainicio.Visible = False
+End
+
+Public Sub btmodificar2_Click()
+
+  limpar()
+tbinserir.Visible = True
+btcancelar.Visible = True
+btmodificar.Visible = False
+Panel1.Enabled = True
+
+End
+
+Public Sub btcancelar_Click()
+
+  tbinserir.Visible = False
+  btmodificar.Visible = False
+  btcancelar.Visible = False
+  Panel1.Enabled = False
+Try Tabla.Current.Selected = Null
+End
+
+Public Sub Button1_Click()
+
+   Dim hdel As Integer
+
+  
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+
+End
+
+Public Sub Tabla_Select()
+
+  Tabla_Click
+
+End
+
+Public Sub txtfano_KeyRelease()
+
+  completar_tabla()
+
+End

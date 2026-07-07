@@ -1,0 +1,12 @@
+
+[Desktop Entry]
+Encoding=UTF-8
+Name=AinfoVac
+Comment=ERP Agrario
+Exec=ainfovac
+Icon=/usr/share/ainfovac/pixmaps/ainfogra.xpm
+Terminal=false
+Type=Application
+StartupNotify=true
+Categories=GNOME;GTK;Office;
+Name[gl_ES]=ainfovac

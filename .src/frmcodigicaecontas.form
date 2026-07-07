@@ -1,0 +1,19 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,58,72)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("Contas por grupo de codificación")
+  Icon = Picture["icons/6-productosporconta.png"]
+  Arrangement = Arrange.Vertical
+  { HBox1 HBox
+    MoveScaled(0,0,61,74)
+    Expand = True
+    { tvcontas TreeView
+      MoveScaled(0,0,58,72)
+      Drop = True
+      Expand = True
+      Sorted = True
+    }
+  }
+}

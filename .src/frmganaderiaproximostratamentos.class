@@ -1,0 +1,167 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+' Actualizado para Ubuntu 25.10 + WeasyPrint (Informe Tratamentos)
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+
+Public Sub header()
+  Dim titulo As String
+  Dim sRutaCSS As String
+  Dim sRutaLogo As String
+
+  titulo = "Tratamentos   " & Format(Date(Now), "dd/mm/yyyy")
+  
+  ' Rutas seguras
+  sRutaCSS = System.User.Home &/ ".ainfovac/informes/config.css"
+  sRutaLogo = System.User.Home &/ ".ainfovac/informes/logo.png"
+
+  Print #hFile, "<head> "
+  Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+  Print #hFile, "<title>INFORMES</title> "
+  
+  ' Protección CSS
+  If Exist(sRutaCSS) Then
+    Print #hFile, "<link href='file://" & sRutaCSS & "' rel='stylesheet' type='text/css'/> "
+  End If
+  
+  Print #hFile, "</head> "
+  Print #hFile, "<body> "
+  Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+  Print #hFile, "  <tr> "
+  Print #hFile, "    <td colspan='4' class='header'>" & titulo & "</td>"
+  
+  ' Protección Logo (con colspan=2 para ajustar las 6 columnas de la tabla)
+  If Exist(sRutaLogo) Then
+    Print #hFile, "    <td colspan='2' class='header'> <img src='file://" & sRutaLogo & "'></td>"
+  Else
+    Print #hFile, "    <td colspan='2' class='header'></td>"
+  End If
+  
+  Print #hFile, "  </tr> "
+  Print #hFile, "  <tr> "
+  Print #hFile, "    <td class='cuadros2'> DATA </td>"
+  Print #hFile, "    <td class='cuadros2'> CODIGO</td>"
+  Print #hFile, "    <td class='cuadros2'> NOME </td>"
+  Print #hFile, "    <td class='cuadros2'> DESCRIPCION </td>"
+  ' Alineación derecha en encabezados de importes
+  Print #hFile, "    <td class='cuadros2' style='text-align: right;'> HORA </td>"
+  Print #hFile, "    <td class='cuadros2' style='text-align: right;'> COSTE </td>"
+  Print #hFile, "  </tr> "
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String)
+  Print #hFile, "  <tr " & cor_fila & "> "
+  
+  ' Columnas de Texto (Izquierda)
+  Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+  Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+  Print #hFile, "    <td class='cuadros'>" & p3 & "</td>"
+  Print #hFile, "    <td class='cuadros'>" & p4 & "</td>"
+  
+  ' Columnas Numéricas (Derecha con CSS)
+  ' CORRECCIÓN: Antes p5 se repetía dos veces. Ahora usamos p5 y p6.
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p5 & "</td>"
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p6 & "</td>"
+  
+  Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+  Dim hresult As Result
+  Dim hresultnome As Result
+  Dim nomevaca As String
+  Dim numcolor As Integer
+  Dim datasalto As Date
+  
+  numcolor = 0
+  If Exist(flname) Then Kill flname
+  
+  hFile = Open flname For Write Create
+  header()
+
+  If conn.cb_tratamentos() Then Return
+  
+  ' Obtenemos tratamientos desde hoy en adelante
+  hResult = conn.hConn_Tratamentos.Exec("select * from tratamentos where data >=&1 ORDER BY data ASC", Date(Now))
+  
+  Do While hresult.Available
+    ' Separador si cambia la fecha
+    If (hresult["data"] <> datasalto) Then
+        content("", "-----", "", "", "", "", "")
+    End If
+    
+    If conn.cb_gando() Then Return
+    hresultnome = conn.hConn_gando.Exec("Select * from gando where codigo=&1", hresult["codigo"])
+    
+    If (hresultnome.Available = True) Then
+        nomevaca = hresultnome["nome"]
+    Else
+        nomevaca = ""
+    End If
+
+    Inc pb1.Value
+    If pb1.Value = 100 Then pb1.Value = 0
+
+    colorear = "bgcolor='#FFFFFF'"
+    If numcolor = 1 Then
+        colorear = "bgcolor='#EDEDED'"
+        numcolor = -1
+    End If
+    
+    ' Imprimimos línea
+    content(CStr(colorear), Format(hResult["data"], "dd/mm/yyyy"), hResult["codigo"], nomevaca, Conv$(hResult["descripcion"], System.Charset, "ISO-8859-1"), hResult["hora"], hResult["coste"])
+
+    datasalto = hresult["data"]
+    hresult.MoveNext
+  Loop
+
+  footer()
+  Close #hFile
+   
+  ' --- SECCIÓN WEASYPRINT (NATIVA Y SIN SNAP) ---
+  
+  Dim sEntrada As String
+  Dim sSalida As String
+  
+  sEntrada = flname
+  sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+  
+  ' Borramos anterior
+  Try Kill sSalida
+  
+  ' Generamos con WeasyPrint
+  Exec ["weasyprint", sEntrada, sSalida] Wait
+  
+  ' Abrimos con visor por defecto
+  If Exist(sSalida) Then
+     Wait 0.5
+     Exec ["xdg-open", sSalida]
+  Else
+     Message.Error("No se pudo generar el PDF de Tratamientos.")
+  End If
+  
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+  Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Tratamentos.htm"
+  Me.center
+  Try printit(False)
+End
+
+Public Sub Label1_MouseDown()
+End

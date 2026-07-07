@@ -1,0 +1,168 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Public filtro As String
+
+Public Sub header()
+Print #hFile, "<head> "
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='0' cellpadding='0'> "
+
+End
+
+Public Sub content(p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String, p7 As String, p8 As String, p9 As String, p10 As String, p11 As String, p12 As String, p13 As String, p14 As String, p15 As String)
+Dim directoriofotos As String
+directoriofotos = System.User.Home & XERAL_DIRECTORIO_INSTALACION & "/"
+
+Print #hFile, " <tr><td style=' background-color: rgb(0, 220, 0);>"
+Print #hFile, " align=' undefined' valign=' undefined '></td<td"
+Print #hFile, " align=' undefined' valign=' undefined '>C&oacutedigo</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p1 & "</td></tr><tr><td"
+Print #hFile, " style='font-weight: bold;' align=' undefined' valign=' undefined '>Nome</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p2 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Rexistro</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p3 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Data Nacemento</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p4 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Comentarios</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p5 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Morfoloxia</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p6 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Num. Partos</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p7 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Data Baixa</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p8 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Causa Baixa</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p9 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Pai</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p10 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Nai</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p11 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Abo (Pai)</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p12 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Aboa (Pai)</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p13 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Abo (Nai)</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p14 & "</td></tr><tr><td"
+Print #hFile, " align=' undefined' valign=' undefined '>Aboa (Nai)</td><td"
+Print #hFile, " align=' undefined' valign=' undefined '>" & p15 & "</td></tr>"
+Print #hFile, " <tr><td></td></tr>"
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim numcolor As Integer
+Dim sentencia As String
+Dim databaixa As String
+
+numcolor = 0
+If conn.cb_gando() Then Return
+sentencia = "select * from gando where causa_baixa" & filtro
+
+hResult = conn.hConn_gando.Exec(sentencia)
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+      header()
+      Do While hResult.Available
+      'movemos o pb1
+      Inc pb1.Value
+      If pb1.Value = 100 Then
+      pb1.Value = 0
+      End If
+      'imprimimos o contido
+'databaixa = ""
+Try databaixa = Format(hResult["data_baixa"], "dd/mm/yyyy")
+If (databaixa = "00/00/0") Then databaixa = ""
+Try content(CStr(hResult["codigo"]), CStr(Conv$(hResult["nome"], System.Charset, "ISO-8859-1")), CStr(hResult["rexistro"]), Format$(hResult["data_nacemento"], "dd/mm/yyyy"), CStr(hResult["comentarios"]), CStr(hResult["morfoloxia"]), CStr(hResult["num_partos"]), databaixa, CStr(hResult["causa_baixa"]), CStr(hResult["pai"]), CStr(hResult["nai"]), CStr(hResult["paiabo"]), CStr(hResult["paiaboa"]), CStr(hResult["naiabo"]), CStr(hResult["naiaboa"]))
+hResult.MoveNext
+
+Inc numcolor
+      Loop
+        footer
+      Close #hFile
+      'show the report !
+      If (rbpdf.Value = True) Then
+       Dim sEntrada As String
+     Dim sSalida As String
+     
+     ' Definimos las rutas exactas
+     sEntrada = flname
+     sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+     
+     ' Borramos cualquier PDF previo por si acaso
+     Try Kill sSalida
+     
+     ' Ejecutamos la conversión. 
+     ' WeasyPrint no tiene problemas leyendo carpetas ocultas.
+     ' Sintaxis: weasyprint [entrada.html] [salida.pdf]
+     
+     Exec ["weasyprint", sEntrada, sSalida] Wait
+     
+     ' Verificación de seguridad
+     If Exist(sSalida) Then
+        ' Pequeña pausa para asegurar que el sistema de archivos terminó de escribir
+        Wait 0.5
+        Exec ["xdg-open", sSalida]
+     Else
+        Message.Error("Error crítico: WeasyPrint no generó el archivo." & gb.NewLine & "Asegúrate de haber instalado: sudo apt install weasyprint")
+     End If
+
+  Else If (rbcalc.Value = True) Then
+     ' Si es Calc, abrimos LibreOffice
+     Exec ["libreoffice", "-calc", flname]
+  End If
+  
+  ' Cerramos conexiones y formulario
+  conn.CerrarC_gf()
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.center
+End
+
+Public Sub btsoactivas_Click()
+Label1.Visible = True
+pb1.Visible = True
+filtro = " = '' or causa_baixa is null order by codigo"
+iniciar_informe()
+End
+
+Public Function iniciar_informe() As Boolean
+Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Gandeiria.htm"
+ 
+ Try printit(False)
+End
+
+Public Sub bttodas_Click()
+
+Label1.Visible = True
+pb1.Visible = True
+filtro = ">=0"
+iniciar_informe()
+
+End

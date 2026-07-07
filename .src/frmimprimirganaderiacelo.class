@@ -1,0 +1,169 @@
+' Gambas class file
+
+'Autor: José Manuel Campos Gerpe
+'Federación EFA Galicia
+'kampos@kampos.info
+'www.ainfogra.com
+'www.efagalicia.org
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+Private filtro As String
+
+Public Sub header()
+Dim titulo As String
+
+titulo = "Celos  " & txtano.Text
+Print #hFile, "<head> "
+Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='3' class='header'>" & titulo & "</td>"
+Print #hFile, "    <td class='header'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png' height='28' width='90 align='right'" & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td class='footer'> DATA </td>"
+Print #hFile, "    <td class='footer'> CODIGO</td>"
+Print #hFile, "    <td class='footer'> CAUSA </td>"
+Print #hFile, "    <td class='footer'> OBSERVACIONS </td>"
+Print #hFile, "  </tr> "
+ 
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String)
+Print #hFile, "  <tr " & cor_fila & "> "
+Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p3 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p4 & "</td>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim numcolor As Integer
+Dim dato As String
+Dim hResult2 As Result
+Dim data As String
+data = "%" & txtano.Text & "%"
+numcolor = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from celo where data LIKE &1", data)
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+       header()
+      Do While hResult.Available
+       hResult2 = conn.hConn_gando.Exec("select * from gando where codigo='" & hResult["codigo"] & "' AND causa_baixa" & filtro)
+        If (hResult2.Count > 0) Then
+      'movemos o pb1
+       Inc pb1.Value
+       If pb1.Value = 100 Then
+       pb1.Value = 0
+       End If
+       colorear = "bgcolor='#FFFFFF'"
+       'imos colorear
+       If numcolor = 1 Then
+       colorear = "bgcolor='#EDEDED'"
+       numcolor = -1
+       End If
+       'imprimimos o contido
+      If (hResult["causa"] = True) Then dato = "Por Peso"
+      If (hResult["causa"] = True) Then dato = "Por Idade"
+      If (hResult["causa"] = True) Then dato = "Por Problemas Reproductivos"
+      content(CStr(colorear), Format$(hResult["data"], "dd/mm/yyyy"), Conv$(hResult["codigo"], System.Charset, "ISO-8859-1"), dato, Conv$(hResult["observacions"], System.Charset, "ISO-8859-1"))
+       
+ 
+Inc numcolor
+End If
+hResult.MoveNext
+      Loop
+        footer
+      Close #hFile
+      'show the report !
+     If (rbpdf.Value = True) Then
+       Dim sEntrada As String
+     Dim sSalida As String
+     
+     ' Definimos las rutas exactas
+     sEntrada = flname
+     sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+     
+     ' Borramos cualquier PDF previo por si acaso
+     Try Kill sSalida
+     
+     ' Ejecutamos la conversión. 
+     ' WeasyPrint no tiene problemas leyendo carpetas ocultas.
+     ' Sintaxis: weasyprint [entrada.html] [salida.pdf]
+     
+     Exec ["weasyprint", sEntrada, sSalida] Wait
+     
+     ' Verificación de seguridad
+     If Exist(sSalida) Then
+        ' Pequeña pausa para asegurar que el sistema de archivos terminó de escribir
+        Wait 0.5
+        Exec ["xdg-open", sSalida]
+     Else
+        Message.Error("Error crítico: WeasyPrint no generó el archivo." & gb.NewLine & "Asegúrate de haber instalado: sudo apt install weasyprint")
+     End If
+
+  Else If (rbcalc.Value = True) Then
+     ' Si es Calc, abrimos LibreOffice
+     Exec ["libreoffice", "-calc", flname]
+  End If
+  
+  ' Cerramos conexiones y formulario
+  conn.CerrarC_gf()
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+ txtano.Text = Year(Now)
+  Me.center
+End
+
+
+Public Function iniciar_informe() As Boolean
+Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Celo.htm"
+
+ Try printit(False)
+End
+
+Public Sub btsoactivas_Click()
+
+Label1.Visible = True
+pb1.Visible = True
+filtro = "='' or causa_baixa is null"
+iniciar_informe()
+
+
+End
+
+Public Sub bttodas_Click()
+
+Label1.Visible = True
+pb1.Visible = True
+filtro = ">=0"
+iniciar_informe()
+
+
+End

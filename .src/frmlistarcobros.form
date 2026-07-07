@@ -1,0 +1,80 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,135,62)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("Listado de Cobros")
+  Icon = Picture["icons/15-listarcobros.png"]
+  Arrangement = Arrange.Column
+  { Panel2 Panel
+    MoveScaled(0,0,8,61)
+    Expand = True
+  }
+  { Panel1 Panel
+    MoveScaled(7,0,128,62)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox2 HBox
+      MoveScaled(0,0,128,4)
+      Font = Font["Ubuntu,+1"]
+      AutoResize = True
+      Margin = True
+      { Pedido Label
+        MoveScaled(1,0,7,4)
+        Alignment = Align.Right
+        Text = ("Factura")
+      }
+      { txtbfactura TextBox
+        MoveScaled(9,0,10,4)
+      }
+      { Pedido2 Label
+        MoveScaled(20,0,9,4)
+        Alignment = Align.Right
+        Text = ("Data E.")
+      }
+      { txtbdataemision TextBox
+        MoveScaled(30,0,10,4)
+        ToolTip = ("Data de Emisión")
+      }
+      { Pedido5 Label
+        MoveScaled(42,0,8,4)
+        ToolTip = ("Data de Cobro")
+        Alignment = Align.Right
+        Text = ("Data C.")
+      }
+      { txtbdatacobro TextBox
+        MoveScaled(51,0,10,4)
+        ToolTip = ("Data de Pago")
+      }
+      { Pedido3 Label
+        MoveScaled(62,0,11,4)
+        Alignment = Align.Right
+        Text = ("Cantidade")
+      }
+      { txtbcantidad TextBox
+        MoveScaled(74,0,12,4)
+      }
+      { Pedido4 Label
+        MoveScaled(88,0,10,4)
+        Alignment = Align.Right
+        Text = ("Cobrado")
+      }
+      { txtbcobros ComboBox
+        MoveScaled(99,0,16,4)
+        List = [("Todos"), ("Cobrados"), ("Non cobrados")]
+        Text = ("Todos")
+      }
+    }
+    { HBox1 HBox
+      MoveScaled(0,4,127,31)
+      Expand = True
+      { cvpedidos ColumnView
+        MoveScaled(1,1,64,25)
+        Expand = True
+        Sorted = True
+        Resizable = True
+      }
+    }
+  }
+}

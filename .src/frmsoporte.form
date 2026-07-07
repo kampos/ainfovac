@@ -1,0 +1,61 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,81,38)
+  Font = Font["Helvetica Condensed"]
+  { PictureBox12 PictureBox
+    MoveScaled(1,1,20,9)
+    Expand = True
+    Picture = Picture.Load("logos/portada/logo_idtr.png")
+    Stretch = True
+  }
+  { Label1 Label
+    MoveScaled(24,1,56,4)
+    Font = Font["Italic,+1"]
+    Alignment = Align.Center
+    Text = ("Investigación e Desenvolvemento Tecnolóxico Rural")
+  }
+  { Label2 Label
+    MoveScaled(24,5,56,4)
+    Font = Font["Bold"]
+    Alignment = Align.Center
+    Text = ("Federación EFA Galicia")
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(23,11,51,8)
+    Text = ("Para calquera dúbida, consulta, comentario... por favor póñase en contacto con nós por calquera dos seguintes medios:")
+  }
+  { Label3 Label
+    MoveScaled(34,21,40,5)
+    Text = ("ainfovac@efagalicia.org")
+  }
+  { Label4 Label
+    MoveScaled(34,26,40,5)
+    Text = ("981 554 150 / 680 622 929")
+  }
+  { Label5 Label
+    MoveScaled(34,31,40,5)
+    Text = ("www.ainfogra.com / www.efagalicia.org")
+  }
+  { PictureBox1 PictureBox
+    MoveScaled(28,21,5,5)
+    Picture = Picture.Load("icons/icon_mail.gif")
+    Stretch = True
+  }
+  { PictureBox2 PictureBox
+    MoveScaled(28,26,5,5)
+    Picture = Picture.Load("icons/icon_telephone.gif")
+    Stretch = True
+  }
+  { PictureBox3 PictureBox
+    MoveScaled(28,31,5,5)
+    Picture = Picture.Load("icons/firefox.jpeg")
+    Stretch = True
+  }
+  { PictureBox13 PictureBox
+    MoveScaled(2,23,17,5)
+    Expand = True
+    Picture = Picture.Load("logos/novo_logo_ainfovac.png")
+    Stretch = True
+  }
+}

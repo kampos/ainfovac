@@ -1,0 +1,44 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,94,45)
+  Font = Font["Helvetica Condensed"]
+  Resizable = False
+  { drwChart DrawingArea
+    MoveScaled(1,6,66,38)
+    Font = Font["-1"]
+    Cached = True
+  }
+  { rbcompras RadioButton
+    MoveScaled(2,1,11,4)
+    Text = ("Compras")
+    Value = True
+  }
+  { rbventas RadioButton
+    MoveScaled(15,1,10,4)
+    Text = ("Vendas")
+  }
+  { tbprezos ToggleButton
+    MoveScaled(38,1,4,4)
+    ToolTip = ("Analizar a envolucion do prezo medio")
+    Text = ("P")
+  }
+  { tbunidades ToggleButton
+    MoveScaled(44,1,4,4)
+    ToolTip = ("Analizar a envolucion das unidades compradas")
+    Text = ("U")
+  }
+  { tbtotal ToggleButton
+    MoveScaled(50,1,4,4)
+    ToolTip = ("Analizar a envolucion do gasto total")
+    Text = ("T")
+  }
+  { Tabla ColumnView
+    MoveScaled(68,5,25,39)
+    Expand = True
+    Sorted = True
+    Editable = True
+    Resizable = True
+    Border = False
+  }
+}

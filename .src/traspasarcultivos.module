@@ -1,0 +1,67 @@
+' Gambas module file
+
+
+Public Function traspasar_cultivos() As Boolean
+Dim cerrado As Boolean
+Dim hResult As Result
+Dim id As Integer
+
+If conn.cb_cultivos2() Then Return
+   hResult = conn.hConn_cultivos2.Exec("select * from cultivos")
+   If (hResult.Available = True) Then
+   hResult.MoveLast
+   id = hResult[0] + 1
+   Else
+   id = 0
+ End If
+
+
+ If conn.cb_cultivos() Then Return
+  hResult = conn.hConn_cultivos.Exec("select * from cultivos")
+ 
+  Do While hResult.Available
+    'inxerir cultivos
+    If (hResult["estado"] = "ABERTO") Then cerrado = False
+    If (hResult["estado"] = "CERRADO") Then cerrado = True
+    If conn.cb_cultivos2() Then Return
+    Try conn.hConn_cultivos2.Exec("insert into cultivos values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13)",
+    hResult["codigocultivo"], "", hResult["descripcion"], hResult["datacultivo"], hResult["datarecolecion"], hResult["hectareas"], "",
+    hResult["produccion"], "", "", "", cerrado, hResult["codigo_producto"])
+  Inc id
+hResult.MoveNext
+Loop
+conn.CerrarC_cultivos()
+  
+
+traspasar_costes()
+  
+End
+
+Private Function traspasar_costes() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim id As Integer
+ 
+ If conn.cb_cultivos2() Then Return
+   hResult2 = conn.hConn_cultivos2.Exec("select * from outros")
+   If (hResult2.Available = True) Then
+   hResult2.MoveLast
+   id = hResult2[0] + 1
+   Else
+   id = 0
+ End If
+   
+  If conn.cb_cultivos() Then Return
+   hResult = conn.hConn_cultivos.Exec("select * from costecultivos")
+    Do While hResult.Available
+      If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into outros values (&1,&2,&3,&4,&5,&6,&7,&8)",
+        id, hResult["codigocultivo"], "", hResult["descripcion"], hResult["uds"], hResult["coste"], hResult["total"], "")
+    hResult.MoveNext
+    Inc id
+    Loop
+  
+   Try conn.hConn_cultivos.Exec("delete from  cultivos")
+Try conn.hConn_cultivos.Exec("delete from  costecultivos")
+  
+End

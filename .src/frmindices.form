@@ -1,0 +1,91 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,65,35)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("INFORMES - ÍNDICES DE RENTABILIDADE")
+  Icon = Picture["icons/38-indices.png"]
+  Resizable = False
+  { txtugm TextBox
+    MoveScaled(35,1,9,4)
+    Alignment = Align.Right
+  }
+  { Label2 Label
+    MoveScaled(1,1,15,4)
+    Text = ("UGM")
+  }
+  { txtcg TextBox
+    MoveScaled(35,5,9,4)
+    Alignment = Align.Right
+  }
+  { Label1 Label
+    MoveScaled(1,5,25,4)
+    Text = ("CARGA GANDEIRA")
+  }
+  { LBLUGM TextLabel
+    MoveScaled(45,5,47,4)
+  }
+  { txtutas TextBox
+    MoveScaled(35,9,9,4)
+    Alignment = Align.Right
+  }
+  { Label3 Label
+    MoveScaled(1,9,15,4)
+    Text = ("UTAs")
+  }
+  { txtproduporuta TextBox
+    MoveScaled(35,13,9,4)
+    Alignment = Align.Right
+  }
+  { Label4 Label
+    MoveScaled(1,13,28,4)
+    Text = ("Producción por UTA")
+  }
+  { lblutas TextLabel
+    MoveScaled(45,13,47,4)
+  }
+  { txtugmporuta TextBox
+    MoveScaled(35,17,9,4)
+    Alignment = Align.Right
+  }
+  { Label5 Label
+    MoveScaled(1,17,28,4)
+    Text = ("UGMs POR UTA")
+  }
+  { lblugmporuta TextLabel
+    MoveScaled(45,17,47,4)
+  }
+  { txtlitrosvacaano TextBox
+    MoveScaled(35,21,9,4)
+    Alignment = Align.Right
+  }
+  { Label6 Label
+    MoveScaled(1,21,30,4)
+    Text = ("Litros Leite Vaca /Ano")
+  }
+  { lbllitrosvacaano TextLabel
+    MoveScaled(45,21,47,4)
+  }
+  { txtlitroshectarea TextBox
+    MoveScaled(35,25,9,4)
+    Alignment = Align.Right
+  }
+  { Label7 Label
+    MoveScaled(1,25,30,4)
+    Text = ("Litros Leite por Hectárea")
+  }
+  { lbllitroshectarea TextLabel
+    MoveScaled(45,25,46,4)
+  }
+  { txtconcentradolitroleite TextBox
+    MoveScaled(35,29,9,4)
+    Alignment = Align.Right
+  }
+  { Label8 Label
+    MoveScaled(1,29,33,4)
+    Text = ("Gasto de concentrado por Litro de Leite")
+  }
+  { lblconcentradolitroleite TextLabel
+    MoveScaled(45,29,46,4)
+  }
+}

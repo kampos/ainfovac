@@ -1,0 +1,91 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,83,7)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Engadir Produtos")
+  Icon = Picture["logos/ainfovac.xpm"]
+  { txtdes TextBox
+    MoveScaled(12,3,29,4)
+    ToolTip = ("Enter para engadir un producto novo")
+  }
+  { txtcod TextBox
+    MoveScaled(0,3,9,4)
+    Alignment = Align.Right
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(1,0,10,3)
+    Text = ("Código")
+    Alignment = Align.Normal
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(13,0,12,3)
+    Text = ("Descripción")
+    Alignment = Align.Normal
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(43,0,7,3)
+    Text = ("Uds")
+    Alignment = Align.Normal
+  }
+  { txtuds TextBox
+    MoveScaled(42,3,9,4)
+    Alignment = Align.Right
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(53,0,7,3)
+    Text = ("P.U.")
+    Alignment = Align.Normal
+  }
+  { txtpu TextBox
+    MoveScaled(52,3,9,4)
+    Alignment = Align.Right
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(63,0,8,3)
+    Text = ("Total")
+    Alignment = Align.Normal
+  }
+  { txttotal TextBox
+    MoveScaled(62,3,11,4)
+    Alignment = Align.Right
+  }
+  { tbcancelar ToolButton
+    MoveScaled(79,3,4,4)
+    Font = Font["Arial"]
+    ToolTip = ("Cancelar")
+    Picture = Picture["icons/iconfinbt_cancelar.png"]
+    Border = True
+  }
+  { txtcontabilidade TextBox
+    MoveScaled(68,0,5,3)
+    Visible = False
+    Font = Font["Ubuntu,+1"]
+    Alignment = Align.Right
+  }
+  { tmcod #Timer
+    #MoveScaled(0,6)
+    Delay = 100
+  }
+  { tbaceptar PictureBox
+    MoveScaled(74,3,4,4)
+    Font = Font["Ubuntu,+1"]
+    ToolTip = ("Gardar Liña Factura")
+    Picture = Picture.Load("icons/guardar.png")
+    Stretch = True
+  }
+  { Tabla ColumnView
+    MoveScaled(12,7,61,12)
+    Font = Font["Ubuntu"]
+    Expand = True
+    Sorted = True
+    Editable = True
+    Header = False
+    Resizable = True
+    Border = False
+  }
+  { btvisualizarproductos ToolButton
+    MoveScaled(9,3,3,4)
+    Picture = Picture["icons/iconfinbt_buscar.png"]
+  }
+}

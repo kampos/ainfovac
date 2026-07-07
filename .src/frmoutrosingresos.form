@@ -1,0 +1,124 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,120,63)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Outros Ingresos")
+  Icon = Picture["icons/17-outrosingresos.png"]
+  Arrangement = Arrange.Column
+  { Panel2 Panel
+    MoveScaled(0,0,8,71)
+    Expand = True
+    { Button1 ToolButton
+      MoveScaled(2,5,4,4)
+      ToolTip = ("Eliminar")
+      Picture = Picture["icons/iconfinbt_eliminar.png"]
+    }
+    { tbinserir ToolButton
+      MoveScaled(1,27,6,6)
+      ToolTip = ("Gardar")
+      Picture = Picture["icons/guardar.png"]
+    }
+    { tbcargarconta ToolButton
+      MoveScaled(1,36,6,6)
+      Font = Font["Arial"]
+      ToolTip = ("Novo Ingreso")
+      Drop = True
+      Expand = True
+      Ignore = True
+      Picture = Picture["icons/engadir.png"]
+    }
+    { tbbuscar ToolButton
+      MoveScaled(1,14,6,6)
+      Font = Font["Arial"]
+      ToolTip = ("Buscar")
+      Picture = Picture["icons/iconfinbt_buscar.png"]
+    }
+    { btmodificar ToolButton
+      MoveScaled(1,27,6,6)
+      Visible = False
+      Font = Font["Arial"]
+      ToolTip = ("Gardar os Cambios")
+      Picture = Picture["icons/modificar.png"]
+    }
+  }
+  { Panel3 Panel
+    MoveScaled(8,0,113,67)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox3 HBox
+      MoveScaled(0,0,113,5)
+      { Pedido Label
+        MoveScaled(0,0,7,5)
+        Font = Font["+2"]
+        Alignment = Align.Left
+        Text = (" Ano")
+      }
+      { txtfano TextBox
+        MoveScaled(8,0,10,5)
+        Font = Font["Helvetica Condensed,+2"]
+      }
+    }
+    { HBox1 HBox
+      MoveScaled(0,5,114,38)
+      Expand = True
+      { Tabla ColumnView
+        MoveScaled(0,0,97,37)
+        Expand = True
+        Sorted = True
+        Resizable = True
+      }
+      { frabuscar Frame
+        MoveScaled(0,8,32,9)
+        Visible = False
+        Font = Font["Ubuntu Condensed,+1"]
+        Ignore = True
+        Text = ("Texto a Buscar")
+        { txtbuscar TextBox
+          MoveScaled(2,2,27,5)
+        }
+      }
+    }
+    { hboxinsertardatos HBox
+      MoveScaled(0,43,113,22)
+      { Panel1 Panel
+        MoveScaled(0,0,68,19)
+        Enabled = False
+        { txtdata DateBox
+          MoveScaled(18,1,16,4)
+        }
+        { TextLabel8 TextLabel
+          MoveScaled(4,13,13,4)
+          Text = ("Observacións")
+          Alignment = Align.Left
+        }
+        { TextLabel5 TextLabel
+          MoveScaled(4,9,13,4)
+          Text = ("importe")
+          Alignment = Align.Left
+        }
+        { TextLabel1 TextLabel
+          MoveScaled(4,5,12,4)
+          Text = ("Descripción")
+          Alignment = Align.Left
+        }
+        { Id TextLabel
+          MoveScaled(4,1,13,4)
+          Text = ("Data")
+          Alignment = Align.Left
+        }
+        { txtdescripcion TextBox
+          MoveScaled(18,5,43,4)
+        }
+        { txtimporte TextBox
+          MoveScaled(18,9,14,4)
+          Alignment = Align.Right
+        }
+        { txtobservacions TextBox
+          MoveScaled(18,13,43,4)
+        }
+      }
+    }
+  }
+}

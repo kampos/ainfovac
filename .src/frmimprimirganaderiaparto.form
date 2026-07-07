@@ -1,0 +1,38 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,50,29)
+  Font = Font["Helvetica Condensed"]
+  Text = ("INFORME - PARTOS")
+  { pb1 ProgressBar
+    MoveScaled(5,2,40,4)
+    Visible = False
+  }
+  { Label1 Label
+    MoveScaled(5,6,40,3)
+    Visible = False
+    Alignment = Align.Center
+    Text = ("Xerando Informe")
+  }
+  { btsoactivas ToggleButton
+    MoveScaled(10,21,13,4)
+    Text = ("Activas")
+  }
+  { bttodas ToggleButton
+    MoveScaled(26,21,13,4)
+    Text = ("Non Activas")
+  }
+  { txtano TextBox
+    MoveScaled(17,11,14,4)
+    Alignment = Align.Center
+  }
+  { rbpdf RadioButton
+    MoveScaled(12,17,14,4)
+    Text = ("Imprimir (Pdf)")
+    Value = True
+  }
+  { rbcalc RadioButton
+    MoveScaled(26,17,17,4)
+    Text = ("Calc")
+  }
+}

@@ -1,0 +1,74 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,63,67)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("Codificación de Contas")
+  Icon = Picture["icons/5-contabilidad.png"]
+  Arrangement = Arrange.Column
+  { VPanel1 VPanel
+    MoveScaled(0,0,8,67)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,50)
+      { tbgardar ToolButton
+        MoveScaled(1,42,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Gardar nova Subconta")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(2,2,4,5)
+        ToolTip = ("Eliminar")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+    }
+  }
+  { Panel1 Panel
+    MoveScaled(8,0,55,67)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox1 HBox
+      MoveScaled(0,0,55,49)
+      Expand = True
+      { tvcontas TreeView
+        MoveScaled(0,0,53,49)
+        Drop = True
+        Expand = True
+        Sorted = True
+      }
+    }
+    { Panel3 Panel
+      MoveScaled(0,49,55,16)
+      { txtdescripcion TextBox
+        MoveScaled(14,7,40,4)
+      }
+      { TextLabel1 TextLabel
+        MoveScaled(2,7,11,4)
+        Text = ("Descripción")
+        Alignment = Align.Left
+      }
+      { txtraiz TextBox
+        MoveScaled(14,12,34,4)
+        Visible = False
+        Enabled = False
+        Foreground = Color.SelectedBackground
+      }
+      { TextLabel2 TextLabel
+        MoveScaled(2,12,11,4)
+        Visible = False
+        Text = ("Raíz")
+        Alignment = Align.Left
+      }
+      { txtcodigo TextBox
+        MoveScaled(14,2,10,4)
+      }
+      { TextLabel3 TextLabel
+        MoveScaled(2,2,11,4)
+        Text = ("Código")
+        Alignment = Align.Left
+      }
+    }
+  }
+}

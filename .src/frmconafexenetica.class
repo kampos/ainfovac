@@ -1,0 +1,436 @@
+' Gambas class file
+
+Private contadortempo As Integer
+Private nome_ficheiro As String
+Private p As Integer
+Private total_importaciones As Integer
+Private total_rexistros As Integer
+Private finalizado As Boolean
+Private finalizado2 As Boolean
+
+Public Sub dirchoose_Change()
+  fileview.Dir = dirchoose.Value
+End
+
+Public Sub fileview_Select()
+  Dim hdel As String
+  Dim cadenacomparar As String
+  Dim resultado As Integer
+  resultado = 0
+
+  ' MODIFICADO: Busca ficheiros que empecen por "Calif" ou "Cal_" e sexan CSV ou TXT
+  cadenacomparar = "Cal"
+  resultado = InStr(fileview.Current, cadenacomparar)
+  
+  If (Left$(fileview.Current, 3) = "Cal") And (InStr(fileview.Current, ".csv") > 0 Or InStr(fileview.Current, ".txt") > 0) Then
+    Button1.Enabled = True
+    arquivo.Text = dirchoose.Value &/ fileview.Current
+  Else
+    hdel = Message.Warning(("O ficheiro parece non ser o ficheiro de Cualificacións correcto.\nEstá seguro de querer continuar?"), "Continuar", "Cancelar")
+    If hdel = 1 Then
+      Button1.Enabled = True
+    End If
+  End If
+End
+
+Private Function descomprension() As Boolean
+  ' Xa non descomprime, só copia o CSV para traballar con el
+  Try Kill System.User.Home &/ ".ainfovac/xenetica.csv"
+  Try Copy arquivo.Text To System.User.Home &/ ".ainfovac/xenetica.csv"
+  nome_ficheiro = fileview.Current
+End
+
+Public Sub Button1_Click()
+  Me.Border = 0
+  TMCENSO2.Enabled = True
+  TMCENSO.Enabled = True
+  pnprogreso.Visible = True
+End
+
+' --- Función auxiliar para Data ---
+Private Function ProcesarData(textoData As String) As Date
+  Dim partes As String[]
+  Dim dia, mes, ano As Integer
+  
+  ' O CSV trae a data tipo: 12/05/2024 0:00:00
+  ' Collemos só o principio
+  Dim dataLimpa As String = Left$(Trim(textoData), 10)
+  
+  Try partes = Split(dataLimpa, "/")
+  If partes.Count >= 3 Then
+     dia = CInt(partes[0])
+     mes = CInt(partes[1])
+     ano = CInt(partes[2])
+     Return Date(ano, mes, dia)
+  Endif
+  Return Date(1900, 1, 1) 
+End
+
+Private Function cargar_datos_censo() As Boolean
+  Dim lineCtr As Integer
+  Dim hFile As File
+  Dim sInputLine As String
+  
+  Editor1.Text = ""
+  
+  If Exist(System.User.Home &/ ".ainfovac/xenetica.csv") Then
+      hFile = Open System.User.Home &/ ".ainfovac/xenetica.csv" For Read
+      While Not Eof(hFile)
+        Try Line Input #hFile, sInputLine
+        If lineCtr > 0 Then 
+           Editor1.Text = Editor1.Text & sInputLine & "\n"
+        End If
+        Inc lineCtr
+      Wend
+      Close #hFile
+  End If
+  Return True
+End
+
+' --- PROCESAR CSV (Separado por punto e coma) ---
+Private Function procesar_censo() As Boolean
+  Dim linhas As String[]
+  Dim columnas As String[]
+  Dim i As Integer
+  Dim x As Integer
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  linhas = Split(Editor1.Text, "\n")
+  x = 0
+  
+  For i = 0 To linhas.Count - 1
+    
+    If Len(Trim(linhas[i])) = 0 Then Continue
+    If InStr(linhas[i], "numerosa") > 0 Then Continue 
+    
+    ' Separador punto e coma
+    columnas = Split(linhas[i], ";")
+    
+    If columnas.Count > 30 Then ' O ficheiro ten moitas columnas
+      Inc x
+      Clave = CStr(x)
+      Tabla.Add(Clave, Clave)
+      
+      ' Mapeo directo do CSV ás columnas da Táboa
+      ' O CSV empeza en indice 0. A Táboa en 1.
+      
+      Try Tabla[Clave][1] = Trim(columnas[1]) ' collar
+      Try Tabla[Clave][2] = Trim(columnas[2]) ' numero (ESPH...) -> CLAVE DE BUSCA
+      Try Tabla[Clave][3] = columnas[3] ' numpar
+      Try Tabla[Clave][4] = Left$(columnas[4], 10) ' fpar (Data parto)
+      Try Tabla[Clave][5] = columnas[5] ' gancal
+      Try Tabla[Clave][6] = columnas[6] ' calificador
+      Try Tabla[Clave][7] = Left$(columnas[7], 10) ' fcal (Data calif)
+      Try Tabla[Clave][8] = columnas[8] ' calificacion
+      
+      ' Trazos (Estructura, Grupa, etc...)
+      Try Tabla[Clave][9] = columnas[9] 
+      Try Tabla[Clave][10] = columnas[10]
+      Try Tabla[Clave][11] = columnas[11]
+      Try Tabla[Clave][12] = columnas[12]
+      Try Tabla[Clave][13] = columnas[13]
+      Try Tabla[Clave][14] = columnas[14]
+      Try Tabla[Clave][15] = columnas[15]
+      Try Tabla[Clave][16] = columnas[16]
+      Try Tabla[Clave][17] = columnas[17]
+      Try Tabla[Clave][18] = columnas[18]
+      Try Tabla[Clave][19] = columnas[19]
+      Try Tabla[Clave][20] = columnas[20]
+      Try Tabla[Clave][21] = columnas[21]
+      Try Tabla[Clave][22] = columnas[22]
+      Try Tabla[Clave][23] = columnas[23]
+      Try Tabla[Clave][24] = columnas[24]
+      Try Tabla[Clave][25] = columnas[25]
+      Try Tabla[Clave][26] = columnas[26]
+      Try Tabla[Clave][27] = columnas[27]
+      Try Tabla[Clave][28] = columnas[28]
+      Try Tabla[Clave][29] = columnas[29]
+      Try Tabla[Clave][30] = columnas[30]
+      Try Tabla[Clave][31] = columnas[31]
+      Try Tabla[Clave][32] = columnas[32]
+      Try Tabla[Clave][33] = columnas[33]
+      Try Tabla[Clave][34] = columnas[34]
+      Try Tabla[Clave][35] = columnas[35]
+      Try Tabla[Clave][36] = columnas[36]
+      Try Tabla[Clave][37] = columnas[37]
+      Try Tabla[Clave][38] = columnas[38]
+      Try Tabla[Clave][39] = columnas[39]
+      Try Tabla[Clave][40] = columnas[40]
+      
+    End If
+  Next
+
+  finalizado = True
+  Try Kill System.User.Home &/ ".ainfovac/xenetica.csv"
+End
+
+' --- GRAVAR NA BASE DE DATOS ---
+Private Function traspasarcenso() As Boolean
+  Dim crotal As String
+  Dim hresult As Result
+  Dim hresul2 As Result
+  Dim hresul3 As Result
+  Dim codigo As String
+  Dim i As Integer
+  Dim dataparto As Date
+  Dim id As Integer
+  Dim colocacion_pezons As Float
+  Dim estructuraleiteira As Float
+  Dim non_atopados As Integer
+
+  non_atopados = 0
+  Tabla.MoveFirst
+  
+  ' Desactivamos timer para evitar conflitos
+  TMCENSO.Enabled = False
+
+  For i = 1 To Tabla.Count
+    
+    ' UI Wait para non conxelar a pantalla
+    If (i Mod 20 = 0) Then Wait 0.01
+    
+    crotal = Tabla.Item[2] ' O código longo (ESPH...)
+    
+    If conn.cb_gando() Then Return
+    
+    ' --- BUSCA INTELIXENTE ---
+    hresult = conn.hConn_gando.Exec("select * from gando where comentarios=&1", crotal)
+    
+    If Not hresult.Available Then
+       hresult = conn.hConn_gando.Exec("select * from gando where rexistro=&1", crotal)
+    Endif
+    
+    If Not hresult.Available Then
+       hresult = conn.hConn_gando.Exec("select * from gando where comentarios=&1", Trim(crotal))
+    Endif
+
+    If (hresult.Available = True) Then
+        codigo = hresult["codigo"]
+        
+        ' --- 1. Xestionar Cualificacións (Táboa crotais) ---
+        If conn.cb_xenes() Then Return
+        
+        ' Borramos calificacións vellas deste animal para evitar duplicados
+        hresul2 = conn.hConn_xenes.Exec("select * from crotais where codigo=&1", codigo)
+        If (hresul2.Available = True) Then
+           conn.hConn_xenes.Exec("delete from crotais where codigo=&1", codigo)
+        End If
+        
+        ' CÁLCULOS:
+        ' Media de colocación de pezóns (Anterior + Posterior / 2)
+        colocacion_pezons = (Val(Tabla.Item[34]) + Val(Tabla.Item[35])) / 2
+        
+        ' *** CORRECCIÓN ESTRUTURA LEITEIRA ***
+        ' Antes facía unha media incorrecta. Agora colle o dato da Columna 15 (car_lechero)
+        estructuraleiteira = Val(Tabla.Item[15])
+        
+        ' INSERIR EN CROTAIS
+        conn.hConn_xenes.Exec("insert into crotais values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16},&{17},&{18},&{19},&{20},&{21},&{22},&{23},&{24},&{25},&{26},&{27},&{28},&{29},&{30},&{31})",
+           codigo,          ' &1 Codigo
+           Tabla.Item[16],  ' &2 Estatura
+           Tabla.Item[17],  ' &3 Tercio Ant
+           Tabla.Item[19],  ' &4 Pecho
+           Tabla.Item[21],  ' &5 Prof Corp
+           Tabla.Item[20],  ' &6 Lomo
+           Tabla.Item[23],  ' &7 Coloc Isquiones
+           Tabla.Item[22],  ' &8 Anchura Grupa
+           Tabla.Item[37],  ' &9 Angulosidad
+           Tabla.Item[38],  ' &10 Cond Corp
+           Tabla.Item[28],  ' &11 Textura
+           Tabla.Item[29],  ' &12 Insercion Ant
+           Tabla.Item[30],  ' &13 Insercion Pos
+           Tabla.Item[31],  ' &14 Anchura Pos
+           Tabla.Item[32],  ' &15 Lig Susp Medio
+           Tabla.Item[33],  ' &16 Prof Ubre
+           colocacion_pezons, ' &17 Calculado (Media Pezones)
+           Tabla.Item[36],  ' &18 Long Pezones
+           Tabla.Item[24],  ' &19 Angulo Podal
+           Tabla.Item[25],  ' &20 Calidad Hueso
+           Tabla.Item[26],  ' &21 Pos Patas Pos
+           Tabla.Item[27],  ' &22 Vista Pos Patas
+           Tabla.Item[40],  ' &23 Movilidad
+           Tabla.Item[9],   ' &24 Estructura
+           Tabla.Item[10],  ' &25 Grupa
+           estructuraleiteira, ' &26 CORRIXIDO: Dato directo columna 15
+           Tabla.Item[14],  ' &27 Sis Mamario
+           Tabla.Item[11],  ' &28 Patas
+           Tabla.Item[8],   ' &29 Calificacion Final
+           "",              ' &30
+           Tabla.Item[6])   ' &31 Calificador
+           
+        ' --- 2. Rexistrar o Parto (se non existe) ---
+        dataparto = ProcesarData(Tabla.Item[4])
+        
+        If Year(dataparto) > 1900 Then
+           If conn.cb_gando() Then Return
+           
+           hresul3 = conn.hConn_gando.Exec("Select * from parto where data=&1 and codigo=&2", dataparto, codigo)
+           
+           If Not hresul3.Available Then
+              hresul3 = conn.hConn_gando.Exec("Select * from parto")
+              If (hresul3.Available = True) Then
+                 hresul3.MoveLast
+                 id = hresul3["id"] + 1
+              Else
+                 id = 0
+              End If
+              
+              conn.hConn_gando.Exec("insert into parto values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", id, dataparto, codigo, "", "", "", "", "", "", "")
+              Inc total_rexistros
+           Endif
+        Endif
+        
+        Inc total_importaciones
+    Else
+        Inc non_atopados
+    End If
+    
+    Tabla.MoveNext
+  Next
+  
+  If non_atopados > 0 Then
+     Message.Info("Aviso: " & non_atopados & " vacas non foron atopadas.")
+  End If
+  
+  conn.CerrarC_xenes()
+  
+  finalizado2 = True
+  contadortempo = 23
+  TMCENSO.Enabled = True
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+  borrar_ficheiros()
+  finalizado = False
+  Me.Center
+  Tabla.Columns.Count = 41
+  Tabla.Columns[0].Text = "id"
+  Tabla.Columns[0].Width = 9
+  Tabla.Columns[1].Text = "collar"
+  Tabla.Columns[2].Text = "numero"
+  Tabla.Columns[3].Text = "numpar"
+  Tabla.Columns[4].Text = "fpar"
+  Tabla.Columns[5].Text = "gancal"
+  Tabla.Columns[6].Text = "calificador"
+  Tabla.Columns[7].Text = "fcal"
+  Tabla.Columns[8].Text = "calificacion"
+  Tabla.Columns[9].Text = "estructura"
+  Tabla.Columns[10].Text = "grupa"
+  Tabla.Columns[11].Text = "patas"
+  Tabla.Columns[12].Text = "ubre_ant"
+  Tabla.Columns[13].Text = "ubre_pos"
+  Tabla.Columns[14].Text = "sis_mam"
+  Tabla.Columns[15].Text = "car_lechero"
+  Tabla.Columns[16].Text = "estatura"
+  Tabla.Columns[17].Text = "tercio_ant"
+  Tabla.Columns[18].Text = "tamano"
+  Tabla.Columns[19].Text = "pecho"
+  Tabla.Columns[20].Text = "lomo"
+  Tabla.Columns[21].Text = "prof_corp"
+  Tabla.Columns[22].Text = "anchura_grupa"
+  Tabla.Columns[23].Text = "coloc_isquiones"
+  Tabla.Columns[24].Text = "angulo_podal"
+  Tabla.Columns[25].Text = "calidad_hueso"
+  Tabla.Columns[26].Text = "pos_patas_pos"
+  Tabla.Columns[27].Text = "vista_pos_patas"
+  Tabla.Columns[28].Text = "textura"
+  Tabla.Columns[29].Text = "insercion_ant"
+  Tabla.Columns[30].Text = "insercion_pos"
+  Tabla.Columns[31].Text = "anchura_pos"
+  Tabla.Columns[32].Text = "lig_susp_medio"
+  Tabla.Columns[33].Text = "profundidad_ubre"
+  Tabla.Columns[34].Text = "coloc_pezones_ant"
+  Tabla.Columns[35].Text = "coloc_pezones_pos"
+  Tabla.Columns[36].Text = "long_pezones"
+  Tabla.Columns[37].Text = "angulosidad"
+  Tabla.Columns[38].Text = "cond_corp"
+  Tabla.Columns[39].Text = "utilvg"
+  Tabla.Columns[40].Text = "movilidad"
+End
+
+Public Sub bttraspasardatos_Click()
+End
+
+Public Sub ToggleButton1_Click()
+  cargar_datos_censo()
+End
+
+Public Sub TMCENSO_Timer()
+  Inc contadortempo
+  texto.Text = contadortempo
+
+  If (contadortempo = 1) Then
+    descomprension()
+    lblprogreso.Text = "Copiando ficheiro..."
+  End If
+
+  If (contadortempo = 3) Then
+    If (Exist(System.User.Home &/ ".ainfovac/xenetica.csv")) Then
+       ' OK
+    Else
+       contadortempo = 1
+    End If
+  End If
+
+  ' Saltamos pasos 4-12 antigos
+  If (contadortempo = 4) Then contadortempo = 13
+
+  If (contadortempo = 13) Then
+     cargar_datos_censo()
+     lblprogreso.Text = "Lendo datos..."
+  End If
+
+  If (contadortempo = 16) Then
+     lblprogreso.Text = "Procesando datos..."
+     procesar_censo()
+  End If
+
+  If (contadortempo = 20) Then
+     lblprogreso.Text = "Gravando..."
+     traspasarcenso()
+  End If
+
+  If (contadortempo = 24) Then
+    lblgravados.Text = "Importáronse: " & total_importaciones & " cualificacións."
+    TMCENSO.Enabled = False
+    lblprogreso2.Text = ""
+    TMCENSO2.Enabled = False
+    borrar_ficheiros()
+    tbaceptar.Visible = True
+    lblesperar.Visible = False
+  End If
+
+  If (contadortempo > 30 And finalizado = False) Then
+    lblgravados.Text = "Tempo excedido."
+    TMCENSO.Enabled = False
+    tbaceptar.Visible = True
+  End If
+End
+
+Public Sub TMCENSO2_Timer()
+  Inc p
+  lblprogreso2.Text = lblprogreso2.Text & "."
+  If (p = 15) Then
+    lblprogreso2.Text = ""
+    p = 0
+  End If
+End
+
+Public Sub fileview_MouseDown()
+    Button1.Enabled = True
+End
+
+Private Function borrar_ficheiros() As Boolean
+  Try Kill System.User.Home &/ ".ainfovac/xenetica.mdb"
+  Try Kill System.User.Home &/ ".ainfovac/xenetica.csv"
+  Try Kill System.User.Home &/ ".ainfovac/xenetica.zip"
+  Try Kill System.User.Home &/ ".ainfovac/zipxenetica.zip"
+  Try Kill System.User.Home &/ ".ainfovac/" & nome_ficheiro
+End
+
+Public Sub tbaceptar_Click()
+  Me.Close
+End

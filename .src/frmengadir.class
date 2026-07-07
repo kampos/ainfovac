@@ -1,0 +1,344 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public codigo_lectura As String
+Public ENGADIR_PRODUCTO_NOME As String
+Public codigo_producto_alta As String
+Public ORIXE_FORM As String
+Private continuar As String
+
+
+
+Public Sub actualizar_producto_alta() As Boolean
+
+txtcod.text = codigo_producto_alta
+txtcod_Change()
+
+End
+
+Public Sub tbaceptar_Click()
+
+
+End
+
+Public Sub tbcancelar_Click()
+
+  Me.Close
+  
+
+End
+
+
+Public Sub txtcod_Change()
+  cargar_producto_por_codigo(True)
+
+End
+
+Private Function cargar_producto_por_codigo(Optional mover_foco As Boolean = False) As Boolean
+Dim hResult As Result
+Dim cod As String
+
+cod = Trim(txtcod.Text)
+If (cod = "") Then
+  txtdes.Text = ""
+  txtpu.Text = ""
+  txtcontabilidade.Text = ""
+  Return False
+End If
+
+If conn.cb_kfactura() Then Return False
+
+hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", cod)
+If (hResult.Available = True) Then
+  txtdes.Text = Trim(hResult["nome"])
+  txtpu.Text = hResult["prezo"]
+  txtcontabilidade.Text = Trim(hResult["conta"])
+  conn.CerrarC_kfactura()
+  If (mover_foco = True) Then txtuds.SetFocus
+  Return True
+End If
+
+txtdes.Text = ""
+txtpu.Text = ""
+txtcontabilidade.Text = ""
+conn.CerrarC_kfactura()
+Return False
+
+End
+
+Private Function calcular_prezo_uds() As Boolean
+  
+  Try txttotal.Text = CFloat(txtuds.Text * txtpu.Text)
+  
+  
+End
+
+
+
+
+Public Sub txtuds_Change()
+
+  Try calcular_prezo_uds()
+
+End
+
+Public Sub txtpu_Change()
+
+   'calcular_prezo_uds()
+
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+Tabla.Columns.Count = 4
+Tabla.Columns[0].Width = 90
+Tabla.Columns[1].Width = 250
+Tabla.Columns[2].Width = 50
+Tabla.Columns[3].Width = 50
+
+'cargar se estamos en modo edicion
+
+If (UCase$(Trim(ORIXE_FORM)) = "IMPORTPDF") Then
+  txtcod.text = frmimportarpdf.editar_cod
+  txtdes.text = frmimportarpdf.editar_des
+  txtuds.text = frmimportarpdf.editar_uds
+  txtpu.text = frmimportarpdf.editar_prezo
+  txttotal.text = frmimportarpdf.editar_total
+Else
+  txtcod.text = frmpedidos.editar_cod
+  txtdes.text = frmpedidos.editar_des
+  txtuds.text = frmpedidos.editar_uds
+  txtpu.text = frmpedidos.editar_prezo
+  txttotal.text = frmpedidos.editar_total
+End If
+
+If (Trim(txtcod.Text) <> "") Then Try cargar_producto_por_codigo(False)
+
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+Public Sub btvisualizarproductos_Click()
+tmcod.Enabled = True
+frmvisualizarproductos.ShowDialog
+
+
+End
+Public Sub tmcod_Timer()
+
+
+If (codigo_lectura <> "") Then
+
+txtcod.Text = codigo_lectura
+codigo_lectura = ""
+tmcod.Enabled = False
+txtuds.SetFocus
+End If
+End
+
+
+
+Public Sub tbaceptar_MouseDown()
+Dim produto_valido As Boolean
+continuar = 1
+ produto_valido = cargar_producto_por_codigo(False)
+ If (produto_valido = False) Then
+  continuar = 0
+ Endif
+
+If (txttotal.Text = "") Then
+  txttotal.Text = "0"
+  End If
+If (txtpu.Text = "") Then
+  txttotal.Text = "0"
+  End If
+If (txtuds.Text = "") Then
+  txttotal.Text = "0"
+  End If
+
+If (txtdes.Text = "") Then
+Message.Info("!Atención¡. Non se atopou unha descripción acorde ao código introducido.<p> Isto indica que o producto non está rexistrado en productos. Pode continuar, pero recoméndase encarecidamente dar de alta o producto antes de continuar")
+End If
+If (txtcod.Text = "" Or txtcod.Length <> 6 Or continuar = 0) Then
+Message.Error("Esqueceu introducir o código ou o código non é válido")
+Else
+  If (UCase$(Trim(ORIXE_FORM)) = "IMPORTPDF") Then
+    frmimportarpdf.codigo = txtcod.Text
+    frmimportarpdf.descripcion = txtdes.Text
+    Try frmimportarpdf.uds = txtuds.Text
+    Try frmimportarpdf.prezo = Round(txtpu.text, -3)
+    Try frmimportarpdf.total = Round(txttotal.Text, -2)
+    frmimportarpdf.cuenta_contable = txtcontabilidade.Text
+    Try frmimportarpdf.gardar_producto()
+  Else
+    frmpedidos.codigo = txtcod.Text
+    frmpedidos.descripcion = txtdes.Text
+    Try frmpedidos.uds = txtuds.Text
+    Try frmpedidos.prezo = Round(txtpu.text, -3)
+    Try frmpedidos.total = Round(txttotal.Text, -2)
+    frmpedidos.cuenta_contable = txtcontabilidade.Text
+    Try frmpedidos.gardar_producto()
+    
+    frmpedidomodificar.editar_cod = ""
+    frmpedidomodificar.editar_des = ""
+    frmpedidomodificar.editar_uds = ""
+    frmpedidomodificar.editar_prezo = ""
+    frmpedidomodificar.editar_total = ""
+  End If
+
+
+Me.Close
+End If
+  
+
+End
+
+Public Sub txtpu_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = txtpu.Text
+If (Key.Code = "44") Then
+txtpu.Text = Replace(texto_anterior, ",", ".")
+End If
+ If (key.Code = key.Return) Then
+   If (txtpu.Text <> "0" And txttotal.Text <> "0") Then
+     tbaceptar_MouseDown()
+   Endif
+ Endif
+Try calcular_prezo_uds()
+
+End
+
+Public Sub txtuds_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = txtuds.Text
+If (Key.Code = "44") Then
+txtuds.Text = Replace(texto_anterior, ",", ".")
+End If
+ If (key.Code = key.Return) Then
+   If (txtpu.Text <> "0" And txttotal.Text <> "0") Then
+     tbaceptar_MouseDown()
+   Endif
+ Endif
+
+End
+
+Public Sub txttotal_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = txttotal.Text
+If (Key.Code = "44") Then
+txttotal.Text = Replace(texto_anterior, ",", ".")
+End If
+Try txtpu.Text = txttotal.Text / txtuds.Text
+
+ If (key.Code = key.Return) Then
+   If (txtpu.Text <> "0" And txttotal.Text <> "0") Then
+     tbaceptar_MouseDown()
+   Endif
+ Endif
+ End
+
+Public Sub txtdes_KeyPress()
+
+ Try buscar_datos()
+  
+End
+Private Function buscar_datos() As Boolean
+  Dim Clave As String
+  Dim hResult As Result
+  Dim textodescripcion As String
+  Tabla.Clear
+  
+  textodescripcion = "%" & txtdes.Text & "%"
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", textodescripcion)
+  If (hResult.Count = 0) Then
+  Me.Height = 63
+  Else
+  Me.Height = 149
+  End If
+  
+ 
+    Do While hResult.Available
+      Clave = hResult["id"]
+      Tabla.Add(Clave, Clave)
+      Tabla[Clave][1] = hResult["nome"]
+      Tabla[Clave][2] = hResult["prezo"]
+      Tabla[Clave][3] = hResult["conta"]
+      hResult.MoveNext
+    Loop
+
+  conn.CerrarC_kfactura()
+End
+
+Public Sub Tabla_Click()
+
+txtcod.Text = Tabla.Current[0]
+Me.Height = 63
+Tabla.Clear
+End
+
+Public Sub txtdes_KeyRelease()
+ 
+
+ 
+If (key.code = key.BackSpace Or key.code = key.Delete Or key.code = key.Escape Or key.Code = key.Return) Then
+  If (key.Code = key.Return) Then
+    If (Tabla.Count = 1) Then
+      txtcod.Text = Tabla.item[0]
+      txtdes.Text = Tabla.item[1]
+      txtpu.Text = Tabla.item[2]
+      txtcontabilidade.Text = Tabla.item[3]
+      If (Trim(txtcontabilidade.Text) = "") Then
+        Try cargar_producto_por_codigo(False)
+      End If
+      txtuds.SetFocus
+      Me.Height = 63
+      Tabla.Clear
+    Else
+     Me.ENGADIR_PRODUCTO_NOME = txtdes.Text
+     frmproductosengadircompras.ShowDialog
+    End If
+  Else
+    txtcod.Text = ""
+    txtpu.Text = ""
+    Me.Height = 63
+    Tabla.Clear
+  End If
+  
+Else
+  If (Tabla.Count > 0) Then
+    Me.Height = 151
+  End If
+End If
+ 
+
+
+ 
+End
+
+Public Sub txttotal_KeyPress()
+
+ 
+
+End

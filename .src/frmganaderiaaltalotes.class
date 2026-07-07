@@ -1,0 +1,158 @@
+' Gambas class file
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+  Me.Center
+completar_tabla()
+
+End
+
+Private Function completar_tabla() As Boolean
+ Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_lotes() Then Return
+  Tabla.Columns.Count = 2
+  Tabla.Columns[0].Text = "c"
+  Tabla.Columns[0].Width = 0
+  Tabla.Columns[1].Text = "Descrición Lote"
+  hResult = conn.hConn_lotes.Exec("select * from grupos")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["nome"]
+  
+hResult.MoveNext
+
+Loop
+conn.Cerrar_lotes()
+  
+End
+
+
+
+Private Function inserir_rexistro() As Boolean
+Dim hResult As Result
+Dim codigo As Integer
+
+If conn.cb_lotes() Then Return
+  hResult = conn.hConn_lotes.Exec("select * from grupos")
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  codigo = hResult["id"]
+  Inc codigo
+  Else
+  codigo = 0
+  End If
+  
+  
+If conn.cb_lotes() Then Return
+ conn.hConn_lotes.Exec("insert into grupos values (&1,&2)", codigo, txtdescricion.Text)
+  If Error Then
+  message.Error("Non se puido inserir o rexistro")
+  Else
+  completar_tabla()
+  End If
+conn.CerrarC_kfactura()
+End
+
+
+
+Public Sub tbinserir_Click()
+If (txtdescricion.Text = "") Then
+Else
+  inserir_rexistro()
+End If
+
+End
+
+Public Sub Button1_Click()
+
+  Dim hdel As Integer
+ If tabla.Current = Null Then Return
+ If tabla.Current.Selected = False Then Return
+     
+ hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+ If hdel = 1 Then borrar_registro()
+btcancelar.Visible = True
+btmodificar.Visible = True
+End
+
+Private Function borrar_registro() As Boolean
+
+If conn.cb_lotes() Then Return
+ Try conn.hConn_lotes.Exec("delete from grupos where id=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  btmodificar.Visible = False
+  End If
+  conn.CerrarC_kfactura()
+End
+
+Public Sub Tabla_Select()
+btcancelar.Visible = True
+btmodificar.Visible = True
+  txtid.Text = tabla.Current[0]
+  txtdescricion.Text = tabla.Current[1]
+  
+
+
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_lotes()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_lotes.Begin
+  hResult = conn.hConn_lotes.Edit("grupos", sCriteria, parametro)
+  hResult["nome"] = txtdescricion.Text
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_lotes.Commit
+ 
+   completar_tabla()
+  
+  If Error Then
+    frmerro.textoerro = "Non foi posible conectar coa base de datos"
+    frmerro.codigoerro = "0009"
+    frmerro.Show
+  End If
+
+conn.Cerrar_lotes()
+End
+
+Public Sub btmodificar_Click()
+
+  btcancelar.Visible = False
+btmodificar.Visible = False
+editar_datos()
+txtid.Text = ""
+txtdescricion.Text = ""
+End
+
+Public Sub btcancelar_Click()
+
+  btcancelar.Visible = False
+btmodificar.Visible = False
+txtid.Text = ""
+txtdescricion.Text = ""
+
+End
+
+Public Sub Panel1_MouseDown()
+
+  
+
+End

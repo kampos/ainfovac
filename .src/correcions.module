@@ -1,0 +1,10 @@
+' Gambas module file
+
+Public Sub correxir_campo_conafe()
+ Dim hresulta As Result
+  If conn.cb_gando() Then Return
+  Try hresulta = conn.hConn_gando.Exec("Select * from gando where conafe<>&1", "z") 
+  If Error Then
+   Try conn.hConn_gando.Exec("ALTER TABLE gando ADD[conafe]String")
+  Endif
+ End

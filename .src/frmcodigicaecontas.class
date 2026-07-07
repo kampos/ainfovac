@@ -1,0 +1,62 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Private Function completar_tabla() As Boolean
+    Dim hResult As Result
+    Dim picprincipal As Picture
+    Dim nomea As String
+    Dim nomeb As String
+    Dim nomec As String
+ 
+ 
+  picprincipal = Picture["icons/mas.png"]
+ 
+  tvcontas.Clear
+    
+ If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from cuentas")
+  
+  Do While hResult.Available
+  nomea = hResult["id"]
+  nomeb = hResult["nome"]
+  nomec = hResult["raiz"]
+  tvcontas.Add(nomea, nomeb, picprincipal, nomec)
+  hResult.MoveNext
+  Loop
+
+'imos cos productos
+ If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from productos")
+ Do While hResult.Available
+  nomea = hResult["id"]
+  nomeb = hResult["id"] & "  " & hResult["nome"]
+  nomec = hResult["conta"]
+  Try tvcontas.Add(nomea, nomeb,, nomec)
+  hResult.MoveNext
+  Loop
+
+conn.CerrarC_kfactura()
+  
+End
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+completar_tabla()
+
+End
+
+Public Sub tvcontas_Click()
+
+  
+
+End

@@ -1,0 +1,475 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,73,81)
+  Font = Font["Helvetica Condensed"]
+  { Frame6 Frame
+    MoveScaled(48,10,25,18)
+    Text = ("Estructura e Capacidade")
+    { Frame10 Frame
+      MoveScaled(1,9,22,6)
+      Text = ("Grupa")
+    }
+    { txtestructura TextBox
+      MoveScaled(2,3,21,4)
+      Font = Font["Bold,+1"]
+      Text = ("0")
+      Alignment = Align.Center
+      Border = False
+    }
+  }
+  { Frame7 Frame
+    MoveScaled(48,29,24,8)
+    Text = ("Estructura Leiteira")
+    { txtestructuraleiteira TextBox
+      MoveScaled(1,3,22,4)
+      Font = Font["Bold,+1"]
+      Text = ("0")
+      Alignment = Align.Center
+      Border = False
+    }
+  }
+  { Frame8 Frame
+    MoveScaled(48,38,24,20)
+    Text = ("Sistema Mamario")
+    { txtsistemamamario TextBox
+      MoveScaled(1,8,22,6)
+      Font = Font["Bold,+1"]
+      Text = ("0")
+      Alignment = Align.Center
+      Border = False
+    }
+  }
+  { Frame9 Frame
+    MoveScaled(48,59,24,14)
+    Text = ("Pata e Pes")
+    { txtpatasepes TextBox
+      MoveScaled(1,4,22,6)
+      Font = Font["Bold,+1"]
+      Text = ("0")
+      Alignment = Align.Center
+      Border = False
+    }
+  }
+  { Frame1 Frame
+    MoveScaled(1,10,45,18)
+    Text = ("Estructura e Capacidade")
+    { sl1 Slider
+      MoveScaled(26,3,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { lbl1 TextBox
+      MoveScaled(40,3,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { Label1 Label
+      MoveScaled(2,3,19,2.5556)
+      Text = ("Estatura")
+    }
+    { lbl2 TextBox
+      MoveScaled(40,5,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl2 Slider
+      MoveScaled(26,5,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label2 Label
+      MoveScaled(2,5,19,2.5556)
+      Text = ("Tercio Anterior")
+    }
+    { lbl3 TextBox
+      MoveScaled(40,7,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl3 Slider
+      MoveScaled(26,7,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label3 Label
+      MoveScaled(2,7,19,2.5556)
+      Text = ("Anchura de Peito")
+    }
+    { sl4 Slider
+      MoveScaled(26,9,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label4 Label
+      MoveScaled(2,9,21,2.5556)
+      Text = ("Profundidade Corporal")
+    }
+    { sl5 Slider
+      MoveScaled(26,11,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label5 Label
+      MoveScaled(2,11,19,2.5556)
+      Text = ("Lomo")
+    }
+    { lbl6 TextBox
+      MoveScaled(40,13,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl6 Slider
+      MoveScaled(26,13,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label6 Label
+      MoveScaled(2,13,20,2.5556)
+      Text = ("Anchura de Isquións")
+    }
+    { sl7 Slider
+      MoveScaled(26,15,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label7 Label
+      MoveScaled(2,15,19,2.5556)
+      Text = ("Angulo da Grupa")
+    }
+    { lbl4 TextBox
+      MoveScaled(40,9,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl5 TextBox
+      MoveScaled(40,11,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl7 TextBox
+      MoveScaled(40,15,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+  }
+  { Frame5 Frame
+    MoveScaled(20,1,35,8)
+    Text = ("Calificación Final")
+    { txtcalificacionfinal Label
+      MoveScaled(7,2,21,5)
+      Font = Font["Bold,+3"]
+      Alignment = Align.Center
+      Text = ("0")
+    }
+  }
+  { Frame2 Frame
+    MoveScaled(1,29,45,8)
+    Text = ("Estructura Leiteira")
+    { lbl8 TextBox
+      MoveScaled(40,2.7778,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl8 Slider
+      MoveScaled(26,2.7778,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label8 Label
+      MoveScaled(2,2.7778,19,2.5556)
+      Text = ("Angulosidade")
+    }
+    { sl9 Slider
+      MoveScaled(26,4.7778,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label9 Label
+      MoveScaled(2,5,19,2.5556)
+      Text = ("Condición Corporal")
+    }
+    { lbl9 TextBox
+      MoveScaled(40,4.7778,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+  }
+  { Frame3 Frame
+    MoveScaled(1,38,45,20)
+    Text = ("Sistema Mamario")
+    { sl10 Slider
+      MoveScaled(26,3,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label11 Label
+      MoveScaled(2,3,18,2.5556)
+      Text = ("Textura")
+    }
+    { lbl11 TextBox
+      MoveScaled(40,5,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl11 Slider
+      MoveScaled(26,5,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label12 Label
+      MoveScaled(2,5,18,2.5556)
+      Text = ("Inserción Anterior")
+    }
+    { sl12 Slider
+      MoveScaled(26,7,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label13 Label
+      MoveScaled(2,7,20,2.5556)
+      Text = ("Alt. Inserción Posterior")
+    }
+    { lbl13 TextBox
+      MoveScaled(40,9,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl13 Slider
+      MoveScaled(26,9,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label14 Label
+      MoveScaled(2,9,18,2.5556)
+      Text = ("Anchura Posterior")
+    }
+    { sl14 Slider
+      MoveScaled(26,11,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label15 Label
+      MoveScaled(2,11,22,2.5556)
+      Text = ("Ligamento Sus. Medio")
+    }
+    { lbl15 TextBox
+      MoveScaled(40,13,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl15 Slider
+      MoveScaled(26,13,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label16 Label
+      MoveScaled(2,13,18,2.5556)
+      Text = ("Profundidade")
+    }
+    { sl16 Slider
+      MoveScaled(26,15,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label17 Label
+      MoveScaled(2,15,23,2.5556)
+      Text = ("Colocación dos Pezóns")
+    }
+    { sl17 Slider
+      MoveScaled(26,17,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label18 Label
+      MoveScaled(2,17,23,2.5556)
+      Text = ("Long. Pezóns Anteriores")
+    }
+    { lbl10 TextBox
+      MoveScaled(40,1.7778,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl12 TextBox
+      MoveScaled(40,7,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl14 TextBox
+      MoveScaled(40,11,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl16 TextBox
+      MoveScaled(40,15,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl17 TextBox
+      MoveScaled(40,17,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+  }
+  { Frame4 Frame
+    MoveScaled(1,59,45,14)
+    Text = ("Patas e Pes")
+    { sl18 Slider
+      MoveScaled(26,3,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label19 Label
+      MoveScaled(2,3,18,2.5556)
+      Text = ("Ángulo Podal")
+    }
+    { sl19 Slider
+      MoveScaled(26,5,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label20 Label
+      MoveScaled(2,5,18,2.5556)
+      Text = ("Calidade do Hoso")
+    }
+    { lbl20 TextBox
+      MoveScaled(40,7,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl20 Slider
+      MoveScaled(26,7,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label21 Label
+      MoveScaled(2,7,18,2.5556)
+      Text = ("Vista Lateral")
+    }
+    { sl21 Slider
+      MoveScaled(26,9,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label22 Label
+      MoveScaled(2,9,18,2.5556)
+      Text = ("Vista Posterior")
+    }
+    { lbl22 TextBox
+      MoveScaled(40,11,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { sl22 Slider
+      MoveScaled(26,11,13,2.5556)
+      Enabled = False
+      MaxValue = 9
+      PageStep = 1
+    }
+    { Label23 Label
+      MoveScaled(2,11,18,2.5556)
+      Text = ("Movilidade")
+    }
+    { lbl18 TextBox
+      MoveScaled(40,3,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl19 TextBox
+      MoveScaled(40,4.8889,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+    { lbl21 TextBox
+      MoveScaled(40,9,4,2.5556)
+      Text = ("0")
+      Alignment = Align.Center
+      ReadOnly = True
+      Border = False
+    }
+  }
+  { txtdefectos TextBox
+    MoveScaled(10,75,36,4)
+    Text = ("Defectos observados")
+  }
+  { txtcalificador TextBox
+    MoveScaled(48,75,24,4)
+    Text = ("calificador")
+  }
+  { txtgrupa TextBox
+    MoveScaled(50,21,20,3)
+    Font = Font["Bold,+1"]
+    Text = ("0")
+    Alignment = Align.Center
+    Border = False
+  }
+  { tbinserir ToolButton
+    MoveScaled(1,75,6,6)
+    Visible = False
+    ToolTip = ("Gardar")
+    Picture = Picture["icons/guardar.png"]
+  }
+}

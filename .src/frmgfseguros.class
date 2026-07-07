@@ -1,0 +1,296 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public Sub txtdata_GotFocus()
+
+dcdata.Visible = True
+
+End
+
+Public Sub txtdata_KeyRelease()
+
+txtdata.Visible = True
+ txtdata.Text = ""
+
+End
+
+
+Public Sub dcdata_Change()
+
+txtdata.SetFocus
+txtdata.Text = dcdata.Day & "/" & dcdata.Month & "/" & dcdata.Year
+
+End
+
+
+Public Sub tbinserir_Click()
+If (txtdescripcion.Text = "" Or txtimporte.Text = "") Then
+message.Info("Faltan Datos")
+Else
+Try inserir_rexistro()
+Panel1.Enabled = False
+btcancelar.Visible = False
+tbinserir.Visible = False
+End If
+
+
+End
+Private Function inserir_rexistro() As Boolean
+Dim hresult As Result
+Dim id As Integer
+id = 0
+
+If conn.cb_gf() Then Return
+Try hresult = conn.hConn_gf.Exec("select * from seguros")
+Try hresult.MoveLast
+Try id = hresult["id"]
+Inc id
+
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("insert into seguros values (&1,&2,&3,&4,&5)", id, dcdata.Value, txtdescripcion.Text, txtimporte.Text, txtobservacions.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  completar_tabla()
+  End If
+conn.CerrarC_gf()
+End
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  Dim buscara As Date
+  Dim buscarb As Date
+  
+  Tabla.Clear()
+  
+  If conn.cb_gf() Then Return
+  Tabla.Columns.Count = 5
+  Tabla.Columns[0].Text = "ID"
+  Tabla.Columns[0].Width = 40
+  Tabla.Columns[1].Text = "DATA"
+  Tabla.Columns[1].Width = 80
+  Tabla.Columns[2].Text = "DESCRIPCIÓN"
+  Tabla.Columns[2].Width = 340
+  Tabla.Columns[3].Text = "IMPORTE"
+  Tabla.Columns[4].Text = "OBSERVACIÓNS"
+ 
+ If (txtfano.Length < 4) Then
+    buscara = "01/01/1500 00:00:00"
+  buscarb = "12/31/3000 00:00:00"
+ Else
+Try buscara = "01/01/" & txtfano.Text & " 00:00:00"
+ Try buscarb = "12/31/" & txtfano.Text & " 00:00:00"
+  End If
+  hResult = conn.hConn_gf.Exec("SELECT * FROM seguros WHERE data BETWEEN &1 AND &2", buscara, buscarb)
+  'SELECT * FROM seguros WHERE date BETWEEN "1/1/2013" AND "31/12/2013";
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = Format$(hResult["data"], "dd/mm/yyyy")
+  Tabla[Clave][2] = hResult["descripcion"]
+  Tabla[Clave][3] = hResult["importe"]
+  Tabla[Clave][4] = hResult["observacions"]
+   
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+txtdata.Text = Format(dcdata.Value, "dd/mm/yyyy")
+txtfano.Text = Year(Now)
+completar_tabla()
+
+End
+
+Private Function borrar_rexistro() As Boolean
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("delete from seguros where id=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  Panel1.Enabled = False
+  btmodificar.Visible = False
+  btcancelar.Visible = False
+  tbinserir.Visible = False
+  End If
+End
+
+Public Sub Tabla_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  
+   
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+  End If
+    
+
+End
+
+Public Sub txtimporte_KeyPress()
+
+
+
+End
+
+Public Sub txtimporte_KeyRelease()
+
+    Dim texto_anterior As String
+texto_anterior = txtimporte.Text
+If (Key.Code = "44") Then
+ txtimporte.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+
+Private Function completar_txt() As Boolean
+Dim hresult As Result
+
+txtdata.Text = tabla.Current[1]
+txtdescripcion.Text = tabla.Current[2]
+txtimporte.Text = tabla.Current[3]
+txtobservacions.Text = tabla.Current[4]
+
+conn.cb_gf()
+hresult = conn.hConn_gf.Exec("select * from seguros where id=&1", tabla.Current[0])
+If (hresult.Available = True) Then
+dcdata.Value = hresult["data"]
+End If
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_gf()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_gf.Begin
+  hResult = conn.hConn_gf.Edit("seguros", sCriteria, parametro)
+  hResult["data"] = dcdata.Value
+  hResult["descripcion"] = txtdescripcion.Text
+  hResult["importe"] = txtimporte.text
+  hResult["observacions"] = txtobservacions.Text
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gf.Commit
+  
+ 
+
+If Error Then
+    frmerro.textoerro = "Produciuse un erro na actualización dos datos"
+    frmerro.codigoerro = "0081"
+    frmerro.Show
+End If
+
+  conn.CerrarC_gf()
+   
+completar_tabla()
+End
+
+Private Function limpar() As Boolean
+
+txtdescripcion.Text = ""
+txtimporte.Text = ""
+txtobservacions.Text = ""
+dcdata.Value = Date(Now)
+txtdata.Text = ""
+dcdata.Visible = False
+End
+
+Public Sub Tabla_Click()
+Panel1.Enabled = True
+  completar_txt()
+  btmodificar.Visible = True
+btcancelar.Visible = True
+tabla.SetFocus
+End
+
+Public Sub btmodificar_Click()
+Panel1.Enabled = False
+  Try editar_datos()
+  btmodificar.Visible = False
+  btcancelar.Visible = False
+  Panel1.Enabled = False
+limpar()
+End
+
+
+Public Sub btmodificar3_Click()
+ limpar()
+ Panel1.Enabled = True
+ btcancelar.Visible = True
+ 
+dcdata.Visible = True
+txtdata.SetFocus
+txtdata.Text = Format(dcdata.Value, "dd/mm/yyyy")
+ 
+  tbinserir.Visible = True
+  btmodificar.Visible = False
+
+End
+
+Public Sub btcancelar_Click()
+
+  Panel1.Enabled = False
+  btcancelar.Visible = False
+  btmodificar.Visible = False
+tbinserir.Visible = False
+Try Tabla.Current.Selected = Null
+End
+
+Public Sub Button1_Click()
+
+   Dim hdel As Integer
+
+  
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+
+End
+
+Public Sub txtfano_Change()
+
+    completar_tabla()
+
+End
+
+Public Sub txtfano_KeyRelease()
+
+  completar_tabla()
+
+End
+
+Public Sub Tabla_Select()
+
+  Tabla_Click()
+
+End

@@ -1,0 +1,55 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,121,56)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Informe por conta")
+  Icon = Picture["icons/13-informeporconta.png"]
+  Resizable = False
+  { tabla ColumnView
+    MoveScaled(0,5,64,47)
+    Font = Font["+1"]
+    Drop = True
+    Ignore = True
+    Sorted = True
+    Resizable = True
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(3,52,20,4)
+    Font = Font["+1"]
+    Text = ("TOTAL COMPRAS:")
+    Alignment = Align.Left
+  }
+  { tlbcompras TextLabel
+    MoveScaled(24,52,20,4)
+    Font = Font["+1"]
+    Text = ("TOTAL VENTAS:")
+    Alignment = Align.Right
+  }
+  { bg PictureBox
+    MoveScaled(64,5,57,47)
+    Font = Font["Ubuntu,+2"]
+    Border = Border.Plain
+  }
+  { drwChart DrawingArea
+    MoveScaled(64,5,56,46)
+    Font = Font["Ubuntu Condensed,-1"]
+    Cached = True
+  }
+  { Label1 Label
+    MoveScaled(1,0,20,4)
+    Font = Font["Helvetica,+1"]
+    Text = ("Informe de Compras")
+  }
+  { TextBox1 TextBox
+    MoveScaled(5,56,4,4)
+    Visible = False
+    Font = Font["Ubuntu,+2"]
+    Text = ("TextBox1")
+  }
+  { txtano ComboBox
+    MoveScaled(22,0,13,4)
+    Font = Font["Helvetica,+1"]
+    Text = ("ComboBox1")
+  }
+}

@@ -1,0 +1,283 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Public codigo_lectura As String
+
+Public ENGADIR_PRODUCTO_NOME_ventas As String
+Public codigo_producto_alta As String
+
+Public Sub tbaceptar_Click()
+
+
+End
+
+Public Sub tbcancelar_Click()
+  frmventamodificar.codigo = txtcod.Text
+  frmventamodificar.descripcion = txtdes.Text
+  frmventamodificar.uds = txtuds.Text
+  frmventamodificar.prezo = Round(txtpu.text, -2)
+  frmventamodificar.total = frmventamodificar.subtotal_borrado
+  frmventamodificar.cuenta_contable = txtcontabilidade.Text
+  frmventamodificar.gardar_producto()
+ 
+  Me.Close
+  
+
+End
+
+
+Public Sub txtcod_Change()
+Dim hResult As Result
+ If conn.cb_kfactura() Then Return
+      
+ Try hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", txtcod.text)
+ If (hResult.Available = True) Then
+ Try txtdes.Text = hResult["nome"]
+ Try txtpu.Text = hREsult["prezo"]
+ Try txtcontabilidade.Text = hREsult["conta"]
+ txtuds.SetFocus
+ End If
+ 
+conn.CerrarC_kfactura()
+
+End
+
+Private Function calcular_prezo_uds() As Boolean
+  
+  Try txttotal.Text = CFloat(txtuds.Text * txtpu.Text)
+  
+  
+End
+
+
+
+
+Public Sub txtuds_Change()
+
+   calcular_prezo_uds()
+
+End
+Public Sub actualizar_producto_alta() As Boolean
+
+txtcod.text = codigo_producto_alta
+txtcod_Change()
+
+End
+Public Sub txtpu_Change()
+
+   'calcular_prezo_uds()
+
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+Tabla.Columns.Count = 2
+Tabla.Columns[0].Width = 90
+  
+txtcontabilidade.Text = frmventamodificar.cuenta_contable
+
+'cargar se estamos en modo edicion
+
+txtcod.text = frmventamodificar.editar_cod
+txtdes.text = frmventamodificar.editar_des
+txtuds.text = frmventamodificar.editar_uds
+txtpu.text = frmventamodificar.editar_prezo
+txttotal.text = frmventamodificar.editar_total
+
+
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+Public Sub btvisualizarproductos_Click()
+
+frmvisualizarproductos.ShowModal
+tmcod.Enabled = True
+
+End
+Public Sub tmcod_Timer()
+
+txtcod.Text = codigo_lectura
+If (codigo_lectura <> "") Then
+codigo_lectura = ""
+tmcod.Enabled = False
+txtuds.SetFocus
+End If
+End
+
+
+
+Public Sub tbaceptar_MouseDown()
+If (txtcod.text Not Like "70????") Then
+  Message.Info("So se poden facturar (vender) artigos co grupo 70 (ventas)")
+Else
+If (txttotal.Text = "") Then
+  txttotal.Text = "0"
+  End If
+If (txtpu.Text = "") Then
+  txttotal.Text = "0"
+  End If
+If (txtuds.Text = "") Then
+  txttotal.Text = "0"
+  End If
+
+If (txtdes.Text = "") Then
+Message.Info("!Atención¡. Non se atopou unha descripción acorde ao código introducido.<p> Isto indica que o producto non está rexistrado en productos. Pode continuar, pero recoméndase encarecidamente dar de alta o producto antes de continuar")
+End If
+If (txtcod.Text = "" Or txtcod.Length <> 6) Then
+Message.Error("Esqueceu introducir o código ou o código non é válido")
+Else
+  frmventamodificar.codigo = txtcod.Text
+  frmventamodificar.descripcion = txtdes.Text
+  frmventamodificar.uds = txtuds.Text
+  frmventamodificar.prezo = Round(txtpu.text, -2)
+  frmventamodificar.total = Round(txttotal.Text, -2)
+  frmventamodificar.cuenta_contable = txtcontabilidade.Text
+ Try frmventamodificar.gardar_producto()
+Me.Close
+End If
+End If
+
+End
+
+Public Sub txtpu_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = txtpu.Text
+If (Key.Code = "44") Then
+txtpu.Text = Replace(texto_anterior, ",", ".")
+
+End If
+    Try txttotal.Text = CFloat(txtuds.Text * txtpu.Text)
+  
+ If (key.Code = key.Return) Then
+   If (txtpu.Text <> "0" And txttotal.Text <> "0") Then
+     tbaceptar_MouseDown()
+   Endif
+ Endif
+End
+
+Public Sub txtuds_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = txtuds.Text
+If (Key.Code = "44") Then
+txtuds.Text = Replace(texto_anterior, ",", ".")
+End If
+ If (key.Code = key.Return) Then
+   If (txtpu.Text <> "0" And txttotal.Text <> "0") Then
+     tbaceptar_MouseDown()
+   Endif
+ Endif
+End
+
+Public Sub txttotal_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = txttotal.Text
+  If (Key.Code = "44") Then
+txttotal.Text = Replace(texto_anterior, ",", ".")
+End If
+ If (key.Code = key.Return) Then
+   If (txtpu.Text <> "0" And txttotal.Text <> "0") Then
+     tbaceptar_MouseDown()
+   Endif
+ Endif
+End
+
+
+
+
+Public Sub txtdes_KeyPress()
+ Try buscar_datos()
+
+End
+Private Function buscar_datos() As Boolean
+  Dim Clave As String
+  Dim hResult As Result
+  Dim textodescripcion As String
+  Tabla.Clear
+  
+  textodescripcion = "%" & txtdes.Text & "%"
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", textodescripcion)
+  
+  If (hResult.Count = 0) Then
+  Me.Height = 63
+  
+  Else
+    Do While hResult.Available
+      Clave = hResult["id"]
+      Tabla.Add(Clave, Clave)
+      Tabla[Clave][1] = hResult["nome"]
+      hResult.MoveNext
+    Loop
+  End If
+  conn.CerrarC_kfactura()
+  End
+
+
+Public Sub Tabla_Click()
+
+  txtcod.Text = Tabla.Current[0]
+  Me.Height = 63
+  Tabla.Clear
+
+End
+
+Public Sub txtdes_KeyRelease()
+
+  Tabla.Refresh
+If (key.code = key.BackSpace Or key.code = key.Delete Or key.code = key.Escape Or key.Code = key.Return) Then
+  If (key.Code = key.Return) Then
+    If (Tabla.Count = 1) Then
+       txtcod.Text = Tabla.item[0]
+      'txtdes.Text = Tabla.item[1]
+      ''txtpu.Text = Tabla.item[2]
+      'txtcontabilidade.Text = Tabla.item[3]
+      txtuds.SetFocus
+      Me.Height = 63
+    Else
+ Me.ENGADIR_PRODUCTO_NOME_ventas = txtdes.Text
+ 
+     frmproductosengadircompras.ShowDialog
+    End If
+  Else
+    txtcod.Text = ""
+    txtpu.Text = ""
+    Me.Height = 63
+    Tabla.Clear
+  End If
+Else
+  If (Tabla.Count > 0) Then
+    Me.Height = 151
+  End If
+End If
+ 
+
+End
+
+Public Sub txttotal_Change()
+
+   Try txtpu.Text = txttotal.Text / txtuds.Text
+
+End

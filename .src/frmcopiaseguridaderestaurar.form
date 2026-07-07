@@ -1,0 +1,30 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,79,57)
+  Font = Font["Helvetica Condensed,+1"]
+  Icon = Picture["icons/40-seguridad.png"]
+  { Label1 Label
+    MoveScaled(1,0,55,4)
+    Text = ("Seleccione o Ficheiro coa copia de Seguridade")
+  }
+  { pb1 ProgressBar
+    MoveScaled(1,50,67,4)
+  }
+  { Timer1 #Timer
+  }
+  { dirchoose DirChooser
+    MoveScaled(1,4,44,40)
+  }
+  { fileview FileView
+    MoveScaled(45,8,33,36)
+  }
+  { arquivo TextBox
+    MoveScaled(1,44,77,4)
+  }
+  { tbcopia ToolButton
+    MoveScaled(71,49,6,6)
+    ToolTip = ("Restaurar")
+    Picture = Picture["icons/avanzar.png"]
+  }
+}

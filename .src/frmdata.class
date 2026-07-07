@@ -1,0 +1,26 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+
+
+End
+
+Public Sub vtok_Click()
+frmlistarventas.data_cobrado = dcpedidos.Value
+
+Me.Close
+
+End

@@ -1,0 +1,135 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,108,68)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Vendas")
+  Icon = Picture["logos/ainfovac.xpm"]
+  Resizable = False
+  { txtpedido TextBox
+    MoveScaled(13,1,15,4)
+    Enabled = False
+    Foreground = Color.Foreground
+  }
+  { lblpedidoanterior Label
+    MoveScaled(87,1,15,3)
+    Visible = False
+    Font = Font["Ubuntu Condensed,+1"]
+    Text = ("?")
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(1,6,11,4)
+    Text = ("Cliente")
+    Alignment = Align.Left
+  }
+  { cbproovedor ComboBox
+    MoveScaled(33,6,50,4)
+    Text = (" ")
+  }
+  { tbengadir ToolButton
+    MoveScaled(1,13,6,6)
+    Font = Font["Ubuntu,+1"]
+    ToolTip = ("Engadir produto")
+    Picture = Picture["icons/engadir.png"]
+  }
+  { PictureBox1 PictureBox
+    MoveScaled(49,14,4,4)
+    Font = Font["Ubuntu,+1"]
+    ToolTip = ("Modificar liña factura")
+    Picture = Picture.Load("icons/modificar.png")
+    Stretch = True
+  }
+  { cvproductos ColumnView
+    MoveScaled(0,19,108,36)
+    Resizable = True
+    Border = False
+    ScrollBar = Scroll.Vertical
+  }
+  { tbgardar ToolButton
+    MoveScaled(2,58,8,8)
+    Font = Font["Ubuntu,+1"]
+    ToolTip = ("Gardar factura")
+    Picture = Picture["icons/guardar.png"]
+  }
+  { txtsubtotal TextBox
+    MoveScaled(92,55,16,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(76,55,15,3)
+    Text = ("Subtotal")
+    Alignment = Align.Left
+  }
+  { txtive TextBox
+    MoveScaled(92,58,16,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel5 TextLabel
+    MoveScaled(76,58,10,3)
+    Text = ("IVE")
+    Alignment = Align.Left
+  }
+  { txtretencion TextBox
+    MoveScaled(92,61,16,3)
+    Alignment = Align.Right
+    Border = False
+  }
+  { txttotal TextBox
+    MoveScaled(92,64,16,4)
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel6 TextLabel
+    MoveScaled(76,64,11,4)
+    Text = ("Total")
+    Alignment = Align.Left
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(1,1,12,4)
+    Text = ("Factura Nº")
+    Alignment = Align.Left
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(40,1,6,4)
+    Text = ("Data")
+    Alignment = Align.Left
+  }
+  { txtproovedor TextBox
+    MoveScaled(17,6,16,4)
+    Alignment = Align.Right
+  }
+  { txtporcentaxeive TextBox
+    MoveScaled(87,58,4,3)
+    Font = Font["Ubuntu Condensed,+1"]
+    Text = ("10")
+    Alignment = Align.Right
+  }
+  { PictureBox2 PictureBox
+    MoveScaled(57,14,4,4)
+    Font = Font["Ubuntu,+1"]
+    ToolTip = ("Eliminar liña factura")
+    Picture = Picture.Load("icons/iconfinbt_eliminar.png")
+    Stretch = True
+  }
+  { lblretencion TextLabel
+    MoveScaled(76,61,11,3)
+    Text = ("Retención")
+    Alignment = Align.Left
+  }
+  { txtporcentaxeretencion TextBox
+    MoveScaled(87,61,4,3)
+    Font = Font["Ubuntu Condensed,+1"]
+    Text = ("-2")
+    Alignment = Align.Right
+  }
+  { dcpedidos DateBox
+    MoveScaled(47,1,16,4)
+    Font = Font["Ubuntu Condensed"]
+  }
+  { tbengadirproovedor ToolButton
+    MoveScaled(13,6,4,4)
+    Picture = Picture["icons/engadir.png"]
+  }
+}

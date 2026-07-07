@@ -1,0 +1,2902 @@
+' Gambas class file
+
+Private ultimo_resultado_modelo As String
+Private ruta_resposta_lm As String
+Private consulta_lm_pendente As Boolean
+Private extraccion_pdf_pendente As Boolean
+Private texto_pdf_pendente As String
+Private ruta_texto_extraido As String
+Private ticks_fase As Integer
+Private firma_extraccion_ultima As String
+Private estado_extraccion_ultimo As String
+Private ticks_sen_progreso_extraccion As Integer
+Private ultimo_bytes_extraidos As Long
+Private ultima_mostra_progreso As Integer
+Private aviso_extraccion As String
+Private solicitouse_abortar_extraccion As Boolean
+Private debug_seq_autocompletar As Integer
+Private auto_producto_codigo As String
+Private auto_producto_nome As String
+Private auto_producto_conta As String
+Private auto_producto_estado As String
+Public ENGADIR_PRODUCTO_NOME As String
+Public codigo_producto_alta As String
+Public codigo As String
+Public descripcion As String
+Public uds As String
+Public prezo As String
+Public total As String
+Public cuenta_contable As String
+Public editar_cod As String
+Public editar_des As String
+Public editar_uds As String
+Public editar_prezo As String
+Public editar_total As String
+Public editand_lineas As Boolean
+Private Const TICKS_TIMEOUT_LM As Integer = 720
+Private Const TICKS_SEN_PROGRESO_BLOQUEO As Integer = 480
+
+Public Sub Form_Open()
+  preparar_aparencia()
+  Me.Center
+  panEspera.Visible = False
+  pbarEspera.Value = 0
+  txtendpoint.Text = modimportpdf.LM_STUDIO_ENDPOINT_DEFAULT
+  txtmodelo.Text = ""
+  modimportpdf.cargar_ultima_carpeta_pdf()
+  txtestado.Text = "Seleccione un PDF e pulse o botón de descarga para extraer e interpretar a factura."
+  preparar_tabla()
+  ocultar_detalles()
+  tbregistrar.Enabled = False
+  actualizar_estado_botoes_lineas()
+  refrescar_layout()
+End
+
+Private Function ocultar_detalles() As Boolean
+
+txtestado.Visible = False
+txttexto.Visible = False
+txtendpoint.Visible = False
+txtmodelo.Visible = False
+txttipofinal.Visible = False
+txtretencion.Visible = False
+cbtipo.Visible = False
+cbvencemento.Visible = False
+cbextraccion.Visible = False
+
+tabla.Visible = True
+txtsubtotal.Visible = True
+txtiva.Visible = True
+txttotal.Visible = True
+refrescar_layout()
+
+End
+
+Private Function preparar_aparencia() As Boolean
+
+theme.ApplyForm(Me)
+If theme.IsDark() Then
+  Me.Background = &H2B2730
+Else
+  Me.Background = &HD1C3E0
+End If
+txtpdf.Background = Color.TextBackground
+txtsubtotal.Background = Color.TextBackground
+txtiva.Background = Color.TextBackground
+txttotal.Background = Color.TextBackground
+tabla.Background = Color.TextBackground
+tabla.Foreground = Color.TextForeground
+
+End
+
+Private Function refrescar_layout() As Boolean
+
+tabla.Move(0, 200, Me.ClientWidth, Me.ClientHeight - 304)
+If (tabla.Height < 160) Then tabla.Height = 160
+Me.Refresh
+
+End
+
+Private Function mostrar_espera(mensaje As String) As Boolean
+
+If (Trim(mensaje) <> "") Then 
+  lblEspera.Text = mensaje
+  estado_traza(mensaje, "INFO")
+Endif
+
+panEspera.Move((Me.ClientWidth - panEspera.Width) / 2, (Me.ClientHeight - panEspera.Height) / 2)
+panEspera.Visible = True
+panEspera.Raise()
+Me.Mouse = Cursor.Wait
+Me.Refresh
+Return True
+
+End
+
+Private Function pechar_espera() As Boolean
+
+panEspera.Visible = False
+Me.Mouse = Cursor.Default
+Return True
+
+End
+
+Private Function estado_iniciar(mensaje As String) As Boolean
+
+txtestado.Text = ""
+estado_traza(mensaje, "INFO")
+Return True
+
+End
+
+Private Function estado_traza(mensaje As String, Optional tipo As String = "INFO") As Boolean
+
+Dim etiqueta As String
+
+mensaje = Trim(mensaje)
+If (mensaje = "") Then Return False
+
+Select Case UCase$(Trim(tipo))
+  Case "OK"
+    etiqueta = "OK"
+  Case "WARN", "AVISO"
+    etiqueta = "AVISO"
+  Case "ERR", "ERRO", "ERROR"
+    etiqueta = "ERRO"
+  Case Else
+    etiqueta = "INFO"
+End Select
+
+If (txtestado.Text <> "") Then txtestado.Text &= "\n"
+txtestado.Text &= Format(Now, "hh:nn:ss") & " [" & etiqueta & "] " & mensaje
+Me.Refresh
+
+Return True
+
+End
+
+Private Function texto_debug(valor As String, Optional maximo As Integer = 180) As String
+
+valor = Replace$(Replace$(Trim(valor), Chr(13), " "), Chr(10), " ")
+If (maximo > 0 And Len(valor) > maximo) Then valor = Left$(valor, maximo) & "..."
+Return valor
+
+End
+
+Private Function debug_log(mensaje As String) As Boolean
+
+mensaje = Trim(mensaje)
+If (mensaje = "") Then Return False
+Return modimportpdf.rexistrar_debug_importpdf("IMPORTPDF_UI | " & mensaje)
+
+End
+
+Private Function debug_linha(contexto As String, clave As String, codigo As String, descricion As String, conta As String, estado As String, atopado As Boolean) As Boolean
+
+Dim msg As String
+
+msg = contexto
+msg &= " | clave=" & texto_debug(clave, 30)
+msg &= " | atopado=" & IIf(atopado, "1", "0")
+msg &= " | codigo=" & texto_debug(codigo, 30)
+msg &= " | conta=" & texto_debug(conta, 30)
+msg &= " | descricion=" & texto_debug(descricion, 120)
+msg &= " | estado=" & texto_debug(estado, 120)
+Return debug_log(msg)
+
+End
+
+Public Sub tbseleccionarpdf_Click()
+
+Dim ruta As String
+Dim salida As String
+Dim carpeta As String
+
+Dialog.Title = "Seleccione un ficheiro PDF"
+Dialog.Filter = ["*.pdf"]
+carpeta = modimportpdf.ultima_carpeta_pdf
+If (carpeta = "" And txtpdf.Text <> "") Then carpeta = directorio_de_ruta(txtpdf.Text)
+If (carpeta = "") Then carpeta = User.Home
+Dialog.Path = carpeta
+Dialog.OpenFile()
+ruta = Dialog.Path
+If (ruta <> "" And Not Exist(ruta)) Then ruta = ""
+If (ruta <> "" And LCase$(Right$(ruta, 4)) <> ".pdf") Then ruta = ""
+
+If (ruta <> "") Then
+  txtpdf.Text = ruta
+  modimportpdf.gardar_ultima_carpeta_pdf(directorio_de_ruta(ruta))
+  Return
+End If
+
+salida = ""
+Try Exec ["zenity", "--file-selection", "--title=Seleccione un ficheiro PDF", "--filename=" & carpeta & "/", "--file-filter=PDF | *.pdf"] To salida
+salida = Trim(Replace$(salida, Chr(10), ""))
+If (salida <> "") Then
+  txtpdf.Text = salida
+  modimportpdf.gardar_ultima_carpeta_pdf(directorio_de_ruta(salida))
+  Return
+End If
+
+salida = ""
+Try Exec ["kdialog", "--getopenfilename", carpeta, "*.pdf | Ficheiros PDF"] To salida
+salida = Trim(Replace$(salida, Chr(10), ""))
+If (salida <> "") Then
+  txtpdf.Text = salida
+  modimportpdf.gardar_ultima_carpeta_pdf(directorio_de_ruta(salida))
+End If
+
+End
+
+Private Function preparar_tabla() As Boolean
+
+  tabla.Columns.Count = 7
+  tabla.Columns[0].Text = "Código"
+  tabla.Columns[0].Width = 90
+  tabla.Columns[1].Text = "Descrición"
+  tabla.Columns[1].Width = 280
+  tabla.Columns[2].Text = "Uds"
+  tabla.Columns[2].Width = 70
+  tabla.Columns[2].Alignment = 2
+  tabla.Columns[3].Text = "Prezo"
+  tabla.Columns[3].Width = 80
+  tabla.Columns[3].Alignment = 2
+  tabla.Columns[4].Text = "Total"
+  tabla.Columns[4].Width = 80
+  tabla.Columns[4].Alignment = 2
+  tabla.Columns[5].Text = "Conta"
+  tabla.Columns[5].Width = 70
+  tabla.Columns[5].Alignment = 2
+  tabla.Columns[6].Text = "Estado"
+  tabla.Columns[6].Width = 220
+
+End
+
+Private Function limpar_formulario() As Boolean
+
+  txttipofinal.Text = ""
+  txtterceroid.Text = ""
+  txtterceironome.Text = ""
+  txtfecha.Text = ""
+  txtpedido.Text = ""
+  txtreferencia.Text = ""
+  txtsubtotal.Text = ""
+  txtiva.Text = ""
+  txtretencion.Text = "0"
+  txttotal.Text = ""
+  ENGADIR_PRODUCTO_NOME = ""
+  codigo_producto_alta = ""
+  codigo = ""
+  descripcion = ""
+  uds = ""
+  prezo = ""
+  total = ""
+  cuenta_contable = ""
+  editar_cod = ""
+  editar_des = ""
+  editar_uds = ""
+  editar_prezo = ""
+  editar_total = ""
+  editand_lineas = False
+  tabla.Clear
+  actualizar_estado_botoes_lineas()
+
+End
+
+Private Function actualizar_codigo_pedido_visual() As Boolean
+
+Dim data_doc As Date
+
+If (Not data_texto_valida(txtfecha.Text)) Then
+  txtpedido.Text = ""
+  Return True
+End If
+
+data_doc = data_texto_a_date(txtfecha.Text)
+txtpedido.Text = modimportpdf.seguinte_codigo("pedidos", data_doc)
+
+End
+
+Private Function aplicar_fecha_importada(valor As String) As Boolean
+
+Dim data_doc As Date
+
+valor = Trim(valor)
+If (valor = "") Then
+  txtfecha.Text = ""
+  Return False
+End If
+
+If data_texto_valida(valor) Then
+  data_doc = data_texto_a_date(valor)
+  txtfecha.Text = Format(data_doc, "dd/mm/yyyy")
+  Return True
+End If
+
+txtfecha.Text = valor
+Return False
+
+End
+
+Private Function data_texto_valida(valor As String) As Boolean
+
+valor = Trim(valor)
+If (valor = "") Then Return False
+If modimportpdf.data_iso_valida(valor) Then Return True
+Return data_texto_ddmmyyyy_valida(valor)
+
+End
+
+Private Function data_texto_ddmmyyyy_valida(valor As String) As Boolean
+
+Dim partes As String[]
+Dim dia As Integer
+Dim mes As Integer
+Dim ano As Integer
+Dim dt As Date
+
+valor = Replace$(Trim(valor), "-", "/")
+partes = Split(valor, "/", "", 0)
+If (partes.Count <> 3) Then Return False
+If (Len(partes[2]) <> 4) Then Return False
+If (Not e_numero_entero_local(partes[0])) Or (Not e_numero_entero_local(partes[1])) Or (Not e_numero_entero_local(partes[2])) Then Return False
+
+dia = CInt(partes[0])
+mes = CInt(partes[1])
+ano = CInt(partes[2])
+If (ano < 1900 Or mes < 1 Or mes > 12 Or dia < 1 Or dia > 31) Then Return False
+
+Try dt = Date(ano, mes, dia)
+If Error Then Return False
+
+Return (Day(dt) = dia And Month(dt) = mes And Year(dt) = ano)
+
+End
+
+Private Function data_texto_a_date(valor As String) As Date
+
+Dim partes As String[]
+
+valor = Trim(valor)
+If modimportpdf.data_iso_valida(valor) Then Return modimportpdf.data_iso_a_date(valor)
+
+valor = Replace$(valor, "-", "/")
+partes = Split(valor, "/", "", 0)
+If (partes.Count = 3) Then
+  Try Return Date(CInt(partes[2]), CInt(partes[1]), CInt(partes[0]))
+End If
+
+Return Date(Now)
+
+End
+
+Private Function e_numero_entero_local(valor As String) As Boolean
+
+Dim i As Integer
+Dim ch As String
+
+valor = Trim(valor)
+If (valor = "") Then Return False
+For i = 1 To Len(valor)
+  ch = Mid$(valor, i, 1)
+  If (ch < "0" Or ch > "9") Then Return False
+Next
+
+Return True
+
+End
+
+Private Function actualizar_estado_botoes_lineas() As Boolean
+
+Dim hai_linhas As Boolean
+Dim editable As Boolean
+
+hai_linhas = (tabla.Count > 0)
+editable = (consulta_lm_pendente = False And extraccion_pdf_pendente = False)
+
+tbengadirlinea.Enabled = editable
+tbmodificarlinea.Enabled = editable And hai_linhas And (tabla.Current <> Null)
+tbeliminarlinea.Enabled = editable And hai_linhas And (tabla.Current <> Null)
+
+End
+
+Private Function obter_clave_nova_linha() As String
+
+Dim i As Integer
+Dim maximo As Integer
+Dim valor As Integer
+
+If (tabla.Count <= 0) Then Return "1"
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  valor = CInt(Val(tabla.Item.Key))
+  If (valor > maximo) Then maximo = valor
+  Try tabla.MoveNext
+Next
+
+Return CStr(maximo + 1)
+
+End
+
+Private Function recalcular_totais_dende_lineas() As Boolean
+
+completar_totais_calculados(False)
+
+End
+
+Private Function limpar_dni_cif(valor As String) As String
+
+valor = UCase$(Trim(valor))
+valor = Replace$(valor, ".", "")
+valor = Replace$(valor, "-", "")
+valor = Replace$(valor, " ", "")
+valor = Replace$(valor, "/", "")
+valor = Replace$(valor, "\\", "")
+Return valor
+
+End
+
+Private Function id_terceiro_bd(valor As String) As String
+
+Return Trim(valor)
+
+End
+
+Private Function gardar_resultado_producto_autocomplete(codigo As String, nome As String, conta As String, estado As String) As Boolean
+
+auto_producto_codigo = Trim(codigo)
+auto_producto_nome = Trim(nome)
+auto_producto_conta = Trim(conta)
+auto_producto_estado = Trim(estado)
+Return True
+
+End
+
+Private Function limpar_resultado_producto_autocomplete() As Boolean
+
+auto_producto_codigo = ""
+auto_producto_nome = ""
+auto_producto_conta = ""
+auto_producto_estado = ""
+Return True
+
+End
+
+Private Function aplicar_resultado_producto_autocomplete(ByRef codigo As String, ByRef descricion As String, ByRef conta As String, ByRef estado As String) As Boolean
+
+If (Trim(auto_producto_codigo) = "") Then Return False
+
+codigo = auto_producto_codigo
+If (Trim(auto_producto_nome) <> "") Then descricion = auto_producto_nome
+conta = auto_producto_conta
+If (Trim(auto_producto_estado) <> "") Then estado = auto_producto_estado
+Return True
+
+End
+
+Private Function producto_autocomplete_codigo() As String
+  Return auto_producto_codigo
+End
+
+Private Function producto_autocomplete_nome() As String
+  Return auto_producto_nome
+End
+
+Private Function producto_autocomplete_conta() As String
+  Return auto_producto_conta
+End
+
+Private Function producto_autocomplete_estado() As String
+  Return auto_producto_estado
+End
+
+Public Function gardar_producto() As Boolean
+
+Dim clave As String
+Dim estado As String
+Dim atopado As Boolean
+Dim uds_num As Float
+Dim prezo_num As Float
+Dim total_num As Float
+
+If (editand_lineas = True) And (tabla.Current <> Null) Then
+  clave = tabla.Current.Key
+Else
+  clave = obter_clave_nova_linha()
+  tabla.Add(clave, clave)
+End If
+
+uds_num = modimportpdf.numero_texto(uds)
+prezo_num = modimportpdf.numero_texto(prezo)
+total_num = modimportpdf.numero_texto(total)
+If (total_num = 0 And uds_num <> 0 And prezo_num <> 0) Then total_num = (uds_num * prezo_num)
+
+limpar_resultado_producto_autocomplete()
+atopado = autocompletar_producto(codigo, descripcion, cuenta_contable, estado)
+If (atopado) Then
+  codigo = auto_producto_codigo
+  If (auto_producto_nome <> "") Then descripcion = auto_producto_nome
+  cuenta_contable = auto_producto_conta
+  If (auto_producto_estado <> "") Then estado = auto_producto_estado
+End If
+If (atopado = False And Trim(estado) = "") Then estado = "Produto non atopado"
+If (atopado = False) Then
+  codigo = ""
+  cuenta_contable = ""
+End If
+Try debug_linha("GARDAR_LINHA", clave, codigo, descripcion, cuenta_contable, estado, atopado)
+
+tabla[clave][0] = Trim(codigo)
+tabla[clave][1] = Trim(descripcion)
+tabla[clave][2] = Format(uds_num, "#0.###")
+tabla[clave][3] = Format(prezo_num, "#0.###")
+tabla[clave][4] = Format(total_num, "#0.00")
+tabla[clave][5] = Trim(cuenta_contable)
+tabla[clave][6] = estado
+
+aplicar_estilo_linha_produto(clave, atopado)
+
+editand_lineas = False
+recalcular_totais_dende_lineas()
+revalidar_taboa_produtos(False)
+actualizar_estado_botoes_lineas()
+
+End
+
+Public Sub actualizar_producto_alta()
+
+Dim clave As String
+
+If (Trim(codigo_producto_alta) = "") Then Return
+If (tabla.Current = Null) Then Return
+
+clave = tabla.Current.Key
+If (Trim(clave) = "") Then Return
+
+tabla[clave][0] = codigo_producto_alta
+Try debug_log("ALTA_PRODUTO | clave=" & clave & " | novo_codigo=" & texto_debug(codigo_producto_alta, 30))
+Try revalidar_linha_produto(clave, True)
+revalidar_taboa_produtos(True)
+actualizar_estado_botoes_lineas()
+
+End
+
+Public Sub tbprocesar_Click()
+
+Dim erro_lm As String
+Dim modo_extraccion As String
+
+If (txtpdf.Text = "") Then
+  Message.Error("Seleccione primeiro un ficheiro PDF")
+  Return
+End If
+
+modo_extraccion = obter_modo_extraccion()
+modimportpdf.rexistrar_debug_importpdf("Inicio importación PDF=" & txtpdf.Text & " | endpoint=" & txtendpoint.Text & " | modelo=" & txtmodelo.Text & " | modo_extraccion=" & modo_extraccion)
+debug_seq_autocompletar = 0
+Try debug_log("SESSION_START | pdf=" & texto_debug(txtpdf.Text, 260) & " | tipo_combo=" & texto_debug(cbtipo.Text, 50) & " | modo_extraccion=" & texto_debug(modo_extraccion, 20))
+estado_iniciar("Inicio de importación")
+estado_traza("PDF: " & txtpdf.Text)
+estado_traza("Modo extracción: " & modo_extraccion & " | Tipo documento: " & cbtipo.Text)
+estado_traza("Comprobando conexión con LM Studio...")
+erro_lm = modimportpdf.comprobar_lm_studio(txtendpoint.Text)
+If (erro_lm <> "") Then
+  modimportpdf.rexistrar_debug_importpdf("Erro comprobación LM Studio: " & erro_lm)
+  estado_traza(erro_lm, "ERRO")
+  Message.Error(erro_lm)
+  Return
+End If
+estado_traza("Conexión LM Studio correcta", "OK")
+
+limpar_formulario()
+mostrar_espera("Extraendo texto do PDF...")
+txttexto.Text = ""
+tbprocesar.Enabled = False
+tbregistrar.Enabled = False
+tbcerrar.Enabled = False
+extraccion_pdf_pendente = True
+consulta_lm_pendente = False
+ticks_fase = 0
+ruta_texto_extraido = ""
+ruta_resposta_lm = ""
+firma_extraccion_ultima = ""
+estado_extraccion_ultimo = ""
+ticks_sen_progreso_extraccion = 0
+ultimo_bytes_extraidos = 0
+ultima_mostra_progreso = 0
+aviso_extraccion = ""
+solicitouse_abortar_extraccion = False
+pbarEspera.Value = 0.05
+estado_traza("Iniciando extracción de texto do PDF...")
+
+If Not modimportpdf.iniciar_extraccion_pdf(txtpdf.Text, modo_extraccion) Then
+  extraccion_pdf_pendente = False
+  pechar_espera()
+  tbprocesar.Enabled = True
+  tbregistrar.Enabled = False
+  tbcerrar.Enabled = True
+  actualizar_estado_botoes_lineas()
+  estado_traza(modimportpdf.ultimo_erro, "ERRO")
+  Message.Error(modimportpdf.ultimo_erro)
+  Return
+End If
+
+ruta_texto_extraido = modimportpdf.ruta_texto_extraido
+tmtlmstudio.Enabled = True
+estado_traza("Extracción lanzada. Monitorizando progreso real...")
+actualizar_estado_botoes_lineas()
+
+End
+
+Private Function obter_modo_extraccion() As String
+
+Dim modo As String
+
+modo = UCase$(Trim(cbextraccion.Text))
+
+If (InStr(modo, "OCR") > 0) Then Return "OCR"
+If (InStr(modo, "TEXTO") > 0) Then Return "TEXTO"
+Return "AUTO"
+
+End
+
+Public Sub tmtlmstudio_Timer()
+
+Dim resposta As String
+Dim contido As String
+Dim estado_curl As String
+Dim erro_curl As String
+Dim resumo_resposta As String
+Dim estado_curl_actual As String
+Dim ruta_snapshot As String
+
+If (consulta_lm_pendente = False) Then
+  If (extraccion_pdf_pendente = True) Then
+    xestionar_extraccion_pdf()
+    Return
+  End If
+  tmtlmstudio.Enabled = False
+  Return
+End If
+
+If (modimportpdf.lmstudio_proceso <> Null) Then
+  If (modimportpdf.lmstudio_proceso.Running) Then
+    estado_curl_actual = previsualizar_estado_curl()
+    If (estado_curl_actual = "" Or estado_curl_actual = "inicio") Then
+      Inc ticks_fase
+      If (pbarEspera.Value < 0.88) Then pbarEspera.Value = 0.88
+      If (ticks_fase > TICKS_TIMEOUT_LM) Then
+        Try modimportpdf.lmstudio_proceso.Kill
+        estado_curl = obter_estado_curl()
+        erro_curl = obter_erro_curl()
+        modimportpdf.rexistrar_debug_importpdf("Timeout LM Studio | endpoint=" & txtendpoint.Text & " | modelo=" & modimportpdf.ultimo_modelo_usado & " | curl=" & estado_curl & IIf(erro_curl <> "", " | erro=" & Replace$(erro_curl, Chr(10), " "), ""))
+        tbprocesar.Enabled = True
+        tbregistrar.Enabled = False
+        tbcerrar.Enabled = True
+        pechar_espera()
+        estado_traza("Tempo de espera esgotado consultando LM Studio.", "ERRO")
+        estado_traza("Endpoint: " & txtendpoint.Text)
+        estado_traza("Modelo: " & modimportpdf.ultimo_modelo_usado)
+        If (estado_curl <> "") Then estado_traza("curl exit code=" & estado_curl, "ERRO")
+        If (erro_curl <> "") Then estado_traza("Erro curl: " & erro_curl, "ERRO")
+        estado_traza("Prompt (inicio): " & Left$(modimportpdf.ultima_peticion, 260))
+        Message.Error("Tempo de espera esgotado consultando LM Studio.")
+        consulta_lm_pendente = False
+        tmtlmstudio.Enabled = False
+        Return
+      End If
+      ' Só actualizamos o texto se non queremos que pestanexe moito
+      If (ticks_fase Mod 4 = 0) Then lblEspera.Text = "Agardando resposta de LM Studio... (" & CStr(ticks_fase / 4) & "s)"
+      Return
+    End If
+  End If
+End If
+
+tmtlmstudio.Enabled = False
+consulta_lm_pendente = False
+pbarEspera.Value = 0.95
+
+If (ruta_resposta_lm = "") Or Not Exist(ruta_resposta_lm) Then
+  tbprocesar.Enabled = True
+  tbregistrar.Enabled = False
+  tbcerrar.Enabled = True
+  pechar_espera()
+  estado_curl = obter_estado_curl()
+  erro_curl = obter_erro_curl()
+  estado_traza("A resposta de LM Studio non chegou.", "ERRO")
+  If (estado_curl <> "" And estado_curl <> "0") Then estado_traza("curl exit code=" & estado_curl, "ERRO")
+  If (erro_curl <> "") Then estado_traza("Erro curl: " & erro_curl, "ERRO")
+  estado_traza("JSON enviado (inicio): " & Left$(modimportpdf.ultimo_corpo_json, 280))
+  modimportpdf.rexistrar_debug_importpdf("Resposta LM non chegou | endpoint=" & txtendpoint.Text & " | estado=" & estado_curl & IIf(erro_curl <> "", " | erro=" & Replace$(erro_curl, Chr(10), " "), ""))
+  Message.Error("A resposta de LM Studio non chegou.")
+  Return
+End If
+
+resposta = File.Load(ruta_resposta_lm)
+estado_traza("Resposta LM recibida (" & CStr(Len(resposta)) & " caracteres)", "OK")
+ruta_snapshot = modimportpdf.gardar_snapshot_importpdf("lm_resposta", resposta)
+estado_curl = obter_estado_curl()
+erro_curl = obter_erro_curl()
+modimportpdf.rexistrar_debug_importpdf("Resposta LM chars=" & CStr(Len(resposta)) & " | curl=" & estado_curl & IIf(ruta_snapshot <> "", " | snapshot=" & ruta_snapshot, ""))
+
+If (estado_curl <> "" And estado_curl <> "0") Then
+  tbprocesar.Enabled = True
+  tbregistrar.Enabled = False
+  tbcerrar.Enabled = True
+  pechar_espera()
+  estado_traza("Erro enviando a LM Studio. curl=" & estado_curl, "ERRO")
+  If (erro_curl <> "") Then estado_traza(erro_curl, "ERRO")
+  If (Trim(resposta) <> "") Then
+    resumo_resposta = Replace$(Replace$(resposta, Chr(13), " "), Chr(10), " ")
+    estado_traza("Resumo resposta: " & Left$(Trim(resumo_resposta), 500), "ERRO")
+  End If
+  modimportpdf.rexistrar_debug_importpdf("Erro curl LM | estado=" & estado_curl & IIf(erro_curl <> "", " | erro=" & Replace$(erro_curl, Chr(10), " "), ""))
+  Message.Error("Erro enviando a LM Studio")
+  Return
+End If
+
+If (Trim(resposta) = "") Then
+  tbprocesar.Enabled = True
+  tbregistrar.Enabled = False
+  tbcerrar.Enabled = True
+  pechar_espera()
+  estado_traza("LM Studio devolveu unha resposta baleira.", "ERRO")
+  If (erro_curl <> "") Then estado_traza(erro_curl, "ERRO")
+  modimportpdf.rexistrar_debug_importpdf("Resposta LM baleira")
+  Message.Error("LM Studio devolveu unha resposta baleira.")
+  Return
+End If
+
+estado_traza("Parseando resposta de LM Studio...")
+contido = modimportpdf.obter_contido_lm(resposta)
+
+If (Trim(contido) = "") Then
+  tbprocesar.Enabled = True
+  tbregistrar.Enabled = False
+  tbcerrar.Enabled = True
+  pechar_espera()
+  estado_traza(modimportpdf.ultimo_erro, "ERRO")
+  estado_traza("Ficheiro resposta: " & ruta_resposta_lm, "ERRO")
+  modimportpdf.rexistrar_debug_importpdf("Erro parseando resposta LM: " & Replace$(modimportpdf.ultimo_erro, Chr(10), " | "))
+  Message.Error(modimportpdf.ultimo_erro)
+  Return
+End If
+
+ultimo_resultado_modelo = contido
+modimportpdf.rexistrar_debug_importpdf("Contido LM parseado chars=" & CStr(Len(contido)))
+estado_traza("Resposta interpretada (" & CStr(Len(contido)) & " caracteres)", "OK")
+aplicar_resultado_modelo(contido)
+pbarEspera.Value = 1
+Try Kill ruta_resposta_lm
+txttexto.Visible = False
+txtendpoint.Visible = False
+txtmodelo.Visible = False
+pechar_espera()
+
+tbprocesar.Enabled = True
+tbregistrar.Enabled = (revalidar_taboa_produtos(False) = 0)
+tbcerrar.Enabled = True
+consulta_lm_pendente = False
+
+End
+
+Public Sub Form_Close()
+
+If (extraccion_pdf_pendente = True) And If (modimportpdf.extraccion_proceso <> Null) Then
+  Try modimportpdf.extraccion_proceso.Kill
+End If
+If (consulta_lm_pendente = True) And If (modimportpdf.lmstudio_proceso <> Null) Then
+  Try modimportpdf.lmstudio_proceso.Kill
+End If
+pechar_espera()
+
+End
+
+Private Function directorio_de_ruta(ruta As String) As String
+
+Dim pos As Integer
+Dim i As Integer
+
+For i = Len(ruta) To 1 Step -1
+  If (Mid$(ruta, i, 1) = "/") Then
+    If (i <= 1) Then Return "/"
+    Return Left$(ruta, i - 1)
+  End If
+Next
+
+Return ""
+
+End
+
+Private Function aplicar_resultado_modelo(contido As String) As Boolean
+
+Dim linhas As String[]
+Dim linea As String
+Dim partes As String[]
+Dim valor As String
+Dim i As Integer
+Dim conta_linhas As Integer
+
+contido = normalizar_contido_lm(contido)
+linhas = Split(Replace$(contido, Chr(13), ""), Chr(10), "", 0)
+estado_traza("Aplicando resultado do modelo...")
+estado_traza("Resumo saída LM: " & Left$(Replace$(contido, Chr(10), " | "), 420))
+
+For i = 0 To linhas.Max
+  linea = normalizar_linea_modelo(linhas[i])
+  If (linea = "") Then Continue
+
+  If Left$(linea, 5) = "TIPO=" Then
+    txttipofinal.Text = normalizar_tipo(Right$(linea, -5))
+    If (Trim(txttipofinal.Text) <> "") Then estado_traza("Tipo detectado: " & txttipofinal.Text, "OK")
+  Else If Left$(linea, 11) = "TERCERO_ID=" Then
+    txtterceroid.Text = limpar_dni_cif(Right$(linea, -11))
+    If (Trim(txtterceroid.Text) <> "") Then estado_traza("Terceiro ID: " & txtterceroid.Text)
+  Else If Left$(linea, 13) = "TERCERO_NOME=" Then
+    txtterceironome.Text = Trim(Right$(linea, -13))
+    If (Trim(txtterceironome.Text) <> "") Then estado_traza("Terceiro nome: " & txtterceironome.Text)
+  Else If Left$(linea, 6) = "FECHA=" Then
+    aplicar_fecha_importada(Right$(linea, -6))
+    actualizar_codigo_pedido_visual()
+    If (Trim(txtfecha.Text) <> "") Then estado_traza("Data: " & txtfecha.Text)
+  Else If Left$(linea, 11) = "REFERENCIA=" Then
+    txtreferencia.Text = Trim(Right$(linea, -11))
+    If (Trim(txtreferencia.Text) <> "") Then estado_traza("Referencia: " & txtreferencia.Text)
+  Else If Left$(linea, 9) = "SUBTOTAL=" Then
+    txtsubtotal.Text = Format(modimportpdf.numero_texto(Right$(linea, -9)), "#0.00")
+    estado_traza("Subtotal detectado: " & txtsubtotal.Text)
+  Else If Left$(linea, 4) = "IVA=" Then
+    If (modimportpdf.numero_texto(Right$(linea, -4)) > 0) Then
+      txtiva.Text = Format(modimportpdf.numero_texto(Right$(linea, -4)), "#0.00")
+      estado_traza("IVE detectado: " & txtiva.Text)
+    Else
+      txtiva.Text = ""
+      estado_traza("IVE non recuperado por LM Studio.", "AVISO")
+    End If
+  Else If Left$(linea, 11) = "RETENCION=" Then
+    txtretencion.Text = Format(modimportpdf.numero_texto(Right$(linea, -11)), "#0.00")
+    estado_traza("Retención detectada: " & txtretencion.Text)
+  Else If Left$(linea, 6) = "TOTAL=" Then
+    txttotal.Text = Format(modimportpdf.numero_texto(Right$(linea, -6)), "#0.00")
+    estado_traza("Total detectado: " & txttotal.Text)
+  Else If Left$(linea, 4) = "OBS=" Then
+    valor = Trim(Right$(linea, -4))
+    If (valor <> "") Then estado_traza("OBS: " & valor, "AVISO")
+  Else If Left$(linea, 6) = "LINEA=" Then
+    partes = Split(Right$(linea, -6), "|", "", 0)
+    If engadir_linea(partes) = False Then
+      Inc conta_linhas
+      estado_traza("Liña detectada #" & CStr(conta_linhas) & ": " & Trim(obter_parte(partes, 0)) & " | " & Trim(obter_parte(partes, 1)))
+    End If
+  Endif
+Next
+
+estado_traza("Total liñas detectadas: " & CStr(conta_linhas))
+resolver_terceiro()
+verificar_totais()
+revalidar_taboa_produtos(True)
+
+If (tabla.Count = 0) Then
+  estado_traza("Non se obtiveron liñas de detalle.", "AVISO")
+End If
+
+End
+
+Private Function normalizar_contido_lm(texto As String) As String
+
+texto = Replace$(texto, "\r\n", Chr(10))
+texto = Replace$(texto, "\n", Chr(10))
+texto = Replace$(texto, "\r", "")
+Return texto
+
+End
+
+Private Function normalizar_linea_modelo(linea As String) As String
+
+Dim t As String
+Dim partes As String[]
+Dim datos As New String[]
+Dim chave As String
+Dim valor As String
+Dim pos_eq As Integer
+Dim pos_dp As Integer
+Dim pos_sep As Integer
+Dim i As Integer
+
+t = Trim(linea)
+If (t = "") Then Return ""
+If (Left$(t, 3) = "```") Then Return ""
+
+t = Replace$(t, "**", "")
+t = Replace$(t, "__", "")
+t = Replace$(t, "`", "")
+
+While (t <> "") And (Left$(t, 1) = "-" Or Left$(t, 1) = "*")
+  t = Trim(Right$(t, -1))
+Wend
+
+If (t = "") Then Return ""
+
+' Filas de táboa markdown
+If (Left$(t, 1) = "|" And Right$(t, 1) = "|") Then
+  partes = Split(t, "|", "", 0)
+  For i = 0 To partes.Max
+    valor = Trim(partes[i])
+    If (valor <> "") Then datos.Add(valor)
+  Next
+
+  If (datos.Count >= 2) Then
+    chave = canonicalizar_clave_modelo(datos[0])
+    If (chave <> "") Then Return chave & "=" & datos[1]
+
+    ' Liña separadora de cabeceira (---|---)
+    valor = Replace$(Replace$(datos[0], "-", ""), ":", "")
+    If (Trim(valor) = "") Then Return ""
+
+    ' Fila de detalle de produto
+    If (datos.Count >= 5) Then
+      chave = UCase$(datos[0])
+      If (InStr(chave, "COD") > 0 Or InStr(chave, "PROD") > 0 Or InStr(chave, "DESCR") > 0) Then Return ""
+      Return "LINEA=" & datos[0] & "|" & datos[1] & "|" & IIf(datos.Count > 2, datos[2], "") & "|" & IIf(datos.Count > 3, datos[3], "") & "|" & IIf(datos.Count > 4, datos[4], "") & "|" & IIf(datos.Count > 5, datos[5], "")
+    End If
+  End If
+End If
+
+pos_eq = InStr(t, "=")
+pos_dp = InStr(t, ":")
+pos_sep = 0
+
+If (pos_eq > 0) Then pos_sep = pos_eq
+If (pos_dp > 0) And (pos_sep = 0 Or pos_dp < pos_sep) Then pos_sep = pos_dp
+
+If (pos_sep > 0) Then
+  chave = canonicalizar_clave_modelo(Left$(t, pos_sep - 1))
+  valor = Trim(Right$(t, -pos_sep))
+  If (chave <> "") Then Return chave & "=" & valor
+End If
+
+' Liña de detalle sen prefixo explícito
+If (InStr(t, "|") > 0) Then
+  partes = Split(t, "|", "", 0)
+  If (partes.Count >= 5) Then
+    valor = Trim(partes[0])
+    If (valor <> "") And (Left$(valor, 1) >= "0" And Left$(valor, 1) <= "9") Then
+      Return "LINEA=" & valor & "|" & Trim(partes[1]) & "|" & Trim(partes[2]) & "|" & Trim(partes[3]) & "|" & Trim(partes[4]) & "|" & IIf(partes.Count > 5, Trim(partes[5]), "")
+    End If
+  End If
+End If
+
+Return t
+
+End
+
+Private Function canonicalizar_clave_modelo(clave As String) As String
+
+Dim c As String
+
+c = UCase$(Trim(clave))
+c = Replace$(c, "**", "")
+c = Replace$(c, "`", "")
+c = Replace$(c, "_", "")
+c = Replace$(c, "-", "")
+c = Replace$(c, ".", "")
+c = Replace$(c, " ", "")
+c = Replace$(c, "(", "")
+c = Replace$(c, ")", "")
+
+Select Case c
+  Case "TIPO", "TIPODOC", "TIPODOCUMENTO"
+    Return "TIPO"
+  Case "TERCEROID", "TERCEIROID", "PROVEEDORID", "PROOVEDORID", "CLIENTEID", "NIF", "CIF", "NIFCIF", "CIFNIF"
+    Return "TERCERO_ID"
+  Case "TERCERONOME", "TERCERONOMBRE", "TERCEIRONOME", "TERCEIRONOMBRE", "RAZONSOCIAL", "PROVEEDOR", "PROOVEDOR", "CLIENTE", "TERCERO"
+    Return "TERCERO_NOME"
+  Case "FECHA", "DATA", "FECHAFACTURA", "FECHADOCUMENTO"
+    Return "FECHA"
+  Case "REFERENCIA", "FACTURA", "NUMEROFACTURA", "NUMFACTURA", "NFACTURA"
+    Return "REFERENCIA"
+  Case "SUBTOTAL", "BASE", "BASEIMPONIBLE"
+    Return "SUBTOTAL"
+  Case "IVA", "IVE", "CUOTAIVA"
+    Return "IVA"
+  Case "RETENCION", "RETENCIONIRPF", "IRPF"
+    Return "RETENCION"
+  Case "TOTAL", "TOTALFACTURA", "IMPORTETOTAL"
+    Return "TOTAL"
+  Case "OBS", "OBSERVACION", "OBSERVACIONES", "OBSERVACIONS", "NOTAS"
+    Return "OBS"
+  Case "LINEA", "LINHA", "DETALLE", "DETALLELINEA", "ITEM"
+    Return "LINEA"
+End Select
+
+Return ""
+
+End
+
+Private Function engadir_linea(partes As String[]) As Boolean
+
+Dim clave As String
+Dim codigo As String
+Dim descricion As String
+Dim uds As String
+Dim prezo As String
+Dim total As String
+Dim conta As String
+Dim estado As String
+Dim atopado As Boolean
+Dim codigo_lm_raw As String
+Dim conta_lm_raw As String
+
+' O código e a conta de LM Studio non se aceptan directamente:
+' valídanse sempre contra a BD local de produtos.
+codigo_lm_raw = obter_parte(partes, 0)
+conta_lm_raw = obter_parte(partes, 5)
+codigo = ""
+descricion = obter_parte(partes, 1)
+uds = Format(modimportpdf.numero_texto(obter_parte(partes, 2)), "#0.###")
+prezo = Format(modimportpdf.numero_texto(obter_parte(partes, 3)), "#0.###")
+total = Format(modimportpdf.numero_texto(obter_parte(partes, 4)), "#0.00")
+conta = ""
+
+If descartar_linea_modelo(codigo_lm_raw, descricion, obter_parte(partes, 2), obter_parte(partes, 3), obter_parte(partes, 4), conta_lm_raw) Then Return True
+
+clave = CStr(tabla.Count + 1)
+Try debug_log("LINEA_LM | clave=" & clave & " | codigo_lm=" & texto_debug(codigo_lm_raw, 30) & " | conta_lm=" & texto_debug(conta_lm_raw, 30) & " | descricion=" & texto_debug(descricion, 120) & " | uds=" & texto_debug(uds, 20) & " | prezo=" & texto_debug(prezo, 20) & " | total=" & texto_debug(total, 20))
+
+limpar_resultado_producto_autocomplete()
+atopado = autocompletar_producto(codigo, descricion, conta, estado)
+If (atopado) Then
+  codigo = auto_producto_codigo
+  If (auto_producto_nome <> "") Then descricion = auto_producto_nome
+  conta = auto_producto_conta
+  If (auto_producto_estado <> "") Then estado = auto_producto_estado
+End If
+If (atopado = False) And If (Trim(codigo_lm_raw) <> "") Then
+  codigo = Trim(codigo_lm_raw)
+  conta = ""
+  estado = ""
+  limpar_resultado_producto_autocomplete()
+  atopado = autocompletar_producto(codigo, descricion, conta, estado)
+  If (atopado) Then
+    codigo = auto_producto_codigo
+    If (auto_producto_nome <> "") Then descricion = auto_producto_nome
+    conta = auto_producto_conta
+    If (auto_producto_estado <> "") Then estado = auto_producto_estado
+  End If
+End If
+If (atopado = False) And If (Trim(codigo_lm_raw) <> "" And normalizar_nome_busca(codigo_lm_raw) <> normalizar_nome_busca(descricion)) Then
+  codigo = ""
+  conta = ""
+  estado = ""
+  limpar_resultado_producto_autocomplete()
+  atopado = autocompletar_producto(codigo, codigo_lm_raw, conta, estado)
+  If (atopado) Then
+    codigo = auto_producto_codigo
+    If (auto_producto_nome <> "") Then descricion = auto_producto_nome
+    conta = auto_producto_conta
+    If (auto_producto_estado <> "") Then estado = auto_producto_estado
+  End If
+End If
+If (atopado = False And Trim(estado) = "") Then estado = "Produto non atopado"
+If (atopado = False) Then
+  codigo = ""
+  conta = ""
+End If
+Try debug_linha("LINEA_RESOLTA", clave, codigo, descricion, conta, estado, atopado)
+
+tabla.Add(clave, clave)
+tabla[clave][0] = codigo
+tabla[clave][1] = descricion
+tabla[clave][2] = uds
+tabla[clave][3] = prezo
+tabla[clave][4] = total
+tabla[clave][5] = conta
+tabla[clave][6] = estado
+
+aplicar_estilo_linha_produto(clave, atopado)
+Return False
+
+End
+
+Private Function descartar_linea_modelo(codigo_raw As String, descricion As String, uds_raw As String, prezo_raw As String, total_raw As String, conta_raw As String) As Boolean
+
+Dim codigo_norm As String
+Dim descricion_norm As String
+Dim uds_norm As String
+Dim prezo_norm As String
+Dim total_norm As String
+Dim conta_norm As String
+
+codigo_norm = normalizar_token_modelo(codigo_raw)
+descricion_norm = normalizar_token_modelo(descricion)
+uds_norm = normalizar_token_modelo(uds_raw)
+prezo_norm = normalizar_token_modelo(prezo_raw)
+total_norm = normalizar_token_modelo(total_raw)
+conta_norm = normalizar_token_modelo(conta_raw)
+
+If (descricion_norm = "") Then
+  estado_traza("Liña descartada: descrición baleira.", "AVISO")
+  Return True
+End If
+
+If (descricion_norm = "SINDETALLE") Then
+  estado_traza("O PDF non devolveu detalle de produtos.", "AVISO")
+  Return True
+End If
+
+If (codigo_norm = "CODIGO" Or codigo_norm = "COD" Or codigo_norm = "CODE") And If (descricion_norm = "DESCRIPCION" Or descricion_norm = "DESCRICION" Or descricion_norm = "DESCRICIONPRODUCTO") Then
+  estado_traza("Liña de cabeceira descartada: codigo|descripcion|...", "AVISO")
+  Return True
+End If
+
+If (descricion_norm = "DESCRIPCION" Or descricion_norm = "DESCRICION") And If (uds_norm Like "UNIDAD*" Or uds_norm = "UDS" Or uds_norm = "CANTIDAD") Then
+  estado_traza("Liña de cabeceira descartada: descripcion|unidades|...", "AVISO")
+  Return True
+End If
+
+If (prezo_norm = "PRECIOUNITARIO" Or prezo_norm = "PREZOUNITARIO") Or If (total_norm = "TOTALLINEA" Or total_norm = "TOTAL") Or If (conta_norm = "CUENTACONTABLE" Or conta_norm = "CONTACONTABLE") Then
+  estado_traza("Liña de cabeceira descartada: campos de exemplo detectados.", "AVISO")
+  Return True
+End If
+
+Return False
+
+End
+
+Private Function normalizar_token_modelo(valor As String) As String
+
+valor = UCase$(Trim(valor))
+valor = Replace$(valor, "Á", "A")
+valor = Replace$(valor, "É", "E")
+valor = Replace$(valor, "Í", "I")
+valor = Replace$(valor, "Ó", "O")
+valor = Replace$(valor, "Ú", "U")
+valor = Replace$(valor, "_", "")
+valor = Replace$(valor, "-", "")
+valor = Replace$(valor, ".", "")
+valor = Replace$(valor, " ", "")
+Return valor
+
+End
+
+Private Function obter_parte(partes As String[], indice As Integer) As String
+
+If (partes.Count <= indice) Then Return ""
+Return Trim(partes[indice])
+
+End
+
+Private Function autocompletar_producto(ByRef codigo As String, ByRef descricion As String, ByRef conta As String, ByRef estado As String) As Boolean
+
+Dim hResult As Result
+Dim debug_id As Integer
+Dim codigo_in As String
+Dim descricion_in As String
+Dim conta_in As String
+Dim coincidencias As Integer
+Dim codigo_match As String
+Dim nome_match As String
+Dim conta_match As String
+Dim descricion_limpa As String
+
+estado = ""
+codigo_in = Trim(codigo)
+descricion_in = Trim(descricion)
+conta_in = Trim(conta)
+limpar_resultado_producto_autocomplete()
+Inc debug_seq_autocompletar
+debug_id = debug_seq_autocompletar
+Try debug_log("AUTO[" & CStr(debug_id) & "] IN | codigo=" & texto_debug(codigo_in, 30) & " | descricion=" & texto_debug(descricion_in, 120) & " | conta_in=" & texto_debug(conta_in, 30))
+
+If conn.cb_kfactura() Then
+  estado = "Erro conectando coa base de datos"
+  Try debug_log("AUTO[" & CStr(debug_id) & "] ERRO_CONEXION_BD")
+  Return False
+End If
+
+' 1. Intentar por código exacto
+If (codigo <> "") Then
+  hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", codigo)
+  If (hResult.Available = True) Then
+    descricion = hResult["nome"]
+    conta = Trim(hResult["conta"])
+    If (conta = "") Then conta = conta_dende_codigo_producto(codigo)
+    conn.CerrarC_kfactura()
+    estado = "Código validado"
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    Try debug_log("AUTO[" & CStr(debug_id) & "] MATCH_CODIGO | codigo=" & texto_debug(codigo, 30) & " | conta=" & texto_debug(conta, 30) & " | nome=" & texto_debug(descricion, 120))
+    Return True
+  End If
+End If
+
+' 2. Intentar por descrición exacta
+If (descricion <> "") Then
+  hResult = conn.hConn_kfactura.Exec("select * from productos where nome=&1", descricion)
+  If (hResult.Available = True) Then
+    codigo = hResult["id"]
+    conta = Trim(hResult["conta"])
+    If (conta = "") Then conta = conta_dende_codigo_producto(codigo)
+    conn.CerrarC_kfactura()
+    estado = "Atopado por nome"
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    Try debug_log("AUTO[" & CStr(debug_id) & "] MATCH_NOME_EXACTO | codigo=" & texto_debug(codigo, 30) & " | conta=" & texto_debug(conta, 30))
+    Return True
+  End If
+End If
+
+' 3. Intentar por busca LIKE igual que o formulario de pedidos/engadir liña
+If (descricion <> "") Then
+  If buscar_producto_por_nome_like(descricion, codigo_match, nome_match, conta_match, coincidencias) Then
+    codigo = codigo_match
+    descricion = nome_match
+    conta = conta_match
+    aplicar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    conn.CerrarC_kfactura()
+    estado = "Atopado por busca de nome"
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    Try debug_log("AUTO[" & CStr(debug_id) & "] MATCH_NOME_LIKE | codigo=" & texto_debug(codigo, 30) & " | conta=" & texto_debug(conta, 30) & " | nome=" & texto_debug(descricion, 120))
+    Return True
+  End If
+
+  If (coincidencias > 1) Then
+    estado = "Produto non atopado. Hai varias coincidencias posibles"
+    Try debug_log("AUTO[" & CStr(debug_id) & "] NOME_LIKE_AMBIGUO | coincidencias=" & CStr(coincidencias) & " | descricion=" & texto_debug(descricion, 120))
+  End If
+End If
+
+' 4. Intentar por nome normalizado e por coincidencia parcial única
+If (descricion <> "") Then
+  If buscar_producto_por_nome_normalizado(descricion, True, codigo_match, nome_match, conta_match, coincidencias) Then
+    codigo = codigo_match
+    descricion = nome_match
+    conta = conta_match
+    aplicar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    conn.CerrarC_kfactura()
+    estado = "Atopado por nome normalizado"
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    Try debug_log("AUTO[" & CStr(debug_id) & "] MATCH_NOME_NORMALIZADO | codigo=" & texto_debug(codigo, 30) & " | conta=" & texto_debug(conta, 30) & " | nome=" & texto_debug(descricion, 120))
+    Return True
+  End If
+
+  If buscar_producto_por_nome_normalizado(descricion, False, codigo_match, nome_match, conta_match, coincidencias) Then
+    codigo = codigo_match
+    descricion = nome_match
+    conta = conta_match
+    aplicar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    conn.CerrarC_kfactura()
+    estado = "Atopado por coincidencia única"
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    Try debug_log("AUTO[" & CStr(debug_id) & "] MATCH_NOME_PARCIAL_UNICO | codigo=" & texto_debug(codigo, 30) & " | conta=" & texto_debug(conta, 30) & " | nome=" & texto_debug(descricion, 120))
+    Return True
+  End If
+
+  If (coincidencias > 1) Then
+    estado = "Produto non atopado. Hai varias coincidencias posibles"
+    Try debug_log("AUTO[" & CStr(debug_id) & "] NOME_AMBIGUO | coincidencias=" & CStr(coincidencias) & " | descricion=" & texto_debug(descricion, 120))
+  End If
+End If
+
+' 5. Se o OCR/LM engadiu prezos, ratios ou formatos ao final, probar cunha descrición saneada.
+descricion_limpa = limpar_descricion_producto_importada(descricion)
+If (descricion_limpa <> "" And normalizar_nome_busca(descricion_limpa) <> normalizar_nome_busca(descricion)) Then
+  If buscar_producto_por_nome_like(descricion_limpa, codigo_match, nome_match, conta_match, coincidencias) Then
+    codigo = codigo_match
+    descricion = nome_match
+    conta = conta_match
+    aplicar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    conn.CerrarC_kfactura()
+    estado = "Atopado por descrición limpa"
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    Try debug_log("AUTO[" & CStr(debug_id) & "] MATCH_DESCRICION_LIMPA_LIKE | codigo=" & texto_debug(codigo, 30) & " | conta=" & texto_debug(conta, 30) & " | descricion_limpa=" & texto_debug(descricion_limpa, 120))
+    Return True
+  End If
+
+  If buscar_producto_por_nome_normalizado(descricion_limpa, False, codigo_match, nome_match, conta_match, coincidencias) Then
+    codigo = codigo_match
+    descricion = nome_match
+    conta = conta_match
+    aplicar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    conn.CerrarC_kfactura()
+    estado = "Atopado por descrición limpa"
+    gardar_resultado_producto_autocomplete(codigo, descricion, conta, estado)
+    Try debug_log("AUTO[" & CStr(debug_id) & "] MATCH_DESCRICION_LIMPA_NORMALIZADA | codigo=" & texto_debug(codigo, 30) & " | conta=" & texto_debug(conta, 30) & " | descricion_limpa=" & texto_debug(descricion_limpa, 120))
+    Return True
+  End If
+End If
+
+conn.CerrarC_kfactura()
+If (estado = "") Then estado = "Produto non atopado"
+Try debug_log("AUTO[" & CStr(debug_id) & "] NON_ATOPADO | codigo_in=" & texto_debug(codigo_in, 30) & " | descricion_in=" & texto_debug(descricion_in, 120))
+Return False
+
+End
+
+Private Function buscar_producto_por_nome_normalizado(descricion As String, exacto As Boolean, ByRef codigo As String, ByRef nome As String, ByRef conta As String, ByRef coincidencias As Integer) As Boolean
+
+Dim hResult As Result
+Dim descricion_norm As String
+Dim nome_norm As String
+Dim coincide As Boolean
+
+codigo = ""
+nome = ""
+conta = ""
+coincidencias = 0
+descricion_norm = normalizar_nome_busca(descricion)
+
+If (descricion_norm = "") Then Return False
+
+hResult = conn.hConn_kfactura.Exec("select * from productos")
+Do While hResult.Available
+  nome_norm = normalizar_nome_busca(hResult["nome"])
+  coincide = False
+
+  If (exacto) Then
+    coincide = (nome_norm = descricion_norm)
+  Else If (Len(descricion_norm) >= 4) Then
+    coincide = (InStr(nome_norm, descricion_norm) > 0 Or InStr(descricion_norm, nome_norm) > 0)
+  End If
+
+  If (coincide) Then
+    Inc coincidencias
+    codigo = hResult["id"]
+    nome = hResult["nome"]
+    conta = Trim(hResult["conta"])
+    If (conta = "") Then conta = conta_dende_codigo_producto(codigo)
+  End If
+
+  hResult.MoveNext
+Loop
+
+If (coincidencias = 1) Then
+  gardar_resultado_producto_autocomplete(codigo, nome, conta, "")
+  Return True
+End If
+
+Return False
+
+End
+
+Private Function buscar_producto_por_nome_like(descricion As String, ByRef codigo As String, ByRef nome As String, ByRef conta As String, ByRef coincidencias As Integer) As Boolean
+
+Dim hResult As Result
+
+codigo = ""
+nome = ""
+conta = ""
+coincidencias = 0
+descricion = Trim(descricion)
+If (descricion = "") Then Return False
+
+hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", "%" & descricion & "%")
+Do While hResult.Available
+  Inc coincidencias
+  codigo = hResult["id"]
+  nome = hResult["nome"]
+  conta = Trim(hResult["conta"])
+  If (conta = "") Then conta = conta_dende_codigo_producto(codigo)
+  hResult.MoveNext
+Loop
+
+If (coincidencias = 1) Then
+  gardar_resultado_producto_autocomplete(codigo, nome, conta, "")
+  Return True
+End If
+
+Return False
+
+End
+
+Private Function conta_dende_codigo_producto(codigo_producto As String) As String
+
+codigo_producto = Trim(codigo_producto)
+If (Len(codigo_producto) >= 3) Then Return Left$(codigo_producto, 3)
+Return ""
+
+End
+
+Private Function limpar_descricion_producto_importada(valor As String) As String
+
+Dim partes As String[]
+Dim saida As String
+Dim token As String
+Dim i As Integer
+
+valor = Trim(valor)
+If (valor = "") Then Return ""
+
+valor = Replace$(valor, "  ", " ")
+valor = Replace$(valor, ".,", ",")
+valor = Replace$(valor, ",,", ",")
+partes = Split(valor, " ", "", 0)
+
+For i = 0 To partes.Max
+  token = Trim(partes[i])
+  If (token = "") Then Continue
+  If token_importe_ou_formato_producto(token) Then Continue
+  If (saida <> "") Then saida &= " "
+  saida &= token
+Next
+
+saida = Trim(saida)
+While (Len(saida) > 0 And (Right$(saida, 1) = "," Or Right$(saida, 1) = "." Or Right$(saida, 1) = ";"))
+  saida = Trim(Left$(saida, Len(saida) - 1))
+Wend
+
+Return saida
+
+End
+
+Private Function token_importe_ou_formato_producto(token As String) As Boolean
+
+Dim t As String
+
+t = UCase$(Trim(token))
+t = Replace$(t, ",", ".")
+t = Replace$(t, ".", "")
+
+If (t = "") Then Return False
+If e_numero_entero_local(t) Then Return True
+If (InStr(t, "-") = 0 And token_con_numero_e_unidade(t)) Then Return True
+
+Return False
+
+End
+
+Private Function token_con_numero_e_unidade(token As String) As Boolean
+
+Dim ten_numero As Boolean
+Dim i As Integer
+Dim ch As String
+
+For i = 1 To Len(token)
+  ch = Mid$(token, i, 1)
+  If (ch >= "0" And ch <= "9") Then ten_numero = True
+Next
+
+If (ten_numero = False) Then Return False
+If (token Like "*KG" Or token Like "*KGS" Or token Like "*GR") Then Return True
+
+Return False
+
+End
+
+Private Function normalizar_nome_busca(valor As String) As String
+
+valor = UCase$(Trim(valor))
+valor = Replace$(valor, "Á", "A")
+valor = Replace$(valor, "É", "E")
+valor = Replace$(valor, "Í", "I")
+valor = Replace$(valor, "Ó", "O")
+valor = Replace$(valor, "Ú", "U")
+valor = Replace$(valor, "À", "A")
+valor = Replace$(valor, "È", "E")
+valor = Replace$(valor, "Ì", "I")
+valor = Replace$(valor, "Ò", "O")
+valor = Replace$(valor, "Ù", "U")
+valor = Replace$(valor, "Ñ", "N")
+valor = Replace$(valor, "Ç", "C")
+valor = Replace$(valor, ".", "")
+valor = Replace$(valor, ",", "")
+valor = Replace$(valor, ";", "")
+valor = Replace$(valor, ":", "")
+valor = Replace$(valor, "-", "")
+valor = Replace$(valor, "_", "")
+valor = Replace$(valor, "/", "")
+valor = Replace$(valor, "\\", "")
+valor = Replace$(valor, "(", "")
+valor = Replace$(valor, ")", "")
+valor = Replace$(valor, "[", "")
+valor = Replace$(valor, "]", "")
+valor = Replace$(valor, " ", "")
+Return valor
+
+End
+
+Private Function aplicar_estilo_linha_produto(clave As String, atopado As Boolean) As Boolean
+
+If (atopado = False) Then
+  If theme.IsDark() Then
+    tabla[clave].Foreground = &HFFC0FF
+    tabla[clave].Background = &H2A2230
+  Else
+    tabla[clave].Foreground = &H800080
+    tabla[clave].Background = &HEFD8FF
+  End If
+Else
+  tabla[clave].Foreground = -1
+  tabla[clave].Background = -1
+End If
+
+End
+
+Private Function revalidar_linha_produto(clave As String, Optional rexistrar_traza As Boolean = False) As Boolean
+
+Dim codigo As String
+Dim descricion As String
+Dim uds As String
+Dim prezo As String
+Dim total As String
+Dim conta As String
+Dim estado As String
+Dim atopado As Boolean
+
+If (Trim(clave) = "") Then Return False
+
+codigo = Trim(tabla[clave][0])
+descricion = Trim(tabla[clave][1])
+uds = Trim(tabla[clave][2])
+prezo = Trim(tabla[clave][3])
+total = Trim(tabla[clave][4])
+conta = Trim(tabla[clave][5])
+
+limpar_resultado_producto_autocomplete()
+atopado = autocompletar_producto(codigo, descricion, conta, estado)
+If (atopado) Then
+  codigo = auto_producto_codigo
+  If (auto_producto_nome <> "") Then descricion = auto_producto_nome
+  conta = auto_producto_conta
+  If (auto_producto_estado <> "") Then estado = auto_producto_estado
+End If
+If (atopado = False And Trim(estado) = "") Then estado = "Produto non atopado"
+If (atopado = False) Then
+  codigo = ""
+  conta = ""
+End If
+Try debug_linha("REVALIDAR_LINHA", clave, codigo, descricion, conta, estado, atopado)
+
+tabla[clave][0] = codigo
+tabla[clave][1] = descricion
+tabla[clave][2] = uds
+tabla[clave][3] = prezo
+tabla[clave][4] = total
+tabla[clave][5] = conta
+tabla[clave][6] = estado
+
+aplicar_estilo_linha_produto(clave, atopado)
+
+If (rexistrar_traza) Then
+  If (atopado) Then
+    estado_traza("Liña " & clave & ": produto validado (" & codigo & ")", "OK")
+  Else
+    estado_traza("Liña " & clave & ": " & estado, "AVISO")
+  End If
+End If
+
+Return atopado
+
+End
+
+Private Function revalidar_taboa_produtos(Optional rexistrar_traza As Boolean = False) As Integer
+
+Dim i As Integer
+Dim clave As String
+Dim pendentes As Integer
+Dim tipo_doc As String
+
+tipo_doc = normalizar_tipo(txttipofinal.Text)
+
+If (tabla.Count <= 0) Then
+  If (consulta_lm_pendente = False And extraccion_pdf_pendente = False) Then
+    tbregistrar.Enabled = False
+  End If
+  actualizar_estado_botoes_lineas()
+  Return 0
+End If
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  clave = tabla.Item.Key
+  If Not revalidar_linha_produto(clave, False) Then Inc pendentes
+  Try tabla.MoveNext
+Next
+
+If (rexistrar_traza) Then
+  If (pendentes > 0) Then
+    estado_traza("Hai " & CStr(pendentes) & " liña(s) sen produto válido. Dobre clic para dar de alta.", "AVISO")
+  Else
+    estado_traza("Todos os produtos das liñas están validados.", "OK")
+  End If
+End If
+
+If (consulta_lm_pendente = False And extraccion_pdf_pendente = False) Then
+  If (tipo_doc <> "") Then
+    tbregistrar.Enabled = (pendentes = 0)
+  Else
+    tbregistrar.Enabled = False
+  End If
+End If
+
+actualizar_estado_botoes_lineas()
+
+Return pendentes
+
+End
+
+Private Function resolver_terceiro() As Boolean
+
+Dim hResult As Result
+Dim sql_tabla As String
+Dim valor_id As String
+Dim valor_nome As String
+
+If (txttipofinal.Text = "") Then Return
+
+If (txttipofinal.Text = "COMPRA") Then
+  sql_tabla = "proovedor"
+Else
+  sql_tabla = "cliente"
+Endif
+
+estado_traza("Resolución de terceiro en táboa: " & sql_tabla)
+
+If conn.cb_kfactura() Then Return True
+
+valor_id = limpar_dni_cif(txtterceroid.Text)
+valor_nome = Trim(txtterceironome.Text)
+txtterceroid.Text = valor_id
+
+If buscar_terceiro_por_razon_preferindo_dni(sql_tabla, valor_nome) Then
+  conn.CerrarC_kfactura()
+  estado_traza("Terceiro resolto por razón social.", "OK")
+  Return False
+End If
+
+If buscar_terceiro_por_razon_preferindo_dni(sql_tabla, valor_id) Then
+  conn.CerrarC_kfactura()
+  estado_traza("Terceiro resolto por razón social indicada no campo ID.", "OK")
+  Return False
+End If
+
+If (valor_id <> "") Then
+  hResult = conn.hConn_kfactura.Exec("select * from " & sql_tabla & " where dni=&1", valor_id)
+  If (hResult.Available = True) Then
+    cargar_terceiro_resultado(hResult)
+    conn.CerrarC_kfactura()
+    estado_traza("Terceiro validado por ID.", "OK")
+    Return False
+  End If
+
+  hResult = conn.hConn_kfactura.Exec("select * from " & sql_tabla & " where razon_social=&1", valor_id)
+  If (hResult.Count = 1) Then
+    hResult.MoveFirst
+    cargar_terceiro_resultado(hResult)
+    conn.CerrarC_kfactura()
+    estado_traza("Terceiro resolto por razón social indicada no campo ID.", "OK")
+    Return False
+  End If
+End If
+
+If (valor_nome <> "") Then
+  hResult = conn.hConn_kfactura.Exec("select * from " & sql_tabla & " where razon_social=&1", valor_nome)
+  If (hResult.Count = 1) Then
+    hResult.MoveFirst
+    cargar_terceiro_resultado(hResult)
+    conn.CerrarC_kfactura()
+    estado_traza("Terceiro resolto por nome exacto.", "OK")
+    Return False
+  End If
+
+  hResult = conn.hConn_kfactura.Exec("select * from " & sql_tabla & " where dni=&1", valor_nome)
+  If (hResult.Available = True) Then
+    cargar_terceiro_resultado(hResult)
+    conn.CerrarC_kfactura()
+    estado_traza("Terceiro resolto por ID indicado no campo nome.", "OK")
+    Return False
+  End If
+
+  hResult = conn.hConn_kfactura.Exec("select * from " & sql_tabla & " where razon_social LIKE &1", "%" & valor_nome & "%")
+  If (hResult.Count = 1) Then
+    hResult.MoveFirst
+    cargar_terceiro_resultado(hResult)
+    conn.CerrarC_kfactura()
+    estado_traza("Terceiro resolto por busca parcial.", "OK")
+    Return False
+  End If
+End If
+
+If buscar_terceiro_por_texto_normalizado(sql_tabla, valor_id) Then
+  conn.CerrarC_kfactura()
+  estado_traza("Terceiro resolto por busca normalizada no campo ID.", "OK")
+  Return False
+End If
+
+If buscar_terceiro_por_texto_normalizado(sql_tabla, valor_nome) Then
+  conn.CerrarC_kfactura()
+  estado_traza("Terceiro resolto por busca normalizada no campo nome.", "OK")
+  Return False
+End If
+
+conn.CerrarC_kfactura()
+estado_traza("Terceiro sen resolver. Revise ID/Nome.", "AVISO")
+
+End
+
+Private Function cargar_terceiro_resultado(hResult As Result) As Boolean
+
+txtterceroid.Text = id_terceiro_bd(hResult["dni"])
+txtterceironome.Text = Trim(hResult["razon_social"])
+Return True
+
+End
+
+Private Function buscar_terceiro_por_razon_preferindo_dni(sql_tabla As String, razon As String) As Boolean
+
+Dim hResult As Result
+Dim coincidencias As Integer
+Dim dni_match As String
+Dim razon_match As String
+Dim dni As String
+Dim razon_bd As String
+Dim preferente_atopado As Boolean
+
+razon = Trim(razon)
+If (razon = "") Then Return False
+
+hResult = conn.hConn_kfactura.Exec("select * from " & sql_tabla & " where razon_social=&1", razon)
+Do While hResult.Available
+  Inc coincidencias
+  dni = id_terceiro_bd(hResult["dni"])
+  razon_bd = Trim(hResult["razon_social"])
+
+  If (dni_match = "") Then
+    dni_match = dni
+    razon_match = razon_bd
+  End If
+
+  If (dni <> "" And normalizar_nome_busca(dni) <> normalizar_nome_busca(razon_bd)) Then
+    dni_match = dni
+    razon_match = razon_bd
+    preferente_atopado = True
+  End If
+
+  hResult.MoveNext
+Loop
+
+If (preferente_atopado Or coincidencias = 1) Then
+  txtterceroid.Text = id_terceiro_bd(dni_match)
+  txtterceironome.Text = razon_match
+  Return True
+End If
+
+Return False
+
+End
+
+Private Function buscar_terceiro_por_texto_normalizado(sql_tabla As String, valor As String) As Boolean
+
+Dim hResult As Result
+Dim valor_norm As String
+Dim dni_norm As String
+Dim razon_norm As String
+Dim coincidencias As Integer
+Dim dni_match As String
+Dim razon_match As String
+
+valor = Trim(valor)
+If (valor = "") Then Return False
+
+valor_norm = normalizar_nome_busca(valor)
+If (valor_norm = "") Then Return False
+
+hResult = conn.hConn_kfactura.Exec("select * from " & sql_tabla)
+Do While hResult.Available
+  dni_norm = normalizar_nome_busca(hResult["dni"])
+  razon_norm = normalizar_nome_busca(hResult["razon_social"])
+
+  If (dni_norm = valor_norm) Or (razon_norm = valor_norm) Or If (Len(valor_norm) >= 4 And (InStr(razon_norm, valor_norm) > 0 Or InStr(valor_norm, razon_norm) > 0)) Then
+    Inc coincidencias
+    dni_match = hResult["dni"]
+    razon_match = hResult["razon_social"]
+  End If
+
+  hResult.MoveNext
+Loop
+
+If (coincidencias = 1) Then
+  txtterceroid.Text = id_terceiro_bd(dni_match)
+  txtterceironome.Text = Trim(razon_match)
+  Return True
+End If
+
+Return False
+
+End
+
+Private Function verificar_totais() As Boolean
+
+Dim suma As Float
+Dim subtotal_modelo As Float
+Dim iva_modelo As Float
+Dim retencion_modelo As Float
+Dim total_modelo As Float
+Dim i As Integer
+
+If (tabla.Count = 0) Then Return
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  suma += modimportpdf.numero_texto(tabla.Item[4])
+  Try tabla.MoveNext
+Next
+
+subtotal_modelo = modimportpdf.numero_texto(txtsubtotal.Text)
+iva_modelo = modimportpdf.numero_texto(txtiva.Text)
+retencion_modelo = modimportpdf.numero_texto(txtretencion.Text)
+total_modelo = modimportpdf.numero_texto(txttotal.Text)
+
+If (Trim(txtsubtotal.Text) = "") Then txtsubtotal.Text = Format(suma, "#0.00")
+If (Trim(txttotal.Text) = "") Then txttotal.Text = Format((suma + iva_modelo - retencion_modelo), "#0.00")
+
+estado_traza("Comparación totais: liñas=" & Format(suma, "#0.00") & " | subtotal=" & Format(modimportpdf.numero_texto(txtsubtotal.Text), "#0.00") & " | IVE=" & Format(iva_modelo, "#0.00") & " | retención=" & Format(retencion_modelo, "#0.00") & " | total=" & Format(modimportpdf.numero_texto(txttotal.Text), "#0.00"))
+
+If (subtotal_modelo > 0 And Abs(subtotal_modelo - suma) > 0.01) Then
+  estado_traza("O subtotal importado non coincide coa suma das liñas.", "AVISO")
+End If
+
+If (Trim(txtiva.Text) <> "" And total_modelo > 0 And Abs(total_modelo - (suma + iva_modelo - retencion_modelo)) > 0.01) Then
+  estado_traza("O total importado non coincide coa suma calculada.", "AVISO")
+End If
+
+completar_totais_calculados(True)
+
+End
+
+Private Function completar_totais_calculados(Optional rexistrar_traza As Boolean = False) As Boolean
+
+Dim subtotal As Float
+Dim iva As Float
+Dim retencion As Float
+Dim total As Float
+Dim total_importado As Float
+Dim hai_iva_importado As Boolean
+
+subtotal = suma_total_lineas()
+retencion = modimportpdf.numero_texto(txtretencion.Text)
+total_importado = modimportpdf.numero_texto(txttotal.Text)
+hai_iva_importado = (Trim(txtiva.Text) <> "")
+
+If (hai_iva_importado) Then
+  iva = modimportpdf.numero_texto(txtiva.Text)
+  total = subtotal + iva - retencion
+Else If (total_importado > 0) Then
+  total = total_importado
+Else
+  total = 0
+End If
+
+txtsubtotal.Text = Format(subtotal, "#0.00")
+If (hai_iva_importado) Then
+  txtiva.Text = Format(iva, "#0.00")
+Else
+  txtiva.Text = ""
+End If
+If (total > 0) Then
+  txttotal.Text = Format(total, "#0.00")
+Else
+  txttotal.Text = ""
+End If
+
+If (rexistrar_traza) Then
+  estado_traza("Totais calculados: subtotal=" & txtsubtotal.Text & " | IVE=" & IIf(txtiva.Text <> "", txtiva.Text, "sen recuperar") & " | total=" & txttotal.Text, "OK")
+End If
+
+Return True
+
+End
+
+Private Function suma_total_lineas() As Float
+
+Dim suma As Float
+Dim i As Integer
+
+If (tabla.Count <= 0) Then Return 0
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  suma += modimportpdf.numero_texto(tabla.Item[4])
+  Try tabla.MoveNext
+Next
+
+Return suma
+
+End
+
+Private Function validar_totais_para_rexistro() As Boolean
+
+Dim suma As Float
+Dim subtotal As Float
+Dim iva As Float
+Dim retencion As Float
+Dim total As Float
+Dim total_calculado As Float
+Dim i As Integer
+
+If (tabla.Count <= 0) Then Return True
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  If (modimportpdf.numero_texto(tabla.Item[2]) <= 0) Then
+    estado_traza("Validación KO: liña con unidades non válidas (" & tabla.Item[1] & ").", "ERRO")
+    Message.Error("Hai liñas con unidades a cero ou non válidas. Revise a táboa antes de rexistrar.")
+    Return True
+  End If
+  If (modimportpdf.numero_texto(tabla.Item[3]) <= 0) Then
+    estado_traza("Validación KO: liña con prezo non válido (" & tabla.Item[1] & ").", "ERRO")
+    Message.Error("Hai liñas con prezo a cero ou non válido. Revise a táboa antes de rexistrar.")
+    Return True
+  End If
+  If (modimportpdf.numero_texto(tabla.Item[4]) <= 0) Then
+    estado_traza("Validación KO: liña con total non válido (" & tabla.Item[1] & ").", "ERRO")
+    Message.Error("Hai liñas con total a cero ou non válido. Revise a táboa antes de rexistrar.")
+    Return True
+  End If
+  Try tabla.MoveNext
+Next
+
+suma = suma_total_lineas()
+subtotal = modimportpdf.numero_texto(txtsubtotal.Text)
+iva = modimportpdf.numero_texto(txtiva.Text)
+retencion = modimportpdf.numero_texto(txtretencion.Text)
+total = modimportpdf.numero_texto(txttotal.Text)
+total_calculado = suma + iva - retencion
+
+If (subtotal <= 0 Or total <= 0) Then
+  estado_traza("Validación KO: subtotal ou total non válido.", "ERRO")
+  Message.Error("Subtotal e total deben ser maiores que cero.")
+  Return True
+End If
+
+If (Abs(subtotal - suma) > 0.01) Then
+  estado_traza("Validación KO: subtotal non coincide coa suma das liñas.", "ERRO")
+  Message.Error("O subtotal non coincide coa suma das liñas. Revise a importación antes de rexistrar.")
+  Return True
+End If
+
+If (Trim(txtiva.Text) <> "" And Abs(total - total_calculado) > 0.01) Then
+  estado_traza("Validación KO: total non coincide coa suma calculada.", "ERRO")
+  Message.Error("O total non coincide con subtotal + IVE - retención. Revise a importación antes de rexistrar.")
+  Return True
+End If
+
+Return False
+
+End
+
+Private Function normalizar_tipo(valor As String) As String
+
+valor = UCase$(Trim(valor))
+
+If (Left$(valor, 1) = "C") Then Return "COMPRA"
+If (Left$(valor, 1) = "V") Then Return "VENDA"
+If (InStr(valor, "VENTA") > 0) Then Return "VENDA"
+
+Return valor
+
+End
+
+Public Sub tbregistrar_Click()
+
+Dim tipo_doc As String
+Dim pendentes As Integer
+
+tipo_doc = normalizar_tipo(txttipofinal.Text)
+
+If (tipo_doc = "") Then
+  estado_traza("Intento de rexistro sen procesar factura.", "ERRO")
+  Message.Error("Primeiro debe procesar unha factura")
+  Return
+End If
+
+pendentes = revalidar_taboa_produtos(True)
+If (pendentes > 0) Then
+  estado_traza("Rexistro bloqueado: hai liñas con produtos sen validar.", "ERRO")
+  Message.Error("Hai liñas con produtos sen validar. Faga dobre clic nelas para dar de alta/revalidar.")
+  Return
+End If
+
+estado_traza("Inicio rexistro en BD. Tipo: " & tipo_doc)
+resolver_terceiro()
+If asegurar_terceiro_para_rexistro(tipo_doc) Then Return
+
+completar_totais_calculados(True)
+If validar_datos(tipo_doc) Then Return
+If validar_totais_para_rexistro() Then Return
+If validar_duplicado(tipo_doc) Then Return
+
+Inc Application.Busy
+
+If (tipo_doc = "COMPRA") Then
+  If rexistrar_compra() Then
+    Dec Application.Busy
+    Return
+  End If
+Else
+  If rexistrar_venda() Then
+    Dec Application.Busy
+    Return
+  End If
+Endif
+
+Dec Application.Busy
+Message.Info("Factura rexistrada correctamente")
+estado_traza("Rexistro completado correctamente.", "OK")
+
+End
+
+Private Function asegurar_terceiro_para_rexistro(tipo_doc As String) As Boolean
+
+Dim h As Integer
+Dim nome As String
+Dim id As String
+Dim etiqueta As String
+
+id = limpar_dni_cif(txtterceroid.Text)
+nome = Trim(txtterceironome.Text)
+txtterceroid.Text = id
+
+If terceiro_existe_en_bd(tipo_doc, id, nome) Then Return False
+
+If (tipo_doc = "COMPRA") Then
+  etiqueta = "provedor"
+Else
+  etiqueta = "cliente"
+End If
+
+estado_traza("O " & etiqueta & " non existe na base de datos.", "AVISO")
+
+If (tipo_doc = "COMPRA") Then
+  If alta_proovedor_automatica(id, nome) Then Return True
+  resolver_terceiro()
+  id = limpar_dni_cif(txtterceroid.Text)
+  nome = Trim(txtterceironome.Text)
+  If terceiro_existe_en_bd(tipo_doc, id, nome) Then
+    estado_traza("Provedor dado de alta automaticamente.", "OK")
+    Return False
+  End If
+
+  estado_traza("Non se puido validar o provedor tras a alta automática.", "ERRO")
+  Message.Error("Non se puido validar o provedor tras a alta automática.")
+  Return True
+End If
+
+h = Message.Warning("O " & etiqueta & " detectado non existe na base de datos.\n\n¿Desexa abrirlle a ficha para dalo de alta agora?", "Abrir alta", "Cancelar rexistro")
+If (h <> 1) Then
+  estado_traza("Rexistro cancelado polo usuario: terceiro inexistente.", "ERRO")
+  Return True
+End If
+
+If (tipo_doc = "COMPRA") Then
+  frmproovedores.importpdf_auto_alta = True
+  frmproovedores.importpdf_dni = id
+  frmproovedores.importpdf_razon_social = nome
+  frmproovedores.ShowDialog
+  frmproovedores.importpdf_auto_alta = False
+  frmproovedores.importpdf_dni = ""
+  frmproovedores.importpdf_razon_social = ""
+Else
+  frmclientes.importpdf_auto_alta = True
+  frmclientes.importpdf_dni = id
+  frmclientes.importpdf_razon_social = nome
+  frmclientes.ShowDialog
+  frmclientes.importpdf_auto_alta = False
+  frmclientes.importpdf_dni = ""
+  frmclientes.importpdf_razon_social = ""
+End If
+
+resolver_terceiro()
+id = limpar_dni_cif(txtterceroid.Text)
+nome = Trim(txtterceironome.Text)
+
+If terceiro_existe_en_bd(tipo_doc, id, nome) Then
+  estado_traza("Terceiro validado tras alta.", "OK")
+  Return False
+End If
+
+estado_traza("O terceiro segue sen existir tras a alta.", "ERRO")
+Message.Error("O terceiro segue sen existir na base de datos. Complete a alta e volva rexistrar.")
+Return True
+
+End
+
+Private Function alta_proovedor_automatica(id As String, nome As String) As Boolean
+
+Dim hResult As Result
+Dim id_alta As String
+
+id = limpar_dni_cif(id)
+nome = Trim(nome)
+id_alta = id
+
+If (nome = "") Then
+  estado_traza("Alta automática de provedor bloqueada: falta razón social.", "ERRO")
+  Message.Error("O provedor non existe e non se pode dar de alta automaticamente porque falta a razón social.")
+  Return True
+End If
+
+If (id_alta = "") Then
+  id_alta = Left$(nome, 50)
+  estado_traza("Alta automática de provedor sen NIF/CIF: úsase a razón social como identificador interno.", "AVISO")
+End If
+
+If conn.cb_kfactura() Then Return True
+
+hResult = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1 OR razon_social=&2", id_alta, nome)
+If (hResult.Available = True) Then
+  txtterceroid.Text = id_terceiro_bd(hResult["dni"])
+  txtterceironome.Text = hResult["razon_social"]
+  conn.CerrarC_kfactura()
+  estado_traza("Alta automática non necesaria: provedor xa existente.", "OK")
+  Return False
+End If
+
+Try conn.hConn_kfactura.Exec("insert into proovedor values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14})", id_alta, nome, "", "", "", "", "", "", "", "", "", "", "", "")
+If Error Then
+  conn.CerrarC_kfactura()
+  estado_traza("Erro na alta automática de provedor: " & Error.Text, "ERRO")
+  Message.Error("Non se puido dar de alta automaticamente o provedor: " & Error.Text)
+  Return True
+End If
+
+hResult = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1", id_alta)
+If (hResult.Available = False) Then
+  conn.CerrarC_kfactura()
+  estado_traza("Alta automática de provedor non verificada tras inserir.", "ERRO")
+  Message.Error("O provedor foi inserido pero non se puido verificar. Revise a ficha de provedores.")
+  Return True
+End If
+
+txtterceroid.Text = id_terceiro_bd(hResult["dni"])
+txtterceironome.Text = hResult["razon_social"]
+conn.CerrarC_kfactura()
+estado_traza("Alta automática de provedor: " & txtterceroid.Text & " - " & txtterceironome.Text, "OK")
+Return False
+
+End
+
+Private Function terceiro_existe_en_bd(tipo_doc As String, ByRef id As String, ByRef nome As String) As Boolean
+
+Dim hResult As Result
+Dim tabla_terceiros As String
+
+If (tipo_doc = "COMPRA") Then
+  tabla_terceiros = "proovedor"
+Else
+  tabla_terceiros = "cliente"
+End If
+
+If conn.cb_kfactura() Then Return False
+
+If buscar_terceiro_por_razon_preferindo_dni(tabla_terceiros, nome) Or If buscar_terceiro_por_razon_preferindo_dni(tabla_terceiros, id) Then
+  id = id_terceiro_bd(txtterceroid.Text)
+  nome = Trim(txtterceironome.Text)
+  conn.CerrarC_kfactura()
+  Return True
+End If
+
+If (id <> "") Then
+  hResult = conn.hConn_kfactura.Exec("select * from " & tabla_terceiros & " where dni=&1", id)
+  If (hResult.Available = True) Then
+    id = id_terceiro_bd(hResult["dni"])
+    nome = hResult["razon_social"]
+    conn.CerrarC_kfactura()
+    txtterceroid.Text = id
+    txtterceironome.Text = nome
+    Return True
+  End If
+
+  hResult = conn.hConn_kfactura.Exec("select * from " & tabla_terceiros & " where razon_social=&1", id)
+  If (hResult.Count = 1) Then
+    hResult.MoveFirst
+    id = id_terceiro_bd(hResult["dni"])
+    nome = hResult["razon_social"]
+    conn.CerrarC_kfactura()
+    txtterceroid.Text = id
+    txtterceironome.Text = nome
+    Return True
+  End If
+End If
+
+If (nome <> "") Then
+  hResult = conn.hConn_kfactura.Exec("select * from " & tabla_terceiros & " where razon_social=&1", nome)
+  If (hResult.Count = 1) Then
+    hResult.MoveFirst
+    id = id_terceiro_bd(hResult["dni"])
+    nome = hResult["razon_social"]
+    conn.CerrarC_kfactura()
+    txtterceroid.Text = id
+    txtterceironome.Text = nome
+    Return True
+  End If
+End If
+
+If buscar_terceiro_por_texto_normalizado(tabla_terceiros, id) Or If buscar_terceiro_por_texto_normalizado(tabla_terceiros, nome) Then
+  id = id_terceiro_bd(txtterceroid.Text)
+  nome = Trim(txtterceironome.Text)
+  conn.CerrarC_kfactura()
+  Return True
+End If
+
+conn.CerrarC_kfactura()
+Return False
+
+End
+
+Private Function validar_datos(tipo_doc As String) As Boolean
+
+Dim i As Integer
+
+estado_traza("Validando datos antes do rexistro...")
+
+If (Trim(txtterceroid.Text) = "") Then
+  estado_traza("Validación KO: terceiro sen resolver.", "ERRO")
+  Message.Error("Non se puido resolver o terceiro. Revise o NIF/CIF")
+  Return True
+End If
+
+If (Trim(txtfecha.Text) = "") Then
+  estado_traza("Validación KO: falta data da factura.", "ERRO")
+  Message.Error("Falta a data da factura")
+  Return True
+End If
+
+If Not data_texto_valida(txtfecha.Text) Then
+  estado_traza("Validación KO: data inválida (" & txtfecha.Text & ").", "ERRO")
+  Message.Error("A data da factura non é válida. Debe vir en formato dd/mm/aaaa")
+  Return True
+End If
+
+If (tabla.Count = 0) Then
+  estado_traza("Validación KO: factura sen liñas rexistrables.", "ERRO")
+  Message.Error("A factura non ten liñas rexistrables")
+  Return True
+End If
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  If (Trim(tabla.Item[0]) = "") Then
+    estado_traza("Validación KO: hai liñas sen código de produto.", "ERRO")
+    Message.Error("Hai liñas sen código de produto. Revise a táboa antes de rexistrar")
+    Return True
+  End If
+  If (Trim(tabla.Item[5]) = "") Then
+    estado_traza("Validación KO: hai liñas sen conta contable.", "ERRO")
+    Message.Error("Hai liñas sen conta contable. Revise a táboa antes de rexistrar")
+    Return True
+  End If
+  If (Len(Trim(tabla.Item[0])) <> 6) Then
+    estado_traza("Validación KO: código non válido (" & tabla.Item[0] & ").", "ERRO")
+    Message.Error("Hai códigos de produto non válidos. Deben ter 6 caracteres")
+    Return True
+  End If
+  If (tipo_doc = "VENDA" And tabla.Item[0] Not Like "70????") Then
+    estado_traza("Validación KO: venda con artigo fóra de grupo 70 (" & tabla.Item[0] & ").", "ERRO")
+    Message.Error("As vendas deben usar artigos do grupo 70")
+    Return True
+  End If
+  Try tabla.MoveNext
+Next
+
+estado_traza("Validación de datos correcta.", "OK")
+Return False
+
+End
+
+Private Function rexistrar_compra() As Boolean
+
+Dim codigo_pedido As String
+Dim data_doc As Date
+Dim vencemento As Date
+Dim i As Integer
+Dim id_linea As String
+Dim subtotal As Float
+Dim iva As Float
+Dim retencion As Float
+Dim total As Float
+Dim hResult As Result
+
+data_doc = data_texto_a_date(txtfecha.Text)
+vencemento = modimportpdf.calcular_vencemento(data_doc, cbvencemento.Text)
+codigo_pedido = modimportpdf.seguinte_codigo("pedidos", data_doc)
+txtpedido.Text = codigo_pedido
+
+subtotal = modimportpdf.numero_texto(txtsubtotal.Text)
+iva = modimportpdf.numero_texto(txtiva.Text)
+retencion = modimportpdf.numero_texto(txtretencion.Text)
+total = modimportpdf.numero_texto(txttotal.Text)
+
+If conn.cb_kfactura() Then Return True
+
+estado_traza("Rexistrando compra: pedido " & codigo_pedido)
+Try conn.hConn_kfactura.Begin
+conn.hConn_kfactura.Exec("insert into pedidos values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", codigo_pedido, txtreferencia.Text, data_doc, txtterceroid.Text, iva, subtotal, total, "1", retencion)
+conn.hConn_kfactura.Exec("insert into pagos values (&1,&2,&3,&4,&5,&6)", codigo_pedido, data_doc, vencemento, "0", "", total)
+conn.hConn_kfactura.Exec("insert into facturas values (&1,&2,&3,&4,&5,&6,&7,&8)", codigo_pedido, txtreferencia.Text, data_doc, txtterceironome.Text, iva, subtotal, total, retencion)
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  id_linea = codigo_pedido & CStr(i)
+  conn.hConn_kfactura.Exec("insert into lineapedido values (&1,&2,&3,&4,&5,&6,&7,&8)", id_linea, codigo_pedido, tabla.Item[0], tabla.Item[1], modimportpdf.numero_texto(tabla.Item[2]), modimportpdf.numero_texto(tabla.Item[3]), modimportpdf.numero_texto(tabla.Item[4]), tabla.Item[5])
+  conn.hConn_kfactura.Exec("insert into lineafactura values (&1,&2,&3,&4,&5,&6,&7,&8)", id_linea, codigo_pedido, tabla.Item[0], tabla.Item[1], modimportpdf.numero_texto(tabla.Item[2]), modimportpdf.numero_texto(tabla.Item[3]), modimportpdf.numero_texto(tabla.Item[4]), tabla.Item[5])
+
+  hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", tabla.Item[0])
+  If (hResult.Available = True) Then
+    actualizar_producto_compra(tabla.Item[0], hResult["stock"], tabla.Item[2], tabla.Item[3])
+  End If
+
+  tabla.MoveNext
+Next
+
+conn.hConn_kfactura.Commit
+conn.CerrarC_kfactura()
+estado_traza("Compra rexistrada como pedido " & codigo_pedido, "OK")
+Return False
+
+Catch
+Try conn.hConn_kfactura.Rollback
+conn.CerrarC_kfactura()
+estado_traza("Erro rexistrando compra: " & Error.Text, "ERRO")
+Message.Error("Produciuse un erro rexistrando a compra: " & Error.Text)
+Return True
+
+End
+
+Private Function actualizar_producto_compra(codigo As String, stock_actual As Float, uds As String, prezo As String) As Boolean
+
+Dim sCriteria As String
+Dim parametro As String
+Dim hEdit As Result
+
+sCriteria = "id=&1"
+parametro = codigo
+
+Try hEdit = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+Try hEdit["stock"] = CFloat(stock_actual) + modimportpdf.numero_texto(uds)
+Try hEdit["prezo"] = modimportpdf.numero_texto(prezo)
+Try hEdit.Update
+
+End
+
+Private Function rexistrar_venda() As Boolean
+
+Dim codigo_factura As String
+Dim data_doc As Date
+Dim vencemento As Date
+Dim i As Integer
+Dim id_linea As String
+Dim subtotal As Float
+Dim iva As Float
+Dim retencion As Float
+Dim total As Float
+Dim sCriteria As String
+Dim parametro As String
+Dim hEdit As Result
+
+data_doc = data_texto_a_date(txtfecha.Text)
+vencemento = modimportpdf.calcular_vencemento(data_doc, cbvencemento.Text)
+codigo_factura = modimportpdf.seguinte_codigo("ventas", data_doc)
+
+subtotal = modimportpdf.numero_texto(txtsubtotal.Text)
+iva = modimportpdf.numero_texto(txtiva.Text)
+retencion = modimportpdf.numero_texto(txtretencion.Text)
+total = modimportpdf.numero_texto(txttotal.Text)
+
+If conn.cb_kfactura() Then Return True
+
+estado_traza("Rexistrando venda: factura " & codigo_factura)
+Try conn.hConn_kfactura.Begin
+conn.hConn_kfactura.Exec("insert into cobros values (&1,&2,&3,&4,&5,&6)", codigo_factura, data_doc, vencemento, "0", "", total)
+conn.hConn_kfactura.Exec("insert into ventas values (&1,&2,&3,&4,&5,&6,&7,&8)", codigo_factura, data_doc, txtterceroid.Text, iva, subtotal, total, "0", retencion)
+
+tabla.MoveFirst
+For i = 1 To tabla.Count
+  id_linea = codigo_factura & CStr(i)
+  conn.hConn_kfactura.Exec("insert into lineaventas values (&1,&2,&3,&4,&5,&6,&7,&8)", id_linea, codigo_factura, tabla.Item[0], tabla.Item[1], modimportpdf.numero_texto(tabla.Item[2]), modimportpdf.numero_texto(tabla.Item[3]), modimportpdf.numero_texto(tabla.Item[4]), tabla.Item[5])
+  sCriteria = "id=&1"
+  parametro = tabla.Item[0]
+  hEdit = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+  hEdit["prezo"] = modimportpdf.numero_texto(tabla.Item[3])
+  hEdit.Update
+  tabla.MoveNext
+Next
+
+conn.hConn_kfactura.Commit
+conn.CerrarC_kfactura()
+estado_traza("Venda rexistrada como factura " & codigo_factura, "OK")
+Return False
+
+Catch
+Try conn.hConn_kfactura.Rollback
+conn.CerrarC_kfactura()
+estado_traza("Erro rexistrando venda: " & Error.Text, "ERRO")
+Message.Error("Produciuse un erro rexistrando a venda: " & Error.Text)
+Return True
+
+End
+
+Public Sub tbcerrar_Click()
+  Me.Close
+End
+
+Public Sub tbengadirlinea_Click()
+
+If (consulta_lm_pendente = True Or extraccion_pdf_pendente = True) Then Return
+
+editand_lineas = False
+editar_cod = ""
+editar_des = ""
+editar_uds = ""
+editar_prezo = ""
+editar_total = ""
+
+frmengadir.ORIXE_FORM = "IMPORTPDF"
+frmengadir.ShowModal
+frmengadir.ORIXE_FORM = ""
+
+revalidar_taboa_produtos(False)
+actualizar_estado_botoes_lineas()
+
+End
+
+Public Sub tbmodificarlinea_Click()
+
+Dim clave As String
+
+If (consulta_lm_pendente = True Or extraccion_pdf_pendente = True) Then Return
+If (tabla.Current = Null) Then Return
+
+clave = tabla.Current.Key
+If (Trim(clave) = "") Then Return
+
+If Not revalidar_linha_produto(clave, False) Then
+  tabla_DblClick()
+  Return
+End If
+
+editand_lineas = True
+editar_cod = tabla[clave][0]
+editar_des = tabla[clave][1]
+editar_uds = tabla[clave][2]
+editar_prezo = tabla[clave][3]
+editar_total = tabla[clave][4]
+
+frmengadir.ORIXE_FORM = "IMPORTPDF"
+frmengadir.ShowModal
+frmengadir.ORIXE_FORM = ""
+
+revalidar_taboa_produtos(False)
+actualizar_estado_botoes_lineas()
+
+End
+
+Public Sub tbeliminarlinea_Click()
+
+If (consulta_lm_pendente = True Or extraccion_pdf_pendente = True) Then Return
+If (tabla.Current = Null) Then Return
+
+Try tabla.Current.Delete
+
+recalcular_totais_dende_lineas()
+revalidar_taboa_produtos(True)
+actualizar_estado_botoes_lineas()
+
+End
+
+Public Sub tabla_Click()
+  actualizar_estado_botoes_lineas()
+End
+
+Public Sub tabla_KeyPress()
+
+If (Key.Code = Key.Delete) Then
+  tbeliminarlinea_Click()
+  Return
+End If
+
+If (Key.Code = Key.Return) Then
+  If (tabla.Current = Null) Then Return
+  If (InStr(UCase$(Trim(tabla.Current[6])), "NON ATOPADO") > 0) Then
+    tabla_DblClick()
+  Else
+    tbmodificarlinea_Click()
+  End If
+End If
+
+End
+
+Public Sub tabla_DblClick()
+
+Dim clave As String
+Dim atopado As Boolean
+
+If (tabla.Current = Null) Then Return
+clave = tabla.Current.Key
+If (Trim(clave) = "") Then Return
+
+atopado = revalidar_linha_produto(clave, True)
+If (atopado) Then
+  tbmodificarlinea_Click()
+  Return
+End If
+
+ENGADIR_PRODUCTO_NOME = Trim(tabla[clave][1])
+estado_traza("Abrindo alta de produto para a liña " & clave & "...", "INFO")
+frmproductosengadircompras.IMPORTPDF_CONTA_SUXERIDA = Trim(tabla[clave][5])
+frmproductosengadircompras.IMPORTPDF_TIPO_DOCUMENTO = normalizar_tipo(txttipofinal.Text)
+frmproductosengadircompras.ShowDialog
+ENGADIR_PRODUCTO_NOME = ""
+frmproductosengadircompras.IMPORTPDF_CONTA_SUXERIDA = ""
+frmproductosengadircompras.IMPORTPDF_TIPO_DOCUMENTO = ""
+
+If Not revalidar_linha_produto(clave, True) Then
+  estado_traza("A liña " & clave & " segue sen produto válido.", "AVISO")
+End If
+revalidar_taboa_produtos(True)
+actualizar_estado_botoes_lineas()
+
+End
+
+Private Function xestionar_extraccion_pdf() As Boolean
+
+Dim ruta_snapshot As String
+Dim firma_actual As String
+Dim estado_actual As String
+Dim bytes_actual As Long
+Dim resumo_estado As String
+
+If (modimportpdf.extraccion_proceso <> Null) Then
+  If (modimportpdf.extraccion_proceso.Running) Then
+    Inc ticks_fase
+    
+    firma_actual = firma_progreso_extraccion()
+    If (firma_actual <> firma_extraccion_ultima) Then
+      firma_extraccion_ultima = firma_actual
+      ticks_sen_progreso_extraccion = 0
+      estado_actual = estado_actual_extraccion()
+      If (estado_actual <> "" And estado_actual <> estado_extraccion_ultimo) Then
+        estado_extraccion_ultimo = estado_actual
+        estado_traza("Progreso extracción: " & traduzir_estado_extraccion(estado_actual))
+      End If
+    Else
+      Inc ticks_sen_progreso_extraccion
+    End If
+
+    bytes_actual = tamanho_ficheiro(modimportpdf.ruta_texto_extraido)
+    actualizar_progreso_barra_extraccion(estado_extraccion_ultimo, bytes_actual)
+    resumo_estado = traduzir_estado_extraccion(estado_extraccion_ultimo)
+    If (Trim(resumo_estado) = "") Then resumo_estado = "procesando"
+
+    ' Se o script xa deixou estado terminal, non agardamos máis por Running:
+    ' pechamos este proceso e continuamos coa chamada a LM Studio.
+    If estado_extraccion_terminal(estado_extraccion_ultimo) Then
+      estado_traza("Extracción finalizada (" & resumo_estado & "). Continuando...", "OK")
+      modimportpdf.rexistrar_debug_importpdf("Extracción final detectada por estado: " & estado_extraccion_ultimo)
+      Try modimportpdf.extraccion_proceso.Kill
+      modimportpdf.extraccion_proceso = Null
+    Else
+
+      If (ticks_fase Mod 4 = 0) Then
+        lblEspera.Text = "Extraendo texto do PDF... " & resumo_estado & " (" & CStr(ticks_fase / 4) & "s)"
+        If (ticks_sen_progreso_extraccion >= 40) Then
+          If (ticks_sen_progreso_extraccion - ultima_mostra_progreso >= 80) Then
+            estado_traza("Extracción en curso sen cambios visibles (" & CStr(ticks_sen_progreso_extraccion / 4) & "s).", "AVISO")
+            ultima_mostra_progreso = ticks_sen_progreso_extraccion
+          End If
+        End If
+      End If
+
+      If (ticks_sen_progreso_extraccion >= TICKS_SEN_PROGRESO_BLOQUEO) Then
+        If (solicitouse_abortar_extraccion = False) Then
+          solicitouse_abortar_extraccion = True
+          aviso_extraccion = "AVISO_IMPORTADOR: extracción parada por bloqueo (sen cambios durante " & CStr(ticks_sen_progreso_extraccion / 4) & "s)."
+          estado_traza("Bloqueo detectado na extracción. Solicítase parada do proceso.", "AVISO")
+          modimportpdf.rexistrar_debug_importpdf("Bloqueo extracción: sen cambios " & CStr(ticks_sen_progreso_extraccion / 4) & "s | estado=" & estado_extraccion_ultimo)
+          Try modimportpdf.extraccion_proceso.Kill
+        End If
+        If (ticks_fase Mod 8 = 0) Then lblEspera.Text = "Pechando extracción bloqueada... (" & CStr(ticks_fase / 4) & "s)"
+      End If
+
+      Return False
+    Endif
+  End If
+End If
+
+extraccion_pdf_pendente = False
+pbarEspera.Value = 0.82
+
+If (ruta_texto_extraido = "") Or Not Exist(ruta_texto_extraido) Then
+  texto_pdf_pendente = "AVISO_IMPORTADOR: Non apareceu o texto extraído do PDF." & detalle_extraccion()
+  estado_traza("Non apareceu o ficheiro de texto extraído.", "AVISO")
+Else
+  texto_pdf_pendente = File.Load(ruta_texto_extraido)
+  Try Kill ruta_texto_extraido
+  texto_pdf_pendente = modimportpdf.limpar_texto(texto_pdf_pendente)
+  estado_traza("Texto extraído cargado (" & CStr(Len(texto_pdf_pendente)) & " caracteres).", "OK")
+End If
+
+If (Trim(texto_pdf_pendente) = "") Then
+  texto_pdf_pendente = "AVISO_IMPORTADOR: Non se puido extraer texto útil do PDF." & detalle_extraccion()
+  estado_traza("Non se puido extraer texto útil.", "AVISO")
+End If
+
+If (aviso_extraccion <> "") Then
+  If (Trim(texto_pdf_pendente) <> "") Then
+    texto_pdf_pendente = aviso_extraccion & detalhe_extraccion_seguro() & "\n\n" & texto_pdf_pendente
+  Else
+    texto_pdf_pendente = aviso_extraccion & detalhe_extraccion_seguro()
+  End If
+End If
+
+txttexto.Text = texto_pdf_pendente
+ruta_snapshot = modimportpdf.gardar_snapshot_importpdf("texto_extraido", texto_pdf_pendente)
+modimportpdf.rexistrar_debug_importpdf("Texto extraído chars=" & CStr(Len(texto_pdf_pendente)) & IIf(ruta_snapshot <> "", " | snapshot=" & ruta_snapshot, ""))
+estado_traza("Snapshot texto extraído: " & IIf(ruta_snapshot <> "", ruta_snapshot, "sen snapshot"))
+estado_traza("Mostra texto extraído: " & Left$(Replace$(texto_pdf_pendente, Chr(10), " | "), 260))
+
+ticks_fase = 0
+mostrar_espera("Agardando resposta de LM Studio... Texto extraído: " & Len(texto_pdf_pendente) & " caracteres")
+modimportpdf.rexistrar_debug_importpdf("Enviando a LM Studio chars=" & CStr(Len(texto_pdf_pendente)))
+estado_traza("Enviando texto a LM Studio...")
+
+If Not modimportpdf.iniciar_consulta_lm_studio(texto_pdf_pendente, cbtipo.Text, txtendpoint.Text, txtmodelo.Text) Then
+  modimportpdf.rexistrar_debug_importpdf("Erro iniciando consulta LM: " & modimportpdf.ultimo_erro)
+  tmtlmstudio.Enabled = False
+  tbprocesar.Enabled = True
+  tbregistrar.Enabled = False
+  tbcerrar.Enabled = True
+  pechar_espera()
+  estado_traza(modimportpdf.ultimo_erro, "ERRO")
+  Message.Error(modimportpdf.ultimo_erro)
+  Return True
+End If
+
+consulta_lm_pendente = True
+ruta_resposta_lm = modimportpdf.ruta_resposta_lm_studio
+estado_traza("Petición enviada a LM Studio: " & txtendpoint.Text & " | modelo: " & modimportpdf.ultimo_modelo_usado, "OK")
+If (modimportpdf.ultimo_aviso <> "") Then estado_traza(modimportpdf.ultimo_aviso, "AVISO")
+Return False
+
+End
+
+Private Function estado_extraccion_terminal(estado As String) As Boolean
+
+estado = Trim(estado)
+If (estado = "") Then Return False
+
+If (Left$(estado, 9) = "rematado:") Then Return True
+If (estado = "timeout_global") Then Return True
+If (Left$(estado, 5) = "erro:") Then Return True
+
+Return False
+
+End
+
+Private Function detalhe_extraccion_seguro() As String
+
+Dim detalle As String
+
+detalle = detalle_extraccion()
+If (detalle = "") Then Return ""
+Return detalle
+
+End
+
+Private Function obter_estado_curl() As String
+
+Dim estado As String
+
+If (modimportpdf.ruta_estado_lm_studio <> "") And If Exist(modimportpdf.ruta_estado_lm_studio) Then
+  estado = Trim(File.Load(modimportpdf.ruta_estado_lm_studio))
+  Try Kill modimportpdf.ruta_estado_lm_studio
+End If
+
+Return estado
+
+End
+
+Private Function detalle_extraccion() As String
+
+Dim detalle As String
+Dim estado As String
+Dim erro As String
+
+If (modimportpdf.ruta_estado_extraccion <> "") And If Exist(modimportpdf.ruta_estado_extraccion) Then
+  estado = Trim(File.Load(modimportpdf.ruta_estado_extraccion))
+End If
+
+If (modimportpdf.ruta_erro_extraccion <> "") And If Exist(modimportpdf.ruta_erro_extraccion) Then
+  erro = Trim(File.Load(modimportpdf.ruta_erro_extraccion))
+End If
+
+If (estado <> "") Then detalle &= "\nEstado extracción: " & estado
+If (erro <> "") Then detalle &= "\nErro extracción: " & erro
+
+Return detalle
+
+End
+
+Private Function firma_progreso_extraccion() As String
+
+Dim estado As String
+Dim bytes_out As Long
+Dim bytes_err As Long
+
+estado = estado_actual_extraccion()
+bytes_out = tamanho_ficheiro(modimportpdf.ruta_texto_extraido)
+bytes_err = tamanho_ficheiro(modimportpdf.ruta_erro_extraccion)
+
+Return estado & "|out=" & CStr(bytes_out) & "|err=" & CStr(bytes_err)
+
+End
+
+Private Function estado_actual_extraccion() As String
+
+Dim bruto As String
+Dim linhas As String[]
+Dim i As Integer
+Dim l As String
+
+If (modimportpdf.ruta_estado_extraccion = "") Then Return ""
+If Not Exist(modimportpdf.ruta_estado_extraccion) Then Return ""
+
+bruto = File.Load(modimportpdf.ruta_estado_extraccion)
+bruto = Replace$(bruto, Chr(13), "")
+linhas = Split(bruto, Chr(10), "", 0)
+
+For i = linhas.Max To 0 Step -1
+  l = Trim(linhas[i])
+  If (l <> "") Then Return l
+Next
+
+Return ""
+
+End
+
+Private Function traduzir_estado_extraccion(estado As String) As String
+
+Dim t As String
+
+t = Trim(estado)
+If (t = "") Then Return "sen estado"
+
+If (t = "inicio") Then Return "inicio"
+If (t = "inicio_ui") Then Return "preparando extracción"
+If (t = "pdftotext") Then Return "executando pdftotext"
+If (t = "pdftotext_directo") Then Return "pdftotext directo"
+If (t = "pdftotext_forzado") Then Return "pdftotext forzado"
+If (t = "ocr_forzado") Then Return "OCR forzado"
+If (t = "ocr") Then Return "convertendo páxinas para OCR"
+If (Left$(t, 11) = "ocr_paxina:") Then Return "OCR " & Right$(t, -11)
+If (Left$(t, 9) = "rematado:") Then Return "rematado (" & Right$(t, -9) & " bytes)"
+If (t = "timeout_global") Then Return "timeout global no script"
+If (Left$(t, 5) = "erro:") Then Return "erro script (" & Right$(t, -5) & ")"
+
+Return t
+
+End
+
+Private Function actualizar_progreso_barra_extraccion(estado As String, bytes_actual As Long) As Boolean
+
+Dim valor As Float
+Dim partes As String[]
+Dim datos As String[]
+Dim actual As Integer
+Dim total As Integer
+
+valor = pbarEspera.Value
+If (valor < 0.05) Then valor = 0.05
+
+estado = Trim(estado)
+
+If (estado = "inicio") Then
+  valor = 0.08
+Else If (estado = "pdftotext" Or estado = "pdftotext_directo" Or estado = "pdftotext_forzado") Then
+  valor = 0.20
+Else If (estado = "ocr_forzado" Or estado = "ocr") Then
+  valor = 0.32
+Else If (Left$(estado, 11) = "ocr_paxina:") Then
+  partes = Split(Right$(estado, -11), "/", "", 0)
+  If (partes.Count >= 2) Then
+    Try actual = CInt(Trim(partes[0]))
+    Try total = CInt(Trim(partes[1]))
+    If (total > 0) Then valor = 0.35 + (0.45 * (actual / total))
+  End If
+Else If (Left$(estado, 9) = "rematado:") Then
+  valor = 0.80
+End If
+
+If (bytes_actual > ultimo_bytes_extraidos) Then
+  ultimo_bytes_extraidos = bytes_actual
+  If (valor < 0.60) Then valor = 0.60
+End If
+
+If (valor > 0.82) Then valor = 0.82
+If (valor < pbarEspera.Value) Then valor = pbarEspera.Value
+pbarEspera.Value = valor
+
+Return True
+
+End
+
+Private Function tamanho_ficheiro(ruta As String) As Long
+
+If (ruta = "") Then Return 0
+If Not Exist(ruta) Then Return 0
+
+Try Return Stat(ruta).Size
+Return 0
+
+End
+
+Private Function obter_erro_curl() As String
+
+Dim erro As String
+
+If (modimportpdf.ruta_erro_lm_studio <> "") And If Exist(modimportpdf.ruta_erro_lm_studio) Then
+  erro = Trim(File.Load(modimportpdf.ruta_erro_lm_studio))
+  Try Kill modimportpdf.ruta_erro_lm_studio
+End If
+
+Return erro
+
+End
+
+Private Function previsualizar_estado_curl() As String
+
+If (modimportpdf.ruta_estado_lm_studio <> "") And If Exist(modimportpdf.ruta_estado_lm_studio) Then
+  Return Trim(File.Load(modimportpdf.ruta_estado_lm_studio))
+End If
+
+Return ""
+
+End
+
+Private Function validar_duplicado(tipo_doc As String) As Boolean
+
+Dim data_doc As Date
+Dim total_doc As Float
+Dim hResult As Result
+
+data_doc = data_texto_a_date(txtfecha.Text)
+total_doc = modimportpdf.numero_texto(txttotal.Text)
+estado_traza("Comprobando duplicados...")
+
+If conn.cb_kfactura() Then Return True
+
+If (tipo_doc = "COMPRA") Then
+  If (Trim(txtreferencia.Text) <> "") Then
+    hResult = conn.hConn_kfactura.Exec("select * from pedidos where pedido_proovedor=&1", txtreferencia.Text)
+    If (hResult.Available = True) Then
+      conn.CerrarC_kfactura()
+      estado_traza("Detectouse pedido duplicado pola referencia do provedor.", "ERRO")
+      Message.Error("A referencia do provedor xa existe nun pedido. Revise o pedido antes de rexistrar.")
+      Return True
+    End If
+  Else
+    hResult = conn.hConn_kfactura.Exec("select * from pedidos where proovedor=&1 and data=&2 and total=&3", txtterceroid.Text, data_doc, total_doc)
+    If (hResult.Available = True) Then
+      conn.CerrarC_kfactura()
+      estado_traza("Detectouse posible pedido duplicado (provedor+data+total).", "ERRO")
+      Message.Error("Xa existe un pedido co mesmo provedor, data e total.")
+      Return True
+    End If
+  End If
+Else
+  hResult = conn.hConn_kfactura.Exec("select * from ventas where cliente=&1 and data=&2 and total=&3", txtterceroid.Text, data_doc, total_doc)
+  If (hResult.Available = True) Then
+    conn.CerrarC_kfactura()
+    estado_traza("Detectouse venda duplicada (cliente+data+total).", "ERRO")
+    Message.Error("Xa existe unha venda co mesmo cliente, data e total.")
+    Return True
+  End If
+End If
+
+conn.CerrarC_kfactura()
+estado_traza("Non se detectaron duplicados.", "OK")
+Return False
+
+End

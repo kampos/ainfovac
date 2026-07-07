@@ -1,0 +1,79 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+Public texto_tipo_pago As String
+
+Public Sub rb1_Click()
+
+  frmlistarpedidos.forma_pago = "contado"
+  frmlistarventas.forma_cobro = "contado"
+  frmventas.forma_cobro = "contado"
+  
+Me.Hide
+End
+
+Public Sub rb2_Click()
+
+frmlistarpedidos.forma_pago = "10 dias"
+frmlistarventas.forma_cobro = "10 dias"
+frmventas.forma_cobro = "10 dias"
+Me.Hide
+End
+
+Public Sub rb3_Click()
+
+frmlistarpedidos.forma_pago = "30 dias"
+frmlistarventas.forma_cobro = "30 dias"
+ frmventas.forma_cobro = "30 dias"
+Me.Hide
+End
+
+Public Sub rb4_Click()
+
+frmlistarpedidos.forma_pago = "45 dias"
+frmlistarventas.forma_cobro = "45 dias"
+ frmventas.forma_cobro = "45 dias"
+Me.Hide
+End
+
+Public Sub rb5_Click()
+
+frmlistarpedidos.forma_pago = "60 dias"
+frmlistarventas.forma_cobro = "60 dias"
+ frmventas.forma_cobro = "60 dias"
+Me.Hide
+End
+
+Public Sub rb6_Click()
+
+frmlistarpedidos.forma_pago = "90 dias"
+frmlistarventas.forma_cobro = "90 dias"
+ frmventas.forma_cobro = "90 dias"
+Me.Hide
+End
+
+Public Sub rb7_Click()
+
+frmlistarpedidos.forma_pago = "120 dias"
+frmlistarventas.forma_cobro = "120 dias"
+ frmventas.forma_cobro = "120 dias"
+Me.Hide
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+
+
+
+
+
+End
+
+

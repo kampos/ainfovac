@@ -1,0 +1,64 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,123,56)
+  Font = Font["Helvetica Condensed"]
+  Icon = Picture["icons/26-amortizaanimais.png"]
+  SkipTaskbar = True
+  Arrangement = Arrange.Horizontal
+  { Panel2 Panel
+    MoveScaled(0,0,8,58)
+    { Button1 ToolButton
+      MoveScaled(1,37,6,6)
+      ToolTip = ("Gardar todas as Amortizacións")
+      Picture = Picture["icons/guardar.png"]
+    }
+    { Button2 ToolButton
+      MoveScaled(2,2,4,4)
+      ToolTip = ("Eliminar Amortizacions")
+      Picture = Picture["icons/iconfinbt_eliminar.png"]
+    }
+  }
+  { Panel3 VBox
+    MoveScaled(8,0,115,56)
+    Expand = True
+    AutoResize = True
+    { HBox1 VBox
+      MoveScaled(0,0,115,51)
+      Expand = True
+      AutoResize = True
+      { Tabla ColumnView
+        MoveScaled(0,0,115,51)
+        Expand = True
+        Sorted = True
+        Editable = True
+        Resizable = True
+      }
+    }
+    { Panel1 Panel
+      MoveScaled(0,51,117,5)
+      { TextLabel1 TextLabel
+        MoveScaled(1,0,4,4)
+        Text = ("Ano")
+        Alignment = Align.Left
+      }
+      { txtano TextBox
+        MoveScaled(5,0,10,4)
+      }
+      { TextLabel2 TextLabel
+        MoveScaled(16,0,13,4)
+        Text = ("Amortización")
+        Alignment = Align.Left
+      }
+      { txtamortizacion TextBox
+        MoveScaled(29,0,16,4)
+      }
+      { bttraspasar Button
+        MoveScaled(52,0,4,4)
+        ToolTip = ("Aplicar a nova amortización")
+        Picture = Picture["icons/aceptar.png"]
+        Border = False
+      }
+    }
+  }
+}

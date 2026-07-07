@@ -1,0 +1,616 @@
+' Gambas module file
+
+Public hConn_kfactura As Connection
+Public hConn_outros As Connection
+Public hConn_coeficientes As Connection
+Public hConn_cultivos As Connection
+Public hConn_cultivos2 As Connection
+Public hConn_android As Connection
+Public hConn_gando As Connection
+Public hConn_gf As Connection
+Public hConn_kabono As Connection
+Public hConn_rex As Connection
+Public hConn_xenes As Connection
+Public hConn_Tratamentos As Connection
+Public hConn_gandoincidencias As Connection
+Public empresa_traballo As String
+Public hConn_lotes As Connection
+Public tipobase As String
+Public host As String
+Public port As String
+Public usuario As String
+Public password As String
+Public basedatos As String
+
+Public Procedure cb_kfactura() As Boolean
+
+If (conn.tipobase = "sqlite") Then
+  If hConn_kfactura <> Null Then Return False
+  hConn_kfactura = New Connection
+  hConn_kfactura.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+ 
+  hConn_kfactura.Name = "kfactura"
+  hConn_kfactura.Type = "sqlite3"
+  
+  Try hConn_kfactura.Open()
+ 'hConn_kfactura.Open()
+  'hConn_kfactura.Open()
+  If Error Then
+    hConn_kfactura = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-001-et"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End If
+
+
+If (conn.tipobase = "mysql") Then
+hConn_kfactura = New Connection
+hConn_kfactura.Type = "mysql"
+hConn_kfactura.Host = host
+hConn_kfactura.Port = port 
+hConn_kfactura.Login = usuario
+hConn_kfactura.Password = password
+hConn_kfactura.Name = basedatos
+Try hConn_kfactura.Open
+  
+  
+   
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+ Return False
+
+End If
+End
+
+Public Sub CerrarC_kfactura()
+  If hConn_kfactura = Null Then Return
+  hConn_kfactura.Close()
+  hConn_kfactura = Null
+End
+
+Public Function cb_android() As Boolean
+  
+  
+  If hConn_android <> Null Then Return False
+  hConn_android = New Connection
+  hConn_android.Host = System.User.Home &/ ".ainfovac"
+'hConn_android.Host = System.User.Home 
+  hConn_android.Name = "Android.db"
+  hConn_android.Type = "sqlite3"
+    
+  Try hConn_android.Open()
+  If Error Then
+    hConn_android = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-0092"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Cerrar_Android()
+  If hConn_android = Null Then Return
+  hConn_android.Close()
+  hConn_android = Null
+End
+
+
+Public Function cb_coeficientes() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_coeficientes <> Null Then Return False
+  hConn_coeficientes = New Connection
+  hConn_coeficientes.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_coeficientes.Name = "coeficientes"
+  hConn_coeficientes.Type = "sqlite3"
+  
+  Try hConn_coeficientes.Open()
+  If Error Then
+    hConn_coeficientes = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-003"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+  End If
+  
+If (conn.tipobase = "mysql") Then
+  If hConn_coeficientes <> Null Then Return False
+  hConn_coeficientes = New Connection
+  hConn_coeficientes.Type = "MySQL"
+  hConn_coeficientes.Host = host
+  hConn_coeficientes.Login = usuario
+  hConn_coeficientes.Port = port
+  hConn_coeficientes.Name = basedatos
+  hConn_coeficientes.Password = password
+
+  hConn_coeficientes.OPEN
+
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+End
+
+Public Sub CerrarC_coeficientes()
+  If hConn_coeficientes = Null Then Return
+  hConn_coeficientes.Close()
+  hConn_coeficientes = Null
+End
+
+Public Function cb_cultivos() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_cultivos <> Null Then Return False
+  hConn_cultivos = New Connection
+  hConn_cultivos.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_cultivos.Name = "cultivos"
+  hConn_cultivos.Type = "sqlite3"
+  
+  Try hConn_cultivos.Open()
+  If Error Then
+    hConn_cultivos = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-004"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+  End If
+  
+  If (conn.tipobase = "mysql") Then
+  If hConn_cultivos <> Null Then Return False
+  hConn_cultivos = New Connection
+  hConn_cultivos.Type = "MySQL"
+  hConn_cultivos.Host = host
+  hConn_cultivos.Login = usuario
+  hConn_cultivos.Port = port
+  hConn_cultivos.Name = basedatos
+  hConn_cultivos.Password = password
+
+  hConn_cultivos.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+  
+
+End
+
+Public Sub CerrarC_cultivos()
+  If hConn_cultivos = Null Then Return
+  hConn_cultivos.Close()
+  hConn_cultivos = Null
+End
+
+Public Function cb_cultivos2() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_cultivos2 <> Null Then Return False
+  hConn_cultivos2 = New Connection
+  hConn_cultivos2.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_cultivos2.Name = "cultivos2"
+  hConn_cultivos2.Type = "sqlite3"
+  
+  Try hConn_cultivos2.Open()
+  If Error Then
+    hConn_cultivos2 = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-004-1"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+  End If
+  
+    If (conn.tipobase = "mysql") Then
+  If hConn_cultivos2 <> Null Then Return False
+  hConn_cultivos2 = New Connection
+  hConn_cultivos2.Type = "MySQL"
+  hConn_cultivos2.Host = host
+  hConn_cultivos2.Login = usuario
+  hConn_cultivos2.Port = port
+  hConn_cultivos2.Name = basedatos
+  hConn_cultivos2.Password = password
+
+  hConn_cultivos2.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+  
+End
+
+Public Sub CerrarC_cultivos2()
+  If hConn_cultivos2 = Null Then Return
+  hConn_cultivos2.Close()
+  hConn_cultivos2 = Null
+End
+Public Function cb_gando() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_gando <> Null Then Return False
+  hConn_gando = New Connection
+  hConn_gando.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_gando.Name = "gando"
+  hConn_gando.Type = "sqlite3"
+  
+  Try hConn_gando.Open()
+  If Error Then
+    hConn_gando = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-005"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+  End If
+  
+    If (conn.tipobase = "mysql") Then
+  If hConn_gando <> Null Then Return False
+  hConn_gando = New Connection
+  hConn_gando.Type = "MySQL"
+  hConn_gando.Host = host
+  hConn_gando.Login = usuario
+  hConn_gando.Port = port
+  hConn_gando.Name = basedatos
+  hConn_gando.Password = password
+
+  hConn_gando.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+End
+
+Public Sub CerrarC_gando()
+  If hConn_gando = Null Then Return
+  hConn_gando.Close()
+  hConn_gando = Null
+End
+
+Public Function cb_gf() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_gf <> Null Then Return False
+  hConn_gf = New Connection
+  hConn_gf.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_gf.Name = "gf"
+  hConn_gf.Type = "sqlite3"
+  
+  Try hConn_gf.Open()
+  If Error Then
+    hConn_gf = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-006"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+  End If
+  
+   If (conn.tipobase = "mysql") Then
+  If hConn_gf <> Null Then Return False
+  hConn_gf = New Connection
+  hConn_gf.Type = "MySQL"
+  hConn_gf.Host = host
+  hConn_gf.Login = usuario
+  hConn_gf.Port = port
+  hConn_gf.Name = basedatos
+  hConn_gf.Password = password
+
+  hConn_gf.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+  
+End
+
+Public Sub CerrarC_gf()
+  If hConn_gf = Null Then Return
+  hConn_gf.Close()
+  hConn_gf = Null
+End
+
+Public Function cb_kabono() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_kabono <> Null Then Return False
+  hConn_kabono = New Connection
+  hConn_kabono.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_kabono.Name = "kabono"
+  hConn_kabono.Type = "sqlite3"
+  
+  Try hConn_kabono.Open()
+  If Error Then
+    hConn_kabono = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-007"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+  End If
+  
+    If (conn.tipobase = "mysql") Then
+  If hConn_kabono <> Null Then Return False
+  hConn_kabono = New Connection
+  hConn_kabono.Type = "MySQL"
+  hConn_kabono.Host = host
+  hConn_kabono.Login = usuario
+  hConn_kabono.Port = port
+  hConn_kabono.Name = basedatos
+  hConn_kabono.Password = password
+
+  hConn_kabono.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+  
+End
+
+Public Sub CerrarC_kabono()
+  If hConn_kabono = Null Then Return
+  hConn_kabono.Close()
+  hConn_kabono = Null
+End
+
+Public Function cb_xenes() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_xenes <> Null Then Return False
+  hConn_xenes = New Connection
+  hConn_xenes.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_xenes.Name = "xenes"
+  hConn_xenes.Type = "sqlite3"
+  
+  Try hConn_xenes.Open()
+  If Error Then
+    hConn_xenes = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-008-1"
+    frmerro.Show
+    Return True
+  End If
+    Return False
+  End If
+  
+    If (conn.tipobase = "mysql") Then
+  If hConn_xenes <> Null Then Return False
+  hConn_xenes = New Connection
+  hConn_xenes.Type = "MySQL"
+  hConn_xenes.Host = host
+  hConn_xenes.Login = usuario
+  hConn_xenes.Port = port
+  hConn_xenes.Name = basedatos
+  hConn_xenes.Password = password
+
+  hConn_xenes.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+  
+
+End
+
+Public Sub CerrarC_xenes()
+  If hConn_xenes = Null Then Return
+  hConn_xenes.Close()
+  hConn_xenes = Null
+End
+
+Public Function cb_tratamentos() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_Tratamentos <> Null Then Return False
+  hConn_Tratamentos = New Connection
+  hConn_Tratamentos.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_Tratamentos.Name = "tratamentos"
+  hConn_Tratamentos.Type = "sqlite3"
+    
+  Try hConn_Tratamentos.Open()
+  If Error Then
+    hConn_Tratamentos = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-0022"
+    frmerro.Show
+    Return True
+  End If
+    Return False
+  End If
+  
+     If (conn.tipobase = "mysql") Then
+  If hConn_Tratamentos <> Null Then Return False
+  hConn_Tratamentos = New Connection
+  hConn_Tratamentos.Type = "MySQL"
+  hConn_Tratamentos.Host = host
+  hConn_Tratamentos.Login = usuario
+  hConn_Tratamentos.Port = port
+  hConn_Tratamentos.Name = basedatos
+  hConn_Tratamentos.Password = password
+
+  hConn_Tratamentos.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+
+End
+
+Public Sub Cerrar_Tratamentos()
+  If hConn_Tratamentos = Null Then Return
+  hConn_Tratamentos.Close()
+  hConn_Tratamentos = Null
+End
+
+
+Public Function cb_rexistro() As Boolean
+  
+
+
+  If hConn_rex <> Null Then Return False
+  hConn_rex = New Connection
+  hConn_rex.Host = System.User.Home &/ ".ainfovac"
+  hConn_rex.Name = "rex"
+  hConn_rex.Type = "sqlite3"
+    
+  Try hConn_rex.Open()
+  If Error Then
+    hConn_rex = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+     frmerro.codigoerro = "0944"
+     frmerro.Show
+    Return True
+  End If
+   Return False
+
+  
+  
+  
+
+
+
+  
+  
+ 
+End
+
+Public Sub Cerrar_rex()
+  If hConn_rex = Null Then Return
+  hConn_rex.Close()
+  hConn_rex = Null
+End
+
+Public Function cb_lotes() As Boolean
+  
+  If (conn.tipobase = "sqlite") Then
+  If hConn_lotes <> Null Then Return False
+  hConn_lotes = New Connection
+  hConn_lotes.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_lotes.Name = "lotes"
+  hConn_lotes.Type = "sqlite3"
+    
+  Try hConn_lotes.Open()
+  If Error Then
+    hConn_lotes = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-0077"
+    frmerro.Show
+    Return True
+  End If
+   Return False
+  End If
+  
+     If (conn.tipobase = "mysql") Then
+  If hConn_lotes <> Null Then Return False
+  hConn_lotes = New Connection
+  hConn_lotes.Type = "MySQL"
+  hConn_lotes.Host = host
+  hConn_lotes.Login = usuario
+  hConn_lotes.Port = port
+  hConn_lotes.Name = basedatos
+  hConn_lotes.Password = password
+
+  hConn_lotes.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+  
+  
+ 
+End
+
+Public Sub Cerrar_lotes()
+  If hConn_lotes = Null Then Return
+  hConn_lotes.Close()
+  hConn_lotes = Null
+End
+
+Public Function cb_gandoincidencias() As Boolean
+  
+If (conn.tipobase = "sqlite") Then
+  If hConn_gandoincidencias <> Null Then Return False
+  hConn_gandoincidencias = New Connection
+  hConn_gandoincidencias.Host = System.User.Home &/ ".ainfovac" &/ empresa_traballo
+  hConn_gandoincidencias.Name = "incidencias"
+  hConn_gandoincidencias.Type = "sqlite3"
+    
+  Try hConn_gandoincidencias.Open()
+  If Error Then
+    hConn_lotes = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-0897"
+    frmerro.Show
+    Return True
+  End If
+   Return False
+  End If
+  
+     If (conn.tipobase = "mysql") Then
+  If hConn_gandoincidencias <> Null Then Return False
+  hConn_gandoincidencias = New Connection
+  hConn_gandoincidencias.Type = "MySQL"
+  hConn_gandoincidencias.Host = host
+  hConn_gandoincidencias.Login = usuario
+  hConn_gandoincidencias.Port = port
+  hConn_gandoincidencias.Name = basedatos
+  hConn_gandoincidencias.Password = password
+
+  hConn_gandoincidencias.OPEN
+    Return False
+
+End If
+If Error Then
+Message.Error("Error abriendo la base de datos!!!\n" & Error.Text)
+End If
+End
+
+Public Sub Cerra_Traspasos()
+  If hConn_gandoincidencias = Null Then Return
+  hConn_gandoincidencias.Close()
+  hConn_gandoincidencias = Null
+End

@@ -1,0 +1,122 @@
+' Gambas class file
+
+Private ejeX As New String[]
+Private datos As New Float[]
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+
+Try datos_graficas()
+
+End
+
+
+
+Private Sub dibujar() 'funcion para redibujar el grafico
+  
+  dw.Clear 'limpiamos el area de dibujo
+  Draw.Begin(dw) 'iniciamos el trazado
+  Chart.Count = ejeX.Count 'le inidcamos al grafico cuantos valores tiene el eje X
+  Chart.Headers.Values = ejeX  'le asignamos los valores a ser mostrados por el eje X
+  Chart[0].Values = datos  'asignamos los valores a ser mostrados
+  Chart[0].Text = "" 'colocamos el nombre de nuestra serie en la leyenda
+  Chart.Proportionnal = True
+  Chart.Title.Text = "" 'Le indicamos el titulo de nuestro grafico
+  Chart.Legend.Visible = False ' le indicamos que la leyenda sera visible
+  Chart.Type = ChartType.Areas 'le indicamos el tipo de grafico
+  Chart.Style = ChartStyle.Default 'el estilo de grafico perosnalizado
+  chart.Legend.Title = "" 'colocamos el titulo a la leyenda
+  'chart.Legend.Position = chart.Legend.Bottom 'indicamos donde queremos la leyenda
+  Chart.YAxe.ShowIntervalLines = False 'le indicamos que no muestre las lienas de refrencia del eje y
+  Chart.Width = dw.W
+  Chart.Height = dw.h
+  Chart.Draw() 'dibujamos el grafico
+  Draw.End 'terminamos el trazado
+
+End
+
+
+Private Function datos_graficas() As Boolean
+Dim i As Integer
+Dim hresult As Result
+Dim mes As Integer
+Dim ano As Integer
+Dim j As Integer
+Dim total As Integer
+Dim z As Integer
+z = 0
+
+
+dw.Clear
+ejeX.Clear
+datos.Clear
+
+If (cbperiodo.Text = "1 ano") Then
+mes = Month(Now)
+ano = Year(Now) - 1
+total = 1
+End If
+If (cbperiodo.Text = "2 anos") Then
+mes = Month(Now)
+ano = Year(Now) - 2
+total = 2
+End If
+If (cbperiodo.Text = "3 anos") Then
+mes = Month(Now)
+ano = Year(Now) - 3
+total = 3
+End If
+If (cbperiodo.Text = "4 anos") Then
+mes = Month(Now)
+ano = Year(Now) - 4
+total = 4
+End If
+If (cbperiodo.Text = "5 anos") Then
+mes = Month(Now)
+ano = Year(Now) - 5
+total = 5
+End If
+
+For j = 1 To total
+ For i = 1 To 12
+ Inc z
+  If conn.cb_gando() Then Return
+  hresult = conn.hConn_gando.Exec("select * from lactacion where mes=&1 and ano=&2", mes, ano)
+  If (mes = 1) Then ejeX.Add("X(" & ano & ")")
+  If (mes = 2) Then ejeX.Add("F")
+  If (mes = 3) Then ejeX.Add("M")
+  If (mes = 4) Then ejeX.Add("A")
+  If (mes = 5) Then ejeX.Add("M")
+  If (mes = 6) Then ejeX.Add("X")
+  If (mes = 7) Then ejeX.Add("X")
+  If (mes = 8) Then ejeX.Add("A")
+  If (mes = 9) Then ejeX.Add("S")
+  If (mes = 10) Then ejeX.Add("O")
+  If (mes = 11) Then ejeX.Add("N")
+  If (mes = 12) Then ejeX.Add("D")
+  datos.Add(hresult.Count, z)
+
+  conn.CerrarC_gando()
+Inc mes
+If (mes = 13) Then
+  Inc ano
+  mes = 1
+End If
+Next
+Next
+
+
+    
+    
+    
+  
+Try dibujar()
+ 
+End
+
+Public Sub cbperiodo_Change()
+
+ Try datos_graficas()
+
+End

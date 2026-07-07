@@ -1,0 +1,71 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,129,54)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Listado de Facturas")
+  Icon = Picture["icons/14-listarfacturas.png"]
+  Arrangement = Arrange.Column
+  { Panel2 Panel
+    MoveScaled(0,0,8,61)
+    Expand = True
+    { tbfacturar ToolButton
+      MoveScaled(1,7,6,6)
+      ToolTip = ("Ir a Pagos")
+      Picture = Picture["icons/pagos.png"]
+    }
+  }
+  { Panel1 Panel
+    MoveScaled(8,0,121,61)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox2 HBox
+      MoveScaled(0,0,121,4)
+      AutoResize = True
+      Margin = True
+      { Pedido Label
+        MoveScaled(2,0,6,4)
+        Alignment = Align.Right
+        Text = ("Pedido")
+      }
+      { txtbpedido TextBox
+        MoveScaled(9,0,10,4)
+      }
+      { Pedido2 Label
+        MoveScaled(20,0,5,4)
+        Alignment = Align.Right
+        Text = ("Data")
+      }
+      { txtbdata TextBox
+        MoveScaled(26,0,9,4)
+      }
+      { Pedido5 Label
+        MoveScaled(35,0,10,4)
+        Alignment = Align.Right
+        Text = ("Provedor")
+      }
+      { txtbproovedor TextBox
+        MoveScaled(46,0,33,4)
+      }
+      { Pedido3 Label
+        MoveScaled(80,0,5,4)
+        Alignment = Align.Right
+        Text = ("Total")
+      }
+      { txtbtotal TextBox
+        MoveScaled(86,0,12,4)
+      }
+    }
+    { HBox1 HBox
+      MoveScaled(0,4,121,55)
+      Expand = True
+      { cvpedidos ColumnView
+        MoveScaled(0,0,121,50)
+        Expand = True
+        Sorted = True
+        Resizable = True
+      }
+    }
+  }
+}

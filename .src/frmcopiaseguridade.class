@@ -1,0 +1,42 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+  Me.Center
+  
+End
+
+Public Sub tbcopia_Click()
+Dim comando As String
+
+pb1.Value = "0.4"
+comando = "tar -c -f " & dchcopia.Value &/ txtnome.Text & ".tar -C " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ " coeficientes cultivos cultivos2 gando gf inci incidencias kabono kfactura lotes tratamentos xenes"
+Shell comando Wait
+
+pb1.Value = "1"
+Message.Info("Copia realizada correctamente")
+End
+
+
+
+Public Sub Timer1_Timer()
+
+Dim x As Integer
+Inc x
+pb1.Value = x
+If (x > 9) Then
+timer1.Enabled = False
+End If
+
+
+End

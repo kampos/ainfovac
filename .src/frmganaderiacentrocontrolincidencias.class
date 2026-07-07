@@ -1,0 +1,1247 @@
+' Gambas class file
+
+Public codigo As String
+Public data As String
+Public concepto As String
+Public consultatoro As String
+Private id_tratamentos As Integer
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim hresult2 As Result
+Dim posicion As Integer
+  
+Me.Center
+
+  Tabla3.Columns.Count = 5
+  Tabla3.Columns[0].Text = "id"
+  Tabla3.Columns[0].Width = 0
+  Tabla3.Columns[1].Text = "Data"
+  Tabla3.Columns[2].Text = "Tratamento"
+  Tabla3.Columns[3].Text = "Hora"
+  Tabla3.Columns[4].Text = "Coste"
+
+txtcodigo.Text = codigo
+txtconcepto.Text = concepto
+txtdata.Text = dcincidencias.Value
+
+
+'TRATAMENTOS
+If (concepto = "TRATAMENTOS") Then
+frmganaderiacentrocontrolincidencias.Width = 1048
+ 
+frmdatos.x = 272
+
+tratamento.Show
+Me.Title = "Tratamentos"
+tratamento.x = 560
+tratamento.y = 0
+
+tratamento2.Show
+tratamento2.x = 0
+tratamento2.y = 0
+txttradia.Text = Format$(dcincidencias2.Value, "dd/mm/yyyy")
+Me.Center
+
+'completamos o combo cos medicamentos
+ posicion = 1
+ txttrades.Add("Escoller", 0)
+  If conn.cb_kfactura() Then Return
+  hResult2 = conn.hConn_kfactura.Exec("select * from productos where id LIKE &1", "20%")
+  Do While hResult2.Available
+  txttrades.Add(hResult2["nome"], posicion)
+  posicion = posicion + 1
+  hResult2.MoveNext
+  Loop
+  'fin completar combo
+End If
+
+'CELOS NON CUBERTOS
+If (concepto = "CELO") Then
+celos.Show
+Me.Title = "Celo non cuberto"
+celos.x = 0
+celos.y = 0
+End If
+ 
+'INSEMINACIONS
+If (concepto = "INSEMINACIÓN") Then
+'cargamos datos acoplamento
+acoplamento()
+'frmganaderiacentrocontrolincidencias.Width = 882
+frmdatos.x = inseminacion.Width  '609
+'cargamos productos toros
+completar_combo_inseminacion()
+inseminacion2.Show
+Me.Title = "Inseminación"
+inseminacion.Show
+inseminacion.x = 0
+inseminacion.y = 0
+inseminacion2.x = 0
+inseminacion2.y = 0
+frmganaderiacentrocontrolincidencias.Width = inseminacion.Width + frmdata.Width + 50
+inseminacion.Enabled = True
+ Me.Center
+End If
+
+
+'ABORTOS
+If (concepto = "ABORTO") Then
+abortos.Show
+Me.Title = "Aborto"
+abortos.x = 0
+abortos.y = 0
+End If
+
+'DIAGNÓSTICOS
+If (concepto = "DIAGNÓSTICO") Then
+diagnostico.Show
+Me.Title = "Diagnóstico"
+diagnostico.x = 0
+diagnostico.y = 0
+End If
+
+'PARTOS
+If (concepto = "PARTO") Then
+parto.Show
+Me.Title = "Parto"
+parto.x = 0
+parto.y = 0
+End If
+
+'EMBRIÓNS
+If (concepto = "EMBRIÓNS") Then
+embrions.Show
+embrions.x = 0
+embrions.y = 0
+End If
+
+
+'EMBRIÓNS
+If (concepto = "SECADO") Then
+secado.Show
+Me.Title = "Secado"
+secado.x = 0
+secado.y = 0
+End If
+
+
+'BAIXAS
+If (concepto = "BAIXA") Then
+baixa.Show
+baixa.x = 0
+baixa.y = 0
+End If
+
+If (concepto = "LIBRE") Then
+libre.show
+Me.Title = "Libre"
+libre.x = 0
+libre.y = 0
+End If
+
+
+
+End
+
+
+Public Sub tbgardar9_Click()
+
+Dim numero As Integer
+Dim numeros As Integer
+Dim hResult As Result
+Dim hResultc As Result
+Dim tipo As String
+Dim crotal As String
+Dim causa3 As String
+Dim id As Integer
+
+'continuar_incidencias = FALSE
+
+'comprobar_data()
+
+'buscamos o crotal
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where codigo=&1", txtcodigo.Text)
+ If (hResultc.Available = True) Then
+ crotal = hresultc["rexistro"]
+ End If
+
+If (txtdata.Text = "") Then
+message.Info("Non seleccionou a data")
+Else
+
+If rbtratamentomamitis.Value = True Then causa3 = "1"
+If rbtratamentoreproduccion.Value = True Then causa3 = "2"
+If rbtratamentodixestion.Value = True Then causa3 = "3"
+If rbtratamentopatas.Value = True Then causa3 = "4"
+If rbtratamentotraumatismos.Value = True Then causa3 = "5"
+If rbtratamentooutros.Value = True Then causa3 = "6"
+
+If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from tratamento ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+conn.CerrarC_gando()
+If conn.cb_gando() Then Return
+conn.hConn_gando.Exec("insert into tratamento values (&1,&2,&3,&4,&5)", numero, dcincidencias.Value, txtcodigo.Text, causa3, txtobservatratamentos.Text)
+conn.CerrarC_gando()
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from supresion ORDER BY id DESC")
+If hResult.Available = True Then
+numeros = hResult["id"]
+Inc numeros
+Else
+numeros = 0
+End If
+conn.CerrarC_gando()
+If rbleite.Value = True Then tipo = "0"
+If rbcarne.Value = True Then tipo = "1"
+If conn.cb_gando() Then Return
+Try conn.hConn_gando.Exec("insert into supresion values (&1,&2,&3,&4,&5)", numeros, txtcodigo.Text, dcincidencias.Value, tipo, txtdias.text)
+ If Error Then
+    frmerro.textoerro = Error.Text
+    frmerro.codigoerro = "0040"
+    frmerro.Show
+ Else
+ gardar_tratamentos()
+ limpar_tratamentos()
+ End If
+
+conn.CerrarC_gando()
+
+End If
+
+'COMPLETAMOS BASE INCIDENCIAS VISUALIZAR
+'TABOA DE TRATAMENTO
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+  
+ '   numero = hResult["id"]
+ '   numero = 0
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "TRATAMENTO", numero)
+      
+ 
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+ ' fin
+ 'calcular_indices() 
+ 
+
+ frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+
+
+
+
+End
+
+
+
+Public Sub tbgardar4_Click()
+Dim celononcuberto As String
+Dim crotal As String
+Dim hresult As Result
+Dim numero As Integer
+Dim id As Integer
+
+'buscamos o crotal
+
+ crotal = txtcodigo.Text
+
+ 
+
+If rbpeso.Value = True Then celononcuberto = "1"
+If rbidade.Value = True Then celononcuberto = "2"
+If rbproblemasrepro.Value = True Then celononcuberto = "3"
+
+numero = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from celo ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+
+Try conn.hConn_gando.Exec("insert into celo values (&1,&2,&3,&4,&5)", numero, dcincidencias.Value, crotal, celononcuberto, txtobservacions4.Text)
+ If Error Then
+frmerro.textoerro = "Erro non catalogado"
+    frmerro.codigoerro = "0034"
+    frmerro.Show
+ Else
+ End If
+  
+  
+ 'COMPLETAR BASE INCIDENCIAS
+   If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+  
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "CELO", numero)
+     
+ 
+  
+  'FIN
+
+conn.CerrarC_gando()
+ frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+
+
+
+End
+
+Public Sub txtgardar5_Click()
+
+  
+Dim numero As Integer
+Dim hResult As Result
+Dim dataparto As Date
+Dim data As Date
+Dim id As String
+Dim desconto As Float
+Dim sCriteria As String
+Dim parametro As String
+Dim dosis As String
+
+dataparto = Null
+
+data = dcincidencias.Value
+
+If rbdosismedia.Value = True Then dosis = "1"
+If rbdosisentera.Value = True Then dosis = "2"
+
+numero = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from inseminacion ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+
+
+  conn.hConn_gando.Exec("insert into inseminacion values (&1,&2,&3,&4,&5,&6,&7,&8)", numero, data, txtcodigo.Text, txttoro.Text, txttecnico.Text, dosis, txtobservacions5.Text, dataparto)
+ 'descontar stock
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos where nome=&1", txttoro.Text)
+  If (hResult.Available = True) Then
+  id = hResult["id"]
+      hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", id)
+      If rbdosismedia.Value = True Then desconto = 0.5
+      If rbdosisentera.Value = True Then desconto = 1
+      'editamos os datos
+      conn.cb_kfactura()
+      sCriteria = "id=&1"
+      parametro = id
+      conn.hConn_kfactura.Begin
+      hResult = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+      hResult["stock"] = hResult["stock"] - desconto
+      Try hResult.Update
+      Try conn.hConn_kfactura.Commit
+   End If
+    'fin editar datos
+    conn.CerrarC_kfactura()
+    conn.CerrarC_gando()
+
+ 'fin descontar stock
+ 
+ If Error Then
+    frmerro.textoerro = "Erro non catalogado"
+    frmerro.codigoerro = "0035"
+    frmerro.Show
+ Else
+ End If
+    
+'COMPLETAR BASE INCIDENCIAS
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "INSEMINACIÓN", numero)
+ 
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+  ' fin
+
+
+
+ frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+  
+End
+
+Public Sub tbgardar_Click()
+
+Dim id As Integer
+Dim numero As Integer
+Dim hResult As Result
+
+numero = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from aborto ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+
+
+Try conn.hConn_gando.Exec("insert into aborto values (&1,&2,&3,&4,&5,&6)", numero, dcincidencias.Value, txtcodigo.Text, rbaborto1.Value, rbaborto2.Value, txtobservacionesaborto.Text)
+
+'COMPLETAR BASE INCIDENCIAS
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "ABORTO", numero)
+ 
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+
+
+ If Error Then
+ frmerro.textoerro = "Erro non catalogado"
+    frmerro.codigoerro = "0030"
+    frmerro.Show
+ Else
+  
+  frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+ End If
+ 
+
+conn.CerrarC_gando()
+
+End
+
+Public Sub tbgardar6_Click()
+Dim crotal As String
+Dim numero As Integer
+Dim hResult As Result
+Dim resultado As String
+Dim id As Integer
+
+If rbpositivod.Value = True Then resultado = "1"
+If rbnegativod.Value = True Then resultado = "2"
+
+numero = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from diagnostico ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+ crotal = txtcodigo.Text
+If conn.cb_gando() Then Return
+ conn.hConn_gando.Exec("insert into diagnostico values (&1,&2,&3,&4,&5)", numero, dcincidencias.Value, crotal, resultado, txtobservacionsd.Text)
+
+'COMPLETAR BASE INCIDENCIAS
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "DIAGNÓSTICO", numero)
+ 
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+ 
+
+
+ frmganaderiacentrogandeiro.RECARGAR()
+ 
+conn.CerrarC_gando()
+ Me.Close
+
+End
+
+Public Sub tbgardar7_Click()
+
+Dim parametro As String
+Dim sCriteria As String
+Dim numero_partos As Integer
+Dim numero As Integer
+Dim hResult As Result
+Dim hResult4 As Result
+Dim estado As String
+Dim sexo As String
+Dim futuro As String
+Dim futuroventa As String
+Dim problemas As String
+Dim crotal As String
+Dim id As Integer
+
+
+If rbestadovivo.Value = True Then estado = "1"
+If rbestadomorto.Value = True Then estado = "2"
+If rbsexomacho.Value = True Then sexo = "1"
+If rbsexofemia.Value = True Then sexo = "2"
+If rbfuturocria.value = True Then futuro = "1"
+If rbfuturoventa.Value = True Then futuro = "2"
+If rbfuturoventasacrificio.Value = True Then futuroventa = "1"
+If rbfuturoventacria.Value = True Then futuroventa = "2"
+If rbproblemassenproblemas.Value = True Then problemas = "1"
+If rbproblemasleves.Value = True Then problemas = "2"
+If rbproblemasasistencia.Value = True Then problemas = "3"
+If rbproblemasforces.Value = True Then problemas = "4"
+If rbproblemasdificultade.Value = True Then problemas = "5"
+If rbproblemascesarea.Value = True Then problemas = "6"
+
+numero = 0
+numero_partos = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from parto ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+
+
+ crotal = txtcodigo.Text
+ 
+ 
+
+Try conn.hConn_gando.Exec("insert into parto values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10)", numero, dcincidencias.Value, crotal, estado, sexo, txtnumerocrias.Text, futuro, futuroventa, problemas, txtobservacionsp.Text)
+ If Error Then
+  frmerro.textoerro = "Erro non catalogado"
+  frmerro.codigoerro = "0038"
+  frmerro.Show
+ Else
+
+   'actualizar numero partos 
+    'buscamos numero actual
+      If conn.cb_gando() Then Return
+      hResult4 = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", crotal)
+      Try numero_partos = hResult4["num_partos"]
+      If (numero_partos > 0) Then
+        Inc numero_partos
+      Else
+      numero_partos = 1
+      End If
+   'fin buscar
+   
+  conn.cb_gando()
+  sCriteria = "codigo=&1"
+  parametro = crotal
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+  hResult["num_partos"] = numero_partos
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gando.Commit
+      'fin actualizar numero partos
+ End If
+      
+'introducir_novo_crotal()
+conn.CerrarC_gando()
+
+'COMPLETAR BASE INCIDENCIAS
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "PARTO", numero)
+ 
+conn.CerrarC_gando()
+
+ frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+
+
+
+End
+
+Public Sub tbgardar5_Click()
+ 
+Dim numero As Integer
+Dim hResult As Result
+Dim dosis As String
+Dim crotal As String
+Dim id As Integer
+
+If (comprobar_data() = True) Then
+If rbdosismedia.Value = True Then dosis = "1"
+If rbdosisentera.Value = True Then dosis = "2"
+
+numero = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from embrions ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+
+ crotal = txtcodigo.Text
+
+Try conn.hConn_gando.Exec("insert into embrions values (&1,&2,&3,&4,&5,&6,&7,&8)", numero, dcincidencias.Value, crotal, txttorot.Text, txttecnicot.Text, txtmait.Text, txtdonantet.Text, txtobservacionst.Text)
+If Error Then
+ frmerro.textoerro = "Erro non catalogado"
+    frmerro.codigoerro = "0036"
+    frmerro.Show
+ Else
+ End If
+    
+End If
+End If
+
+'COMPLETAR BASE INCIDENCIAS
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "EMBRIÓNS", numero)
+ 
+conn.CerrarC_gando()
+
+
+ frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+
+
+End
+
+Public Sub tbgardarse_Click()
+
+Dim numero As Integer
+Dim hResult As Result
+Dim causa2 As String
+Dim crotal As String
+Dim id As Integer
+
+
+If txtsecadopreparacion.Value = True Then causa2 = "1"
+If txtsecadomamitis.Value = True Then causa2 = "2"
+If txtsecadotraumatismos.Value = True Then causa2 = "3"
+If txtsecadooutros.Value = True Then causa2 = "4"
+
+numero = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from secado ORDER BY id DESC")
+If (hResult.Available = True) Then
+  numero = hResult["id"]
+  Inc numero
+Else
+  numero = 0
+End If
+
+crotal = txtcodigo.Text
+ 
+Try conn.hConn_gando.Exec("insert into secado values (&1,&2,&3,&4,&5)", numero, dcincidencias.Value, crotal, causa2, txtobservacionssecado.Text)
+conn.CerrarC_gando()
+
+
+'COMPLETAR BASE INCIDENCIAS
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "SECADO", numero)
+ 
+conn.CerrarC_gando()
+
+frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+
+End
+
+Public Sub tbgardar2_Click()
+
+Dim numero As Integer
+Dim hResult As Result
+Dim sCriteria As String
+Dim parametro As String
+Dim crotal As String
+Dim tipobaixa As String
+Dim causabaixa As String
+Dim id As Integer
+
+If rbmorte.Value = True Then tipobaixa = "1"
+If rbreposicion.Value = True Then tipobaixa = "2"
+If rbventa.Value = True Then tipobaixa = "3"
+If rbtraslado.Value = True Then tipobaixa = "4"
+
+If rbbaixaviabilidade.Value = True Then causabaixa = "1"
+If rbprocesodixestivo.Value = True Then causabaixa = "2"
+If rbenfermidade.Value = True Then causabaixa = "3"
+If rbprocesorespiratorio.Value = True Then causabaixa = "4"
+If rboutros.Value = True Then causabaixa = "5"
+
+numero = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from baixas ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+
+
+ crotal = txtcodigo.Text
+
+Try conn.hConn_gando.Exec("insert into baixas values (&1,&2,&3,&4,&5,&6,&7)", numero, dcincidencias.Value, crotal, tipobaixa, causabaixa, txtpeso.Text, txtobservacions.Text)
+' eidtar os datos das vacas en alta crotal
+  conn.cb_gando()
+  sCriteria = "codigo=&1"
+  parametro = crotal
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+  Try hResult["data_baixa"] = dcincidencias.Value
+  Try hResult["causa_baixa"] = causabaixa
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+' fin editar datos vacas
+
+'COMPLETAR BASE INCIDENCIAS
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+   If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, "BAIXA", numero)
+ 
+conn.CerrarC_gando()
+
+ frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+conn.CerrarC_gando()
+
+
+  
+  
+
+
+End
+Private Function comprobar_data() As Boolean
+Dim hResult As Result
+Dim hdel As Integer
+Dim freado As Boolean
+Dim continuar As Boolean
+Dim explicacion As String
+
+
+continuar = True
+freado = 0
+explicacion = "INCIDENCIAS REXISTRADAS NA MESMA DATA OU POSTERIOR \n"
+
+If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando where codigo=&1", txtcodigo.Text)
+  If (hResult.Available = True) Then
+
+'fin comprobar crotal
+
+  If conn.cb_gando() Then Return
+  
+  hResult = conn.hConn_gando.Exec("select * from aborto where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+   If (hResult.Available = True) Then
+   hResult.MoveLast
+   explicacion = explicacion & "\n" & "Aborto - " & Format$(hResult["data"], "dd/mm/yyyy")
+   continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from baixas where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  explicacion = explicacion & "\n" & "Vaca dada de baixa - " & Format$(hResult["data"], "dd/mm/yyyy")
+  continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from celo where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  explicacion = explicacion & "\n" & "Celo - " & Format$(hResult["data"], "dd/mm/yyyy")
+  continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from diagnostico where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  explicacion = explicacion & "\n" & "Diagnóstico- " & Format$(hResult["data"], "dd/mm/yyyy")
+  continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from embrions where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  explicacion = explicacion & "\n" & "Embrións - " & Format$(hResult["data"], "dd/mm/yyyy")
+  continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from inseminacion where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+ explicacion = explicacion & "\n" & "Inseminación - " & Format$(hResult["data"], "dd/mm/yyyy")
+ continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from parto where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+ explicacion = explicacion & "\n" & "Parto - " & Format$(hResult["data"], "dd/mm/yyyy")
+ continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from secado where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  explicacion = explicacion & "\n" & "Secado - " & Format$(hResult["data"], "dd/mm/yyyy")
+  continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from supresion where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  explicacion = explicacion & "\n" & "Supresion - " & Format$(hResult["data"], "dd/mm/yyyy")
+  continuar = False
+  End If
+  
+   hResult = conn.hConn_gando.Exec("select * from tratamento where data >= &1 AND codigo=&2", dcincidencias.Value, txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+ explicacion = explicacion & "\n" & "Tratamento - " & Format$(hResult["data"], "dd/mm/yyyy")
+ continuar = False
+ 
+
+
+ If (continuar = False) Then
+  explicacion = explicacion & "\n\n" & "DESEXA CONTINUAR ?"
+  hdel = Message.Warning(explicacion, "Si", "Non")
+    If hdel = 1 Then Return True
+    If hdel = 0 Then Return False
+  Else
+   Return True
+  End If
+  conn.CerrarC_gando()
+ 
+' comprobacion crotal
+Else
+message.Info("O código non existe, por favor dea de alta o novo animal ou seleccione outro código")
+
+Return False
+End If
+End If
+End
+
+Private Function acoplamento() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult_vaca As Result
+Dim datos As New String[5]
+Dim clave As Integer
+Dim id As Integer
+Dim sentencia As String
+Dim continuar As Boolean
+Dim hResult_stock As Result
+
+id = 0
+Tabla.Clear
+Tabla.Columns.Count = 3
+Tabla.Columns[0].Text = ""
+Tabla.Columns[0].Width = 1
+Tabla.Columns[1].Text = "Codigo"
+Tabla.Columns[1].Width = 100
+Tabla.Columns[2].Text = "Toro"
+Tabla.Columns[2].Width = 300
+If conn.cb_xenes() Then Return
+Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "conformacion")
+Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "grupa")
+Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "fortaleza_leiteira")
+Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "sistema_mamario")
+Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "membros_aplomos")
+
+hResult = conn.hConn_xenes.Exec("select * from crotais where codigo=&1", txtcodigo.Text)
+Do While hResult.Available
+
+'comprobamos que teñan datos, do contrario non o agregamos
+ 'comprobamos que teñan datos, do contrario non o agregamos
+  If (hResult["estructura"] <> "" And hResult["grupa"] <> "" And hResult["estructuraleiteira"] <> "" And
+  hResult["sistemamamario"] <> "" And hResult["patapes"] <> "" And hResult["estructura"] <> "0" And hResult["grupa"] <> "0" And
+  hResult["sistemamamario"] <> "0" And hResult["patapes"] <> "0" And hResult["estructura"] <> Null) Then
+  
+Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "conformacion", hResult["estructura"])
+Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "grupa", hResult["grupa"])
+Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "fortaleza_leiteira", hResult["estructuraleiteira"])
+Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "sistema_mamario", hResult["sistemamamario"])
+Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "membros_aplomos", hResult["patapes"])
+
+hResult2 = conn.hConn_xenes.Exec("select * from paso ORDER BY dato DESC")
+If (hResult2.Available = True) Then
+datos[0] = hResult2["texto"]
+hResult2.MoveNext
+datos[1] = hResult2["texto"]
+hResult2.MoveNext
+datos[2] = hResult2["texto"]
+hResult2.MoveNext
+datos[3] = hResult2["texto"]
+hResult2.MoveNext
+datos[4] = hResult2["texto"]
+hResult2.MoveNext
+End If
+
+sentencia = "select * from toros WHERE grupa IS NOT NULL AND grupa !='' ORDER BY " & datos[0] & " DESC , " & datos[1] & " DESC, " & datos[2] & " DESC, " & datos[3] & " DESC, " & datos[4] & " DESC"
+
+hResult3 = conn.hConn_xenes.Exec(sentencia)
+
+'examinar consaguinidade
+        If conn.cb_gando() Then Return
+        hResult_vaca = conn.hConn_gando.Exec("select * from gando where codigo=&1", txtcodigo.Text)
+'continuamos abaixo
+continuar = True
+Tabla.Clear
+hResult3.MoveFirst
+Do While hResult3.Available
+continuar = True
+
+    If (hResult_vaca["pai"] = hResult3["codigo"]) Then continuar = False
+    If (hResult_vaca["paiabo"] = hResult3["codigo"]) Then continuar = False
+    If (hResult_vaca["paiaboa"] = hResult3["codigo"]) Then continuar = False
+
+If (continuar = True) Then
+  
+  If (rbtodos.Value = True) Then
+  Inc id
+   Clave = id
+   Tabla.Add(Clave, Clave)
+   Tabla[Clave][1] = hResult3["codigo"]
+   Tabla[Clave][2] = hResult3["nome"]
+  If (id = 100) Then Exit
+  End If
+  
+  If (rbconstock.Value = True) Then
+  If conn.cb_kfactura() Then Return
+  hResult_stock = conn.hConn_kfactura.Exec("Select * from productos where nome =&1", hResult3["nome"])
+  If (hResult_stock.Available) Then
+  If (hResult_stock["stock"] > 0) Then
+   Inc id
+   Clave = id
+   Tabla.Add(Clave, Clave)
+   Tabla[Clave][1] = hResult3["codigo"]
+   Tabla[Clave][2] = hResult3["nome"]
+    If (id = 100) Then Exit
+  End If
+  End If
+  End If
+  
+
+End If
+  hResult3.MoveNext
+Loop
+
+
+End If
+  
+  
+  hResult.MoveNext
+Loop
+  
+End
+
+Public Sub rbtodos_Click()
+
+  acoplamento()
+
+End
+
+Public Sub rbconstock_Click()
+
+  acoplamento()
+
+End
+
+Private Function completar_combo_inseminacion() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ Dim buscar As String
+ buscar = "201%"
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   txttoro.Add("Escoller", 0)
+   'fin
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos where id like &1 ORDER BY nome", buscar)
+  Do While hResult.Available
+  txttoro.Add(hResult["nome"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+
+Loop
+ 
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Tabla_Click()
+
+  txttoro.Text = Tabla.Current[2]
+
+End
+
+Public Sub Tabla_DblClick()
+Try consultatoro = Tabla.Current[1]
+Try frmganaderiatoros.ShowDialog
+  
+
+End
+
+Public Sub ToolButton1_Click()
+
+Dim clave As String
+Inc id_tratamentos
+
+If (txttracoste.text = "") Then txttracoste.Text = "1"
+   Clave = id_tratamentos
+   Tabla3.Add(Clave, Clave)
+Try Tabla3[Clave][1] = txttradia.Text
+Try Tabla3[Clave][2] = txttrades.Text
+Try Tabla3[Clave][3] = txttrahora.Text
+Try Tabla3[Clave][4] = txttracoste.Text
+ 
+ Tabla4.Add(Clave, Clave)
+Try Tabla4[Clave][1] = dcincidencias2.Value
+Try Tabla4[Clave][2] = txttrades.Text
+Try Tabla4[Clave][3] = txttrahora.Text
+Try Tabla4[Clave][4] = txttracoste.Text
+End
+
+
+Private Function gardar_tratamentos() As Boolean
+Dim hResult As Result
+Dim id As Integer
+Dim i As Integer
+Dim data As Date
+Dim sCriteria As String
+Dim parametro As String
+Dim stockinicial As Float
+Dim hResult7 As Result
+Dim hResult6 As Result
+
+If conn.cb_tratamentos() Then Return
+hResult = conn.hConn_Tratamentos.Exec("select * from tratamentos")
+If (hResult.Available = True) Then
+hResult.MoveLast
+id = hResult[0]
+Inc id
+Else
+id = 0
+End If
+
+
+
+
+
+Tabla3.MoveFirst
+Tabla4.MoveFirst
+'Do While Tabla4.Available
+For i = 1 To Tabla4.Count
+'data_trata = Tabla3.Current[1]
+  data = Tabla4.item[1]
+  If conn.cb_tratamentos() Then Return
+  conn.hConn_Tratamentos.Exec("insert into tratamentos values (&1,&2,&3,&4,&5,&6)", id, txtcodigo.Text, data, Tabla4.item[2], Tabla4.item[3], Tabla4.item[4])
+ 
+  
+  'Actualizar stock de Produtos mediciñas
+
+ If conn.cb_kfactura() Then Return
+   hResult6 = conn.hConn_kfactura.Exec("select * from productos where nome=&1", Tabla4.item[2])
+   If (hResult6.Available = True) Then
+   
+    stockinicial = hResult6["stock"]
+    stockinicial = stockinicial - Tabla4.item[4]
+    sCriteria = "nome=&1"
+    parametro = Tabla4.item[2]
+    conn.hConn_kfactura.Begin
+    hResult7 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+    hResult7["stock"] = stockinicial
+    hResult7.Update
+    conn.hConn_kfactura.Commit
+   End If
+
+
+'fin
+ Inc id
+  conn.Cerrar_Tratamentos()
+  Tabla4.MoveNext
+  Tabla3.MoveNext
+'Tabla4.Current.Delete
+'Tabla3.Current.Delete
+'Tabla3.MoveFirst
+'Tabla4.0
+Next
+
+
+End
+
+Private Function limpar_tratamentos() As Boolean
+  
+  txttracoste.Text = ""
+  txttrades2.Text = ""
+  txttradia.Text = ""
+  txttrahora.Text = ""
+  
+End
+
+Public Sub dcincidencias2_Change()
+
+  Try txttradia.Text = Format$(dcincidencias2.Value, "dd/mm/yyyy")
+
+End
+
+Public Sub parto_MouseDown()
+
+  
+
+End
+
+
+Public Sub inseminacion2_MouseDown()
+
+  
+
+End
+
+Public Sub tbgardar3_Click()
+Dim hresult As Result
+Dim id As Integer
+
+'A incidecia libre gárdase so no listado rápido
+
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hresult.Available = True) Then
+    hresult.MoveLast
+    id = hresult[0] + 1
+  Else
+    id = 0
+  End If
+
+ If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, txtcodigo.Text, dcincidencias.Value, txtconceptoincidencia.Text, "")
+     
+conn.CerrarC_gando()
+
+ frmganaderiacentrogandeiro.RECARGAR()
+  Me.Close
+conn.CerrarC_gando()
+  
+
+End
+
+
+
+Public Sub txttrades2_KeyRelease()
+
+
+End
+
+Public Sub abortos_MouseDown()
+
+ 
+
+End
+
+Public Sub secado_MouseDown()
+
+ 
+
+End
+
+Public Sub frmdatos_MouseDown()
+
+ 
+
+End
+
+Public Sub txttradia_KeyPress()
+
+ 
+
+End
+
+Public Sub Tabla3_KeyRelease()
+
+ 
+  If key.code = key.Delete Then
+   If tabla3.Current = Null Then Return
+   If tabla3.Current.Selected = False Then Return
+   Tabla3.Current.Delete()
+  End If
+
+End
+
+Public Sub Tabla4_Click()
+
+ 
+
+End

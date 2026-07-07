@@ -1,0 +1,38 @@
+' Gambas module file
+
+Public kAinfovac As New Compress
+
+Public Function copia_seguridade() As Integer
+Try Kill System.User.Home &/ ".ainfovac/seg/kAinfovac(a).gz"
+Try Kill System.User.Home &/ ".ainfovac/seg/kAinfovac(f).gz"
+Try Kill System.User.Home &/ ".ainfovac/seg/kAinfovac(c).gz"
+Try Kill System.User.Home &/ ".ainfovac/seg/kAinfovac(g).gz"
+Try Kill System.User.Home &/ ".ainfovac/seg/kAinfovac(gf).gz"
+
+
+Copy System.User.Home &/ ".ainfovac/bases/kabono" To System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/kabono"
+Copy System.User.Home &/ ".ainfovac/bases/kfactura" To System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/kfactura"
+Copy System.User.Home &/ ".ainfovac/bases/cultivos" To System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/cultivos"
+Copy System.User.Home &/ ".ainfovac/bases/gando" To System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/gando"
+Copy System.User.Home &/ ".ainfovac/bases/gf" To System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/gf"
+
+'comprimimos os ficheiros
+kAinfovac.Type = "zlib"
+kAinfovac.File(System.User.Home &/ ".ainfovac/seg/kabono", System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/kAinfovac(a).gz", kAinfovac.Max)
+kAinfovac.File(System.User.Home &/ ".ainfovac/seg/kfactura", System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/kAinfovac(f).gz", kAinfovac.Max)
+kAinfovac.File(System.User.Home &/ ".ainfovac/seg/cultivos", System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/kAinfovac(c).gz", kAinfovac.Max)
+kAinfovac.File(System.User.Home &/ ".ainfovac/seg/gando", System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/kAinfovac(g).gz", kAinfovac.Max)
+kAinfovac.File(System.User.Home &/ ".ainfovacseg/gf", System.User.Home & frminicial.XERAL_DIRECTORIO_INSTALACION & "/seg/kAinfovac(gf).gz", kAinfovac.Max)
+
+Try Kill System.User.Home &/ ".ainfovacseg/kabono"
+Try Kill System.User.Home &/ ".ainfovacseg/kfactura"
+Try Kill System.User.Home &/ ".ainfovacseg/cultivos"
+Try Kill System.User.Home &/ ".ainfovacseg/gando"
+Try Kill System.User.Home &/ ".ainfovacseg/gf"
+
+
+  
+   Catch
+ 
+  
+End

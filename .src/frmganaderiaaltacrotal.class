@@ -1,0 +1,1391 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public data_nacemento As String
+Public pai As String
+Public nai As String
+Public abopai As String
+Public aboapai As String
+Public abonai As String
+Public aboanai As String
+Private dataainserir As String
+Private imaxe As Image
+Private direccion_foto As String
+Private direccion_foto2 As String
+Private foto As Picture
+Private seleccion_foto As String
+Private imaxe2 As Image
+Private foto2 As Picture
+Private estado_edicion As String
+Private estado_edicion_foto As String
+Private edicion_texto As String
+Private continuar As String
+Private continuar_edicion As String
+Private bdata As String
+Private bnome As String
+Private brexistro As String
+Private bcodigo As String
+
+
+Private Function inserir_rexistro() As Boolean
+Dim ruta_foto As String
+Dim ruta_foto2 As String
+
+' modificar o tamaño da fotografia
+
+Try imaxe.Save(System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "frontal" &/ tb1.Text & ".jpg")
+Try ruta_foto = "fotografias" &/ conn.empresa_traballo &/ "frontal" &/ tb1.Text & ".jpg"
+ 
+Try imaxe2.Width = 400
+Try imaxe2.Height = 300
+Try imaxe2.Save(System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "lateral" &/ tb1.Text & ".jpg")
+Try ruta_foto2 = "fotografias" &/ conn.empresa_traballo &/ "lateral" &/ tb1.Text & ".jpg"
+If (tb3.Text = "") Then tb3.Text = "(xxxx)"
+    If conn.cb_gando() Then Return
+   Try conn.hConn_gando.Exec("insert into gando values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16},&{17},&{18},&{19},&{20})", tb1.Text, tb2.Text, tb3.Text, tb4.Value, tb5.Text, tb6.Text, tb7.Text, tb8_1.Text, tb9.Text, ruta_foto, ruta_foto2, txtpai.Text, txtnai.Text, txtpaiabo.Text, txtpaiaboa.Text, txtnaiabo.Text, txtnaiaboa.Text, txtvaloreconomico.Text, txtanosamortiza.text, "")
+If (tb3.Text = "(xxxx)") Then tb3.Text = ""
+    If Error Then
+    message.Error(Error.Text)
+    Else
+    'gardar os datos de xenética
+
+    'fin gardar datos xenética
+    completar_tabla()
+    End If
+
+End
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim clave As String
+  Dim fecha As Date
+  Dim causa_baixa As String
+  Dim hResult_nome As Result
+  Dim hResult_toro As Result
+  
+  Tabla.Clear()
+  
+  If conn.cb_gando() Then Return
+  Tabla.Columns.Count = 17
+  Tabla.Columns[0].Text = "COD"
+  Tabla.Columns[0].Width = 90
+  Tabla.Columns[1].Text = "NOME"
+  Tabla.Columns[1].Width = 190
+  Tabla.Columns[2].Text = "REXISTRO"
+  Tabla.Columns[3].Text = "DATA NACEMENTO"
+  Tabla.Columns[4].Text = "COMENTARIOS"
+  Tabla.Columns[5].Text = "MORFOLOXÍA"
+  Tabla.Columns[6].Text = "NUMERO PARTOS"
+  Tabla.Columns[7].Text = "DATA BAIXA"
+  Tabla.Columns[8].Text = "CAUSA BAIXA"
+  Tabla.Columns[9].Text = "PAI"
+  Tabla.Columns[10].Text = "NAI"
+  Tabla.Columns[11].Text = "PAI ABO"
+  Tabla.Columns[12].Text = "PAI ABOA"
+  Tabla.Columns[13].Text = "NAI ABO"
+  Tabla.Columns[14].Text = "NAI ABOA"
+  Tabla.Columns[15].Text = "VALOR"
+  Tabla.Columns[16].Text = "ANOS_AMOR"
+   
+hResult = conn.hConn_gando.Exec("select * from gando where nome LIKE &1 and codigo LIKE &2 and rexistro LIKE &3 and data_nacemento LIKE &4", bnome, bcodigo, brexistro, bdata)
+
+ Do While hResult.Available
+
+ If (rbactivas.Value = True) Then
+    If (hResult["causa_baixa"] = "") Then
+      Clave = hResult["codigo"]
+      Tabla.Add(Clave, Clave)
+      Tabla[Clave][1] = hResult["nome"]
+      Tabla[Clave][2] = hResult["rexistro"]
+      fecha = hResult["data_nacemento"]
+      Tabla[Clave][3] = Format(fecha, "dd/mm/yyyy")
+      Tabla[Clave][4] = hResult["comentarios"]
+      Tabla[Clave][5] = hResult["morfoloxia"]
+      Tabla[Clave][6] = hResult["num_partos"]
+      fecha = hResult["data_baixa"]
+      Tabla[Clave][7] = Format(fecha, "dd/mm/yyyy")
+      Tabla[Clave][8] = causa_baixa
+       
+      If conn.cb_xenes() Then Return
+      hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["pai"])
+        If (hResult_toro.Available = True) Then
+                Tabla[Clave][9] = hResult["pai"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                Tabla[Clave][9] = hResult["pai"]
+        End If
+      
+      'Buscar nome nai
+        hResult_nome = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult["nai"])
+        If (hResult_nome.Available = True) Then
+                Tabla[Clave][10] = hResult["nai"] & "    (" & hResult_nome["nome"] & ")"
+          Else
+                Tabla[Clave][10] = hResult["nai"]
+          End If
+      'Buscar nome paiabo
+     If conn.cb_xenes() Then Return
+     hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["paiabo"])
+        If (hResult_toro.Available = True) Then
+                Tabla[Clave][11] = hResult["paiabo"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                Tabla[Clave][11] = hResult["paiabo"]
+        End If
+     
+     'Buscar nome paiaboa
+     hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["paiaboa"])
+        If (hResult_toro.Available = True) Then
+                Tabla[Clave][12] = hResult["paiaboa"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                Tabla[Clave][12] = hResult["paiaboa"]
+        End If
+           'Buscar nome naiabo
+          If conn.cb_xenes() Then Return
+          hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["naiabo"])
+           If (hResult_toro.Available = True) Then
+                Tabla[Clave][13] = hResult["naiabo"] & "    (" & hResult_toro["nome"] & ")"
+           Else
+                Tabla[Clave][13] = hResult["naiabo"]
+           End If
+           
+        'Buscar nome naiabo
+            hResult_nome = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult["naiaboa"])
+             If (hResult_nome.Available = True) Then
+                Tabla[Clave][14] = hResult["naiaboa"] & "    (" & hResult_nome["nome"] & ")"
+               Else
+                Tabla[Clave][14] = hResult["naiaboa"]
+               End If
+      Tabla[Clave][15] = hResult["valor_actual"]
+      Tabla[Clave][16] = hResult["anos_amortizacion"]
+    End If
+ Else
+      causa_baixa = ""
+      Clave = hResult["codigo"]
+      Tabla.Add(Clave, Clave)
+      Tabla[Clave][1] = hResult["nome"]
+      Tabla[Clave][2] = hResult["rexistro"]
+      Try fecha = hResult["data_nacemento"]
+      Try Tabla[Clave][3] = Format(fecha, "dd/mm/yyyy")
+      Tabla[Clave][4] = hResult["comentarios"]
+      Tabla[Clave][5] = hResult["morfoloxia"]
+      Tabla[Clave][6] = hResult["num_partos"]
+      Try fecha = hResult["data_baixa"]
+      Try Tabla[Clave][7] = Format(fecha, "dd/mm/yyyy")
+        If (hResult["causa_baixa"] = "1") Then causa_baixa = "Baixa Viabilidade"
+        If (hResult["causa_baixa"] = "2") Then causa_baixa = "Proceso Dixetivo"
+        If (hResult["causa_baixa"] = "3") Then causa_baixa = "Enfermidade"
+        If (hResult["causa_baixa"] = "4") Then causa_baixa = "Proceso Respiratorio"
+        If (hResult["causa_baixa"] = "5") Then causa_baixa = "Outros"
+        
+      Tabla[Clave][8] = causa_baixa
+      'buscar nome pai
+       If conn.cb_xenes() Then Return
+      hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["pai"])
+        If (hResult_toro.Available = True) Then
+                Tabla[Clave][9] = hResult["pai"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                Tabla[Clave][9] = hResult["pai"]
+        End If
+      'Buscar nome nai
+        hResult_nome = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult["nai"])
+        If (hResult_nome.Available = True) Then
+                Tabla[Clave][10] = hResult["nai"] & "    (" & hResult_nome["nome"] & ")"
+          Else
+                Tabla[Clave][10] = hResult["nai"]
+          End If
+     'Buscar nome paiabo
+     If conn.cb_xenes() Then Return
+     hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["paiabo"])
+        If (hResult_toro.Available = True) Then
+                Tabla[Clave][11] = hResult["paiabo"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                Tabla[Clave][11] = hResult["paiabo"]
+        End If
+     
+     'Buscar nome paiaboa
+      If conn.cb_xenes() Then Return
+     hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["paiaboa"])
+        If (hResult_toro.Available = True) Then
+                Tabla[Clave][12] = hResult["paiaboa"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                Tabla[Clave][12] = hResult["paiaboa"]
+        End If
+     
+          'Buscar nome naiabo
+          If conn.cb_xenes() Then Return
+          hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["naiabo"])
+           If (hResult_toro.Available = True) Then
+                Tabla[Clave][13] = hResult["naiabo"] & "    (" & hResult_toro["nome"] & ")"
+           Else
+                Tabla[Clave][13] = hResult["naiabo"]
+           End If
+      
+        'Buscar nome naiaboa
+            hResult_nome = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult["naiaboa"])
+             If (hResult_nome.Available = True) Then
+                Tabla[Clave][14] = hResult["naiaboa"] & "    (" & hResult_nome["nome"] & ")"
+               Else
+                Tabla[Clave][14] = hResult["naiaboa"]
+               End If
+      Tabla[Clave][15] = hResult["valor_actual"]
+      Tabla[Clave][16] = hResult["anos_amortizacion"]
+ End If
+
+Try hResult.MoveNext
+
+
+Loop
+
+'SEGUNDA TABOA
+  Tabla2.Clear()
+  
+  If conn.cb_gando() Then Return
+  Tabla2.Columns.Count = 15
+  Tabla2.Columns[0].Text = "COD"
+  Tabla2.Columns[0].Width = 90
+  Tabla2.Columns[1].Text = "NOME"
+  Tabla2.Columns[2].Text = "REXISTRO"
+  Tabla2.Columns[3].Text = "DATA NACEMENTO"
+  Tabla2.Columns[4].Text = "COMENTARIOS"
+  Tabla2.Columns[5].Text = "MORFOLOXÍA"
+  Tabla2.Columns[6].Text = "NUMERO PARTOS"
+  Tabla2.Columns[7].Text = "DATA BAIXA"
+  Tabla2.Columns[8].Text = "CAUSA BAIXA"
+  
+  Tabla2.Columns[9].Text = "PAI"
+  Tabla2.Columns[10].Text = "NAI"
+  Tabla2.Columns[11].Text = "PAI ABO"
+  Tabla2.Columns[12].Text = "PAI ABOA"
+  Tabla2.Columns[13].Text = "NAI ABO"
+  Tabla2.Columns[14].Text = "NAI ABOA"
+   
+ hResult = conn.hConn_gando.Exec("select * from gando")
+    
+ Do While hResult.Available
+  Clave = hResult["codigo"]
+  Tabla2.Add(Clave, Clave)
+  Tabla2[Clave][1] = hResult["nome"]
+  Tabla2[Clave][2] = hResult["rexistro"]
+  Try Tabla2[Clave][3] = hResult["data_nacemento"]
+  Tabla2[Clave][4] = hResult["comentarios"]
+  Tabla2[Clave][5] = hResult["morfoloxia"]
+  Tabla2[Clave][6] = hResult["num_partos"]
+  Tabla2[Clave][7] = hResult["data_baixa"]
+  Tabla2[Clave][8] = hResult["causa_baixa"]
+  Tabla2[Clave][9] = hResult["pai"]
+  Tabla2[Clave][10] = hResult["nai"]
+  Tabla2[Clave][11] = hResult["paiabo"]
+  Tabla2[Clave][12] = hResult["paiaboa"]
+  Tabla2[Clave][13] = hResult["naiabo"]
+  Tabla2[Clave][14] = hResult["naiaboa"]
+  
+Try hResult.MoveNext
+
+Loop
+conn.CerrarC_gando()
+ 
+
+ 'Catch 
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+    System.Language = ("es_ES.UTF-8")
+
+
+Me.Center
+ 
+
+limpar()
+bnome = "%"
+bcodigo = "%"
+brexistro = "%"
+bdata = "%"
+
+tabla2.Visible = False
+estado_edicion = 0
+estado_edicion_foto = 0
+completar_tabla()
+
+'variables de cabeza
+ 'tb4.Text = data_nacemento
+ txtpai.Text = pai
+ txtnai.Text = nai
+ txtnaiabo.Text = abonai
+ txtnaiaboa.Text = aboanai
+ completar_tabla_toros()
+ completar_combo()
+ 
+End
+
+Public Sub tbinserir_Click()
+comprobar_datos()
+Tabla2.Visible = False
+
+
+If (continuar = "si") Then
+inserir_rexistro()
+estado_edicion = 0
+estado_edicion_foto = 0
+'dcvaca.Visible = False
+tb1.Text = ""
+tb2.Text = ""
+tb3.Text = ""
+tb4.Value = ""
+tb5.Text = ""
+tb6.Text = ""
+tb7.Text = ""
+txtpai.Text = ""
+txtpaiabo.text = ""
+txtpaiaboa.text = ""
+txtnaiabo.text = ""
+txtnaiaboa.text = ""
+limpar()
+
+End If
+
+End
+
+Private Function comprobar_datos() As Boolean
+Dim mensaxe As String
+Dim hResult As Result
+
+continuar = "si"
+If (tb3.Length = 14) Then
+Else
+mensaxe = mensaxe & "<p>" & "O  CROTAL debe ter 14 caracteres: por exemplo 'ES000012345678'"
+End If
+
+If (tb1.Text = "") Then
+mensaxe = mensaxe & "<p>" & "Código non cuberto, dato imprescindible"
+continuar = "no"
+End If
+If (tb2.Text = "") Then
+mensaxe = mensaxe & "<p>" & "Nome non cuberto, dato imprescindible"
+continuar = "no"
+End If
+If (tb3.Text = "") Then
+mensaxe = mensaxe & "<p>" & "Atención non cubriu o número de Crotal, pode continuar pero recoméndase incluilo sempre que sexa posible"
+End If
+If (tb4.Value = "") Then
+mensaxe = mensaxe & "<p>" & "Data de nacemento non cuberta, dato imprescindible"
+continuar = "no"
+End If
+
+'comprobamos si xa existe o crotal rexistrado
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where rexistro=&1", tb3.Text)
+If (hResult.Available = True) Then
+mensaxe = mensaxe & "<p>" & "Xa existe unha vaca co mesmo crotal"
+continuar = "no"
+End If
+
+'comprobamos si xa existe o nome rexistrado
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where nome=&1", tb2.Text)
+If (hResult.Available = True) Then
+mensaxe = mensaxe & "<p>" & "Xa existe unha vaca co mesmo nome"
+continuar = "no"
+End If
+
+If (continuar = "no") Then
+message.Error(mensaxe)
+End If
+  
+End
+
+Private Function comprobar_datos_edicion() As Boolean
+Dim mensaxe As String
+
+continuar_edicion = "si"
+If (tb3.Length = 14) Then
+Else
+mensaxe = mensaxe & "<p>" & "O  CROTAL debe ter 14 caracteres: por exemplo 'ES000012345678'"
+continuar_edicion = "no"
+End If
+
+If (tb2.Text = "") Then
+mensaxe = mensaxe & "<p>" & "Nome non cuberto, dato imprescindible"
+continuar_edicion = "no"
+End If
+
+If (tb4.Value = "") Then
+mensaxe = mensaxe & "<p>" & "Data de nacemento non cuberta, dato imprescindible"
+continuar_edicion = "no"
+End If
+
+
+If (continuar_edicion = "no") Then
+message.Error(mensaxe)
+End If
+  
+End
+
+Public Sub tb4_GotFocus()
+'dcvaca.Visible = True
+dataainserir = "1"
+End
+
+Public Sub tb8_GotFocus()
+'dcvaca.Visible = True
+dataainserir = "2"
+End
+
+Public Sub dcvaca_Change()
+If (dataainserir = "1") Then
+'tb4.SetFocus
+'tb4.Text = dcvaca.Day & "/" & dcvaca.Month & "/" & dcvaca.Year
+'tb4_1.Text = dcvaca.Value
+End If
+If (dataainserir = "2") Then
+'tb8.SetFocus
+'tb8.Text = dcvaca.Day & "/" & dcvaca.Month & "/" & dcvaca.Year
+'tb8_1.Text = dcvaca.Value
+End If
+End
+
+Public Sub Form_MouseDown()
+'dcvaca.Visible = False
+End
+
+Private Function borrar_registro() As Boolean
+If conn.cb_gando() Then Return
+Try conn.hConn_gando.Exec("delete from gando where codigo=&1", tb1.Text)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  
+   Try Kill System.User.Home & "/.ainfovac/fotografias/frontal/foto" & Tabla.Current[0] & ".jpg"
+   Try Kill System.User.Home & "/.ainfovac/fotografias/lateral/foto" & Tabla.Current[0] & ".jpg"
+   
+  tabla.Current.Delete()
+  btmodificar.Visible = False
+  End If
+  
+Catch
+message.Info("Non se puideron borrar as fotografias <p> asociadas ao animal, Por favor <p> fágao manualmente")
+End
+
+Public Sub Tabla_KeyRelease()
+ Dim hdel As Integer
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then Try borrar_registro()
+  End If
+ End
+
+Private Function completar_txt() As Boolean
+ Dim hResult As Result
+ Dim foto As Picture
+ Dim amortizado_vaca As Float
+ Dim fecha As String
+ 
+
+Try pbfoto.Picture.Clear
+Try pbfoto2.Picture.Clear
+ 
+tb1.Text = tabla.Current[0]
+tb2.Text = tabla.Current[1]
+tb3.Text = tabla.Current[2]
+fecha = tabla.Current[3]
+
+
+If (tabla.Current[3] <> "0/0/0") Then
+ 
+ tb4.Value = Val(fecha)
+
+Else
+ tb4.Text = ""
+End If
+
+tb4_1.Text = tabla.Current[3]
+tb5.Text = tabla.Current[4]
+tb6.Text = tabla.Current[5]
+tb7.Text = tabla.Current[6]
+fecha = tabla.Current[7]
+If (tabla.Current[7] <> "0/0/0") Then
+Try tb8.Value = Val(fecha)
+Else
+Try tb8.Text = ""
+End If
+
+tb8_1.Text = tabla.Current[7]
+tb9.Text = tabla.Current[8]
+txtpai.Text = tabla.Current[9]
+txtnai.Text = tabla.Current[10]
+txtpaiabo.Text = tabla.Current[11]
+txtpaiaboa.Text = tabla.Current[12]
+txtnaiabo.Text = tabla.Current[13]
+txtnaiaboa.Text = tabla.Current[14]
+txtvaloreconomico.Text = tabla.Current[15]
+txtanosamortiza.Text = tabla.Current[16]
+' buscamos a vaca para poñer a fotografia
+If conn.cb_gando() Then Return
+
+
+hResult = conn.hConn_gando.Exec("select * from gando where codigo=&1", tb1.Text)
+
+Try direccion_foto = System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "frontal" &/ tabla.Current[0] & ".jpg"
+Try direccion_foto2 = System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "lateral" &/ tabla.Current[0] & ".jpg"
+Try foto = Picture.Load(direccion_foto)
+Try imaxe = Image.Load(direccion_foto)
+Try foto2 = Picture.Load(direccion_foto2)
+Try imaxe2 = Image.Load(direccion_foto2)
+Try pbfoto.Picture = foto
+Try pbfoto2.Picture = foto2
+ conn.CerrarC_gando()
+ 
+ 'cargar datos xenética
+' txtxenetica1.Text = hResult["dato1"]
+' txtxenetica2.Text = hResult["dato2"]
+' txtxenetica3.Text = hResult["dato3"]
+' txtxenetica4.Text = hResult["dato4"]
+' txtxenetica5.Text = hResult["dato5"]
+' txtxenetica6.Text = hResult["dato6"]
+' txtxenetica7.Text = hResult["dato7"]
+' txtxenetica8.Text = hResult["dato8"]
+' txtxenetica9.Text = hResult["dato9"]
+' txtxenetica10.Text = hResult["dato10"]
+
+'COMPLETAR AMORTIZADO
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from amortizacions where codigo=&1", tb1.Text)
+Do While hResult.Available
+amortizado_vaca = amortizado_vaca + hResult["amortizacion"]
+hResult.MoveNext
+Loop
+txtamortizado.Text = amortizado_vaca
+End
+
+Public Sub Tabla_Click()
+Try limpar()
+btmodificar.Visible = True
+tbcancelar.Visible = True
+
+estado_edicion = "1"
+ completar_txt()
+Try puntuacion_xenetica()
+Try completar_lotes()
+End
+
+Public Sub Tabla_DragMove()
+ Try completar_txt()
+End
+
+Public Sub btmodificar_Click()
+Dim posicion As String
+Dim i As Integer
+posicion = tabla.Current.key
+
+comprobar_datos_edicion()
+If (continuar_edicion = "si") Then
+ btmodificar.Visible = False
+ tbcancelar.Visible = False
+ tabla2.Visible = False
+ Tabla3.Visible = False
+ tabla.Visible = True
+ 'modificamos no control leiteiro todos os datos de rexistro co novo crotal
+ modificar_control_crotal()
+ 'fin da modificacion
+ Try editar_datos()
+ limpar()
+ 
+ Tabla.MoveFirst
+ For i = 0 To Tabla.Count
+ If (tabla.item.Key = posicion) Then
+ tabla.item.Picture = png.Picture
+ tabla.Item.Selected = True
+ Break
+ Else
+ tabla.MoveNext
+ End If
+ Next
+End If
+
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim ruta1 As String
+Dim ruta2 As String
+Dim variable As String[]
+
+'cargamos as fotos novas ou non
+'ruta1 = "fotografias/frontal/" &/ conn.empresa_traballo &/ tb1.Text & ".jpg"
+'ruta2 = "fotografias/lateral/" &/ conn.empresa_traballo &/ tb1.Text & ".jpg"
+'estado_edicion_foto = "0"
+' modificar o tama ño da fotografia
+'imaxe.Stretch(100, 100, 0)
+If estado_edicion_foto = "1" Then
+
+Try imaxe.Save(System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "frontal" &/ tb1.Text & ".jpg", 1)
+Try ruta1 = "fotografias" &/ conn.empresa_traballo &/ "frontal" &/ tb1.Text & ".jpg"
+Try imaxe2.Width = 400
+Try imaxe2.Height = 300
+Try imaxe2.Save(System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "lateral" &/ tb1.Text & ".jpg", 0)
+Try ruta2 = "fotografias" &/ conn.empresa_traballo &/ "lateral" &/ tb1.Text & ".jpg"
+estado_edicion_foto = "0"
+End If
+
+
+'ruta1 = "fotografias/frontal/" &/ conn.empresa_traballo &/ tb1.Text & ".jpg"
+'ruta2 = "fotografias/lateral/" &/ conn.empresa_traballo &/ tb1.Text & ".jpg"
+
+
+conn.cb_gando()
+  sCriteria = "codigo=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+  hResult["nome"] = tb2.text
+  hResult["rexistro"] = tb3.text
+  hResult["data_nacemento"] = tb4.Value
+  hResult["comentarios"] = tb5.text
+Try hResult["morfoloxia"] = tb6.text
+Try hResult["num_partos"] = tb7.text
+  hResult["foto"] = ruta1
+  hResult["foto2"] = ruta2
+  
+Try variable = Split(txtpai.Text, "    ")
+Try hResult["pai"] = variable[0]
+  
+Try variable[0] = ""
+Try variable = Split(txtnai.Text, "    ")
+Try hResult["nai"] = variable[0]
+  
+Try variable[0] = ""
+ Try variable = Split(txtpaiabo.Text, "    ")
+Try hResult["paiabo"] = variable[0]
+  
+Try variable[0] = ""
+Try variable = Split(txtpaiaboa.Text, "    ")
+ Try hResult["paiaboa"] = variable[0]
+  
+Try variable[0] = ""
+ Try variable = Split(txtnaiabo.Text, "    ")
+ Try hResult["naiabo"] = variable[0]
+  
+Try variable[0] = ""
+Try variable = Split(txtnaiaboa.Text, "    ")
+Try hResult["naiaboa"] = variable[0]
+  
+  If (txtvaloreconomico.Text = "") Then
+     hResult["valor_actual"] = "0"
+  Else
+    hResult["valor_actual"] = txtvaloreconomico.Text
+  End If
+  
+  If (txtanosamortiza.Text = "") Then
+  hResult["anos_amortizacion"] = "0"
+  Else
+  hResult["anos_amortizacion"] = txtanosamortiza.text
+  End If
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gando.Commit
+  conn.cb_gando()
+   completar_tabla()
+  If Error Then
+    Message.Error("Produciuse un Erro, volva intentalo")
+  Else
+  'insertamos ou editamos os datos de xenética
+      'comprobamos se existen datos
+    '       sCriteria = "codigo=&1"
+    '       parametro = tb1.Text
+           'Update the value
+           'hConn.Update
+    '       completar_tabla() 
+  
+  ' fin xenetica
+  End If
+End
+
+Public Sub dvfoto_Click()
+Try fvfoto.Dir = dvfoto.Current
+End
+
+Public Sub fvfoto_Click()
+
+If estado_edicion = "1" Then
+estado_edicion_foto = "1"
+  End If
+  cargar_foto2()
+End
+
+
+
+Private Function cargar_foto2() As Boolean
+If seleccion_foto = "0" Then
+direccion_foto = dvfoto.Current & "/" & fvfoto.Current
+Try foto = Picture.Load(direccion_foto)
+Try imaxe = Image.Load(direccion_foto)
+pbfoto.Picture = foto
+fvfoto.Visible = False
+dvfoto.Visible = False
+End If
+If seleccion_foto = "1" Then
+direccion_foto2 = dvfoto.Current & "/" & fvfoto.Current
+foto2 = Picture.Load(direccion_foto2)
+imaxe2 = Image.Load(direccion_foto2)
+pbfoto2.Picture = foto2
+fvfoto.Visible = False
+dvfoto.Visible = False
+End If
+End
+
+
+Public Sub davaca_MouseDown()
+fvfoto.Visible = True
+dvfoto.Visible = True
+End
+
+Public Sub pbfoto_MouseDown()
+If (fvfoto.Visible = False) Then
+fvfoto.Visible = True
+dvfoto.Visible = True
+seleccion_foto = "0"
+Else
+fvfoto.Visible = False
+dvfoto.Visible = False
+End If
+End
+
+Public Sub pbfoto2_MouseDown()
+If (fvfoto.Visible = False) Then
+fvfoto.Visible = True
+dvfoto.Visible = True
+seleccion_foto = "1"
+Else
+fvfoto.Visible = False
+dvfoto.Visible = False
+End If
+ 
+End
+
+Public Sub tbverfotos_Click()
+frmganaderiaverfotos.foto1 = direccion_foto
+frmganaderiaverfotos.foto2 = direccion_foto2
+frmganaderiaverfotos.Show
+End
+
+Private Function completar_xenealoxia() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim data_nacemento As Date
+
+
+If (edicion_texto = "pai") Then
+txtpai.Text = tabla3.Current[0]
+txtpaiabo.Text = tabla3.Current[20]
+txtpaiaboa.Text = tabla3.Current[21]
+edicion_texto = "nada"
+End If
+If (edicion_texto = "nai") Then
+txtnai.Text = tabla2.Current[0]
+txtnaiabo.Text = tabla2.Current[9]
+txtnaiaboa.Text = tabla2.Current[10]
+'edicion_texto = "nada"
+End If
+If (edicion_texto = "abopai") Then
+txtpaiabo.Text = tabla3.Current[0]
+edicion_texto = "nada"
+End If
+If (edicion_texto = "aboapai") Then
+txtpaiaboa.Text = tabla2.Current[0]
+edicion_texto = "nada"
+End If
+If (edicion_texto = "abonai") Then
+txtnaiabo.Text = tabla3.Current[0]
+edicion_texto = "nada"
+End If
+If (edicion_texto = "aboanai") Then
+txtnaiaboa.Text = tabla2.Current[0]
+edicion_texto = "nada"
+End If
+tabla2.Visible = False
+tabla3.Visible = False
+
+'segun seleccionemos a nai, buscamos o pai
+If (edicion_texto = "nai") Then
+  'buscamos a data de nacemento da vaca seleccionada como nai
+   If conn.cb_gando() Then Return
+    hResult3 = conn.hConn_gando.Exec("select * from gando where codigo=&1", tb1.Text)
+    If (hResult3.Available = True) Then
+    data_nacemento = DateAdd(hResult3["data_nacemento"], 8, -7)
+    End If
+    conn.CerrarC_gando()
+    
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from inseminacion where data<&1 AND codigo=&2 ", data_nacemento, txtnai.Text)
+If (hResult.Available = True) Then
+hResult.MoveLast
+txtpai.Text = hResult["toro"]
+    If conn.cb_xenes() Then Return
+    hResult2 = conn.hConn_xenes.Exec("select * from toros where nome=&1", hResult["toro"])
+    If (hResult2.Available = True) Then
+    txtpaiabo.Text = hResult2["pai"]
+    txtpaiaboa.Text = hResult2["nai"]
+    End If
+    conn.CerrarC_gando()
+
+End If
+conn.CerrarC_xenes()
+End If
+
+
+End
+
+
+
+Public Sub txtpaiabo_GotFocus()
+tabla3.Visible = True
+tabla2.Visible = False
+tabla.Visible = False
+edicion_texto = "abopai"
+End
+
+Public Sub txtpaiaboa_GotFocus()
+tabla2.Visible = True
+tabla.Visible = False
+tabla3.Visible = False
+edicion_texto = "aboapai"
+End
+
+Public Sub txtnaiabo_GotFocus()
+tabla3.Visible = True
+tabla.Visible = False
+tabla2.Visible = False
+edicion_texto = "abonai"
+End
+
+Public Sub tabla2_Click()
+
+completar_xenealoxia()
+
+End
+
+
+Public Sub Tabla_Select()
+cblote.Visible = False
+
+Try Tabla_Click()
+
+End
+
+
+
+
+Public Sub txtpaiabo_LostFocus()
+tabla3.Visible = False
+tabla2.Visible = False
+tabla.Visible = True
+End
+
+Public Sub txtpaiaboa_LostFocus()
+tabla3.Visible = False
+tabla2.Visible = False
+tabla.Visible = True
+End
+
+Public Sub txtnaiabo_LostFocus()
+tabla3.Visible = False
+tabla2.Visible = False
+tabla.Visible = True
+End
+
+Public Sub txtnaiaboa_LostFocus()
+tabla3.Visible = False
+tabla2.Visible = False
+tabla.Visible = True
+End
+
+Public Sub txtnaiaboa_GotFocus()
+tabla3.Visible = False
+tabla2.Visible = True
+tabla.Visible = False
+edicion_texto = "aboanai"
+  
+
+End
+
+Public Sub tb4_LostFocus()
+
+'dcvaca.Visible = False
+
+End
+
+Public Sub tb8_LostFocus()
+
+'dcvaca.Visible = False
+
+End
+
+Public Sub tbcancelar_Click()
+
+btmodificar.Visible = False
+tbcancelar.Visible = False
+  tabla2.Visible = False
+  tabla3.Visible = False
+  tabla.Visible = True
+limpar()
+End
+
+Private Function limpar() As Boolean
+  
+ ' dcvaca.Visible = False
+  tb1.Text = ""
+  tb2.Text = ""
+  tb3.Text = ""
+  'tb4.Text = ""
+  tb5.Text = ""
+  tb6.Text = ""
+  tb7.Text = ""
+  'tb8.Text = ""
+  tb9.Text = ""
+  tb4.Value = ""
+  
+ txtpai.Text = ""
+ txtnai.Text = ""
+ txtnaiabo.Text = ""
+ txtnaiaboa.Text = ""
+ txtpaiabo.Text = ""
+ txtpaiaboa.Text = ""
+ txtvaloreconomico.Text = ""
+ txtanosamortiza.Text = ""
+ txtamortizado.Text = ""
+ 
+'DESCARGAMOS TODO RESTO DE IMAXE OU FOTOGRAFIA
+
+pbfoto.Refresh
+pbfoto2.Refresh
+'FIN DESCARGAR IMAXES
+End
+
+Public Sub Panel1_MouseDown()
+
+  
+
+End
+
+Public Sub txtbnome_Change()
+
+  bnome = "%" & txtbnome.Text & "%"
+  If (txtbnome.Text = "") Then
+  bnome = "%"
+  End If
+ Try completar_tabla()
+
+
+End
+
+Public Sub txtbcodigo_Change()
+
+    bcodigo = "%" & txtbcodigo.Text & "%"
+  If (txtbcodigo.Text = "") Then
+  bcodigo = "%"
+  End If
+ Try completar_tabla()
+
+End
+
+Public Sub txtbrexistro_Change()
+
+     brexistro = "%" & txtbrexistro.Text & "%"
+  If (txtbrexistro.Text = "") Then
+  brexistro = "%"
+  End If
+ Try completar_tabla()
+
+End
+
+Public Sub txtbdatanacemento_Change()
+     bdata = "%" & txtbdatanacemento.Text & "%"
+  If (txtbdatanacemento.Text = "") Then
+  bdata = "%"
+  End If
+ Try completar_tabla()
+  
+
+End
+
+Public Sub tb6_GotFocus()
+
+  'fraxenetica.Visible = TRUE
+'dcvaca.Visible = False
+End
+
+Public Sub tb7_GotFocus()
+
+
+
+End
+
+Public Sub rbactivas_Click()
+
+  completar_tabla()
+tlbaixa.Visible = False
+tlcausa.Visible = False
+tb9.Visible = False
+tb8.Visible = False
+frmbaixa.Visible = False
+End
+
+Public Sub rbtodas_Click()
+
+  completar_tabla()
+tlbaixa.Visible = True
+tlcausa.Visible = True
+tb9.Visible = True
+tb8.Visible = True
+frmbaixa.Visible = True
+End
+
+Private Function puntuacion_xenetica() As Boolean
+Dim hResult As Result
+Dim puntuacion As Float
+
+If conn.cb_xenes() Then Return
+Try hResult = conn.hConn_xenes.Exec("select * from crotais where codigo=&1", Tabla.Current[0])
+  If (hResult.Available = True) Then
+  puntuacion = hResult["calificacionfinal"]
+  If (puntuacion < 70) Then tb6.Text = "Insuficiente (I)"
+  If (puntuacion > 69 And puntuacion < 75) Then tb6.Text = "Regular (R)"
+  If (puntuacion > 74 And puntuacion < 80) Then tb6.Text = "Bueno (B)"
+  If (puntuacion > 79 And puntuacion < 85) Then tb6.Text = "Más que bueno (BB)"
+  If (puntuacion > 84 And puntuacion < 90) Then tb6.Text = "Muy bueno (MB)"
+  If (puntuacion > 89) Then tb6.Text = "Excelente (EX)"
+  Else
+  tb6.Text = ""
+  End If
+End
+
+Public Sub tb6_MouseUp()
+If tabla.Current = Null Then Return
+If (tabla.Current.Selected = False) Then
+
+Else
+ 
+If (tb1.Text = "") Then
+Else
+ frmganaderiaxeneticadirecta.codigo_vaca_ver = tb1.Text
+ frmganaderiaxeneticadirecta.ShowModal
+End If
+End If
+
+End
+
+
+Private Function completar_tabla_toros() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+ 
+  tabla3.Clear()
+  If conn.cb_coeficientes() Then Return
+  Tabla3.Columns.Count = 22
+  Tabla3.Columns[0].Text = "codigo"
+  Tabla3.Columns[0].Width = "100"
+  Tabla3.Columns[1].Text = "Nome"
+  Tabla3.Columns[2].Text = "Desc."
+  Tabla3.Columns[3].Text = "Nº Fillas"
+  Tabla3.Columns[4].Text = "Nº Fillos"
+  Tabla3.Columns[5].Text = "L.P.I."
+  Tabla3.Columns[6].Text = "Leite"
+  Tabla3.Columns[7].Text = "Grasa"
+  Tabla3.Columns[8].Text = "Prot."
+  Tabla3.Columns[9].Text = "Fac. Parto"
+  Tabla3.Columns[10].Text = "Vel. Ordeño"
+  Tabla3.Columns[11].Text = "Fertilidade"
+  Tabla3.Columns[12].Text = "Cel. Somáticas"
+  Tabla3.Columns[13].Text = "Vida no Rebaño"
+  Tabla3.Columns[14].Text = "Conformación"
+  Tabla3.Columns[15].Text = "Fort. leiteira"
+  Tabla3.Columns[16].Text = "Sist. Mamario"
+  Tabla3.Columns[17].Text = "Membros e Aplomos"
+  Tabla3.Columns[18].Text = "Grupa"
+  Tabla3.Columns[19].Text = "Estatura"
+  Tabla3.Columns[20].Text = "Pai"
+  Tabla3.Columns[21].Text = "Nai"
+  
+  
+  
+  If conn.cb_xenes() Then Return
+  hResult = conn.hConn_xenes.Exec("select * from toros")
+  
+  Do While hResult.Available
+  Clave = hResult["0"]
+  Tabla3.Add(Clave, Clave)
+  Tabla3[Clave][1] = hResult[1]
+  Tabla3[Clave][2] = hResult[2]
+  Tabla3[Clave][3] = hResult[3]
+  Tabla3[Clave][4] = hResult[4]
+  Tabla3[Clave][5] = hResult[5]
+  Tabla3[Clave][6] = hResult[6]
+  Tabla3[Clave][7] = hResult[7]
+  Tabla3[Clave][8] = hResult[8]
+  Tabla3[Clave][9] = hResult[9]
+  Tabla3[Clave][10] = hResult[10]
+  Tabla3[Clave][11] = hResult[11]
+  Tabla3[Clave][12] = hResult[12]
+  Tabla3[Clave][13] = hResult[13]
+  Tabla3[Clave][14] = hResult[14]
+  Tabla3[Clave][15] = hResult[15]
+  Tabla3[Clave][16] = hResult[16]
+  Tabla3[Clave][17] = hResult[17]
+  Tabla3[Clave][18] = hResult[18]
+  Tabla3[Clave][19] = hResult[19]
+  Try Tabla3[Clave][20] = hResult[20]
+  Try Tabla3[Clave][21] = hResult[21] 
+hResult.MoveNext
+Loop
+If (Tabla3.Count = 0) Then
+   Tabla3.Columns.Count = 1
+  
+  Tabla3.Add(0, 0)
+  Tabla3[0][0] = "Non hai toros rexistrados"
+End If
+conn.CerrarC_xenes()
+  
+  
+End
+
+Public Sub tabla3_Click()
+
+  completar_xenealoxia()
+
+End
+
+Private Function modificar_control_crotal() As Boolean
+Dim hResult As Result
+Dim rexistro As String
+Dim sCriteria As String
+Dim parametro As String
+
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from gando where codigo=&1", tb1.Text)
+rexistro = hResult["rexistro"]
+conn.CerrarC_gando()
+
+If (Len(rexistro) < 10) Then
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1", rexistro)
+Do While hResult.Available
+  conn.cb_gando()
+  sCriteria = "crotal=&1"
+  parametro = rexistro
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("lactacion", sCriteria, parametro)
+  hResult["crotal"] = tb3.text
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gando.Commit
+hResult.MoveNext
+Loop
+End If
+  
+End
+
+Public Sub txtnai_Change()
+
+tabla.Visible = True
+tabla2.Visible = False
+tabla3.Visible = False
+'edicion_texto = "nai"
+
+End
+
+
+
+Public Sub txtpai_GotFocus()
+
+tabla3.Visible = True
+tabla.Visible = False
+tabla2.Visible = False
+edicion_texto = "pai"
+
+End
+
+Public Sub txtnai_GotFocus()
+
+  tabla3.Visible = False
+tabla.Visible = False
+tabla2.Visible = True
+edicion_texto = "nai"
+
+End
+
+Public Sub txtpai_Change()
+
+tabla3.Visible = False
+tabla2.Visible = False
+tabla.Visible = True
+'edicion_texto = ""
+End
+
+Public Sub txtvaloreconomico_GotFocus()
+
+  tabla3.Visible = False
+tabla2.Visible = False
+tabla.Visible = True
+
+End
+
+Public Sub txtpaiaboa_Change()
+
+    tabla3.Visible = False
+tabla2.Visible = False
+tabla.Visible = True
+
+End
+
+Public Sub txtpaiaboa_KeyPress()
+
+  
+
+End
+
+Public Sub btdatos_Click()
+If tabla.Current = Null Then Return
+ If tabla.Current.Selected = False Then Return
+frmganaderialistarincidencias.codigo_externo = tabla.Current[0]
+frmganaderialistarincidencias.Show
+
+End
+
+Public Sub HBox1_MouseDown()
+
+  
+
+End
+Private Function completar_combo() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cblote.Add("Escoller", 0)
+   cblote2.Add("Todo", 0)
+   'fin
+  If conn.cb_lotes() Then Return
+  hResult = conn.hConn_lotes.Exec("select * from grupos")
+  Do While hResult.Available
+  cblote.Add(hResult["nome"], posicion)
+  cblote2.Add(hResult["nome"], posicion)
+  posicion = posicion + 1
+
+  hResult.MoveNext
+
+Loop
+ 
+conn.Cerrar_lotes()
+  
+End
+
+Private Function completar_lotes() As Boolean
+  Dim hResult As Result
+  If conn.cb_lotes() Then Return
+  hResult = conn.hConn_lotes.Exec("select * from asignacions where codigo=&1", tb1.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveFirst
+  Try txtlote.Text = hResult["grupo"]
+  Else
+  txtlote.Text = "s/a"
+  End If
+  
+  
+End
+
+
+Public Sub txtlote_GotFocus()
+
+  cblote.Visible = True
+
+End
+
+Public Sub cblote_Change()
+ If conn.cb_lotes() Then Return
+ Try conn.hConn_lotes.Exec("delete from asignacions where codigo=&1", tb1.Text)
+ 
+ If conn.cb_lotes() Then Return
+ conn.hConn_lotes.Exec("insert into asignacions values (&1,&2)", tb1.Text, cblote.Text)
+  cblote.Visible = False
+  txtlote.Text = cblote.Text
+  'cblote.Text = "Escoller"
+  
+
+End
+
+Public Sub cblote2_Change()
+Dim hResult As Result
+Dim i As Integer
+
+If (cblote2.Text = "Todo") Then
+completar_tabla()
+Else
+
+completar_tabla()
+For i = 0 To tabla.Count * 2
+tabla.Refresh
+ If conn.cb_lotes() Then Return
+ Try hResult = conn.hConn_lotes.Exec("select * from asignacions where codigo=&1 and grupo=&2", tabla.Current[0], cblote2.Text)
+ If (hResult.Available = True) Then
+ Else
+  Try tabla.Current.Delete
+  
+ End If
+Try tabla.Current.MoveAfter
+Next
+End If
+
+End
+
+Public Sub Button1_Click()
+If (txtvaloreconomico.Text = "" Or txtvaloreconomico.Text = "0" Or txtanosamortiza.Text = "0" Or txtanosamortiza.Text = "") Then
+Else
+frmganaderiaaltacrotalvalor.valoractual = txtvaloreconomico.Text
+frmganaderiaaltacrotalvalor.anosamortiza = txtanosamortiza.Text
+frmganaderiaaltacrotalvalor.ShowDialog
+tabla.Clear
+completar_tabla()
+End If
+End
+
+Public Sub tb5_GotFocus()
+
+ ' dcvaca.Visible = False
+
+End
+
+Public Sub dcvaca_LostFocus()
+
+  'dcvaca.Visible = False
+
+End
+
+Public Sub Frame1_MouseDown()
+
+  
+
+End
+
+
+Public Sub tb4_MouseDown()
+
+  
+
+End

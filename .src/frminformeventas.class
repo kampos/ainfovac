@@ -1,0 +1,221 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private total_compras As Float
+Private total_ventas As Float
+Public numerobarras As Integer
+Public total As Integer
+Public value As Float[]
+Public graf_cuenta As String[]
+
+
+Private Function completar_tabla() As Boolean
+ 
+  Dim hResult As Result
+  Dim hResultconta As Result
+  Dim Clave As String
+  Dim contaelexida As String
+  Dim contaelexida2 As String
+  Dim compras As Float
+  Dim ventas As Float
+  Dim z As Integer
+  Dim busca As String
+  z = 0
+  compras = 0
+  ventas = 0
+  total_compras = 0
+  total_ventas = 0
+  numerobarras = 0
+  Tabla.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  Tabla.Columns.Count = 3
+  Tabla.Columns[0].Text = "CONTA"
+  tabla.Columns[0].Width = 30
+  Tabla.Columns[1].Text = "DESCRIPCION"
+  tabla.Columns[1].Width = 220
+  Tabla.Columns[2].Text = "COMPRAS"
+  tabla.Columns[2].Alignment = 2
+
+ 
+ hResultconta = conn.hConn_kfactura.Exec("select * from cuentas where raiz=&1", "70")
+ 
+ Do While hResultconta.Available
+  compras = 0
+  ventas = 0
+ contaelexida = hResultconta["id"]
+ TextBox1.Text = contaelexida
+ contaelexida2 = Left$(contaelexida, 3)
+ If (TextBox1.Length = 3) Then
+ busca = contaelexida & "%"
+      hResult = conn.hConn_kfactura.Exec("select * from lineaventas WHERE conta LIKE &1 and id like &2", busca, txtano.Text & "/%")
+      Do While hResult.Available
+     
+      compras = compras + hResult["total"]
+     
+      hResult.MoveNext
+      Loop
+       total_compras = total_compras + compras
+     Clave = hResultconta["id"]
+     Tabla.Add(Clave, Clave)
+     Tabla[Clave][1] = hResultconta["nome"]
+     Tabla[Clave][2] = compras
+    
+   
+Inc numerobarras
+End If
+hResultconta.MoveNext
+ 
+Loop
+tlbventas.Text = total_compras
+conn.CerrarC_kfactura()
+datos_grafica()
+
+
+End
+Private Function datos_grafica() As Boolean
+  
+  'datos para a gráfica
+
+  Dim a As Float
+  Dim dato As Float
+  Dim conta As String
+     tabla.Refresh
+  total = numerobarras
+
+tabla.MoveFirst
+  With frminformeventas
+    .graf_cuenta = New String[]
+    .graf_cuenta.Resize(total + 1)
+    .value = New Float[]
+    .total = total
+    .value.Resize(total + 1)
+    For a = 1 To total Step 1
+    dato = tabla.item[2]
+    conta = tabla.item[0]
+    .graf_cuenta[a] = conta
+    .value[a] = dato
+    tabla.MoveNext
+
+    Next
+   ' .Show
+  End With
+  Me.Move((desktop.Width / 2) - (Me.Width / 2), (desktop.Height / 2) - (Me.Height / 2))
+  Draw_Chart()
+  ' fin datos grafica
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim i As Integer
+
+txtano.Text = (Year(Now))
+Me.Center
+For i = 0 To 10
+  txtano.Add(Year(Now) - i, i)
+  
+Next
+Try completar_tabla()
+ 
+End
+
+
+Public Sub Draw_Chart()
+
+  Dim i As Integer
+
+  Dim skala_1 As Integer
+  Dim skala_2 As Integer
+
+  Dim distance_x As Float
+  Dim distance_y As Float
+
+  Dim width_draw As Integer
+  Dim tot As Integer
+  Dim colors As Integer[]
+  Dim bottom As Integer
+  Dim sumdata As Integer
+
+  colors = New Integer[]
+  colors.Resize(total + 1)
+
+  For i = 1 To total
+    sumdata = sumdata + value[i]
+  Next
+
+  If sumdata = 0 Then sumdata = 1
+
+  For i = 1 To total
+    value[i] = (value[i] / sumdata) * total
+  Next
+
+  drwchart.Clear
+
+  draw.Begin(drwchart)
+
+  skala_1 = drwchart.ClientH / 11
+  distance_y = drwchart.ClientH - skala_1
+  bottom = distance_y + 8
+
+  For i = 0 To total Step 10
+'    draw.ForeColor = color.black
+    draw.Text(i, 0, distance_y)
+    draw.Line(25, distance_y + 8, drwchart.clientw, distance_y + 8)
+    distance_y = distance_y - skala_1
+  Next
+
+  draw.Line(30, 0, 30, drwchart.ClientH)
+
+  skala_2 = (drwchart.ClientW - 30) \ total
+  distance_x = skala_2 + 30
+  width_draw = skala_2 / 2
+
+  For i = 1 To Total
+       draw.LineWidth = 1
+ '      draw.ForeColor = color.Black
+         draw.Text(graf_cuenta[i], distance_x - (width_draw / 2) - 15, drwchart.ClientH - 14)
+       'draw.Text(i, distance_x - (width_draw / 2) - 4, drwchart.ClientH - 14)
+       draw.Line(distance_x - (width_draw / 2), 0, distance_x - (width_draw / 2), drwchart.ClientH - skala_1 + 8)
+       draw.LineWidth = width_draw
+  '     draw.ForeColor = color.RGB(i * 100, i * 10, i * 50)
+   '    colors[i] = draw.ForeColor
+       tot = skala_1 * value[i] + skala_1 - 8
+       draw.Line(distance_x - (width_draw / 2), bottom, distance_x - (width_draw / 2), drwchart.ClientH - tot)
+       distance_x = distance_x + skala_2
+  Next
+
+  DRAW.End
+
+End
+
+Public Sub Button1_Click()
+'tabla.MoveNext
+
+tabla.Current.MoveAfter
+'tabla.Cursor.Y
+'tabla.c
+'tabla.Current.MoveAfter
+'TextBox1.Text = tabla.Current[0]
+  
+
+End
+
+Public Sub btsair_Click()
+
+Me.Close
+
+End
+
+Public Sub txtano_Change()
+
+    Try completar_tabla()
+
+End

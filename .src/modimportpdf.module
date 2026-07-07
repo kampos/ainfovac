@@ -1,0 +1,1060 @@
+' Gambas module file
+
+Public Const LM_STUDIO_ENDPOINT_DEFAULT As String = "http://127.0.0.1:1234/v1/chat/completions"
+Public Const LM_STUDIO_MODEL_DEFAULT As String = "gemma-4-e4b-it"
+
+Public ultimo_erro As String
+Public ultimo_aviso As String
+Public ultima_peticion As String
+Public ultima_resposta As String
+Public ultimo_texto_extraido As String
+Public ultimo_corpo_json As String
+Public ultimo_modelo_usado As String
+Public lmstudio_proceso As Process
+Public extraccion_proceso As Process
+Public ruta_resposta_lm_studio As String
+Public ruta_erro_lm_studio As String
+Public ruta_estado_lm_studio As String
+Public ruta_texto_extraido As String
+Public ruta_erro_extraccion As String
+Public ruta_estado_extraccion As String
+Public ultima_carpeta_pdf As String
+Private Const PDF_CFG As String = ".ainfovac/importpdf_lastdir.txt"
+Private Const EXTRACCION_TIMEOUT_GLOBAL_SEC As Integer = 240
+Private Const MIN_TEXTO_UTIL_ALNUM As Integer = 80
+Private Const MIN_TEXTO_UTIL_PALABRAS As Integer = 8
+
+Private Function directorio_tmp_importpdf() As String
+
+Dim base As String
+Dim dir_tmp As String
+
+base = System.User.Home &/ ".ainfovac"
+dir_tmp = base &/ "tmp"
+
+Try Mkdir base
+Try Mkdir dir_tmp
+
+Return dir_tmp
+
+End
+
+Private Function nova_ruta_tmp_importpdf(prefixo As String, Optional extension As String = "") As String
+
+Dim dir_tmp As String
+Dim nome As String
+
+dir_tmp = directorio_tmp_importpdf()
+nome = prefixo & "_" & Replace$(Format(Now, "yyyymmddhhnnss"), " ", "") & "_" & CStr(Rand(10000))
+
+If (Trim(extension) <> "") Then
+  If (Left$(extension, 1) <> ".") Then extension = "." & extension
+  nome &= extension
+End If
+
+Return dir_tmp &/ nome
+
+End
+
+Public Function extraer_texto_pdf(ruta_pdf As String) As String
+
+Dim texto As String
+Dim ruta_saida As String
+
+ultimo_erro = ""
+ultimo_texto_extraido = ""
+
+If (ruta_pdf = "") Then
+  ultimo_erro = "Non se seleccionou ningún ficheiro PDF"
+  Return ""
+End If
+
+ruta_saida = nova_ruta_tmp_importpdf("ainfovac_importpdf_text", ".txt")
+Try Exec ["bash", "-lc", construir_script_extraccion(ruta_pdf, ruta_saida)] Wait
+
+If Not Exist(ruta_saida) Then
+  ultimo_erro = "Non se puido extraer texto do PDF"
+  Return ""
+End If
+
+texto = File.Load(ruta_saida)
+Try Kill ruta_saida
+texto = limpar_texto(texto)
+ultimo_texto_extraido = texto
+
+If (Len(Trim(texto)) = 0) Then
+  ultimo_erro = "O PDF non devolveu texto útil. Revise se é un escaneo lexible"
+End If
+
+Return texto
+
+End
+
+Public Function cargar_ultima_carpeta_pdf() As String
+
+Dim ruta As String
+
+ruta = System.User.Home &/ PDF_CFG
+If Exist(ruta) Then
+  ultima_carpeta_pdf = Trim(File.Load(ruta))
+End If
+
+Return ultima_carpeta_pdf
+
+End
+
+Public Function gardar_ultima_carpeta_pdf(ruta As String) As Boolean
+
+Dim ficheiro As String
+
+ficheiro = System.User.Home &/ PDF_CFG
+Try Mkdir System.User.Home &/ ".ainfovac"
+ultima_carpeta_pdf = Trim(ruta)
+If (ultima_carpeta_pdf = "") Then Return False
+Try File.Save(ficheiro, ultima_carpeta_pdf)
+Return Not Error
+
+End
+
+Public Function rexistrar_debug_importpdf(mensagem As String) As Boolean
+
+Dim ruta As String
+Dim hLog As File
+
+If (Trim(mensagem) = "") Then Return False
+
+Try Mkdir System.User.Home &/ ".ainfovac"
+ruta = System.User.Home &/ ".ainfovac/importpdf_debug.log"
+If Not Exist(ruta) Then
+  Try File.Save(ruta, "")
+End If
+
+Try hLog = Open ruta For Append
+If Error Then Return False
+
+Print #hLog, Format(Now, "yyyy-mm-dd hh:nn:ss") & " | " & mensagem
+Close #hLog
+
+Return True
+
+End
+
+Public Function gardar_snapshot_importpdf(prefixo As String, contido As String) As String
+
+Dim base As String
+Dim ruta As String
+
+If (Trim(prefixo) = "") Then prefixo = "snapshot"
+
+Try Mkdir System.User.Home &/ ".ainfovac"
+base = Replace$(Format(Now, "yyyymmddhhnnss"), " ", "")
+ruta = System.User.Home &/ ".ainfovac/importpdf_" & prefixo & "_" & base & "_" & CStr(Rand(10000)) & ".txt"
+
+Try File.Save(ruta, contido)
+If Error Then Return ""
+
+Return ruta
+
+End
+
+Public Function comprobar_lm_studio(endpoint As String) As String
+
+Dim endpoint_modelos As String
+Dim resposta As String
+
+endpoint_modelos = endpoint_lm_models(normalizar_endpoint_lm(endpoint))
+
+Try Exec ["curl", "-sS", "--connect-timeout", "4", "--max-time", "8", endpoint_modelos] To resposta
+If Error Then Return "Non se puido conectar con LM Studio en " & endpoint_modelos & ": " & Error.Text
+
+resposta = Trim(resposta)
+If (resposta = "") Then Return "LM Studio respondeu baleiro en " & endpoint_modelos
+
+If (InStr(LCase$(resposta), "\"data\"") <= 0) Then
+  Return "Resposta inesperada de LM Studio en " & endpoint_modelos & ": " & resumo_texto(resposta, 220)
+End If
+
+Return ""
+
+End
+
+Public Function iniciar_extraccion_pdf(ruta_pdf As String, Optional modo_extraccion As String = "AUTO") As Boolean
+
+Dim script As String
+Dim bytes_directo As Integer
+Dim modo As String
+
+ultimo_erro = ""
+ultimo_texto_extraido = ""
+ruta_texto_extraido = nova_ruta_tmp_importpdf("ainfovac_importpdf_text", ".txt")
+ruta_erro_extraccion = nova_ruta_tmp_importpdf("ainfovac_importpdf_error", ".txt")
+ruta_estado_extraccion = nova_ruta_tmp_importpdf("ainfovac_importpdf_status", ".txt")
+Try File.Save(ruta_estado_extraccion, "inicio_ui")
+Try File.Save(ruta_erro_extraccion, "")
+Try rexistrar_debug_importpdf("Rutas extracción -> out=" & ruta_texto_extraido & " | status=" & ruta_estado_extraccion & " | err=" & ruta_erro_extraccion)
+
+If (ruta_pdf = "") Then
+  ultimo_erro = "Non se seleccionou ningún ficheiro PDF"
+  Return False
+End If
+
+modo = UCase$(Trim(modo_extraccion))
+If (modo = "") Then modo = "AUTO"
+
+' OCR forzado dende UI.
+If (modo = "OCR") Then
+  Try rexistrar_debug_importpdf("Selector extracción: modo OCR forzado")
+  script = construir_script_extraccion(ruta_pdf, ruta_texto_extraido, True)
+  Try extraccion_proceso = Exec ["bash", "-lc", script]
+  If Error Then
+    ultimo_erro = "Non se puido iniciar a extracción OCR do PDF: " & Error.Text
+    Return False
+  End If
+  Return True
+End If
+
+' Texto forzado dende UI (sen OCR).
+If (modo = "TEXTO") Then
+  If extraer_texto_pdf_directo_timeout(ruta_pdf, ruta_texto_extraido, 45) Then
+    bytes_directo = 0
+    Try bytes_directo = Len(File.Load(ruta_texto_extraido))
+    Try File.Save(ruta_estado_extraccion, "inicio" & Chr(10) & "pdftotext_forzado" & Chr(10) & "rematado:" & CStr(bytes_directo))
+    Try File.Save(ruta_erro_extraccion, "")
+    Try rexistrar_debug_importpdf("Selector extracción: modo texto forzado -> OK (" & CStr(bytes_directo) & " bytes)")
+    extraccion_proceso = Null
+    Return True
+  End If
+
+  ultimo_erro = "Modo 'Forzar texto': non se puido extraer texto útil con pdftotext. Probe con 'Auto' ou 'Forzar OCR'."
+  Try rexistrar_debug_importpdf("Selector extracción: modo texto forzado -> sen texto útil")
+  Return False
+End If
+
+' Vía rápida: para PDFs dixitais adoita resolver en milisegundos e evita OCR innecesario.
+If extraer_texto_pdf_directo(ruta_pdf, ruta_texto_extraido) Then
+  bytes_directo = 0
+  Try bytes_directo = Len(File.Load(ruta_texto_extraido))
+  Try File.Save(ruta_estado_extraccion, "inicio" & Chr(10) & "pdftotext_directo" & Chr(10) & "rematado:" & CStr(bytes_directo))
+  Try File.Save(ruta_erro_extraccion, "")
+  Try rexistrar_debug_importpdf("Selector extracción: PDF con texto útil -> pdftotext_directo (" & CStr(bytes_directo) & " bytes)")
+  extraccion_proceso = Null
+  Return True
+End If
+
+' Se non hai texto útil, forzamos OCR (factura escaneada ou texto lixo).
+Try rexistrar_debug_importpdf("Selector extracción: sen texto útil -> OCR forzado")
+script = construir_script_extraccion(ruta_pdf, ruta_texto_extraido, True)
+Try extraccion_proceso = Exec ["bash", "-lc", script]
+
+If Error Then
+  ultimo_erro = "Non se puido iniciar a extracción do PDF: " & Error.Text
+  Return False
+End If
+
+Return True
+
+End
+
+Private Function extraer_texto_pdf_directo(ruta_pdf As String, ruta_saida As String) As Boolean
+  Return extraer_texto_pdf_directo_timeout(ruta_pdf, ruta_saida, 12)
+End
+
+Private Function extraer_texto_pdf_directo_timeout(ruta_pdf As String, ruta_saida As String, timeout_sec As Integer) As Boolean
+
+Dim ruta_tmp As String
+Dim texto As String
+Dim texto_limpo As String
+Dim timeout_txt As String
+
+If (ruta_pdf = "" Or ruta_saida = "") Then Return False
+
+ruta_tmp = nova_ruta_tmp_importpdf("ainfovac_importpdf_direct", ".txt")
+If (timeout_sec < 3) Then timeout_sec = 3
+timeout_txt = CStr(timeout_sec) & "s"
+
+Try Exec ["timeout", timeout_txt, "pdftotext", "-layout", ruta_pdf, ruta_tmp] Wait
+If Error Then
+  Try Kill ruta_tmp
+  Return False
+End If
+
+If Not Exist(ruta_tmp) Then Return False
+
+texto = File.Load(ruta_tmp)
+Try Kill ruta_tmp
+
+texto_limpo = limpar_texto(texto)
+If Not texto_extraido_util(texto_limpo) Then Return False
+
+Try File.Save(ruta_saida, texto)
+If Error Then Return False
+
+Return True
+
+End
+
+Private Function texto_extraido_util(texto As String) As Boolean
+
+Dim t As String
+Dim tokens As String[]
+Dim i As Integer
+Dim j As Integer
+Dim ch As String
+Dim palabra As String
+Dim alnum As Integer
+Dim palabras_validas As Integer
+
+t = Trim(texto)
+If (t = "") Then Return False
+
+For i = 1 To Len(t)
+  ch = Mid$(t, i, 1)
+  If ((ch >= "0" And ch <= "9") Or (LCase$(ch) <> UCase$(ch))) Then Inc alnum
+Next
+
+tokens = Split(Replace$(Replace$(t, Chr(10), " "), Chr(9), " "), " ", "", 0)
+For i = 0 To tokens.Max
+  palabra = Trim(tokens[i])
+  If (Len(palabra) < 2) Then Continue
+
+  For j = 1 To Len(palabra)
+    ch = Mid$(palabra, j, 1)
+    If ((ch >= "0" And ch <= "9") Or (LCase$(ch) <> UCase$(ch))) Then
+      Inc palabras_validas
+      Exit
+    End If
+  Next
+Next
+
+If (alnum >= MIN_TEXTO_UTIL_ALNUM And palabras_validas >= MIN_TEXTO_UTIL_PALABRAS) Then Return True
+If (alnum >= 220) Then Return True
+
+Return False
+
+End
+
+Public Function consultar_lm_studio(texto_factura As String, tipo_suxerido As String, endpoint As String, modelo As String) As String
+
+Dim corpo As String
+Dim prompt As String
+Dim resposta As String
+Dim ruta_json As String
+Dim hFileJson As File
+Dim q As String
+
+ultimo_erro = ""
+ultimo_aviso = ""
+ultima_resposta = ""
+ultimo_corpo_json = ""
+ultimo_modelo_usado = ""
+
+endpoint = normalizar_endpoint_lm(endpoint)
+modelo = escoller_modelo_lm(endpoint, modelo)
+If (endpoint = "") Then endpoint = LM_STUDIO_ENDPOINT_DEFAULT
+If (modelo = "") Then
+  ultimo_erro = "Non hai ningún modelo dispoñible en LM Studio para o endpoint indicado."
+  Return ""
+End If
+ultimo_modelo_usado = modelo
+
+prompt = construir_prompt(texto_factura, tipo_suxerido)
+ultima_peticion = prompt
+q = Chr(34)
+
+corpo = "{"
+corpo &= q & "model" & q & ":" & q & escapar_json(modelo) & q & ","
+corpo &= q & "messages" & q & ":["
+corpo &= "{"
+corpo &= q & "role" & q & ":" & q & "system" & q & ","
+corpo &= q & "content" & q & ":" & q & escapar_json(sistema_prompt()) & q
+corpo &= "},"
+corpo &= "{"
+corpo &= q & "role" & q & ":" & q & "user" & q & ","
+corpo &= q & "content" & q & ":" & q & escapar_json(prompt) & q
+corpo &= "}"
+corpo &= "],"
+corpo &= q & "temperature" & q & ":0.1,"
+corpo &= q & "tool_choice" & q & ":" & q & "none" & q & ","
+corpo &= q & "stream" & q & ":false"
+corpo &= "}"
+
+ultimo_corpo_json = corpo
+
+If (Trim(corpo) = "") Then
+  ultimo_erro = "Non se puido xerar o JSON da petición"
+  Return ""
+End If
+
+ruta_json = nova_ruta_tmp_importpdf("ainfovac_lmstudio", ".json")
+hFileJson = Open ruta_json For Write Create
+Print #hFileJson, corpo;
+Close #hFileJson
+
+Try Exec ["curl", "-sS", "--connect-timeout", "10", "--max-time", "180", "-X", "POST", endpoint, "-H", "Content-Type: application/json", "--data-binary", "@" & ruta_json] To resposta
+Try Kill ruta_json
+
+If Error Then
+  ultimo_erro = "Erro chamando a LM Studio: " & Error.Text & " | JSON: " & ruta_json
+  Return ""
+End If
+
+ultima_resposta = resposta
+Return resposta
+
+End
+
+Public Function iniciar_consulta_lm_studio(texto_factura As String, tipo_suxerido As String, endpoint As String, modelo As String) As Boolean
+
+Dim corpo As String
+Dim prompt As String
+Dim ruta_json As String
+Dim hFileJson As File
+Dim q As String
+
+ultimo_erro = ""
+ultimo_aviso = ""
+ultima_resposta = ""
+ultimo_corpo_json = ""
+ultimo_modelo_usado = ""
+ruta_resposta_lm_studio = ""
+ruta_erro_lm_studio = ""
+ruta_estado_lm_studio = ""
+lmstudio_proceso = Null
+
+endpoint = normalizar_endpoint_lm(endpoint)
+modelo = escoller_modelo_lm(endpoint, modelo)
+If (endpoint = "") Then endpoint = LM_STUDIO_ENDPOINT_DEFAULT
+If (modelo = "") Then
+  ultimo_erro = "Non hai ningún modelo dispoñible en LM Studio para o endpoint indicado."
+  Return False
+End If
+ultimo_modelo_usado = modelo
+
+prompt = construir_prompt(texto_factura, tipo_suxerido)
+ultima_peticion = prompt
+q = Chr(34)
+
+corpo = "{"
+corpo &= q & "model" & q & ":" & q & escapar_json(modelo) & q & ","
+corpo &= q & "messages" & q & ":["
+corpo &= "{"
+corpo &= q & "role" & q & ":" & q & "system" & q & ","
+corpo &= q & "content" & q & ":" & q & escapar_json(sistema_prompt()) & q
+corpo &= "},"
+corpo &= "{"
+corpo &= q & "role" & q & ":" & q & "user" & q & ","
+corpo &= q & "content" & q & ":" & q & escapar_json(prompt) & q
+corpo &= "}"
+corpo &= "],"
+corpo &= q & "temperature" & q & ":0.1,"
+corpo &= q & "tool_choice" & q & ":" & q & "none" & q & ","
+corpo &= q & "stream" & q & ":false"
+corpo &= "}"
+
+ultimo_corpo_json = corpo
+
+If (Trim(corpo) = "") Then
+  ultimo_erro = "Non se puido xerar o JSON da petición"
+  Return False
+End If
+
+ruta_json = nova_ruta_tmp_importpdf("ainfovac_lmstudio", ".json")
+ruta_resposta_lm_studio = nova_ruta_tmp_importpdf("ainfovac_lmstudio_response", ".json")
+ruta_erro_lm_studio = nova_ruta_tmp_importpdf("ainfovac_lmstudio_error", ".txt")
+ruta_estado_lm_studio = nova_ruta_tmp_importpdf("ainfovac_lmstudio_status", ".txt")
+hFileJson = Open ruta_json For Write Create
+Print #hFileJson, corpo;
+Close #hFileJson
+
+Try lmstudio_proceso = Exec ["bash", "-lc", construir_script_lm(endpoint, ruta_json, ruta_resposta_lm_studio, ruta_erro_lm_studio, ruta_estado_lm_studio)]
+
+If Error Then
+  ultimo_erro = "Erro chamando a LM Studio: " & Error.Text
+  Try Kill ruta_json
+  Return False
+End If
+
+Return True
+
+End
+
+Public Function construir_script_lm(endpoint As String, ruta_json As String, ruta_resposta As String, ruta_erro As String, ruta_estado As String) As String
+
+Dim script As String
+
+script = "echo inicio > " & escapar_shell(ruta_estado) & "; "
+script &= "curl -sS --connect-timeout 10 --max-time 180 "
+script &= "-X POST " & escapar_shell(endpoint) & " "
+script &= "-H " & escapar_shell("Content-Type: application/json") & " "
+script &= "--data-binary " & escapar_shell("@" & ruta_json) & " "
+script &= "-o " & escapar_shell(ruta_resposta) & " "
+script &= "2> " & escapar_shell(ruta_erro) & "; "
+script &= "echo $? > " & escapar_shell(ruta_estado)
+
+Return script
+
+End
+
+Public Function construir_script_extraccion(ruta_pdf As String, ruta_saida As String, Optional forzar_ocr As Boolean = False) As String
+
+Dim qpdf As String
+Dim qout As String
+Dim qerr As String
+Dim qstatus As String
+Dim base_temp As String
+Dim script As String
+Dim script_interno As String
+
+qpdf = escapar_shell(ruta_pdf)
+qout = escapar_shell(ruta_saida)
+qerr = escapar_shell(ruta_erro_extraccion)
+qstatus = escapar_shell(ruta_estado_extraccion)
+base_temp = nova_ruta_tmp_importpdf("ainfovac_importpdf_ocr")
+
+script_interno = "echo inicio > " & qstatus & "; "
+script_interno &= ": > " & qerr & "; "
+script_interno &= "tmp=" & qout & "; "
+script_interno &= ": > \"$tmp\"; "
+script_interno &= "forzar_ocr=" & IIf(forzar_ocr, "1", "0") & "; "
+script_interno &= "if [ \"$forzar_ocr\" = \"0\" ]; then "
+script_interno &= "echo pdftotext >> " & qstatus & "; "
+script_interno &= "timeout 45s pdftotext -layout " & qpdf & " \"$tmp\" >/dev/null 2>>" & qerr & " || echo pdftotext:$? >> " & qerr & "; "
+script_interno &= "else "
+script_interno &= "echo ocr_forzado >> " & qstatus & "; "
+script_interno &= ": > \"$tmp\"; "
+script_interno &= "fi; "
+  script_interno &= "if [ \"$forzar_ocr\" = \"1\" ] || ! tr -d \"[:space:]\" < \"$tmp\" | grep -q .; then "
+script_interno &= "base=" & escapar_shell(base_temp) & "; "
+script_interno &= "rm -rf \"$base\"; mkdir -p \"$base\"; "
+script_interno &= "echo ocr >> " & qstatus & "; "
+script_interno &= "timeout 70s pdftoppm -f 1 -l 4 -r 220 -png " & qpdf & " \"$base/page\" >/dev/null 2>>" & qerr & " || echo pdftoppm:$? >> " & qerr & "; "
+script_interno &= "if ls \"$base\"/page-*.png >/dev/null 2>&1; then "
+script_interno &= "total=$(ls \"$base\"/page-*.png 2>/dev/null | wc -l); n=0; "
+script_interno &= ": > \"$tmp\"; "
+script_interno &= "for img in \"$base\"/page-*.png; do "
+script_interno &= "n=$((n+1)); echo ocr_paxina:${n}/${total} >> " & qstatus & "; "
+script_interno &= "timeout 45s tesseract \"$img\" stdout -l spa+glg+eng >> \"$tmp\" 2>>" & qerr & " || echo tesseract:$? >> " & qerr & "; "
+  script_interno &= "echo >> \"$tmp\"; "
+script_interno &= "done; "
+script_interno &= "rm -rf \"$base\"; "
+script_interno &= "else echo sen_imaxes_ocr >> " & qerr & "; "
+script_interno &= "fi; "
+script_interno &= "fi; "
+script_interno &= "bytes=$(wc -c < \"$tmp\" 2>/dev/null || echo 0); "
+script_interno &= "echo rematado:$bytes >> " & qstatus
+
+script = "timeout --kill-after=10s " & CStr(EXTRACCION_TIMEOUT_GLOBAL_SEC) & "s bash -lc " & escapar_shell(script_interno) & "; "
+script &= "ec=$?; "
+script &= "if [ \"$ec\" = \"124\" ]; then echo timeout_global >> " & qstatus & "; fi; "
+script &= "if [ \"$ec\" != \"0\" ] && [ \"$ec\" != \"124\" ]; then echo erro:$ec >> " & qstatus & "; fi"
+
+Return script
+
+End
+
+Public Function obter_contido_lm(resposta_json As String) As String
+
+Dim extraido As String
+Dim ten_tools As String
+Dim erro_api As String
+Dim argumentos_tool As String
+Dim ruta_json As String
+Dim hFileJson As File
+Dim contido_final As String
+
+If (Trim(resposta_json) = "") Then Return ""
+
+' Se xa parece que é o formato correcto e NON é JSON
+If (parece_json(resposta_json) = False) And If (InStr(resposta_json, "TIPO=") > 0 And InStr(resposta_json, "LINEA=") > 0) Then
+  contido_final = extraer_bloque_estructurado(resposta_json)
+  If (contido_final <> "") Then Return contido_final
+End If
+
+' Intentar extraer usando jq
+ruta_json = nova_ruta_tmp_importpdf("ainfovac_lmstudio_response", ".json")
+hFileJson = Open ruta_json For Write Create
+Print #hFileJson, resposta_json;
+Close #hFileJson
+
+Try Exec ["jq", "-r", "if (.choices[0].message.tool_calls // [] | length) > 0 then \"1\" else \"0\" end", ruta_json] To ten_tools
+Try Exec ["jq", "-r", "(.choices[0].message.content // .choices[0].text // .content // .response // empty) | if . == null then \"\" elif type==\"array\" then [ .[] | .text // .content // .value // empty ] | join(\"\\n\") elif type==\"object\" then (.text // .content // .value // tostring) else tostring end", ruta_json] To extraido
+Try Exec ["jq", "-r", ".error.message // .message // empty", ruta_json] To erro_api
+Try Exec ["jq", "-r", ".choices[0].message.tool_calls[0].function.arguments // empty", ruta_json] To argumentos_tool
+Try Kill ruta_json
+
+extraido = limpar_texto(extraido)
+erro_api = limpar_texto(erro_api)
+argumentos_tool = limpar_texto(argumentos_tool)
+
+' Se extraemos algo de JSON, buscamos o noso bloque
+If (Trim(extraido) <> "") Then
+  contido_final = extraer_bloque_estructurado(extraido)
+  If (contido_final <> "") Then Return contido_final
+  ' Fallback: devolvemos o texto bruto para normalizalo no parser da UI.
+  Return extraido
+End If
+
+If (Trim(erro_api) <> "") Then
+  ultimo_erro = "LM Studio devolveu un erro: " & erro_api
+  Return ""
+End If
+
+If (Trim(argumentos_tool) <> "") Then
+  contido_final = extraer_bloque_estructurado(argumentos_tool)
+  If (contido_final <> "") Then Return contido_final
+  Return argumentos_tool
+End If
+
+If (Trim(ten_tools) = "1") Then
+  ultimo_erro = "LM Studio devolveu tool calls sen contido de texto. Cambie de modelo ou desactive ferramentas no servidor."
+  Return ""
+End If
+
+ultimo_erro = "A resposta de LM Studio non ten contido interpretable ou está baleira."
+If (Trim(resposta_json) <> "") Then
+  ultimo_erro &= "\nResumo resposta: " & resumo_texto(resposta_json, 500)
+End If
+Return ""
+
+End
+
+Private Function parece_json(texto As String) As Boolean
+
+Dim t As String
+
+t = Trim(texto)
+If (t = "") Then Return False
+If (Left$(t, 1) = "{" Or Left$(t, 1) = "[") Then Return True
+
+Return InStr(t, "\"choices\"") > 0 Or InStr(t, "\"error\"") > 0
+
+End
+
+Private Function normalizar_endpoint_lm(endpoint As String) As String
+
+Dim e As String
+Dim lc As String
+
+e = Trim(endpoint)
+If (e = "") Then Return LM_STUDIO_ENDPOINT_DEFAULT
+
+lc = LCase$(e)
+
+If (InStr(lc, "/v1/chat/completions") > 0) Then Return e
+If (Right$(lc, 10) = "/v1/models") Then
+  Return Left$(e, Len(e) - 6) & "chat/completions"
+End If
+If (Right$(lc, 3) = "/v1") Then Return e & "/chat/completions"
+
+If (Right$(e, 1) = "/") Then e = Left$(e, -1)
+lc = LCase$(e)
+
+If (InStr(lc, "/v1/") > 0) Then Return e
+
+Return e & "/v1/chat/completions"
+
+End
+
+Private Function escoller_modelo_lm(endpoint As String, modelo As String) As String
+
+Dim modelos As String[]
+Dim candidato As String
+Dim i As Integer
+
+candidato = Trim(modelo)
+If (LCase$(candidato) = "local-model") Then candidato = ""
+
+modelos = obter_modelos_lm(endpoint)
+If (modelos.Count = 0) Then
+  If (candidato <> "") Then Return candidato
+  Return LM_STUDIO_MODEL_DEFAULT
+End If
+
+If (candidato = "") Then Return modelos[0]
+
+For i = 0 To modelos.Max
+  If (modelos[i] = candidato) Then Return candidato
+Next
+
+ultimo_aviso = "Modelo '" & candidato & "' non dispoñible en LM Studio. Usando '" & modelos[0] & "'."
+Return modelos[0]
+
+End
+
+Private Function obter_modelos_lm(endpoint As String) As String[]
+
+Dim endpoint_modelos As String
+Dim resposta As String
+Dim ruta_json As String
+Dim ids As String
+Dim lista As New String[]
+Dim linhas As String[]
+Dim i As Integer
+Dim valor As String
+
+endpoint_modelos = endpoint_lm_models(endpoint)
+If (endpoint_modelos = "") Then Return lista
+
+Try Exec ["curl", "-sS", "--connect-timeout", "4", "--max-time", "12", endpoint_modelos] To resposta
+If Error Then Return lista
+If (Trim(resposta) = "") Then Return lista
+
+ruta_json = nova_ruta_tmp_importpdf("ainfovac_lmstudio_models", ".json")
+Try File.Save(ruta_json, resposta)
+Try Exec ["jq", "-r", ".data[]?.id // empty", ruta_json] To ids
+Try Kill ruta_json
+If Error Then Return lista
+
+ids = Replace$(ids, Chr(13), "")
+linhas = Split(ids, Chr(10), "", 0)
+
+For i = 0 To linhas.Max
+  valor = Trim(linhas[i])
+  If (valor <> "") Then lista.Add(valor)
+Next
+
+Return lista
+
+End
+
+Private Function endpoint_lm_models(endpoint As String) As String
+
+Dim e As String
+Dim lc As String
+Dim pos As Integer
+
+e = Trim(endpoint)
+If (e = "") Then Return "http://127.0.0.1:1234/v1/models"
+
+lc = LCase$(e)
+pos = InStr(lc, "/v1/chat/completions")
+If (pos > 0) Then Return Left$(e, pos - 1) & "/v1/models"
+
+pos = InStr(lc, "/v1/")
+If (pos > 0) Then Return Left$(e, pos - 1) & "/v1/models"
+
+If (Right$(lc, 10) = "/v1/models") Then Return e
+If (Right$(lc, 3) = "/v1") Then Return e & "/models"
+
+If (Right$(e, 1) = "/") Then e = Left$(e, -1)
+Return e & "/v1/models"
+
+End
+
+Private Function resumo_texto(texto As String, limite As Integer) As String
+
+Dim limpo As String
+
+limpo = Replace$(texto, Chr(13), " ")
+limpo = Replace$(limpo, Chr(10), " ")
+While InStr(limpo, "  ") > 0
+  limpo = Replace$(limpo, "  ", " ")
+Wend
+limpo = Trim(limpo)
+
+If (Len(limpo) <= limite) Then Return limpo
+Return Left$(limpo, limite) & "..."
+
+End
+
+Private Function extraer_bloque_estructurado(texto As String) As String
+
+Dim pos_inicio As Integer
+Dim pos_fin As Integer
+Dim bloque As String
+
+' Buscamos TIPO= que é o inicio do noso contrato
+pos_inicio = InStr(texto, "TIPO=")
+If (pos_inicio <= 0) Then Return ""
+
+bloque = Mid$(texto, pos_inicio)
+
+' Se hai markdown de peche de bloque de código, cortamos aí
+pos_fin = InStr(bloque, "```")
+If (pos_fin > 0) Then
+  bloque = Left$(bloque, pos_fin - 1)
+End If
+
+bloque = Trim(bloque)
+If InStr(bloque, "LINEA=") > 0 Then Return bloque
+
+Return ""
+
+End
+
+Private Function contido_lm_valido(contido As String) As Boolean
+
+contido = limpar_texto(contido)
+If (contido = "") Then Return False
+
+Return InStr(contido, "TIPO=") > 0 And InStr(contido, "LINEA=") > 0
+
+End
+
+Public Function sistema_prompt() As String
+
+Return "Eres un extractor de datos de facturas OCR en espanol/gallego. " &
+"Devuelve exclusivamente texto plano estructurado, sin markdown, sin JSON y sin comentarios. " &
+"No inventes datos. Si un dato no aparece, dejalo vacio. " &
+"No repitas la plantilla de ejemplo ni nombres de campos como si fueran datos. " &
+"No uses el caracter | dentro de los campos. " &
+"La salida debe empezar en TIPO= y contener al menos una linea LINEA=."
+
+End
+
+Public Function construir_prompt(texto_factura As String, tipo_suxerido As String) As String
+
+Dim tipo_prompt As String
+Dim prompt As String
+
+tipo_prompt = UCase$(Trim(tipo_suxerido))
+If (tipo_prompt = "" Or tipo_prompt = "AUTO") Then
+  tipo_prompt = "AUTO"
+Else If (tipo_prompt = "COMPRA") Then
+  tipo_prompt = "COMPRA"
+Else
+  tipo_prompt = "VENDA"
+Endif
+
+prompt = "Analiza el siguiente texto de una factura y extrae la informacion estructurada. "
+prompt &= "RESPONDE UNICAMENTE CON DATOS FINALES (NO PLANTILLA, NO EJEMPLOS), SIN EXPLICACIONES, SIN MARKDOWN Y SIN COMENTARIOS:" & "\n\n"
+prompt &= "TIPO=" & tipo_prompt & " (o COMPRA/VENDA si es AUTO)" & "\n"
+prompt &= "TERCERO_ID=NIF o CIF del emisor (en compras) o receptor (en ventas)" & "\n"
+prompt &= "TERCERO_NOME=Nombre o razon social" & "\n"
+prompt &= "FECHA=YYYY-MM-DD" & "\n"
+prompt &= "REFERENCIA=Numero de factura" & "\n"
+prompt &= "SUBTOTAL=0.00" & "\n"
+prompt &= "IVA=0.00" & "\n"
+prompt &= "RETENCION=0.00" & "\n"
+prompt &= "TOTAL=0.00" & "\n"
+prompt &= "OBS=Cualquier observacion relevante" & "\n"
+prompt &= "LINEA=codigo|descripcion|unidades|precio_unitario|total_linea|cuenta_contable" & "\n"
+prompt &= "LINEA=..." & "\n\n"
+prompt &= "Reglas criticas:" & "\n"
+prompt &= "1. No inventes datos. Si no existe un valor, dejalo vacio (ej: TERCERO_ID=)." & "\n"
+prompt &= "2. No repitas la cabecera de ejemplo 'LINEA=codigo|descripcion|unidades|precio_unitario|total_linea|cuenta_contable'." & "\n"
+prompt &= "3. En LINEA, respeta los 5 separadores '|' incluso si faltan campos." & "\n"
+prompt &= "4. Usa punto para decimales y quita separadores de miles (ej: 1.234,56 -> 1234.56)." & "\n"
+prompt &= "5. No incluyas simbolos de moneda (EUR, euro, $, etc)." & "\n"
+prompt &= "6. FECHA en formato YYYY-MM-DD, convirtiendo fechas tipo DD/MM/YYYY o DD-MM-YYYY." & "\n"
+prompt &= "7. LINEA debe contener solo conceptos reales de producto/servicio. Excluye lineas de subtotal, base imponible, IVA, retencion, total, forma de pago, vencimiento, lote o caducidad." & "\n"
+prompt &= "8. Si en una linea falta unidades, usa 1. Si falta precio_unitario pero hay total_linea, usa precio_unitario=total_linea." & "\n"
+prompt &= "9. Si TIPO=AUTO: usa COMPRA cuando parece factura de proveedor recibido; usa VENDA cuando parece factura emitida a cliente." & "\n"
+prompt &= "10. Si no hay detalle identificable, devuelve exactamente una linea: LINEA=|SIN_DETALLE||||" & "\n\n"
+prompt &= "Pistas de OCR frecuentes:" & "\n"
+prompt &= "- NIF/CIF puede aparecer como N.I.F, C.I.F, CIF/NIF, VAT, Tax ID." & "\n"
+prompt &= "- REFERENCIA puede aparecer como factura, n factura, numero factura, serie, albaran/factura." & "\n"
+prompt &= "- Totales pueden aparecer como base imponible, cuota IVA, total factura, importe total." & "\n\n"
+prompt &= "TEXTO DE LA FACTURA PARA ANALIZAR:" & "\n"
+prompt &= "----------------------------------------" & "\n"
+prompt &= texto_factura
+
+Return prompt
+
+End
+
+Public Function limpar_texto(texto As String) As String
+
+texto = Replace$(texto, Chr(13), "")
+texto = Replace$(texto, Chr(12), "")
+texto = Replace$(texto, "\t", " ")
+
+While InStr(texto, "  ") > 0
+  texto = Replace$(texto, "  ", " ")
+Wend
+
+Return Trim(texto)
+
+End
+
+Public Function escapar_shell(texto As String) As String
+
+texto = Replace$(texto, "'", "'\"'\"'")
+Return "'" & texto & "'"
+
+End
+
+Public Function escapar_json(texto As String) As String
+
+Dim saida As String
+Dim i As Integer
+Dim ch As String
+
+saida = ""
+
+For i = 1 To Len(texto)
+  ch = Mid$(texto, i, 1)
+  Select Case ch
+    Case Chr(92)
+      saida &= Chr(92) & Chr(92)
+    Case Chr(34)
+      saida &= Chr(92) & Chr(34)
+    Case Chr(10)
+      saida &= Chr(92) & "n"
+    Case Chr(13)
+      ' ignore
+    Case Chr(9)
+      saida &= Chr(92) & "t"
+    Case Else
+      If (Asc(ch) < 32) Then
+        saida &= " "
+      Else
+        saida &= ch
+      End If
+  End Select
+Next
+
+Return saida
+
+End
+
+Public Function numero_texto(valor As String) As Float
+
+Dim limpio As String
+Dim negativo As Boolean
+
+limpio = Trim(valor)
+limpio = Replace$(limpio, "EUR", "")
+limpio = Replace$(limpio, "€", "")
+limpio = Replace$(limpio, " ", "")
+
+If (limpio = "") Then Return 0
+
+If (Left$(limpio, 1) = "-") Then
+  negativo = True
+  limpio = Right$(limpio, -1)
+End If
+
+If (InStr(limpio, ",") > 0 And InStr(limpio, ".") > 0) Then
+  If InStr(limpio, ".") < InStr(limpio, ",") Then
+    limpio = Replace$(limpio, ".", "")
+    limpio = Replace$(limpio, ",", ".")
+  Else
+    limpio = Replace$(limpio, ",", "")
+  Endif
+Else If (InStr(limpio, ",") > 0) Then
+  limpio = Replace$(limpio, ".", "")
+  limpio = Replace$(limpio, ",", ".")
+Endif
+
+If (negativo = True) Then limpio = "-" & limpio
+
+Try Return CFloat(limpio)
+Return 0
+
+End
+
+Public Function data_iso_a_date(valor As String) As Date
+
+Dim partes As String[]
+
+partes = Split(Trim(valor), "-", "", 0)
+
+If (partes.Count <> 3) Then Return Date(Now)
+
+Try Return Date(CInt(partes[0]), CInt(partes[1]), CInt(partes[2]))
+Return Date(Now)
+
+End
+
+Public Function data_iso_valida(valor As String) As Boolean
+
+Dim partes As String[]
+Dim ano As Integer
+Dim mes As Integer
+Dim dia As Integer
+Dim dt As Date
+
+valor = Trim(valor)
+partes = Split(valor, "-", "", 0)
+
+If (partes.Count <> 3) Then Return False
+If (Len(partes[0]) <> 4 Or Len(partes[1]) <> 2 Or Len(partes[2]) <> 2) Then Return False
+If (Not e_numero_entero(partes[0])) Or (Not e_numero_entero(partes[1])) Or (Not e_numero_entero(partes[2])) Then Return False
+
+ano = CInt(partes[0])
+mes = CInt(partes[1])
+dia = CInt(partes[2])
+
+Try dt = Date(ano, mes, dia)
+If Error Then Return False
+
+Return Year(dt) = ano And Month(dt) = mes And Day(dt) = dia
+
+End
+
+Private Function e_numero_entero(valor As String) As Boolean
+
+Dim i As Integer
+Dim ch As String
+
+If (valor = "") Then Return False
+
+For i = 1 To Len(valor)
+  ch = Mid$(valor, i, 1)
+  If (ch < "0" Or ch > "9") Then Return False
+Next
+
+Return True
+
+End
+
+Public Function seguinte_codigo(tabla As String, data_documento As Date) As String
+
+Dim hResult As Result
+Dim buscar_ano As String
+Dim ultimo As String
+Dim numero As Integer
+Dim texto_num As String
+
+If conn.cb_kfactura() Then Return ""
+
+buscar_ano = Year(data_documento) & "%"
+
+If (tabla = "ventas") Then
+  hResult = conn.hConn_kfactura.Exec("select * from ventas where factura LIKE &1", buscar_ano)
+  Try hResult.MoveLast
+  Try ultimo = hResult["factura"]
+Else
+  hResult = conn.hConn_kfactura.Exec("select * from pedidos where pedido LIKE &1", buscar_ano)
+  Try hResult.MoveLast
+  Try ultimo = hResult["pedido"]
+Endif
+
+conn.CerrarC_kfactura()
+
+If (ultimo = "" Or ultimo = "?") Then
+  Return Year(data_documento) & "/" & "0001"
+End If
+
+numero = Val(Right$(ultimo, 4)) + 1
+texto_num = CStr(numero)
+
+While Len(texto_num) < 4
+  texto_num = "0" & texto_num
+Wend
+
+Return Year(data_documento) & "/" & texto_num
+
+End
+
+Public Function calcular_vencemento(data_emision As Date, forma As String) As Date
+
+Select Case forma
+  Case "10 dias"
+    Return DateAdd(data_emision, 5, 10)
+  Case "30 dias"
+    Return DateAdd(data_emision, 5, 30)
+  Case "45 dias"
+    Return DateAdd(data_emision, 5, 45)
+  Case "60 dias"
+    Return DateAdd(data_emision, 5, 60)
+  Case "90 dias"
+    Return DateAdd(data_emision, 5, 90)
+  Case "120 dias"
+    Return DateAdd(data_emision, 5, 120)
+  Case Else
+    Return data_emision
+End Select
+
+End

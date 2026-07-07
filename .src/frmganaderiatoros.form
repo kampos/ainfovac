@@ -1,0 +1,342 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,102,82)
+  Font = Font["Helvetica Condensed"]
+  Arrangement = Arrange.Column
+  { Panel2 Panel
+    MoveScaled(0,0,8,81)
+    Expand = True
+    { tbbuscar ToolButton
+      MoveScaled(1,12,6,6)
+      Font = Font["Arial"]
+      ToolTip = ("Buscar Toro")
+      Picture = Picture["icons/iconfinbt_buscar.png"]
+    }
+    { tbinserir ToolButton
+      MoveScaled(1,23,6,6)
+      Font = Font["Arial"]
+      ToolTip = ("Gardar Toro")
+      Picture = Picture["icons/guardar.png"]
+    }
+    { tbmodificar ToolButton
+      MoveScaled(1,23,6,6)
+      Visible = False
+      Font = Font["Arial"]
+      ToolTip = ("Modificar Datos Toro")
+      Picture = Picture["icons/modificar.png"]
+    }
+    { png PictureBox
+      MoveScaled(0,0,3,3)
+      Visible = False
+      Picture = Picture.Load("icons/ok-gando.png")
+    }
+    { Button1 ToolButton
+      MoveScaled(2,4,5,5)
+      ToolTip = ("Eliminar")
+      Picture = Picture["icons/iconfinbt_eliminar.png"]
+    }
+  }
+  { Panel4 Panel
+    MoveScaled(8,0,101,81)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HPanel2 HPanel
+      MoveScaled(0,0,99,4)
+      { Panel3 Panel
+        MoveScaled(2,0,89,4)
+        { rbtodos RadioButton
+          MoveScaled(65,0,12,3)
+          Text = ("Todos")
+        }
+        { rbactivos RadioButton
+          MoveScaled(76,0,12,3)
+          Text = ("Activos")
+          Value = True
+        }
+      }
+    }
+    { HBox1 HBox
+      MoveScaled(0,4,99,27)
+      Expand = True
+      { tabla2 ColumnView
+        MoveScaled(1,1,82,23)
+        Visible = False
+        Font = Font["Arial"]
+        Expand = True
+        Sorted = True
+        ScrollBar = Scroll.Vertical
+      }
+      { Tabla ColumnView
+        MoveScaled(1,1,92,23)
+        Expand = True
+        Sorted = True
+        Editable = True
+        Resizable = True
+      }
+      { frabuscar Frame
+        MoveScaled(1,8,30,8)
+        Visible = False
+        Ignore = True
+        Text = ("Cadena a Buscar")
+        { txtbuscar TextBox
+          MoveScaled(1,2,28,4)
+        }
+      }
+    }
+    { VPanel2 VPanel
+      MoveScaled(0,31,93,51)
+      { Panel1 Panel
+        MoveScaled(0,0,8,40)
+        { tblimpar ToolButton
+          MoveScaled(1,3,6,6)
+          Visible = False
+          Font = Font["Arial"]
+          ToolTip = ("Limpar")
+          Picture = Picture["icons/limpiar.png"]
+        }
+        { Button2 ToolButton
+          MoveScaled(1,18,6,6)
+          ToolTip = ("Descargar datos dende conafe")
+          Picture = Picture["icons/download.png"]
+        }
+        { Button3 ToolButton
+          MoveScaled(1,32,6,6)
+          ToolTip = ("Evaluar toro xenéticamente respecto ao gandaria total")
+          Picture = Picture["icons/evaluar.png"]
+        }
+      }
+      { panelaviso Panel
+        MoveScaled(8,0,96,50)
+        Visible = False
+        { Label24 Label
+          MoveScaled(20,16,40,10)
+          Alignment = Align.Center
+          Border = Border.Plain
+          Text = ("Tentando descargar os datos de xenética, \npor favor, espere")
+        }
+      }
+      { altatoros Frame
+        MoveScaled(9,1,82,45)
+        Text = ("Alta Toros")
+        { txtnome TextBox
+          MoveScaled(25,6,56,3)
+        }
+        { txtdescripcion TextBox
+          MoveScaled(25,9,56,3)
+        }
+        { txtnumerofillos TextBox
+          MoveScaled(25,12,8,3)
+        }
+        { txtnumerofillas TextBox
+          MoveScaled(55,12,10,3)
+        }
+        { Frame2 Frame
+          MoveScaled(1,23,23,21)
+          Text = ("Producción")
+          { txtlpi TextBox
+            MoveScaled(9,5,11,3)
+            Alignment = Align.Right
+          }
+          { Label3 Label
+            MoveScaled(1,5,8,3)
+            Text = ("Fiabilidade")
+          }
+          { Label6 Label
+            MoveScaled(1,8,6,3)
+            Text = ("Leite")
+          }
+          { Label7 Label
+            MoveScaled(1,11,5,3)
+            Text = ("Grasa")
+          }
+          { Label8 Label
+            MoveScaled(1,14,8,3)
+            Text = ("Proteina")
+          }
+          { txtleite TextBox
+            MoveScaled(9,8,11,3)
+            Alignment = Align.Right
+          }
+          { txtgrasa TextBox
+            MoveScaled(9,11,11,3)
+            Alignment = Align.Right
+          }
+          { txtproteina TextBox
+            MoveScaled(9,14,11,3)
+            Alignment = Align.Right
+          }
+        }
+        { Label1 Label
+          MoveScaled(1,6,24,3)
+          Text = ("Nome")
+        }
+        { Label2 Label
+          MoveScaled(1,9,24,3)
+          Text = ("Descripcion")
+        }
+        { Label4 Label
+          MoveScaled(1,12,24,3)
+          Text = ("Nº Fillos na explotación")
+        }
+        { Label5 Label
+          MoveScaled(38,12,17,3)
+          Text = ("Nº Fillas na explotación")
+        }
+        { Frame3 Frame
+          MoveScaled(24,23,29,21)
+          Text = ("Rasgos Auxiliares")
+          { txtfacilidadparto TextBox
+            MoveScaled(21,4,7,3)
+            Alignment = Align.Right
+          }
+          { Label9 Label
+            MoveScaled(1,4,20,3)
+            Text = ("Indice Lonxevidade")
+          }
+          { Label10 Label
+            MoveScaled(1,7,20,3)
+            Text = ("Indice RCS")
+          }
+          { Label11 Label
+            MoveScaled(1,10,20,3)
+            Text = ("Indice DA")
+          }
+          { Label12 Label
+            MoveScaled(1,13,19,3)
+            Text = ("Indice VOR")
+          }
+          { txtvelocidadordeno TextBox
+            MoveScaled(21,7,7,3)
+            Alignment = Align.Right
+          }
+          { txtfertilidade TextBox
+            MoveScaled(21,10,7,3)
+            Alignment = Align.Right
+          }
+          { txtcelulassomaticas TextBox
+            MoveScaled(21,13,7,3)
+            Alignment = Align.Right
+          }
+          { Label13 Label
+            MoveScaled(1,16,19,3)
+            Visible = False
+            Text = ("Vida no rebaño")
+          }
+          { txtvidanorebano TextBox
+            MoveScaled(21,16,7,3)
+            Visible = False
+            Alignment = Align.Right
+          }
+        }
+        { Frame4 Frame
+          MoveScaled(53,23,28,21)
+          Text = ("Conformación")
+          { txtconformacion TextBox
+            MoveScaled(19,2,8,3)
+            Alignment = Align.Right
+          }
+          { Label14 Label
+            MoveScaled(1,2,17,3)
+            Text = ("Conformación")
+          }
+          { Label15 Label
+            MoveScaled(1,5,18,3)
+            Text = ("Fortaleza Leiteira")
+          }
+          { Label16 Label
+            MoveScaled(1,8,18,3)
+            Text = ("Sistema Mamario")
+          }
+          { Label17 Label
+            MoveScaled(1,11,18,3)
+            Text = ("Membros e Aplomos")
+          }
+          { txtfortalezaleiteira TextBox
+            MoveScaled(19,5,8,3)
+            Alignment = Align.Right
+          }
+          { txtsistemamamario TextBox
+            MoveScaled(19,8,8,3)
+            Alignment = Align.Right
+          }
+          { txtmembros TextBox
+            MoveScaled(19,11,8,3)
+            Alignment = Align.Right
+          }
+          { Label18 Label
+            MoveScaled(1,14,15,3)
+            Text = ("Grupa")
+          }
+          { txtgrupa TextBox
+            MoveScaled(19,14,8,3)
+            Alignment = Align.Right
+          }
+          { Label19 Label
+            MoveScaled(1,17,17,3)
+            Text = ("Estatura")
+          }
+          { txtestatura TextBox
+            MoveScaled(19,17,8,3)
+            Alignment = Align.Right
+          }
+        }
+        { txtpai TextBox
+          MoveScaled(25,15,40,3)
+        }
+        { Label20 Label
+          MoveScaled(1,15,24,3)
+          Text = ("Pai")
+        }
+        { txtnai TextBox
+          MoveScaled(25,18,40,3)
+        }
+        { Label21 Label
+          MoveScaled(1,18,4,3)
+          Text = ("Nai")
+        }
+        { Label22 Label
+          MoveScaled(68,12,10,4)
+          Alignment = Align.Center
+          Text = ("Stock")
+        }
+        { lblstock Label
+          MoveScaled(66,15,14,6)
+          Font = Font["+2"]
+          Alignment = Align.Center
+        }
+        { Label23 Label
+          MoveScaled(1,3,24,3)
+          Text = ("Código")
+        }
+        { txtcodigo TextBox
+          MoveScaled(25,3,30,3)
+        }
+      }
+    }
+  }
+  { HPanel1 HPanel
+    MoveScaled(117,3,42,70)
+    Visible = False
+    { Tabla3 ColumnView
+      MoveScaled(2,1,40,56)
+      Font = Font["Arial"]
+      Drop = True
+      Expand = True
+      Header = False
+    }
+    { Editor2 TextEdit
+      MoveScaled(0,49,57,22)
+    }
+    { Editor1 TextEdit
+      MoveScaled(3,52,92,43)
+    }
+    { Editor3 TextEdit
+      MoveScaled(1,55,90,22)
+    }
+  }
+  { Timer1 #Timer
+    #MoveScaled(2,72)
+  }
+}

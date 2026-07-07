@@ -1,0 +1,111 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private x As Integer
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+  Me.Center
+  
+End
+
+Public Sub tbcopia_Click()
+
+Dim hres As Integer
+Dim hres2 As Integer
+
+hres = Message.Warning("Restaurar unha copia de seguridade significa perder <p>todos os datos almacenados dende a copia de seguridade.<p> ¿SEGURO QUE DESEXA CONTINUAR?", "Si", "Non")
+If hres = 1 Then
+hres2 = Message.Warning("Recoméndase facer unha copia de seguridade dos <p>datos actuais antes de continuar.<p> ¿Desexa Continuar de Todas Formas?", "Si", "Non")
+If hres2 = 1 Then restaura()
+End If
+End
+
+Private Function restaura() As Boolean
+Dim comando As String
+
+pb1.Value = "0.1"
+
+
+pb1.Value = "0.2"
+
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "coeficientes"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "cultivos"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "cultivos2"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "gando"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "gf"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "inci"
+pb1.Value = "0.3"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "incidencias"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "lotes"
+pb1.Value = "0.4"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "tratamentos"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "xenes"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "coeficientes"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "cultivos"
+pb1.Value = "0.5"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "cultivos2"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "gando"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "gf"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "inci"
+pb1.Value = "0.6"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "incidencias"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "lotes"
+pb1.Value = "0.7"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "tratamentos"
+Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "xenes"
+pb1.Value = "0.8"
+comando = "tar -C " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo & " -xf " & dirchoose.Value &/ fileview.Current
+Shell comando Wait
+
+pb1.Value = "1"
+Message.Info("Datos restaurados correctamente")
+
+
+
+End
+
+
+
+Public Sub Timer1_Timer()
+
+Inc x
+pb1.Value = x
+
+If (x > 9) Then
+
+
+Timer1.Enabled = False
+End If
+
+End
+
+Public Sub Label1_MouseDown()
+
+  
+
+End
+
+Public Sub dirchoose_Change()
+
+  fileview.Dir = dirchoose.Value
+
+End
+
+Public Sub fileview_Select()
+
+  arquivo.Text = dirchoose.Value &/ fileview.Current
+
+End

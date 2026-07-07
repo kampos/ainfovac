@@ -1,0 +1,91 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+
+completar_datos()
+
+  
+
+End
+
+
+Private Function completar_datos() As Boolean
+Dim clave As String
+Dim hResult As Result
+Dim fecha As Date
+Dim id As Integer
+
+cvproductos.Clear
+If conn.cb_kfactura() Then Return
+cvproductos.Columns.Count = 6
+cvproductos.Columns[0].Text = ""
+cvproductos.Columns[0].Width = 0
+cvproductos.Columns[1].Text = "CÓDIGO"
+cvproductos.Columns[1].Width = 100
+cvproductos.Columns[2].Text = "DESCRIPCIÓN"
+cvproductos.Columns[2].Width = 350
+cvproductos.Columns[3].Text = "UDS"
+cvproductos.Columns[3].Width = 100
+cvproductos.Columns[3].Alignment = 2
+cvproductos.Columns[4].Text = "PREZO UNITARIO"
+cvproductos.Columns[4].Width = 100
+cvproductos.Columns[4].Alignment = 2
+cvproductos.Columns[5].Text = "TOTAL"
+cvproductos.Columns[5].Width = 100
+cvproductos.Columns[5].Alignment = 2
+'cvproductos.Columns[5].Text = "CONTA"
+'cvproductos.Columns[5].Width = 0
+
+hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1", frmlistarfacturas.codigo_factura_ver)
+  Do While hResult.Available
+  Inc id
+  Clave = id
+  cvproductos.Add(Clave, Clave)
+  cvproductos[Clave][1] = hResult["codigo"]
+  cvproductos[Clave][2] = hResult["descripcion"]
+  cvproductos[Clave][3] = hResult["uds"]
+  cvproductos[Clave][4] = Format$(hResult["prezo"], "#.###")
+  cvproductos[Clave][5] = Format$(hResult["total"], "#.###")
+  cvproductos[Clave][6] = hResult["conta"]
+  hResult.MoveNext
+Loop
+conn.CerrarC_kfactura()
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from facturas where pedido=&1", frmlistarfacturas.codigo_factura_ver)
+txtpedido.Text = hResult["pedido"]
+txtpedproovedor.Text = hResult["pedido_proovedor"]
+  fecha = hResult["data"]
+txtdata.Text = Day(fecha) & "/" & Month(fecha) & "/" & Year(fecha)
+txtproovedor.Text = hResult["proovedor"]
+txtive.Text = Format$(hResult["ive"], "#.###")
+txtsubtotal.Text = Format$(hResult["subtotal"], "#.###")
+txttotal.Text = Format$(hResult["total"], "#.###")
+
+conn.CerrarC_kfactura()
+
+' proovedor
+
+If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1", txtproovedor.Text)
+Try cbproovedor.Text = hResult["razon_social"]
+conn.CerrarC_kfactura()
+
+
+End
+
+Public Sub cvproductos_Click()
+
+  
+
+End

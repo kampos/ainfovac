@@ -1,0 +1,47 @@
+
+
+.header {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 20;
+	font-style: normal;
+	line-height: normal;
+	font-weight: normal;
+	font-variant: normal;
+	text-align: left;
+	vertical-align: middle;
+	white-space: normal;
+}
+
+.header3 {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 14;
+	font-style: normal;
+	line-height: normal;
+	font-weight: bold;
+	font-variant: normal;
+	text-align: left;
+	vertical-align: middle;
+	white-space: normal;
+}
+
+.cuadros {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: x-small;
+	font-style: normal;
+	line-height: normal;
+	font-weight: normal;
+	font-variant: normal;
+	vertical-align: middle;
+	white-space: normal;
+}
+
+.cuadros2 {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: x-small;
+	font-style: normal;
+	line-height: normal;
+	font-weight: bold;
+	font-variant: normal;
+	vertical-align: middle;
+	white-space: normal;
+}

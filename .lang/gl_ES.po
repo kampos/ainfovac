@@ -1,0 +1,5423 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: AinfoVac_11 3.10.0\n"
+"POT-Creation-Date: 2026-02-17 22:42 UTC\n"
+"PO-Revision-Date: 2017-11-07 16:25 UTC\n"
+"Last-Translator: kampos <kampos@kampos-G501VW>\n"
+"Language: gl_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: .project:1
+msgid "AinfoVac"
+msgstr "AinfoVac"
+
+#: .project:2
+msgid ""
+"Software de Xestión AgroGandeira.\n"
+"Módulos do Programa:\n"
+"Xestión Económica: Compras, Vendas, stock...\n"
+"Xestión Gandeira: Control dos Animais, incidencias, partos, producción, rendemento...\n"
+"Xestión Agraria: Control de custos de produccións forraxeiras...\n"
+"Xestión Inmobilizado: Custos da maquinaria, Persoal, Amortizacións, etc..."
+msgstr ""
+
+#: FMain.form:36
+msgid "21.0"
+msgstr ""
+
+#: FMain.form:58
+#, fuzzy
+msgid "ainfogra.com"
+msgstr "ainfogra@kampos.info"
+
+#: Frmanallistaparcelas.form:13
+msgid "Lista de Parcelas"
+msgstr ""
+
+#: Frmanallistaparcelas.form:29
+msgid "Nova Análise"
+msgstr ""
+
+#: Frmanallistaparcelas.form:35
+msgid "CULTIVOS"
+msgstr ""
+
+#: frmInformeCapAno.form:17 frmainfograconfig.form:425 frmconafecenso.form:136
+#: frmconafelactacions.form:143 frmconafexenetica.form:133
+#: frmimprimirinformescomprasanos.form:91 frmimprimirinformeventasanos.form:92
+#: frmzprimeiraapertura.form:58
+msgid "Aceptar"
+msgstr "Aceptar"
+
+#: frmInformeCapAno.form:22 frmcultivosgastos.form:200
+#: frmganaderiacentrocontrolincidencias.form:681 frminformeporconta.form:73
+#: frminformeventas.form:75
+msgid "ComboBox1"
+msgstr ""
+
+#: frmInformeCapAno.form:28
+msgid "Escolla o Ano a Consultar"
+msgstr ""
+
+#: frmInformeCapAno.form:33 frmimprimirCAP.form:33 frmimprimircultivos.form:49
+#: frmimprimircultivosgastos.form:34 frmimprimircultivosparcelas.form:35
+#: frmimprimirdiasenleite.form:33 frmimprimirganaderiaabortos.form:49
+#: frmimprimirganaderiabaixas.form:43 frmimprimirganaderiacelo.form:49
+#: frmimprimirganaderiadiagnostico.form:50 frmimprimirganaderiaembrions.form:50
+#: frmimprimirganaderiainseminacion.form:50
+#: frmimprimirganaderialactacion.form:50 frmimprimirganaderiaparto.form:50
+#: frmimprimirganaderiaracionamento.form:30 frmimprimirganaderiasecado.form:50
+#: frmimprimirganaderiatratamento.form:50 frmimprimirgandeiria.form:43
+#: frmimprimirgando.form:29 frmimprimirgfarrendamentos.form:42
+#: frmimprimirgfgastosfinanceiros.form:42 frmimprimirgfinstalacions.form:42
+#: frmimprimirgfnominas.form:33 frmimprimirgfpersoal.form:42
+#: frmimprimirgfseguros.form:33 frmimprimirgftributos.form:42
+#: frmimprimirinformeclientes.form:29 frmimprimirinformecobros.form:34
+#: frmimprimirinformecompras.form:34 frmimprimirinformecuentas.form:29
+#: frmimprimirinformepagos.form:29 frmimprimirinformepedidos.form:29
+#: frmimprimirinformeproductos.form:29 frmimprimirinformeproovedores.form:34
+#: frmimprimirinformescomprasanos.form:116 frmimprimirinformeventas.form:34
+#: frmimprimirinformeventasanos.form:117 frmregularizarive.form:126
+#: winfalimentacion.form:34 winfcompramedicamentos.form:34 winfcultivos.form:34
+#: winfdatosxerais.form:23 winfhigiene.form:34 winfhorasmaquina.form:34
+#: winfnominas.form:33 winfnovillas.form:31 winfoutrosingresos.form:33
+#: winfoutrosveterinarios.form:33 winfpodoloxia.form:33 winfprestamos.form:33
+#: winfreparacionsinstalacions.form:33 winfreparacionsmaquinaria.form:33
+#: winfseguros.form:33 winfsemen.form:33 winfstockalimentacion.form:14
+#: winfsubvencions.form:33 winfsuministrosgasoleo.form:33
+#: winfsuministrosoutros.form:33 winfvacas.form:14 winfventaleite.form:33
+#: winfventavacas.form:33 winfveterinarios.form:33 wwinfcompras.form:33
+msgid "Imprimir (Pdf)"
+msgstr ""
+
+#: frmInformeCapAno.form:39 frmimprimirCAP.form:39 frmimprimircultivos.form:55
+#: frmimprimircultivosgastos.form:29 frmimprimircultivosparcelas.form:30
+#: frmimprimirdiasenleite.form:39 frmimprimirganaderiaabortos.form:55
+#: frmimprimirganaderiabaixas.form:49 frmimprimirganaderiacelo.form:55
+#: frmimprimirganaderiadiagnostico.form:56 frmimprimirganaderiaembrions.form:56
+#: frmimprimirganaderiainseminacion.form:56
+#: frmimprimirganaderialactacion.form:56 frmimprimirganaderiaparto.form:56
+#: frmimprimirganaderiaracionamento.form:36 frmimprimirganaderiasecado.form:56
+#: frmimprimirganaderiatratamento.form:56 frmimprimirgandeiria.form:49
+#: frmimprimirgando.form:35 frmimprimirgfarrendamentos.form:48
+#: frmimprimirgfgastosfinanceiros.form:48 frmimprimirgfinstalacions.form:48
+#: frmimprimirgfnominas.form:39 frmimprimirgfpersoal.form:48
+#: frmimprimirgfseguros.form:39 frmimprimirgftributos.form:48
+#: frmimprimirinformeclientes.form:35 frmimprimirinformecobros.form:29
+#: frmimprimirinformecompras.form:40 frmimprimirinformecuentas.form:35
+#: frmimprimirinformepagos.form:35 frmimprimirinformepedidos.form:35
+#: frmimprimirinformeproductos.form:35 frmimprimirinformeproovedores.form:40
+#: frmimprimirinformescomprasanos.form:122 frmimprimirinformeventas.form:40
+#: frmimprimirinformeventasanos.form:123 frmregularizarive.form:132
+#: winfalimentacion.form:40 winfcompramedicamentos.form:40 winfcultivos.form:40
+#: winfdatosxerais.form:29 winfhigiene.form:40 winfhorasmaquina.form:40
+#: winfnominas.form:39 winfnovillas.form:37 winfoutrosingresos.form:39
+#: winfoutrosveterinarios.form:39 winfpodoloxia.form:39 winfprestamos.form:39
+#: winfreparacionsinstalacions.form:39 winfreparacionsmaquinaria.form:39
+#: winfseguros.form:39 winfsemen.form:39 winfstockalimentacion.form:20
+#: winfsubvencions.form:39 winfsuministrosgasoleo.form:39
+#: winfsuministrosoutros.form:39 winfvacas.form:20 winfventaleite.form:39
+#: winfventavacas.form:39 winfveterinarios.form:39 wwinfcompras.form:39
+msgid "Calc"
+msgstr ""
+
+#: frmacercade.form:29
+msgid "Acerca De:"
+msgstr "Acerca De:"
+
+#: frmacercade.form:42
+msgid "www.ainfogra.com"
+msgstr ""
+
+#: frmacercade.form:48
+msgid "ainfogra@efagalicia.org"
+msgstr "ainfogra@efagalicia.org"
+
+#: frmacercade.form:54
+msgid "ainfogra@kampos.info"
+msgstr "ainfogra@kampos.info"
+
+#: frmacercade.form:65
+msgid ""
+"FEDERACIÓN EFA GALICIA\n"
+"Formación e Desenvolvemento rural\n"
+"\n"
+"Centro de Promoción Rural - EFA FONTEBOA\n"
+"Feiranova s/n\n"
+"15147. Coristanco\n"
+"A Coruña\n"
+"\n"
+"Tlf: 981733051\n"
+"Fax:981705915"
+msgstr ""
+
+#: frmacercade.form:74
+msgid "www.efagalicia.org"
+msgstr ""
+
+#: frmacercade.form:80
+msgid "www.fonteboa.es"
+msgstr ""
+
+#: frmacercade.form:86
+msgid ""
+"Copyright (c). 2007. FEDERACIÓN EFA GALICIA\n"
+"Páxina Oficial do Proxecto: www.ainfogra.com\n"
+"Autor:  José Manuel Campos Gerpe (kampos@kampos.info)\n"
+msgstr ""
+
+#: frmacercade.form:94
+msgid "LICENCIA"
+msgstr ""
+
+#: frmacercade.form:102
+msgid "LICENZA"
+msgstr ""
+
+#: frmacercade.form:106
+msgid ""
+"Este programa é software libre; Vostede pode redistribuílo e / ou modificalo baixo os termos da GNU General Public License publicada pola Free Software Foundation; Ben na súa versión 2 da Licenza, ou (á súa elección) calquera versión posterior.\n"
+"\n"
+"Este programa distribúese coa esperanza de que sexa útil, pero SEN NINGUNHA GARANTÍA; Ata sen a garantía implícita de COMERCIABILIDADE ou APTITUDE PARA UN PROPOSITO EN PARTICULAR.\n"
+"\n"
+"Véxase a Licenza Pública Xeneral de GNU nas seguintes pestanas para máis detalles.\n"
+msgstr ""
+
+#: frmacercade.form:118
+msgid "LICENZA GNU/GPL GALEGO"
+msgstr ""
+
+#: frmacercade.form:123
+msgid ""
+"TRADUCCIÓN NON OFICIAL DA LICENZA GNU/GPL AO GALEGO\n"
+"\n"
+"\n"
+"\n"
+"GNU GENERAL PUBLIC LICENSE (GPL)\n"
+"\n"
+"Versión 2, Xuño 1991\n"
+"\n"
+"Copyright (C) 1989, 1991 Free Software Foundation, Inc.\n"
+"51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA\n"
+"\n"
+"Está permitido copiar e distribuír copias idénticas desta licenza, pero non está permitida a súa modificación.\n"
+"\n"
+"Preámbulo\n"
+"\n"
+"As licenzas da maioría do software están deseñadas para eliminar a súa liberdade de compartir e modificar devandito software. Por contra, a GNU Xeral Public License (GPL) está deseñada para garantir a súa liberdade de compartir e modificar o software. Software libre para garantir a liberdade dos seus usuarios. Esta licenza GNU Xeral Public License (GPL) aplícase na maioría dos programas realizado pola Free Software Foundation (FSF, Fundación do Software Libre) e en calquera outro programa nos que os autores queiran aplicala. Tamén, moitos outros programas da Free Software Foundation están cubertos pola GNU Lesser Xeral Public License (LGPL) e igualmente pode usala para cubrir os seus programas.\n"
+"\n"
+"Cando falamos de Software Libre, falamos de liberdade, non de prezo. A nosa licenza Xeral Public License (GPL) está deseñada para asegurarlle as liberdades de distribuír cópias de Software Libre (e cobrar por ese servizo se quere), asegurarlle que recibirá o código fonte do programa ou ben poderá conseguilo se quere, asegurarlle que pode modificar o programa ou modificar algunhas das súas pezas para un novo programa e para garantirlle que pode facer todas estas cousas.\n"
+"\n"
+"Para protexer os seus dereitos, necesitamos realizar restricións que prohiben a calquera denegar estes dereitos ou pedirlle que renegue dos seus dereitos. Estas restricións tradúcense en certas obrigacións pola súa banda se ustéd pensa distribuír copias do programa ou ten intención de modificalo.\n"
+"\n"
+"Por exemplo, se vostede distribúe copias dun programa, xa sexa gratuitamente ou non, vostede ten que outorgar aos seus clientes todos os dereitos que adquiriu vostede co programa. Vostede ten que asegurarse de que os seus clientes reciben ou poden recibir o código fonte se o solicitan e ustéd ten que mostrarlles os termos da licenza para que coñezan os seus dereitos.\n"
+"\n"
+"Nós protexemos os dereitos con dous pasos:\n"
+"(1) utilizando o copyright nos nosos programas, e\n"
+"(2) ofrecéndolle esta licenza que lle garante legalmente o dereito a copia, redistribución e/ou modificación deste programa.\n"
+"\n"
+"Ademais, para a nosa protección e a de cada un dos autores, queremos ter a certeza de que todo o mundo entende que non hai ningunha garantía por este Software Libre. Se o programa é modificado por alguén máis e este falla, ese software non é o orixinal e xa que logo calquera problema introducido por outras persoas non afecta á reputación dos autores orixinais.\n"
+"\n"
+"Para rematar, calquera programa está ameazado constantemente polas patentes de software. Desexariamos evitar o risco que distribuidores de programas libres adquiran individualmente patentes, transformando de facto o software libre en privativo. Para evitar este problema, deixamos claro que calquera patente deberá ser licenciada para permitir o uso libre de calquera persoa ou non ser patentada.\n"
+"\n"
+"Os termos e condicións para a copia, distribución e modificación do software especifícanse no seguinte punto.\n"
+"TERMOS E CONDICIÓNS PARA A COPIA, DISTRIBUCIÓN E MODIFICACIÓN\n"
+"\n"
+"0.A licenza aplícase a calquera programa ou outro traballo que conteña un aviso do dono do copyright dicindo que o software debe ser distribuído baixo os termos e condicións desta licenza Xeral Public License (GPL). O \"programa\", desde agora, refírese tanto ao Programa como a calquera traballo derivado baixo a lei do copyrigth: é dicir, un traballo que conteña o programa ou unha porción do, tanto copia como con modificacións e/ou traducido a outra lingua (máis abaixo, a tradución está incluída sen limitacións no termo \"Modificación\".) Cada licenza está asignada a vostede.\n"
+"\n"
+"Outras actividades distintas da copia, distribución e modificación non están cubertas por esta licenza e están fóra do seu obxectivo. Executar o programa non está restrinxido, e o resultado do programa está cuberto pola licenza só se o seu contido contribúe parte dun traballo derivado do Programa (independente da execución do programa). Ata se isto é verdade, depende do que faga o programa\n"
+"\n"
+"1. Ustéd pode copiar e distribuír copias exactas do código fonte do Programa tal e como o recibiu, usando calquera medio, a condición de, adecuadamente e de forma ben visible, publique en cada copia unha nota de copyright e un repudio de garantía; manteña intactas todas as notas que se refiran a esta licenza e á exención de garantía; e proporcione aos receptores do Programa unha copia desta Licenza xunto ao programa.\n"
+"\n"
+"Vostede pode cobrar uns honorarios pola transferencia física da copia, e pode ao seu criterio ofrecer unha garantía adicional por un prezo.\n"
+"\n"
+"2. Ustéd pode modificar a súa copia ou copias do Programa ou calquera porción dela, obtendo así un traballo derivado do Programa, e copiar e distribuír estas modificacións ou traballo derivado baixo os mesmos termo da Sección 1, antedicho, cumprindo ademais as seguintes condicións:\n"
+"\n"
+"a) Debe facer que os ficheiros modificados conteñan información visible de que modificou o ficheiro e a data de calquera cambios.\n"
+"b) Debe facer que calquera traballo que distribúa ou publique e que na súa totalidade ou en parte conteña ou sexa derivado do Programa ou de calquera parte do, sexa licenciado como un todo, sen carga algunha ás terceiras partes, baixo os termos desta licenza.\n"
+"c) Se a modificación do programa normalmente interpreta comandos interactivos na súa execución, debe, cando comece a súa execución para ese uso interactivo da forma máis habitual, imprimir ou mostrar un aviso de exención de garantía (ou pola contra que si ofrece garantía) e de como os usuarios poden redistribuír o programa baixo estas condicións, e informando aos usuarios de como poden obter unha copia desta Licenza. (Excepción: Se o programa é interactivo pero normalmente non mostra este anuncio, non é necesario nun traballo derivado mostrar este aviso).\n"
+"\n"
+"Estes requisitos aplícanse ás modificacións como un todo. Se seccións identificables do traballo non están derivadas do Programa, poden ser razoablemente consideradas independentes e traballos separados en se mesmos, xa que logo esta Licenza, e os seus termos, non se aplican a estas seccións cando ustéd distribúeas como traballos independentes. Pero cando vostede distribúe as mesmas seccións como parte dun todo que é un traballo derivado do Programa, a distribución do todo debe respectar os termos desta licenza, cuxos permisos para outros licenciatarios esténdense ao todo, e polo tanto a todas e cada unha dos seus partes, con independencia de quen a escribiu.\n"
+"\n"
+"Polo tanto, non é a intención desta sección reclamar dereitos ou desafiar os seus dereitos sobre traballos escritos totalmente por vostede mesmo. Pola contra, a intención é exercer o dereito a controlar a distribución de traballos derivados ou colectivos baseados no Programa.\n"
+"\n"
+"Ademais, o mero acto de agregar outro traballo non baseado no Programa co Programa (ou con outro traballo derivado do Programa) nun volume de almacenamento ou un medio de distribución non consegue que o outro traballo atópese baixo os termos desta licenza.\n"
+"\n"
+"3. Ustéd pode modificar a súa copia e distribuír o Programa (ou un traballo derivado, cuberto baixo a Sección 2) en formato obxecto ou executable baixo os termos das Seccións 1 e 2 antedichas proporcionado co polo menos unha das seguintes:\n"
+"\n"
+"a) Acompañando o Programa con con o código fonte completo, legible por un computador, correspondente á arquitectura correspondente, que debe ser distribuído baixo os termos das seccións 1 e 2 usando un médio físico habitual no intercambio de software; ou,\n"
+"\n"
+"b) Acompañando o Programa cunha oferta por escrito, valida polo menos por tres anos, de facilitar a calquera terceira parte, sen un cargo maio do custo do médio físico, unha copia completa legible por un computador do código fonte da arquitectura elixida, que será distribuído baixo os termos das Secciónes 1 e 2 usando un médio físico habitual no intercambio de software; ou,\n"
+"\n"
+"c) Acompañando o Programa cun a información que recibiu, ofrecendo distribuír o código fonte correspondente. (Esta opción permítese só para distribuír software gratuíto -non comercial- e só se recibiu o programa como código obxecto ou en formato executable con esta mesma oferta, de acordo co apartado b anterior).\n"
+"\n"
+"por código fonte dun traballo enténdese a forma óptima para realizar modificacións no. Para un programa executable, o código fonte completo refírese a todo o código fonte para todos os módulos que contén, mais calquera ficheiro asociado de definición de interfaces, mais o script utilizado para a compilación e a instalación do executable. Con todo, como unha excepción especial, o código fonte distribuído non necesita incluír nada que non sexa normalmente distribuído (nin en código fonte ou en forma binaria) cos compoñentes mais importantes (compiladores, kernels e demais) do sistema operativo onde corre o executable, salvo que o compoñente acompañe ao executable.\n"
+"\n"
+"Se a distribución de executables ou compilado realízase ofrecendo acceso a un sitio para a copia, entón ofrecer un acceso equivalente de copia desde un sitio para o código fonte conta como unha distribución de código fonte, ata aínda que terceiras partes non estean obrigadas a copiar o código fonte co código compilado.\n"
+"\n"
+"4. Vostede non debe copiar, modificar, sublicenciar ou distribuír o Programa excepto como está permitido expresamente nesta Licenza. Calquera intento de copiar, modificar, sublicenciar ou distribuír o Programa que non estea incluído na Licenza está prohibido, e anulará automaticamente os dereitos outorgados por esta licenza. Con todo, as partes que reciban copias, ou dereitos, por vostede baixo esta Licenza non verán as súas licenzas terminadas mentres estas partes continúen cumprindo os termos desta licenza.\n"
+"\n"
+"5. Vostede non está obrigado a aceptar esta licenza, xa que vostede non a asinou. Con todo, nada mais garántelle os dereitos de modificación ou distribución do programa ou dos seus traballos derivados. Estas accións están prohibidas pola lei se vostede non acepta esta Licenza. En calquera caso, por modificar ou distribuír o programa (ou calquera traballo derivado do programa), vostede indica a súa aceptación implícita desta Licenza, xa que a necesita para facelo, e todos os seus termos e condicións de copia, distribución ou modificación do Programa ou traballos derivados.\n"
+"\n"
+"6. Cada vez que vostede redistribúa o Programa (ou calquera traballo derivado do Programa), o receptor automaticamente recibe a licenza por parte do licenciatario orixinal para copiar, distribuír ou modificar o Programa suxeito a estes termos e condicións. Vostede non pode impor ningunha outra restrición aos receptores limitando os dereitos garantidos nesta Licenza. Vostede non é responsable de asegurar o cumprimento de terceiras partes sobre a Licenza.\n"
+"\n"
+"7. Se, como consecuencia dunha decisión xudicial ou unha acusación de infracción de patentes ou por calquera outra razón (non limitada a unha causa de patentes), sonlle impostas condicións (xa sexa por unha orde xudicial, por un acordo ou calquera outra forma) que contradiga os termos e condiciones d esta Licenza, non lle exime de cumprir os termos e condicións de devandita Licenza. Se vostede non pode distribuír o Programa cumprindo simultaneamente tanto os termos e condicións da Licenza como calquera outra obrigación que lle foi imposta, vostede consecuentemente non pode distribuír o Programa baixo ningunha forma. Por exemplo, se unha patente non permite a redistribución gratuíta do Programa por parte de todos aqueles que reciben copias directa ou indirectamente a través de vostede, entón a única forma de satisfacer tanto esa condición como os termos e condicións desta Licenza sería evitar completamente a distribución do Programa.\n"
+"\n"
+"Se algunha porción desta sección é inválida ou imposible de cumprir baixo unha circunstancia particular, o resto da sección ten que intentar aplicarse e a seccionó completa debe aplicarse en calquera outra circunstancia.\n"
+"\n"
+"O propósito desta sección non é inducir a infrinxir ningunha patente ou outros dereitos de propiedade ou impugnar a validez destes dereitos; esta sección ten lle único propósito de protexer a integridade do sistema de distribución do Software Libre, que está implementado baixo practicas de licenzas públicas. Moita xente realizou xenerosas contribucións á gran variedade de software distribuído baixo este sistema con confianza nunha aplicación consistente do sistema; será o autor/doante quen decida se quere distribuír software mediante calquera outro sistema e unha licenza non pode impor esa elección.\n"
+"\n"
+"Este apartado pretende deixar completamente claro o que se cre que é unha consecuencia do resto desta Licenza.\n"
+"\n"
+"8. Se a distribución e/ou o uso do Programa está restrinxido en certos países, xa sexa por patentes ou por interfaces baixo copyright, o propietario do Copyright orixinal que pon o Programa baixo esta Licenza debe engadir uns límites xeográficos expecíficos excluíndo eses países, polo que a distribución só estará permitida nos países non excluídos. Neste caso, a Licenza incorpora a limitación de escribir no corpo desta Licenza.\n"
+"\n"
+"9. A Free Software Foundation pode publicar versións revisadas e/ou novas da Licenza GPL de cando en cando. Devanditas versións serán similares en espírito á presente versión, pero poden ser diferentes en detalles para considerar novos problemas ou situacións.\n"
+"\n"
+"Cada versión ten un número de versión propio. Se o Programa especifica un número de versión desta Licenza que fai referencia a esta ou \"calquera versión posterior\", vostede ten a opción de seguir os termos e condicións de ou ben a versión referenciada ou ben calquera das versións posteriores publicadas pola Free Software Foundation. Se o Programa non especifica ningún número de versión, vostede debe elixir calquera das versións publicadas pola Free Software Foundation.\n"
+"\n"
+"10. Se vostede quere incorporar parte do Programa noutros programas libres cuxas condiciones de distribución son diferentes, escriba ao autor para pedir permiso. Para o software co copyrigth baixo a Free Software Foundation, escriba á Free Software Foundation; algunhas veces facemos excepcións nisto. A nosa decisión estará guiada polos obxectivos de preservar a liberdade do software e dos traballos derivados e o de promocionar o intercambio e reutilización do software en xeral.\n"
+"\n"
+"SEN GARANTÍA\n"
+"\n"
+"11. DADO QUE ESTE PROGRAMA ESTÁ LICENCIADO LIBRE DE CUSTO, NON EXISTE GARANTÍA PARA O PROGRAMA, EN TODA A EXTENSIÓN PERMITIDA POLA LEI APLICABLE. EXCEPTO CANDO SE INDIQUE POR ESCRITO, Os DONOS DO COPYRIGHT E/O Otras PARTES PROVEDORAS FACILITAN O PROGRAMA \"TAL CAL\" SE GARANTÍA DE NINGUNHA CLASE, NIN EXPLÍCITA NIN IMPLÍCITA, INCLUÍNDO, PERO NON LIMITANDO, As GARANTÍAS APLICABLES MERCANTÍS O De APLICABILIDAD PARA UN PROPÓSITO PARTICULAR. VOSTEDE ASUME CALQUERA RISCO SOBRE A CALIDADE O Las PRESTACIÓNS DO PROGRAMA. SE O PROGRAMA TEN UN ERRO, VOSTEDE ASUME O CUSTO DE TODOS Os SERVIZOS NECESARIOS PARA REPARALO O Corregirlo.\n"
+"\n"
+"12. EN NINGÚN CASO, EXCEPTO CANDO SEXA REQUIRIDO POLA LEXISLACIÓN APLICABLE O Haya SIDO ACORDADO POR ESCRITO, NINGÚN PROPIETARIO DO COPYRIGTH NIN NINGUNHA OUTRA PARTE QUE MODIFIQUE E/O Redistribuya O PROGRAMA SEGUNDO PERMÍTESE NESTA LICENZA SERÁ RESPONSABLE POR DANOS, INCLUÍNDO CALQUERA DANO XERAL, ESPECIAL ACCIDENTAL O Resultante PRODUCIDO POLO USO O La IMPOSIBILIDADE DE USO DO PROGRAMA (CON INCLUSIÓN PERO SEN LIMITACIÓN DA PERDA DE DATOS Ou A La XERACIÓN INCORRECTA DE DATOS Ou A Las PERDAS OCASIONADAS O Por VOSTEDE O Por TERCEIRAS PARTES, Ou A Un FALLO DO PROGRAMA Ao FUNCIONAR EN COMBINACIÓN CON CALQUERA OUTRO PROGRAMA), ATA SE DEVANDITO PROPIETARIO Ou OUTRA PARTE FOI ADVERTIDO SOBRE A POSIBILIDADE DE DEVANDITOS DANOS.\n"
+msgstr ""
+
+#: frmacercade.form:129
+msgid "LICENZA GNU-GPL"
+msgstr ""
+
+#: frmacercade.form:133
+msgid ""
+"GNU GENERAL PUBLIC LICENSE\n"
+"\n"
+"Version 3, 29 June 2007\n"
+"\n"
+"Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>\n"
+"\n"
+"Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.\n"
+"Preamble\n"
+"\n"
+"The GNU General Public License is a free, copyleft license for software and other kinds of works.\n"
+"\n"
+"The licenses for most software and other practical works are designed to take away your freedom to share and change the works. By contrast, the GNU General Public License is intended to guarantee your freedom to share and change all versions of a program--to make sure it remains free software for all its users. We, the Free Software Foundation, use the GNU General Public License for most of our software; it applies also to any other work released this way by its authors. You can apply it to your programs, too.\n"
+"\n"
+"When we speak of free software, we are referring to freedom, not price. Our General Public Licenses are designed to make sure that you have the freedom to distribute copies of free software (and charge for them if you wish), that you receive source code or can get it if you want it, that you can change the software or use pieces of it in new free programs, and that you know you can do these things.\n"
+"\n"
+"To protect your rights, we need to prevent others from denying you these rights or asking you to surrender the rights. Therefore, you have certain responsibilities if you distribute copies of the software, or if you modify it: responsibilities to respect the freedom of others.\n"
+"\n"
+"For example, if you distribute copies of such a program, whether gratis or for a fee, you must pass on to the recipients the same freedoms that you received. You must make sure that they, too, receive or can get the source code. And you must show them these terms so they know their rights.\n"
+"\n"
+"Developers that use the GNU GPL protect your rights with two steps: (1) assert copyright on the software, and (2) offer you this License giving you legal permission to copy, distribute and/or modify it.\n"
+"\n"
+"For the developers' and authors' protection, the GPL clearly explains that there is no warranty for this free software. For both users' and authors' sake, the GPL requires that modified versions be marked as changed, so that their problems will not be attributed erroneously to authors of previous versions.\n"
+"\n"
+"Some devices are designed to deny users access to install or run modified versions of the software inside them, although the manufacturer can do so. This is fundamentally incompatible with the aim of protecting users' freedom to change the software. The systematic pattern of such abuse occurs in the area of products for individuals to use, which is precisely where it is most unacceptable. Therefore, we have designed this version of the GPL to prohibit the practice for those products. If such problems arise substantially in other domains, we stand ready to extend this provision to those domains in future versions of the GPL, as needed to protect the freedom of users.\n"
+"\n"
+"Finally, every program is threatened constantly by software patents. States should not allow patents to restrict development and use of software on general-purpose computers, but in those that do, we wish to avoid the special danger that patents applied to a free program could make it effectively proprietary. To prevent this, the GPL assures that patents cannot be used to render the program non-free.\n"
+"\n"
+"The precise terms and conditions for copying, distribution and modification follow.\n"
+"TERMS AND CONDITIONS\n"
+"0. Definitions.\n"
+"\n"
+"“This License” refers to version 3 of the GNU General Public License.\n"
+"\n"
+"“Copyright” also means copyright-like laws that apply to other kinds of works, such as semiconductor masks.\n"
+"\n"
+"“The Program” refers to any copyrightable work licensed under this License. Each licensee is addressed as “you”. “Licensees” and “recipients” may be individuals or organizations.\n"
+"\n"
+"To “modify” a work means to copy from or adapt all or part of the work in a fashion requiring copyright permission, other than the making of an exact copy. The resulting work is called a “modified version” of the earlier work or a work “based on” the earlier work.\n"
+"\n"
+"A “covered work” means either the unmodified Program or a work based on the Program.\n"
+"\n"
+"To “propagate” a work means to do anything with it that, without permission, would make you directly or secondarily liable for infringement under applicable copyright law, except executing it on a computer or modifying a private copy. Propagation includes copying, distribution (with or without modification), making available to the public, and in some countries other activities as well.\n"
+"\n"
+"To “convey” a work means any kind of propagation that enables other parties to make or receive copies. Mere interaction with a user through a computer network, with no transfer of a copy, is not conveying.\n"
+"\n"
+"An interactive user interface displays “Appropriate Legal Notices” to the extent that it includes a convenient and prominently visible feature that (1) displays an appropriate copyright notice, and (2) tells the user that there is no warranty for the work (except to the extent that warranties are provided), that licensees may convey the work under this License, and how to view a copy of this License. If the interface presents a list of user commands or options, such as a menu, a prominent item in the list meets this criterion.\n"
+"1. Source Code.\n"
+"\n"
+"The “source code” for a work means the preferred form of the work for making modifications to it. “Object code” means any non-source form of a work.\n"
+"\n"
+"A “Standard Interface” means an interface that either is an official standard defined by a recognized standards body, or, in the case of interfaces specified for a particular programming language, one that is widely used among developers working in that language.\n"
+"\n"
+"The “System Libraries” of an executable work include anything, other than the work as a whole, that (a) is included in the normal form of packaging a Major Component, but which is not part of that Major Component, and (b) serves only to enable use of the work with that Major Component, or to implement a Standard Interface for which an implementation is available to the public in source code form. A “Major Component”, in this context, means a major essential component (kernel, window system, and so on) of the specific operating system (if any) on which the executable work runs, or a compiler used to produce the work, or an object code interpreter used to run it.\n"
+"\n"
+"The “Corresponding Source” for a work in object code form means all the source code needed to generate, install, and (for an executable work) run the object code and to modify the work, including scripts to control those activities. However, it does not include the work's System Libraries, or general-purpose tools or generally available free programs which are used unmodified in performing those activities but which are not part of the work. For example, Corresponding Source includes interface definition files associated with source files for the work, and the source code for shared libraries and dynamically linked subprograms that the work is specifically designed to require, such as by intimate data communication or control flow between those subprograms and other parts of the work.\n"
+"\n"
+"The Corresponding Source need not include anything that users can regenerate automatically from other parts of the Corresponding Source.\n"
+"\n"
+"The Corresponding Source for a work in source code form is that same work.\n"
+"2. Basic Permissions.\n"
+"\n"
+"All rights granted under this License are granted for the term of copyright on the Program, and are irrevocable provided the stated conditions are met. This License explicitly affirms your unlimited permission to run the unmodified Program. The output from running a covered work is covered by this License only if the output, given its content, constitutes a covered work. This License acknowledges your rights of fair use or other equivalent, as provided by copyright law.\n"
+"\n"
+"You may make, run and propagate covered works that you do not convey, without conditions so long as your license otherwise remains in force. You may convey covered works to others for the sole purpose of having them make modifications exclusively for you, or provide you with facilities for running those works, provided that you comply with the terms of this License in conveying all material for which you do not control copyright. Those thus making or running the covered works for you must do so exclusively on your behalf, under your direction and control, on terms that prohibit them from making any copies of your copyrighted material outside their relationship with you.\n"
+"\n"
+"Conveying under any other circumstances is permitted solely under the conditions stated below. Sublicensing is not allowed; section 10 makes it unnecessary.\n"
+"3. Protecting Users' Legal Rights From Anti-Circumvention Law.\n"
+"\n"
+"No covered work shall be deemed part of an effective technological measure under any applicable law fulfilling obligations under article 11 of the WIPO copyright treaty adopted on 20 December 1996, or similar laws prohibiting or restricting circumvention of such measures.\n"
+"\n"
+"When you convey a covered work, you waive any legal power to forbid circumvention of technological measures to the extent such circumvention is effected by exercising rights under this License with respect to the covered work, and you disclaim any intention to limit operation or modification of the work as a means of enforcing, against the work's users, your or third parties' legal rights to forbid circumvention of technological measures.\n"
+"4. Conveying Verbatim Copies.\n"
+"\n"
+"You may convey verbatim copies of the Program's source code as you receive it, in any medium, provided that you conspicuously and appropriately publish on each copy an appropriate copyright notice; keep intact all notices stating that this License and any non-permissive terms added in accord with section 7 apply to the code; keep intact all notices of the absence of any warranty; and give all recipients a copy of this License along with the Program.\n"
+"\n"
+"You may charge any price or no price for each copy that you convey, and you may offer support or warranty protection for a fee.\n"
+"5. Conveying Modified Source Versions.\n"
+"\n"
+"You may convey a work based on the Program, or the modifications to produce it from the Program, in the form of source code under the terms of section 4, provided that you also meet all of these conditions:\n"
+"\n"
+"    * a) The work must carry prominent notices stating that you modified it, and giving a relevant date.\n"
+"    * b) The work must carry prominent notices stating that it is released under this License and any conditions added under section 7. This requirement modifies the requirement in section 4 to “keep intact all notices”.\n"
+"    * c) You must license the entire work, as a whole, under this License to anyone who comes into possession of a copy. This License will therefore apply, along with any applicable section 7 additional terms, to the whole of the work, and all its parts, regardless of how they are packaged. This License gives no permission to license the work in any other way, but it does not invalidate such permission if you have separately received it.\n"
+"    * d) If the work has interactive user interfaces, each must display Appropriate Legal Notices; however, if the Program has interactive interfaces that do not display Appropriate Legal Notices, your work need not make them do so.\n"
+"\n"
+"A compilation of a covered work with other separate and independent works, which are not by their nature extensions of the covered work, and which are not combined with it such as to form a larger program, in or on a volume of a storage or distribution medium, is called an “aggregate” if the compilation and its resulting copyright are not used to limit the access or legal rights of the compilation's users beyond what the individual works permit. Inclusion of a covered work in an aggregate does not cause this License to apply to the other parts of the aggregate.\n"
+"6. Conveying Non-Source Forms.\n"
+"\n"
+"You may convey a covered work in object code form under the terms of sections 4 and 5, provided that you also convey the machine-readable Corresponding Source under the terms of this License, in one of these ways:\n"
+"\n"
+"    * a) Convey the object code in, or embodied in, a physical product (including a physical distribution medium), accompanied by the Corresponding Source fixed on a durable physical medium customarily used for software interchange.\n"
+"    * b) Convey the object code in, or embodied in, a physical product (including a physical distribution medium), accompanied by a written offer, valid for at least three years and valid for as long as you offer spare parts or customer support for that product model, to give anyone who possesses the object code either (1) a copy of the Corresponding Source for all the software in the product that is covered by this License, on a durable physical medium customarily used for software interchange, for a price no more than your reasonable cost of physically performing this conveying of source, or (2) access to copy the Corresponding Source from a network server at no charge.\n"
+"    * c) Convey individual copies of the object code with a copy of the written offer to provide the Corresponding Source. This alternative is allowed only occasionally and noncommercially, and only if you received the object code with such an offer, in accord with subsection 6b.\n"
+"    * d) Convey the object code by offering access from a designated place (gratis or for a charge), and offer equivalent access to the Corresponding Source in the same way through the same place at no further charge. You need not require recipients to copy the Corresponding Source along with the object code. If the place to copy the object code is a network server, the Corresponding Source may be on a different server (operated by you or a third party) that supports equivalent copying facilities, provided you maintain clear directions next to the object code saying where to find the Corresponding Source. Regardless of what server hosts the Corresponding Source, you remain obligated to ensure that it is available for as long as needed to satisfy these requirements.\n"
+"    * e) Convey the object code using peer-to-peer transmission, provided you inform other peers where the object code and Corresponding Source of the work are being offered to the general public at no charge under subsection 6d.\n"
+"\n"
+"A separable portion of the object code, whose source code is excluded from the Corresponding Source as a System Library, need not be included in conveying the object code work.\n"
+"\n"
+"A “User Product” is either (1) a “consumer product”, which means any tangible personal property which is normally used for personal, family, or household purposes, or (2) anything designed or sold for incorporation into a dwelling. In determining whether a product is a consumer product, doubtful cases shall be resolved in favor of coverage. For a particular product received by a particular user, “normally used” refers to a typical or common use of that class of product, regardless of the status of the particular user or of the way in which the particular user actually uses, or expects or is expected to use, the product. A product is a consumer product regardless of whether the product has substantial commercial, industrial or non-consumer uses, unless such uses represent the only significant mode of use of the product.\n"
+"\n"
+"“Installation Information” for a User Product means any methods, procedures, authorization keys, or other information required to install and execute modified versions of a covered work in that User Product from a modified version of its Corresponding Source. The information must suffice to ensure that the continued functioning of the modified object code is in no case prevented or interfered with solely because modification has been made.\n"
+"\n"
+"If you convey an object code work under this section in, or with, or specifically for use in, a User Product, and the conveying occurs as part of a transaction in which the right of possession and use of the User Product is transferred to the recipient in perpetuity or for a fixed term (regardless of how the transaction is characterized), the Corresponding Source conveyed under this section must be accompanied by the Installation Information. But this requirement does not apply if neither you nor any third party retains the ability to install modified object code on the User Product (for example, the work has been installed in ROM).\n"
+"\n"
+"The requirement to provide Installation Information does not include a requirement to continue to provide support service, warranty, or updates for a work that has been modified or installed by the recipient, or for the User Product in which it has been modified or installed. Access to a network may be denied when the modification itself materially and adversely affects the operation of the network or violates the rules and protocols for communication across the network.\n"
+"\n"
+"Corresponding Source conveyed, and Installation Information provided, in accord with this section must be in a format that is publicly documented (and with an implementation available to the public in source code form), and must require no special password or key for unpacking, reading or copying.\n"
+"7. Additional Terms.\n"
+"\n"
+"“Additional permissions” are terms that supplement the terms of this License by making exceptions from one or more of its conditions. Additional permissions that are applicable to the entire Program shall be treated as though they were included in this License, to the extent that they are valid under applicable law. If additional permissions apply only to part of the Program, that part may be used separately under those permissions, but the entire Program remains governed by this License without regard to the additional permissions.\n"
+"\n"
+"When you convey a copy of a covered work, you may at your option remove any additional permissions from that copy, or from any part of it. (Additional permissions may be written to require their own removal in certain cases when you modify the work.) You may place additional permissions on material, added by you to a covered work, for which you have or can give appropriate copyright permission.\n"
+"\n"
+"Notwithstanding any other provision of this License, for material you add to a covered work, you may (if authorized by the copyright holders of that material) supplement the terms of this License with terms:\n"
+"\n"
+"    * a) Disclaiming warranty or limiting liability differently from the terms of sections 15 and 16 of this License; or\n"
+"    * b) Requiring preservation of specified reasonable legal notices or author attributions in that material or in the Appropriate Legal Notices displayed by works containing it; or\n"
+"    * c) Prohibiting misrepresentation of the origin of that material, or requiring that modified versions of such material be marked in reasonable ways as different from the original version; or\n"
+"    * d) Limiting the use for publicity purposes of names of licensors or authors of the material; or\n"
+"    * e) Declining to grant rights under trademark law for use of some trade names, trademarks, or service marks; or\n"
+"    * f) Requiring indemnification of licensors and authors of that material by anyone who conveys the material (or modified versions of it) with contractual assumptions of liability to the recipient, for any liability that these contractual assumptions directly impose on those licensors and authors.\n"
+"\n"
+"All other non-permissive additional terms are considered “further restrictions” within the meaning of section 10. If the Program as you received it, or any part of it, contains a notice stating that it is governed by this License along with a term that is a further restriction, you may remove that term. If a license document contains a further restriction but permits relicensing or conveying under this License, you may add to a covered work material governed by the terms of that license document, provided that the further restriction does not survive such relicensing or conveying.\n"
+"\n"
+"If you add terms to a covered work in accord with this section, you must place, in the relevant source files, a statement of the additional terms that apply to those files, or a notice indicating where to find the applicable terms.\n"
+"\n"
+"Additional terms, permissive or non-permissive, may be stated in the form of a separately written license, or stated as exceptions; the above requirements apply either way.\n"
+"8. Termination.\n"
+"\n"
+"You may not propagate or modify a covered work except as expressly provided under this License. Any attempt otherwise to propagate or modify it is void, and will automatically terminate your rights under this License (including any patent licenses granted under the third paragraph of section 11).\n"
+"\n"
+"However, if you cease all violation of this License, then your license from a particular copyright holder is reinstated (a) provisionally, unless and until the copyright holder explicitly and finally terminates your license, and (b) permanently, if the copyright holder fails to notify you of the violation by some reasonable means prior to 60 days after the cessation.\n"
+"\n"
+"Moreover, your license from a particular copyright holder is reinstated permanently if the copyright holder notifies you of the violation by some reasonable means, this is the first time you have received notice of violation of this License (for any work) from that copyright holder, and you cure the violation prior to 30 days after your receipt of the notice.\n"
+"\n"
+"Termination of your rights under this section does not terminate the licenses of parties who have received copies or rights from you under this License. If your rights have been terminated and not permanently reinstated, you do not qualify to receive new licenses for the same material under section 10.\n"
+"9. Acceptance Not Required for Having Copies.\n"
+"\n"
+"You are not required to accept this License in order to receive or run a copy of the Program. Ancillary propagation of a covered work occurring solely as a consequence of using peer-to-peer transmission to receive a copy likewise does not require acceptance. However, nothing other than this License grants you permission to propagate or modify any covered work. These actions infringe copyright if you do not accept this License. Therefore, by modifying or propagating a covered work, you indicate your acceptance of this License to do so.\n"
+"10. Automatic Licensing of Downstream Recipients.\n"
+"\n"
+"Each time you convey a covered work, the recipient automatically receives a license from the original licensors, to run, modify and propagate that work, subject to this License. You are not responsible for enforcing compliance by third parties with this License.\n"
+"\n"
+"An “entity transaction” is a transaction transferring control of an organization, or substantially all assets of one, or subdividing an organization, or merging organizations. If propagation of a covered work results from an entity transaction, each party to that transaction who receives a copy of the work also receives whatever licenses to the work the party's predecessor in interest had or could give under the previous paragraph, plus a right to possession of the Corresponding Source of the work from the predecessor in interest, if the predecessor has it or can get it with reasonable efforts.\n"
+"\n"
+"You may not impose any further restrictions on the exercise of the rights granted or affirmed under this License. For example, you may not impose a license fee, royalty, or other charge for exercise of rights granted under this License, and you may not initiate litigation (including a cross-claim or counterclaim in a lawsuit) alleging that any patent claim is infringed by making, using, selling, offering for sale, or importing the Program or any portion of it.\n"
+"11. Patents.\n"
+"\n"
+"A “contributor” is a copyright holder who authorizes use under this License of the Program or a work on which the Program is based. The work thus licensed is called the contributor's “contributor version”.\n"
+"\n"
+"A contributor's “essential patent claims” are all patent claims owned or controlled by the contributor, whether already acquired or hereafter acquired, that would be infringed by some manner, permitted by this License, of making, using, or selling its contributor version, but do not include claims that would be infringed only as a consequence of further modification of the contributor version. For purposes of this definition, “control” includes the right to grant patent sublicenses in a manner consistent with the requirements of this License.\n"
+"\n"
+"Each contributor grants you a non-exclusive, worldwide, royalty-free patent license under the contributor's essential patent claims, to make, use, sell, offer for sale, import and otherwise run, modify and propagate the contents of its contributor version.\n"
+"\n"
+"In the following three paragraphs, a “patent license” is any express agreement or commitment, however denominated, not to enforce a patent (such as an express permission to practice a patent or covenant not to sue for patent infringement). To “grant” such a patent license to a party means to make such an agreement or commitment not to enforce a patent against the party.\n"
+"\n"
+"If you convey a covered work, knowingly relying on a patent license, and the Corresponding Source of the work is not available for anyone to copy, free of charge and under the terms of this License, through a publicly available network server or other readily accessible means, then you must either (1) cause the Corresponding Source to be so available, or (2) arrange to deprive yourself of the benefit of the patent license for this particular work, or (3) arrange, in a manner consistent with the requirements of this License, to extend the patent license to downstream recipients. “Knowingly relying” means you have actual knowledge that, but for the patent license, your conveying the covered work in a country, or your recipient's use of the covered work in a country, would infringe one or more identifiable patents in that country that you have reason to believe are valid.\n"
+"\n"
+"If, pursuant to or in connection with a single transaction or arrangement, you convey, or propagate by procuring conveyance of, a covered work, and grant a patent license to some of the parties receiving the covered work authorizing them to use, propagate, modify or convey a specific copy of the covered work, then the patent license you grant is automatically extended to all recipients of the covered work and works based on it.\n"
+"\n"
+"A patent license is “discriminatory” if it does not include within the scope of its coverage, prohibits the exercise of, or is conditioned on the non-exercise of one or more of the rights that are specifically granted under this License. You may not convey a covered work if you are a party to an arrangement with a third party that is in the business of distributing software, under which you make payment to the third party based on the extent of your activity of conveying the work, and under which the third party grants, to any of the parties who would receive the covered work from you, a discriminatory patent license (a) in connection with copies of the covered work conveyed by you (or copies made from those copies), or (b) primarily for and in connection with specific products or compilations that contain the covered work, unless you entered into that arrangement, or that patent license was granted, prior to 28 March 2007.\n"
+"\n"
+"Nothing in this License shall be construed as excluding or limiting any implied license or other defenses to infringement that may otherwise be available to you under applicable patent law.\n"
+"12. No Surrender of Others' Freedom.\n"
+"\n"
+"If conditions are imposed on you (whether by court order, agreement or otherwise) that contradict the conditions of this License, they do not excuse you from the conditions of this License. If you cannot convey a covered work so as to satisfy simultaneously your obligations under this License and any other pertinent obligations, then as a consequence you may not convey it at all. For example, if you agree to terms that obligate you to collect a royalty for further conveying from those to whom you convey the Program, the only way you could satisfy both those terms and this License would be to refrain entirely from conveying the Program.\n"
+"13. Use with the GNU Affero General Public License.\n"
+"\n"
+"Notwithstanding any other provision of this License, you have permission to link or combine any covered work with a work licensed under version 3 of the GNU Affero General Public License into a single combined work, and to convey the resulting work. The terms of this License will continue to apply to the part which is the covered work, but the special requirements of the GNU Affero General Public License, section 13, concerning interaction through a network will apply to the combination as such.\n"
+"14. Revised Versions of this License.\n"
+"\n"
+"The Free Software Foundation may publish revised and/or new versions of the GNU General Public License from time to time. Such new versions will be similar in spirit to the present version, but may differ in detail to address new problems or concerns.\n"
+"\n"
+"Each version is given a distinguishing version number. If the Program specifies that a certain numbered version of the GNU General Public License “or any later version” applies to it, you have the option of following the terms and conditions either of that numbered version or of any later version published by the Free Software Foundation. If the Program does not specify a version number of the GNU General Public License, you may choose any version ever published by the Free Software Foundation.\n"
+"\n"
+"If the Program specifies that a proxy can decide which future versions of the GNU General Public License can be used, that proxy's public statement of acceptance of a version permanently authorizes you to choose that version for the Program.\n"
+"\n"
+"Later license versions may give you additional or different permissions. However, no additional obligations are imposed on any author or copyright holder as a result of your choosing to follow a later version.\n"
+"15. Disclaimer of Warranty.\n"
+"\n"
+"THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW. EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM “AS IS” WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU. SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n"
+"16. Limitation of Liability.\n"
+"\n"
+"IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.\n"
+"17. Interpretation of Sections 15 and 16.\n"
+"\n"
+"If the disclaimer of warranty and limitation of liability provided above cannot be given local legal effect according to their terms, reviewing courts shall apply local law that most closely approximates an absolute waiver of all civil liability in connection with the Program, unless a warranty or assumption of liability accompanies a copy of the Program in return for a fee.\n"
+"\n"
+"END OF TERMS AND CONDITIONS\n"
+"How to Apply These Terms to Your New Programs\n"
+"\n"
+"If you develop a new program, and you want it to be of the greatest possible use to the public, the best way to achieve this is to make it free software which everyone can redistribute and change under these terms.\n"
+"\n"
+"To do so, attach the following notices to the program. It is safest to attach them to the start of each source file to most effectively state the exclusion of warranty; and each file should have at least the “copyright” line and a pointer to where the full notice is found.\n"
+"\n"
+"    <one line to give the program's name and a brief idea of what it does.>\n"
+"    Copyright (C) <year>  <name of author>\n"
+"\n"
+"    This program is free software: you can redistribute it and/or modify\n"
+"    it under the terms of the GNU General Public License as published by\n"
+"    the Free Software Foundation, either version 3 of the License, or\n"
+"    (at y"
+msgstr ""
+
+#: frmacercade.form:165
+msgid "PROXECTO COFINANCIADO INICIALMENTE POR:"
+msgstr ""
+
+#: frmactualizarbases.form:16
+msgid "Revisar Bases de Datos"
+msgstr ""
+
+#: frmactualizarbases.form:27
+msgid "Realizar solamente ante un mal funcionamiento del programa"
+msgstr ""
+
+#: frmainfograconfig.form:82 frminicial.form:238
+msgid "Configuración"
+msgstr ""
+
+#: frmainfograconfig.form:94
+msgid "Dobre clic para cambiar a empresa activa"
+msgstr ""
+
+#: frmainfograconfig.form:112
+msgid "Empresa"
+msgstr ""
+
+#: frmainfograconfig.form:132
+msgid "Nome Comercial"
+msgstr ""
+
+#: frmainfograconfig.form:137
+msgid "Rua"
+msgstr ""
+
+#: frmainfograconfig.form:142
+msgid "Código Postal"
+msgstr ""
+
+#: frmainfograconfig.form:147 frmclientes.form:263 frmproovedores.form:179
+msgid "Poboación"
+msgstr ""
+
+#: frmainfograconfig.form:152 frmclientes.form:164 frmcultivosparcelas.form:229
+#: frmproovedores.form:233
+msgid "Provincia"
+msgstr ""
+
+#: frmainfograconfig.form:157
+msgid "Responsable"
+msgstr ""
+
+#: frmainfograconfig.form:162
+msgid "Nº"
+msgstr ""
+
+#: frmainfograconfig.form:167
+msgid "CEA"
+msgstr ""
+
+#: frmainfograconfig.form:172 frmcultivosgastos.form:262
+#: frmganaderiacentrocontrolincidencias.form:217
+#: frmganaderiaincidencias.form:423 frmganaderiamodificarincidencias.form:158
+#: frmgffinanceiros.form:152 frmgfinstalacions.form:180 frmgfseguros.form:152
+#: frmgftributos.form:156 frmoutrosingresos.form:140 frmproductos.form:231
+#: frmproductosengadircompras.form:106 frmsubvencions.form:166
+msgid "Observacións"
+msgstr ""
+
+#: frmainfograconfig.form:221 frmanalise.form:162 frmanalise2backup.form:152
+#: frmcultivoscultivos.form:150 frmcultivosgastos.form:905
+#: frmganaderiaaltacrotal.form:365 frmganaderiaracionamento.form:141
+#: frmganaderiatoroscomparativa.form:58 frmganaderiaxenetica.form:160
+#: frmganaderiaxeneticadirecta.form:108 frmgfmaoobra.form:222
+#: frmgfmaquinaria.form:271 frmimprimirinformescomprasanos.form:51
+#: frmimprimirinformeventasanos.form:52 frmpedidomodificar.form:71
+#: frmpedidos.form:187 frmproductos.form:155 frmproductosengadircompras.form:53
+#: frmventamodificar.form:51
+msgid "0"
+msgstr "0"
+
+#: frmainfograconfig.form:227
+msgid "Email"
+msgstr ""
+
+#: frmainfograconfig.form:232 frmclientes.form:170 frmproovedores.form:239
+msgid "Web"
+msgstr ""
+
+#: frmainfograconfig.form:237
+msgid "S.A.U."
+msgstr ""
+
+#: frmainfograconfig.form:247
+msgid "Clave do titular do Control Leiteiro"
+msgstr ""
+
+#: frmainfograconfig.form:252 frminicial.form:1259
+msgid "Produción Obxectivo"
+msgstr ""
+
+#: frmainfograconfig.form:267 frmganaderiacentrogandeiro.form:1111
+msgid "CÓDIGO"
+msgstr ""
+
+#: frmainfograconfig.form:273
+msgid "Crear unha Nova Empresa"
+msgstr ""
+
+#: frmainfograconfig.form:283 frmeditarcontas.form:67 frmgfmaquinaria.form:150
+#: frmoutrosingresos.form:74 frmproductos.form:82 frmsubvencions.form:75
+msgid "Gardar os Cambios"
+msgstr ""
+
+#: frmainfograconfig.form:290 frmclientes.form:82 frmcontrolleiteiro.form:100
+#: frmengadirventas.form:92 frmganaderiaaltalotes.form:39
+#: frmgfarrendamentos.form:104 frmgffinanceiros.form:101
+#: frmgfinstalacions.form:84 frmgfmaoobra.form:96 frmgfmaquinaria.form:143
+#: frmgfseguros.form:99 frmgftributos.form:99 frmproductos.form:71
+msgid "Cancelar"
+msgstr ""
+
+#: frmainfograconfig.form:296
+msgid "Eliminar Empresa"
+msgstr ""
+
+#: frmainfograconfig.form:300
+msgid "Base de Datos"
+msgstr ""
+
+#: frmainfograconfig.form:305
+msgid "Mysql"
+msgstr ""
+
+#: frmainfograconfig.form:309
+msgid "Type"
+msgstr ""
+
+#: frmainfograconfig.form:314
+msgid "Host"
+msgstr ""
+
+#: frmainfograconfig.form:319
+msgid "User"
+msgstr ""
+
+#: frmainfograconfig.form:324
+msgid "Password"
+msgstr ""
+
+#: frmainfograconfig.form:330
+msgid "Traspasar Datos"
+msgstr ""
+
+#: frmainfograconfig.form:335
+msgid "mysql"
+msgstr ""
+
+#: frmainfograconfig.form:341
+msgid "127.0.0.1"
+msgstr "127.0.0.1"
+
+#: frmainfograconfig.form:346
+msgid "root"
+msgstr ""
+
+#: frmainfograconfig.form:352
+msgid "j89io"
+msgstr ""
+
+#: frmainfograconfig.form:358
+msgid "Port"
+msgstr ""
+
+#: frmainfograconfig.form:363
+msgid "3306"
+msgstr ""
+
+#: frmainfograconfig.form:368 frmganaderiacentrocontrolincidencias.form:877
+#: frmganaderiamodificarincidencias.form:351
+msgid "TextArea1"
+msgstr ""
+
+#: frmainfograconfig.form:373
+msgid "Probar Conexión"
+msgstr ""
+
+#: frmainfograconfig.form:380
+msgid "SQlite"
+msgstr ""
+
+#: frmainfograconfig.form:388
+msgid "Base de Datos Local:"
+msgstr ""
+
+#: frmainfograconfig.form:399
+msgid "Traspasando datos a mysql. Este proceso puede demonar más de 10 minutos. Por favor espere."
+msgstr ""
+
+#: frmainfograconfig.form:404
+msgid "Procesando Base de Datos:"
+msgstr ""
+
+#: frmainfograconfig.form:409
+msgid "Iniciando"
+msgstr ""
+
+#: frmainfograconfig.form:419
+msgid "Proceso Finalizado Correctamente. Por favor compruebe que el traspaso se haya realizado correctamente. Si encuentra algún problema se puede volver a recuperar los datos existentes en sqlite"
+msgstr ""
+
+#: frmainfograconfig.form:439
+msgid "Emprege esta opción para recuperar os datos de SQlite se ha migración a MySql non se realizou correctamente "
+msgstr ""
+
+#: frmainfograconfig.form:444
+msgid "Recuperar Datos"
+msgstr ""
+
+#: frmainfograconfig.form:451
+msgid ""
+"Esta operación restaurará os datos a versión que hay en SQlite. Todos os datos introducidos dende o traspaso a MySQL se perderán. \n"
+"¿Está seguro de querer Continuar?"
+msgstr ""
+
+#: frmainfograconfig.form:458
+msgid "Continuar"
+msgstr ""
+
+#: frmainfograconfig.form:471
+msgid "Empregar Bases de Datos MySql"
+msgstr ""
+
+#: frmainfograconfig.form:475
+msgid "Atención: Realizar modificacións na configuración das bases de datos da súa empresa pode provocar a perda de todos os datos introducidos, así como un funcionamento incorrecto do programa.. "
+msgstr ""
+
+#: frmainfograconfig.form:481
+msgid "Continúe só SI ESTÁ SEGURO do que está a facer"
+msgstr ""
+
+#: frmainfograconfig.form:486
+msgid "Continuar -->"
+msgstr ""
+
+#: frmanalise.form:85 frmanalparcela.form:73
+msgid "Análise"
+msgstr "Análise"
+
+#: frmanalise.form:101 frmanalise2backup.form:91
+msgid "Fósforo (ppm)"
+msgstr ""
+
+#: frmanalise.form:106 frmanalise2backup.form:96
+msgid "Potasio (ppm)"
+msgstr ""
+
+#: frmanalise.form:111 frmanalise2backup.form:101
+msgid "(cmol(+)/Kg)"
+msgstr "(cmol(+)/Kg)"
+
+#: frmanalise.form:116 frmanalise2backup.form:106
+msgid "Cálcio "
+msgstr ""
+
+#: frmanalise.form:121 frmanalise2backup.form:111
+msgid "Magnesio"
+msgstr ""
+
+#: frmanalise.form:126 frmanalise2backup.form:116
+msgid "Potásio"
+msgstr ""
+
+#: frmanalise.form:141 frmanalise2backup.form:131
+msgid "Sodio"
+msgstr ""
+
+#: frmanalise.form:151 frmanalise2backup.form:141
+msgid "Aluminio"
+msgstr "Aluminio"
+
+#: frmanalise.form:210 frmanalise2backup.form:200
+msgid "Datos Análise Chan"
+msgstr ""
+
+#: frmanalise.form:215 frmanalise2backup.form:205
+msgid "Textura do Solo"
+msgstr ""
+
+#: frmanalise.form:221 frmanalise2backup.form:211
+msgid "Areosa"
+msgstr ""
+
+#: frmanalise.form:227 frmanalise2backup.form:217
+msgid "Franco Areosa"
+msgstr ""
+
+#: frmanalise.form:233 frmanalise2backup.form:223
+msgid "Franco"
+msgstr ""
+
+#: frmanalise.form:239 frmanalise2backup.form:229
+msgid "Franco Arcillosa"
+msgstr ""
+
+#: frmanalise.form:245 frmanalise2backup.form:235
+msgid "Arcillosa"
+msgstr ""
+
+#: frmanalise.form:298 frmanalise2backup.form:288
+msgid "Diferencia"
+msgstr ""
+
+#: frmanalise.form:303 frmanalise2backup.form:293
+msgid "Peso do Chan según Textura"
+msgstr ""
+
+#: frmanalise.form:320 frmanalise2backup.form:310
+msgid "Tm/Ha"
+msgstr ""
+
+#: frmanalise.form:325 frmanalise2backup.form:315
+msgid "Kg de Elemento Puro"
+msgstr ""
+
+#: frmanalise.form:337 frmanalise2backup.form:327
+msgid "Kg P2O5"
+msgstr ""
+
+#: frmanalise.form:366 frmanalise2backup.form:356 frmanalparcela.form:198
+msgid "Tipo de Abono"
+msgstr ""
+
+#: frmanalise.form:371 frmanalise2backup.form:361 frmcultivosgastos.form:435
+msgid "N"
+msgstr ""
+
+#: frmanalise.form:376 frmanalise2backup.form:366 frmproductosgraficas.form:39
+msgid "P"
+msgstr ""
+
+#: frmanalise.form:381 frmanalise2backup.form:371
+msgid "K"
+msgstr ""
+
+#: frmanalise.form:404 frmanalise2backup.form:394
+msgid "Cantidade de Abono (Kg/Ha)"
+msgstr ""
+
+#: frmanalise.form:425 frmanalise2backup.form:415
+msgid "Relación Calcio / Magnesio"
+msgstr ""
+
+#: frmanalise.form:430 frmanalise2backup.form:420
+msgid "Porcentaxe de saturacion de aluminio"
+msgstr ""
+
+#: frmanalise.form:441 frmanalise2backup.form:431
+msgid "Encalar con"
+msgstr ""
+
+#: frmanalise.form:452 frmanalise2backup.form:442
+msgid "Kg/ha de caliza"
+msgstr ""
+
+#: frmanalise.form:460 frmanalise2backup.form:450 frmanalparcela.form:294
+msgid "Completar con Fósforo"
+msgstr ""
+
+#: frmanalise.form:469 frmanalise2backup.form:459 frmanalparcela.form:303
+msgid "Completar con Potasio"
+msgstr ""
+
+#: frmanalise.form:478 frmanalise2backup.form:468
+msgid "Completar con Magnesio"
+msgstr ""
+
+#: frmanalise.form:487 frmanalise2backup.form:477
+msgid "Exceso de Fósforo"
+msgstr ""
+
+#: frmanalise.form:496 frmanalise2backup.form:486
+msgid "Exceso de Potasio"
+msgstr ""
+
+#: frmanalise.form:505 frmanalise2backup.form:495
+msgid "Exceso de Magnesio"
+msgstr ""
+
+#: frmanalise.form:519 frmanalise2backup.form:509
+msgid "Parcela"
+msgstr ""
+
+#: frmanalise.form:524 frmanalise2backup.form:514 frmcultivosgastos.form:244
+#: frmganaderiacentrocontrolincidencias.form:321
+#: frmganaderiaincidencias.form:180 frmganaderiamodificarincidencias.form:780
+#: frmgffinanceiros.form:137 frmgfseguros.form:137 frmgftributos.form:141
+#: frmimprimirinformescomprasanos.form:46 frmimprimirinformeventasanos.form:47
+#: frminicial.form:1290 frmlistarfacturas.form:62 frmlistarpedidos.form:100
+#: frmlistarventas.form:79 frmoutrosingresos.form:158
+#: frmpedidomodificar.form:53 frmpedidos.form:57 frmsubvencions.form:148
+#: frmventamodificar.form:40 frmventas.form:143 frmverfactura.form:48
+#: frmverpedido.form:51 frmverventa.form:52
+msgid "Data"
+msgstr ""
+
+#: frmanalise.form:536 frmanalise2backup.form:524 frmcodifica.form:103
+#: frmcultivosengadir.form:96 frmengadir.form:65 frmengadirmodificado.form:54
+#: frmengadirventas.form:42 frmengadirventasmodificado.form:49
+#: frmganaderiaaltacrotal.form:127
+#: frmganaderiacentrocontrolincidencias.form:354
+#: frmganaderiacentrogandeiro.form:539 frmganaderiaincidencias.form:194
+#: frmganaderialistarincidencias.form:807
+#: frmganaderiamodificarincidencias.form:775 frmganaderiaracionamento.form:169
+#: frmganaderiatoros.form:472
+msgid "Código"
+msgstr ""
+
+#: frmanalparcela.form:78
+msgid "Nitróxeno"
+msgstr ""
+
+#: frmanalparcela.form:83
+msgid "Fósforo"
+msgstr ""
+
+#: frmanalparcela.form:88
+msgid "Potasio"
+msgstr ""
+
+#: frmanalparcela.form:93
+msgid "Composición media do purin (Kg/10 m3)"
+msgstr ""
+
+#: frmanalparcela.form:98
+msgid "Dose de purín aportada"
+msgstr ""
+
+#: frmanalparcela.form:103
+msgid " litros/ ha"
+msgstr ""
+
+#: frmanalparcela.form:114 frmpedidos.form:140 frmventas.form:155
+msgid "10"
+msgstr "10"
+
+#: frmanalparcela.form:132
+msgid "Aportes fertilizantes do purín"
+msgstr ""
+
+#: frmanalparcela.form:152
+msgid "Necesidades do cultivo"
+msgstr ""
+
+#: frmanalparcela.form:172
+msgid "Millo"
+msgstr ""
+
+#: frmanalparcela.form:172
+msgid "Pradeira 1º Corte"
+msgstr ""
+
+#: frmanalparcela.form:172
+msgid "Pradeira 2º Corte"
+msgstr ""
+
+#: frmanalparcela.form:172 frmgfarrendamentos.form:144
+msgid "Seleccionar"
+msgstr ""
+
+#: frmanalparcela.form:178
+msgid "Cantidade de nutrintes a cubrir co abono"
+msgstr ""
+
+#: frmanalparcela.form:204
+msgid "15"
+msgstr "15"
+
+#: frmanalparcela.form:227 frmcultivosgastos.form:429
+msgid "Kg/Ha"
+msgstr ""
+
+#: frmanalparcela.form:262
+msgid "Déficit a correxir con abono simple"
+msgstr ""
+
+#: frmanalparcela.form:285
+msgid "Completar con Nitróxeno"
+msgstr ""
+
+#: frmanalparcela.form:320
+msgid "NAC 27%"
+msgstr ""
+
+#: frmanalparcela.form:320
+msgid "UREA 46%"
+msgstr ""
+
+#: frmanalparcela.form:326
+msgid "Superfosfato do"
+msgstr ""
+
+#: frmanalparcela.form:331
+msgid "46"
+msgstr "46"
+
+#: frmanalparcela.form:348
+msgid "RESULTADOS DEFINITIVOS"
+msgstr ""
+
+#: frmanalparcela.form:364
+msgid "Sacos Ha"
+msgstr ""
+
+#: frmanalparcela.form:409
+msgid "Superfosfato"
+msgstr ""
+
+#: frmbuscandoandroid.form:48 frmconafecenso.form:53
+#: frmconafelactacions.form:58 frmconafexenetica.form:54
+#: frmganaderiacentrogandeiro.form:772 frmganaderialistarincidencias.form:397
+#: frmimprimirinformescomprasanos.form:111
+#: frmimprimirinformeventasanos.form:112 frminformeporconta.form:67
+#: frminformeventas.form:69 frmsincronizarainfohor.form:27
+#: frmwwwevaluacion.form:89
+msgid "TextBox1"
+msgstr ""
+
+#: frmbuscandoandroid.form:59
+msgid "Fotografias"
+msgstr ""
+
+#: frmbuscandoandroid.form:65
+msgid "Facturacion"
+msgstr ""
+
+#: frmbuscandoandroid.form:71 frminicial.form:272 frmproductos.form:43
+#: frmvisualizarproductos.form:10
+msgid "Produtos"
+msgstr ""
+
+#: frmbuscandoandroid.form:77 frmcultivoscultivos.form:55 frminicial.form:447
+#: frmwwwevaluacion.form:274
+msgid "Cultivos"
+msgstr ""
+
+#: frmbuscandoandroid.form:83 frminicial.form:510
+msgid "Informes"
+msgstr ""
+
+#: frmbuscandoandroid.form:89
+msgid "Produción Vacas"
+msgstr ""
+
+#: frmbuscandoandroid.form:101
+msgid "Seleccione o cartafol de Dropbox da Aplicación AinfoVac (Aplicaciones-com.Ainfovac)"
+msgstr ""
+
+#: frmbuscandoandroid.form:111
+msgid "Cancelar Sincronización Actual"
+msgstr ""
+
+#: frmbuscandoandroid.form:117 frmsincronizarainfohor.form:61
+msgid "Sair "
+msgstr ""
+
+#: frmbuscandoandroid.form:129
+msgid "Iniciar Sincronización"
+msgstr ""
+
+#: frmbuscandoandroid.form:137
+msgid "Reintentar Sincronización"
+msgstr ""
+
+#: frmclientes.form:51 frminicial.form:282 frmwwwevaluacion.form:394
+msgid "Clientes"
+msgstr ""
+
+#: frmclientes.form:67 frmganaderiaaltalotes.form:31
+msgid "Gardar Novo Cliente"
+msgstr ""
+
+#: frmclientes.form:74 frmganaderiaracionamento.form:304
+#: frmganaderiaxenetica.form:133 frmoutrosingresos.form:66 frmproductos.form:57
+#: frmproovedores.form:88 frmsubvencions.form:45
+msgid "Buscar"
+msgstr ""
+
+#: frmclientes.form:88 frmcodifica.form:45 frmganaderiaaltalotes.form:45
+#: frmganaderiatoros.form:124 frmoutrosingresos.form:43 frmproductos.form:63
+#: frmsubvencions.form:51
+msgid "Eliminar"
+msgstr ""
+
+#: frmclientes.form:96 frmcultivosparcelas.form:87
+#: frmganaderiaaltalotes.form:53 frmproovedores.form:73
+msgid "Gardar as Modificacións"
+msgstr ""
+
+#: frmclientes.form:124 frmganaderiatoros.form:181
+#: frmganaderiaxenetica.form:119 frmproductos.form:127 frmproovedores.form:116
+#: frmsubvencions.form:122
+msgid "Cadena a Buscar"
+msgstr ""
+
+#: frmclientes.form:140 frmproovedores.form:133
+msgid "DNI/NIF"
+msgstr ""
+
+#: frmclientes.form:146 frmcontrolleiteiro.form:153 frmcopiaseguridade.form:42
+#: frmcultivosparcelas.form:235 frmganaderiaaltacrotal.form:219
+#: frmganaderiacentrogandeiro.form:548 frmganaderiatoros.form:298
+#: frmgfmaoobra.form:181 frmproductos.form:207 frmproovedores.form:215
+msgid "Nome"
+msgstr ""
+
+#: frmclientes.form:152 frmproovedores.form:221
+msgid "Rúa"
+msgstr ""
+
+#: frmclientes.form:158 frmproovedores.form:227
+msgid "C.P."
+msgstr ""
+
+#: frmclientes.form:176 frmerro.form:42 frmproovedores.form:257
+msgid "EMail"
+msgstr ""
+
+#: frmclientes.form:182 frmproovedores.form:267
+msgid "Contacto"
+msgstr ""
+
+#: frmclientes.form:245 frmproovedores.form:191
+msgid "Razón Social"
+msgstr ""
+
+#: frmclientes.form:251 frmgfmaoobra.form:258 frmproovedores.form:185
+msgid "Apelidos"
+msgstr ""
+
+#: frmclientes.form:257 frmganaderiaconsumo.form:91 frmproovedores.form:209
+msgid "Número"
+msgstr ""
+
+#: frmclientes.form:269 frmproovedores.form:197
+msgid "Tlf."
+msgstr ""
+
+#: frmclientes.form:275 frmproovedores.form:203
+msgid "Tlf 2"
+msgstr ""
+
+#: frmcodifica.form:23
+msgid "Codificación de Contas"
+msgstr ""
+
+#: frmcodifica.form:39
+msgid "Gardar nova Subconta"
+msgstr ""
+
+#: frmcodifica.form:79 frmcultivosengadir.form:121 frmengadir.form:72
+#: frmengadirmodificado.form:60 frmengadirventas.form:49
+#: frmengadirventasmodificado.form:56
+#: frmganaderiacentrocontrolincidencias.form:612
+#: frmganaderiaincidencias.form:338 frmganaderiaracionamento.form:174
+#: frmgfarrendamentos.form:202 frmgffinanceiros.form:142
+#: frmgfinstalacions.form:150 frmgfseguros.form:142 frmgftributos.form:146
+#: frmoutrosingresos.form:152 frmsubvencions.form:154
+msgid "Descripción"
+msgstr ""
+
+#: frmcodifica.form:93
+msgid "Raíz"
+msgstr ""
+
+#: frmcodigicaecontas.form:11
+msgid "Contas por grupo de codificación"
+msgstr ""
+
+#: frmconafecenso.class:25
+msgid ""
+"O ficheiro non parece ser un CSV de Censo \n"
+" esta seguro de querer continuar"
+msgstr ""
+
+#: frmconafecenso.form:30
+msgid "Importar Censo de Conafe"
+msgstr ""
+
+#: frmconafecenso.form:48 frmconafelactacions.form:52 frmconafexenetica.form:48
+msgid "exportar a csv"
+msgstr ""
+
+#: frmconafecenso.form:58
+msgid "TRASPASAR DATOS"
+msgstr ""
+
+#: frmconafecenso.form:63 frmconafelactacions.form:64 frmconafexenetica.form:59
+msgid "CARGAR DATOS CESO"
+msgstr ""
+
+#: frmconafecenso.form:91 frmconafelactacions.form:96 frmconafexenetica.form:95
+msgid "Importar"
+msgstr ""
+
+#: frmconafecenso.form:106 frmconafelactacions.form:110
+#: frmconafexenetica.form:109
+msgid "Comprobando Datos"
+msgstr ""
+
+#: frmconafecenso.form:113 frmconafelactacions.form:117
+#: frmconafexenetica.form:116
+msgid "."
+msgstr "."
+
+#: frmconafecenso.form:130 frmconafelactacions.form:137
+#: frmconafexenetica.form:121
+msgid "Por favor, espere ata que remate completamente o proceso"
+msgstr ""
+
+#: frmconafelactacions.class:32
+msgid ""
+"O ficheiro parece non ser o ficheiro de Lactacións correcto.\n"
+"Está seguro de querer continuar?"
+msgstr ""
+
+#: frmconafelactacions.form:32
+msgid "Importar Lactacións Conafe"
+msgstr ""
+
+#: frmconafexenetica.class:32
+msgid ""
+"O ficheiro parece non ser o ficheiro de Cualificacións correcto.\n"
+"Está seguro de querer continuar?"
+msgstr ""
+
+#: frmconafexenetica.form:30
+msgid "Importar Xenética de Conafe"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:144 frmcontaresultadosrealano.form:154
+msgid "CONTA DE RESULTADOS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:158 frmcontaresultadosmarxes.form:220
+#: frmcontaresultadosrealano.form:160
+msgid "PRODUCTO BRUTO"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:164 frmcontaresultadosmarxes.form:226
+#: frmcontaresultadosrealano.form:166
+msgid "VENTA DE LEITE"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:170 frmcontaresultadosmarxes.form:232
+#: frmcontaresultadosrealano.form:172
+msgid "VENTA DE GANDO"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:176 frmcontaresultadosmarxes.form:238
+#: frmcontaresultadosrealano.form:178
+msgid "SUBVENCIÓNS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:182 frmcontaresultadosmarxes.form:244
+#: frmcontaresultadosrealano.form:184
+msgid "INGRESOS VARIOS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:188 frmcontaresultadosmarxes.form:250
+#: frmcontaresultadosrealano.form:190
+msgid "VARIACIÓN INVENTARIO"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:194 frmcontaresultadosmarxes.form:256
+#: frmcontaresultadosrealano.form:196
+msgid "GASTOS VARIABLES"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:200 frmcontaresultadosmarxes.form:262
+#: frmcontaresultadosrealano.form:202
+msgid "GASTOS ALIMENTACIÓN"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:206 frmcontaresultadosmarxes.form:268
+#: frmcontaresultadosrealano.form:208
+msgid "CONCENTRADOS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:212 frmcontaresultadosmarxes.form:274
+#: frmcontaresultadosrealano.form:214
+msgid "MEZCLAS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:218 frmcontaresultadosmarxes.form:280
+#: frmcontaresultadosrealano.form:220
+msgid "FORRAXES"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:224 frmcontaresultadosmarxes.form:286
+#: frmcontaresultadosrealano.form:226
+msgid "VETERINARIOS E MEDICIÑAS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:230 frmcontaresultadosmarxes.form:292
+#: frmcontaresultadosrealano.form:232
+msgid "SEMILLAS ABONOS FITOSANI."
+msgstr ""
+
+#: frmcontaderesultadosreal.form:236 frmcontaresultadosmarxes.form:298
+#: frmcontaresultadosrealano.form:238
+msgid "OUTROS SUMINISTROS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:242 frmcontaresultadosmarxes.form:304
+#: frmcontaresultadosrealano.form:244
+msgid "MARXE BRUTA"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:248 frmcontaresultadosmarxes.form:310
+#: frmcontaresultadosrealano.form:250
+msgid "GASTOS FIXOS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:254 frmcontaresultadosmarxes.form:316
+#: frmcontaresultadosrealano.form:256
+msgid "MAN DE OBRA"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:260 frmcontaresultadosmarxes.form:322
+#: frmcontaresultadosrealano.form:262
+msgid "SEGURIDADE SOCIAL"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:266 frmcontaresultadosmarxes.form:328
+#: frmcontaresultadosrealano.form:268
+msgid "FINANCEIROS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:272 frmcontaresultadosmarxes.form:334
+#: frmcontaresultadosrealano.form:274
+msgid "TRIBUTOS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:278 frmcontaresultadosmarxes.form:340
+#: frmcontaresultadosrealano.form:280
+msgid "ARRENDAMENTOS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:284 frmcontaresultadosmarxes.form:346
+#: frmcontaresultadosrealano.form:286
+msgid "REPARACIÓNS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:290 frmcontaresultadosmarxes.form:352
+#: frmcontaresultadosrealano.form:292
+msgid "CARBURANTES"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:296 frmcontaresultadosmarxes.form:358
+#: frmcontaresultadosrealano.form:298
+msgid "OUTROS GASTOS"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:302 frmcontaresultadosmarxes.form:364
+#: frmcontaresultadosrealano.form:304
+msgid "AMORTIZACIÓNS"
+msgstr "AMORTIZACIÓNS"
+
+#: frmcontaderesultadosreal.form:308 frmcontaresultadosmarxes.form:370
+#: frmcontaresultadosrealano.form:310
+msgid "MARXE NETA"
+msgstr ""
+
+#: frmcontaderesultadosreal.form:324 frmcontaresultadosmarxes.form:386
+#: frmcontaresultadosrealano.form:326
+msgid "ANO 1"
+msgstr "ANO 1"
+
+#: frmcontaderesultadosreal.form:333 frmcontaresultadosmarxes.form:395
+#: frmcontaresultadosrealano.form:335
+msgid "ANO 2"
+msgstr "ANO 2"
+
+#: frmcontaderesultadosreal.form:342 frmcontaresultadosmarxes.form:404
+#: frmcontaresultadosrealano.form:344
+msgid "ANO 3"
+msgstr "ANO 3"
+
+#: frmcontaderesultadosreal.form:351 frmcontaresultadosmarxes.form:413
+#: frmcontaresultadosrealano.form:353
+msgid "ANO XERAL"
+msgstr "ANO XERAL"
+
+#: frmcontaresulmeses.form:33
+msgid "Tipo de Grafica:"
+msgstr ""
+
+#: frmcontaresulmeses.form:50 frmcontaresultadosrealano.form:1086
+#: frmganaderiaamortizacions.form:66 frmgfarrendamentos.form:55
+#: frmgffinanceiros.form:51 frmgfnominas.form:159 frmimprimirgfnominas.form:28
+#: frmimprimirgfseguros.form:28 winfalimentacion.form:29
+#: winfcompramedicamentos.form:29 winfcultivos.form:29 winfhigiene.form:29
+#: winfhorasmaquina.form:29 winfnominas.form:28 winfoutrosingresos.form:28
+#: winfoutrosveterinarios.form:28 winfpodoloxia.form:28 winfprestamos.form:28
+#: winfreparacionsinstalacions.form:28 winfreparacionsmaquinaria.form:28
+#: winfseguros.form:28 winfsemen.form:28 winfsubvencions.form:28
+#: winfsuministrosgasoleo.form:28 winfsuministrosoutros.form:28
+#: winfventaleite.form:28 winfventavacas.form:28 winfveterinarios.form:28
+#: wwinfcompras.form:28
+msgid "Ano"
+msgstr "Ano"
+
+#: frmcontaresultadosmarxes.form:193
+msgid "Marxes por litro de leite"
+msgstr ""
+
+#: frmcontaresultadosmarxes.form:215
+msgid "Frame1"
+msgstr ""
+
+#: frmcontaresultadosmarxes.form:1141
+msgid " Ingresos x litro"
+msgstr ""
+
+#: frmcontaresultadosmarxes.form:1155
+msgid " Custos por litro"
+msgstr ""
+
+#: frmcontaresultadosmarxes.form:1178
+msgid "Marxe de Beneficio por Litro"
+msgstr ""
+
+#: frmcontaresultadosmarxes.form:1185
+msgid "--"
+msgstr "--"
+
+#: frmcontaresultadosmarxes.form:1199
+msgid "-"
+msgstr "-"
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1990"
+msgstr "1990"
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1991"
+msgstr "1991"
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1992"
+msgstr "1992"
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1993"
+msgstr "1993"
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1994"
+msgstr "1994"
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1995"
+msgstr "1995"
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1996"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1997"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1998"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "1999"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2000"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2001"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2002"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2003"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2004"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2005"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2006"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2007"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2008"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2009"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2010"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1085
+msgid "2011"
+msgstr ""
+
+#: frmcontaresultadosrealano.form:1092
+msgid "ACEPTAR"
+msgstr "ACEPTAR"
+
+#: frmcontrolleiteiro.form:66
+msgid "Datos de Produción Láctea - Control Leiteiro"
+msgstr ""
+
+#: frmcontrolleiteiro.form:93
+msgid "Intentando Conectar co Control Leiteiro"
+msgstr ""
+
+#: frmcontrolleiteiro.form:173
+msgid "F.CONT"
+msgstr ""
+
+#: frmcontrolleiteiro.form:178
+msgid "%P"
+msgstr "%P"
+
+#: frmcontrolleiteiro.form:183
+msgid "%G"
+msgstr "%G"
+
+#: frmcontrolleiteiro.form:188 frmganaderiacentrocontrolincidencias.form:307
+#: frmganaderiacentrogandeiro.form:824 frmganaderiaincidencias.form:299
+#: frmganaderialistarincidencias.form:436
+#: frmganaderiamodificarincidencias.form:435 frmganaderiatoros.form:267
+#: frmgandarialactacions.form:99
+msgid "Leite"
+msgstr ""
+
+#: frmcontrolleiteiro.form:199
+msgid "NC"
+msgstr ""
+
+#: frmcontrolleiteiro.form:205
+msgid "%L"
+msgstr "%L"
+
+#: frmcontrolleiteiro.form:210 frmgandarialactacions.form:130
+msgid "RCS"
+msgstr ""
+
+#: frmcontrolleiteiro.form:231
+msgid "DIAS"
+msgstr ""
+
+#: frmcontrolleiteiro.form:237
+msgid "LC_AC"
+msgstr ""
+
+#: frmcontrolleiteiro.form:243
+msgid "%G_AC"
+msgstr "%G_AC"
+
+#: frmcontrolleiteiro.form:254
+msgid "%P_AC"
+msgstr "%P_AC"
+
+#: frmcontrolleiteiro.form:265
+msgid "%L_AC"
+msgstr "%L_AC"
+
+#: frmcontrolleiteiro.form:270
+msgid "X"
+msgstr ""
+
+#: frmcontrolleiteiro.form:275 frmganaderiaaltacrotal.form:255
+#: frmganaderiacentrogandeiro.form:621
+msgid "Crotal"
+msgstr ""
+
+#: frmcontrolleiteiro.form:294
+msgid "Data do Control"
+msgstr ""
+
+#: frmcontrolleiteiro.form:309
+msgid "Seleccione o ficheiro cos datos do Control Leiteiro"
+msgstr ""
+
+#: frmcontrolleiteiro.form:314
+msgid "Procesar"
+msgstr ""
+
+#: frmcontrolleiteiro.form:328
+msgid "TextLabel1"
+msgstr ""
+
+#: frmcontrolleiteiro.form:337
+msgid "Descargar os datos da Internete"
+msgstr ""
+
+#: frmcontrolleiteiro.form:343
+msgid "Cargar os Datos dende o disco duro"
+msgstr ""
+
+#: frmcontrolleiteiro.form:349
+msgid "Introducir os datos manualmente"
+msgstr ""
+
+#: frmcontrolleiteiro.form:355
+msgid "Gardar os Datos"
+msgstr ""
+
+#: frmcopiaseguridade.form:20
+msgid "Seleccione o Directorio onde gardar a copia de Seguridade"
+msgstr ""
+
+#: frmcopiaseguridade.form:37 frminicial.form:860
+msgid "Seguridade"
+msgstr ""
+
+#: frmcopiaseguridade.form:47
+msgid "Realizar Copia"
+msgstr ""
+
+#: frmcopiaseguridaderestaurar.form:20
+msgid "Seleccione o Ficheiro coa copia de Seguridade"
+msgstr ""
+
+#: frmcopiaseguridaderestaurar.form:44
+msgid "Restaurar"
+msgstr ""
+
+#: frmcultivoscultivos.form:68
+msgid "Gardar Cultivo"
+msgstr ""
+
+#: frmcultivoscultivos.form:76 frmcultivosparcelas.form:78
+msgid "Cancelar Cambios"
+msgstr ""
+
+#: frmcultivoscultivos.form:84
+msgid "Gardar Cambios"
+msgstr ""
+
+#: frmcultivoscultivos.form:106 frmcultivosengadir.form:275
+#: frmcultivosgastos.form:1060 frmimprimircultivos.form:39
+msgid "Abertos"
+msgstr "Abertos"
+
+#: frmcultivoscultivos.form:112 frmcultivosengadir.form:290
+#: frmcultivosgastos.form:1066 frmimprimircultivos.form:44
+msgid "Cerrados"
+msgstr ""
+
+#: frmcultivoscultivos.form:124
+msgid "Dobre clic para añadir custos"
+msgstr ""
+
+#: frmcultivoscultivos.form:146
+msgid "Regadío"
+msgstr ""
+
+#: frmcultivoscultivos.form:162
+msgid "L/Has"
+msgstr ""
+
+#: frmcultivoscultivos.form:168 frmganaderiacentrogandeiro.form:783
+#: frmganaderialistarincidencias.form:400 frminicial.form:1244
+msgid "Produción"
+msgstr ""
+
+#: frmcultivoscultivos.form:191 frmcultivosparcelas.form:57 frminicial.form:450
+msgid "Parcelas"
+msgstr ""
+
+#: frmcultivoscultivos.form:196 frmcultivosgastos.form:423
+msgid "Superficie"
+msgstr ""
+
+#: frmcultivoscultivos.form:209
+msgid "Doble clik para añadir parcelas"
+msgstr ""
+
+#: frmcultivoscultivos.form:227
+msgid "Datos Cultivo"
+msgstr ""
+
+#: frmcultivoscultivos.form:231
+msgid "Tipo Cultivo"
+msgstr ""
+
+#: frmcultivoscultivos.form:248 frmgfmaquinaria.form:199
+msgid "Descrición"
+msgstr ""
+
+#: frmcultivoscultivos.form:253 frmgandarialactacions.form:65
+#: frmgfarrendamentos.form:197
+msgid "Data Inicio"
+msgstr ""
+
+#: frmcultivoscultivos.form:263 frmgandarialactacions.form:70
+#: frmgfarrendamentos.form:192
+msgid "Data Fin"
+msgstr ""
+
+#: frmcultivosengadir.form:57
+msgid "Produción Agraria - Cultivos"
+msgstr ""
+
+#: frmcultivosengadir.form:73
+msgid "Seleccionar un Cultivo para ver os custos asociados"
+msgstr ""
+
+#: frmcultivosengadir.form:86 frminformecodigo.form:54
+msgid "Código Producto"
+msgstr ""
+
+#: frmcultivosengadir.form:107
+msgid "v"
+msgstr ""
+
+#: frmcultivosengadir.form:143
+msgid "Hectareas"
+msgstr ""
+
+#: frmcultivosengadir.form:153
+msgid "Secano / Regadio"
+msgstr ""
+
+#: frmcultivosengadir.form:158
+msgid "Regadio"
+msgstr ""
+
+#: frmcultivosengadir.form:158
+msgid "Secano"
+msgstr ""
+
+#: frmcultivosengadir.form:164 frmcultivosgastos.form:206
+msgid "Unidades"
+msgstr ""
+
+#: frmcultivosengadir.form:178 frmcultivosgastos.form:216
+#: frmganaderiaincidencias.form:328 frmganaderiaracionamento.form:129
+msgid "Coste"
+msgstr ""
+
+#: frmcultivosengadir.form:188
+msgid "Ubicación"
+msgstr ""
+
+#: frmcultivosengadir.form:193 frmcultivosgastos.form:226 frmengadir.form:93
+#: frmengadirmodificado.form:78 frmengadirventas.form:80
+#: frmengadirventasmodificado.form:77 frmfacturacion.form:122
+#: frmganaderiaconsumo.form:163 frmgfarrendamentos.form:177
+#: frmgfmaquinaria.form:710 frmgfnominas.form:164
+#: frmimprimirinformescomprasanos.form:81 frmimprimirinformeventasanos.form:82
+#: frmlistarfacturas.form:82 frmlistarventas.form:99
+#: frmpedidomodificar.form:114 frmpedidos.form:122 frmventamodificar.form:99
+#: frmventas.form:131 frmverfactura.form:90 frmverpedido.form:97
+#: frmverventa.form:101
+msgid "Total"
+msgstr ""
+
+#: frmcultivosengadir.form:203
+msgid "Data Cultivo"
+msgstr ""
+
+#: frmcultivosengadir.form:213
+msgid "FILTRAR"
+msgstr ""
+
+#: frmcultivosengadir.form:218
+msgid "COSTE X UD. PRODUCIDA"
+msgstr ""
+
+#: frmcultivosengadir.form:224
+msgid "Gardar Custos do Cultivo"
+msgstr ""
+
+#: frmcultivosengadir.form:246
+msgid "D. Recoleción"
+msgstr ""
+
+#: frmcultivosengadir.form:251
+msgid "COSTE TOTAL"
+msgstr ""
+
+#: frmcultivosengadir.form:256 frmganaderiacentrocontrolincidencias.form:188
+#: frmganaderiacentrogandeiro.form:812 frmganaderiaincidencias.form:514
+#: frmganaderialistarincidencias.form:430 frmganaderiatoros.form:143
+#: frmlistarcobros.form:96 frmlistarpedidos.form:133 frmlistarventas.form:114
+#: frmpagos.form:126
+msgid "Todos"
+msgstr ""
+
+#: frmcultivosengadir.form:267
+msgid "Cerrar a Producción e pasar os datos a stock"
+msgstr ""
+
+#: frmcultivosengadir.form:268
+msgid "Pechar Producción"
+msgstr ""
+
+#: frmcultivosengadir.form:280 frmganaderiatoros.form:253
+msgid "Producción"
+msgstr ""
+
+#: frmcultivosengadir.form:296 frmcultivosgastos.form:507
+msgid "Gardar cultivo"
+msgstr ""
+
+#: frmcultivosgastos.form:173
+msgid "Costes por Cultivo"
+msgstr ""
+
+#: frmcultivosgastos.form:179
+msgid "Gardar Fertilización"
+msgstr ""
+
+#: frmcultivosgastos.form:182 frmgfmaquinaria.form:174
+msgid "MAQUINARIA"
+msgstr ""
+
+#: frmcultivosgastos.form:195
+msgid "Produto"
+msgstr ""
+
+#: frmcultivosgastos.form:236
+msgid "Gardar Custo Maquinaria"
+msgstr ""
+
+#: frmcultivosgastos.form:273
+msgid "MAN OBRA"
+msgstr ""
+
+#: frmcultivosgastos.form:336
+msgid "Gardar Man de Obra"
+msgstr ""
+
+#: frmcultivosgastos.form:364
+msgid "FERTILIZACIÓN"
+msgstr ""
+
+#: frmcultivosgastos.form:405 frmganaderiacentrocontrolincidencias.form:476
+#: frmganaderiaincidencias.form:581 frmganaderiamodificarincidencias.form:635
+msgid "Estado"
+msgstr ""
+
+#: frmcultivosgastos.form:417 frmgfarrendamentos.form:207
+msgid "Tipo"
+msgstr ""
+
+#: frmcultivosgastos.form:449
+msgid "P2O5"
+msgstr ""
+
+#: frmcultivosgastos.form:459
+msgid "K2O"
+msgstr ""
+
+#: frmcultivosgastos.form:469
+msgid "MgO"
+msgstr ""
+
+#: frmcultivosgastos.form:479
+msgid "CaO"
+msgstr ""
+
+#: frmcultivosgastos.form:489 frmganaderiacentrocontrolincidencias.form:254
+#: frmganaderiaincidencias.form:281 frmganaderiamodificarincidencias.form:382
+msgid "Outros"
+msgstr ""
+
+#: frmcultivosgastos.form:545
+msgid "FITOSANITARIOS"
+msgstr ""
+
+#: frmcultivosgastos.form:611
+msgid "Praga"
+msgstr ""
+
+#: frmcultivosgastos.form:621 frmganaderiaincidencias.form:241
+#: frmganaderiamodificarincidencias.form:364 frminicial.form:669
+msgid "Tratamento"
+msgstr ""
+
+#: frmcultivosgastos.form:647
+msgid "Gardar Fitosanitarios"
+msgstr ""
+
+#: frmcultivosgastos.form:676
+msgid "SEMILLAS"
+msgstr ""
+
+#: frmcultivosgastos.form:739
+msgid "Gardar Semillas"
+msgstr ""
+
+#: frmcultivosgastos.form:767
+msgid "OUTROS"
+msgstr ""
+
+#: frmcultivosgastos.form:830
+msgid "Gardar Outros"
+msgstr ""
+
+#: frmcultivosgastos.form:858
+msgid "RESUMO"
+msgstr ""
+
+#: frmcultivosgastos.form:864 frminicial.form:469
+msgid "Man de Obra"
+msgstr ""
+
+#: frmcultivosgastos.form:870
+msgid "Fertilización"
+msgstr ""
+
+#: frmcultivosgastos.form:876
+msgid "Fitosanitarios"
+msgstr ""
+
+#: frmcultivosgastos.form:888 frminformeventas.form:35
+msgid "TOTAL"
+msgstr ""
+
+#: frmcultivosgastos.form:962
+msgid "CUSTO POR HECTÁREA"
+msgstr ""
+
+#: frmcultivosgastos.form:974
+msgid "PRODUCTIVIDADE POR HECTAREA"
+msgstr ""
+
+#: frmcultivosgastos.form:986
+msgid "CUSTO POR UNIDADE PRODUCIDA"
+msgstr ""
+
+#: frmcultivosgastos.form:998
+msgid "PECHAR  PRODUCIÓN"
+msgstr ""
+
+#: frmcultivosgastos.form:1006 frmgfarrendamentos.form:143 frminicial.form:504
+msgid "Maquinaria"
+msgstr ""
+
+#: frmcultivosgastos.form:1012
+msgid "Semillas"
+msgstr ""
+
+#: frmcultivosgastos.form:1030
+msgid "Abrir Produción¡¡¡"
+msgstr "Abrir Produción¡¡¡"
+
+#: frmcultivosgastos.form:1055
+msgid "Label14"
+msgstr ""
+
+#: frmcultivosparcelas.form:69
+msgid "Gardar Parcela"
+msgstr ""
+
+#: frmcultivosparcelas.form:104
+msgid ""
+"wget -v --no-check-certificate \n"
+"\"https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCConCiud.aspx?\n"
+"UrbRus=R&RefC=15019A123000010000JA&del=15&mun=19\""
+msgstr ""
+
+#: frmcultivosparcelas.form:144
+msgid "Código / Catastro"
+msgstr ""
+
+#: frmcultivosparcelas.form:149
+msgid "Localizar Parcela Catastro"
+msgstr ""
+
+#: frmcultivosparcelas.form:161
+msgid "Datos Parcela"
+msgstr ""
+
+#: frmcultivosparcelas.form:214
+msgid "Intensidad Prod."
+msgstr ""
+
+#: frmcultivosparcelas.form:219
+msgid "(Has)"
+msgstr "(Has)"
+
+#: frmcultivosparcelas.form:224
+msgid "Municipio"
+msgstr ""
+
+#: frmcultivosparcelas.form:240
+msgid "Localización"
+msgstr ""
+
+#: frmcultivosparcelas.form:245
+msgid "Clase"
+msgstr ""
+
+#: frmcultivosparcelas.form:250
+msgid "% Participación"
+msgstr "% Participación"
+
+#: frmcultivosparcelas.form:255
+msgid "Uso"
+msgstr ""
+
+#: frmcultivosparcelas.form:260
+msgid "Superficie (m2)"
+msgstr ""
+
+#: frmcultivosparcelas.form:266
+msgid "Subparcelas"
+msgstr ""
+
+#: frmcultivosparcelas.form:271
+msgid "Clase Cultivo"
+msgstr ""
+
+#: frmcultivosparcelas.form:282
+msgid "Ver Rotación de Cultivos"
+msgstr ""
+
+#: frmcultivosparcelas.form:289
+msgid "Ver Productividades"
+msgstr ""
+
+#: frmcultivosparcelas.form:296
+msgid "Abrir no sixpac"
+msgstr "Abrir no sixpac"
+
+#: frmcultivosparcelas.form:318
+msgid ""
+"https://www1.sedecatastro.gob.es/Cartografia/\n"
+"mapa.aspx?del=15&mun=19&refcat=15019A12300001&final="
+msgstr ""
+
+#: frmdata.form:11
+msgid "Calendario"
+msgstr ""
+
+#: frmeditarcontas.form:18
+msgid "Contas"
+msgstr ""
+
+#: frmeditarcontas.form:43
+msgid "Gardar conta"
+msgstr ""
+
+#: frmeditarcontas.form:50
+msgid "Id"
+msgstr ""
+
+#: frmeditarcontas.form:55 frmproductos.form:195
+#: frmproductosengadircompras.form:94
+msgid "Conta"
+msgstr ""
+
+#: frmeditarcontas.form:60 frmganaderiatoros.form:303
+msgid "Descripcion"
+msgstr ""
+
+#: frmengadir.form:25 frmengadirventas.form:25
+msgid "Engadir Produtos"
+msgstr ""
+
+#: frmengadir.form:38
+msgid "Enter para engadir producto novo"
+msgstr ""
+
+#: frmengadir.form:79 frmengadirmodificado.form:66 frmengadirventas.form:56
+#: frmengadirventasmodificado.form:63
+#: frmganaderiacentrocontrolincidencias.form:602 frmgfarrendamentos.form:187
+msgid "Uds"
+msgstr ""
+
+#: frmengadir.form:86 frmengadirventas.form:68
+#: frmengadirventasmodificado.form:70
+msgid "P.U."
+msgstr ""
+
+#: frmengadir.form:100 frmengadirmodificado.form:84
+#: frmengadirventasmodificado.form:84
+msgid "Cancelar Liña Factura"
+msgstr ""
+
+#: frmengadir.form:111 frmengadirmodificado.form:99
+#: frmengadirventasmodificado.form:99
+msgid "Engadir Liña a Factura"
+msgstr ""
+
+#: frmengadir.form:130
+msgid "Busqueda visual de produtos"
+msgstr ""
+
+#: frmengadirmodificado.form:28 frmengadirventas.form:31
+#: frmengadirventasmodificado.form:28
+msgid "Enter para engadir un producto novo"
+msgstr ""
+
+#: frmengadirmodificado.form:72
+msgid "P. U."
+msgstr ""
+
+#: frmengadirventas.form:111
+msgid "Gardar Liña Factura"
+msgstr ""
+
+#: frmerro.form:20
+msgid "Envío de Erros, Comentarios, etc"
+msgstr ""
+
+#: frmerro.form:48
+msgid "Descripción, observacións, comentarios"
+msgstr ""
+
+#: frmerro.form:54
+msgid "Enviar"
+msgstr ""
+
+#: frmfacturacion.form:27 frminicial.form:315
+msgid "Facturación"
+msgstr ""
+
+#: frmfacturacion.form:37
+msgid "Nº Pedido:"
+msgstr ""
+
+#: frmfacturacion.form:48
+msgid "Data:"
+msgstr ""
+
+#: frmfacturacion.form:54
+msgid "Proveedor:"
+msgstr ""
+
+#: frmfacturacion.form:71
+msgid "Engadir Liñas de Producto"
+msgstr ""
+
+#: frmfacturacion.form:79
+msgid "Gardar a Factura"
+msgstr ""
+
+#: frmfacturacion.form:93 frmpedidomodificar.form:79 frmpedidos.form:82
+#: frmventamodificar.form:58 frmventas.form:101 frmverfactura.form:66
+#: frmverpedido.form:71 frmverventa.form:77
+msgid "Subtotal"
+msgstr ""
+
+#: frmfacturacion.form:108 frmpedidomodificar.form:99 frmpedidos.form:107
+#: frmproductos.form:225 frmproductosengadircompras.form:81
+#: frmventamodificar.form:86 frmventas.form:113 frmverfactura.form:78
+#: frmverpedido.form:84 frmverventa.form:89
+msgid "IVE"
+msgstr ""
+
+#: frmfacturacion.form:135
+msgid "16"
+msgstr "16"
+
+#: frmganaderiaaltacrotal.class:303 frmoutrosingresos.class:71
+#: frmpedidomodificar.class:49 frmsubvencions.class:71
+msgid "es_ES.UTF-8"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:86 frminicial.form:396
+msgid "Alta Crotal"
+msgstr "Alta Crotal"
+
+#: frmganaderiaaltacrotal.form:112 frmlistarcobros.form:63 frmpagos.form:97
+msgid "Data de Emisión"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:117 frmlistarcobros.form:75 frmpagos.form:107
+msgid "Data de Pago"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:122
+msgid "Nom"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:128
+msgid "Cod"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:133
+msgid "Rexistro Control Leiteiro"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:134
+msgid "Cro"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:139
+msgid "Data de Nacemento"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:140
+msgid "D. N."
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:149
+msgid "Ver todos os crotais"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:150 frmproductosgraficas.form:53
+msgid "T"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:156
+msgid "Ver so os crotais activos"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:157 frmgfinstalacions.form:140
+msgid "A"
+msgstr "A"
+
+#: frmganaderiaaltacrotal.form:163
+msgid "Lo"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:177 frmganaderiacentrogandeiro.form:532
+msgid "Identificación"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:226 frmganaderiacentrogandeiro.form:557
+#: frmgfmaoobra.form:175
+msgid "Data Nacemento"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:233 frmganaderiacentrogandeiro.form:565
+msgid "Comentarios"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:240 frmganaderiacentrogandeiro.form:574
+msgid "Morfoloxía"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:247
+msgid "Número de Partos"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:254 frmganaderiacentrogandeiro.form:619
+msgid "Nº de Rexistro do Control Leiteiro"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:268 frmganaderiacentrogandeiro.form:423
+msgid "Xenealoxía"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:303 frmganaderiacentrogandeiro.form:430
+#: frmganaderiatoros.form:453
+msgid "Nai"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:310 frmganaderiacentrogandeiro.form:439
+msgid "Avó"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:317 frmganaderiacentrogandeiro.form:448
+msgid "Avoa"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:324 frmganaderiacentrogandeiro.form:457
+#: frmganaderiatoros.form:444
+msgid "Pai"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:345
+msgid "Lote"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:361 frmganaderiaamortizacions.form:77
+#: frmgfmaquinaria.form:611
+msgid "Amortización"
+msgstr "Amortización"
+
+#: frmganaderiaaltacrotal.form:378
+msgid "Valor Económico"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:392
+msgid "Anos Amortización"
+msgstr "Anos Amortización"
+
+#: frmganaderiaaltacrotal.form:399
+msgid "Amortizado"
+msgstr "Amortizado"
+
+#: frmganaderiaaltacrotal.form:405
+msgid "Aplicar valor a todas os crotais"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:413
+#: frmganaderiacentrocontrolincidencias.form:724
+#: frmganaderiacentrogandeiro.form:1258 frmganaderiaincidencias.form:823
+#: frmganaderiamodificarincidencias.form:450
+msgid "Baixa"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:425 frmganaderiamodificarincidencias.form:488
+msgid "Causa de Baixa"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:433
+msgid "Data de Baixa"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:451
+msgid "Gardar "
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:469
+msgid "Fotografía Lateral"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:476
+msgid "Cancelar os Cambios"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:484
+msgid "Fotografía Frontal"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:500
+msgid "i"
+msgstr ""
+
+#: frmganaderiaaltacrotal.form:523
+msgid "Actualizar Datos"
+msgstr "Actualizar Datos"
+
+#: frmganaderiaaltacrotalvalor.form:27
+msgid ""
+"Vaise establer este valor ecónomico para todos os animais.\n"
+" ¿Desexa Continuar?"
+msgstr ""
+
+#: frmganaderiaaltacrotalvalor.form:33
+msgid "Si"
+msgstr ""
+
+#: frmganaderiaaltacrotalvalor.form:38
+msgid "Non"
+msgstr ""
+
+#: frmganaderiaaltalotes.form:84
+msgid "Descripción:"
+msgstr ""
+
+#: frmganaderiaamortizacions.form:30
+msgid "Gardar todas as Amortizacións"
+msgstr ""
+
+#: frmganaderiaamortizacions.form:36
+msgid "Eliminar Amortizacions"
+msgstr ""
+
+#: frmganaderiaamortizacions.form:87
+msgid "Aplicar a nova amortización"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:169
+msgid "TOROS XENÉTICAMENTE RECOMENDADOS"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:182
+#: frmganaderiaincidencias.form:509
+msgid "Con Stock"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:196
+#: frmganaderiacentrogandeiro.form:1216
+#: frmganaderiamodificarincidencias.form:138
+msgid "Diagnósticos"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:201
+#: frmganaderiaincidencias.form:549 frmganaderiamodificarincidencias.form:142
+msgid "Resultado"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:206
+#: frmganaderiaincidencias.form:554 frmganaderiamodificarincidencias.form:147
+msgid "Positivo"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:212
+#: frmganaderiaincidencias.form:559 frmganaderiamodificarincidencias.form:153
+msgid "Negativo"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:235
+msgid " Tratamento"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:240
+#: frmganaderiacentrogandeiro.form:313 frmganaderiaincidencias.form:315
+#: frmganaderialistarincidencias.form:149
+#: frmganaderiamodificarincidencias.form:368
+msgid "Días"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:249
+#: frmganaderiamodificarincidencias.form:377
+msgid "Supresión"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:259
+#: frmganaderiaincidencias.form:286 frmganaderiamodificarincidencias.form:387
+msgid "Traumatismos"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:264
+#: frmganaderiaincidencias.form:266 frmganaderiamodificarincidencias.form:392
+msgid "Patas"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:269
+#: frmganaderiaincidencias.form:261 frmganaderiamodificarincidencias.form:397
+msgid "Dixestión"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:274
+#: frmganaderiaincidencias.form:256 frmganaderiamodificarincidencias.form:402
+msgid "Reproducción"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:279
+#: frmganaderiaincidencias.form:246 frmganaderiamodificarincidencias.form:407
+msgid "Mamitis"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:285
+#: frmganaderiaincidencias.form:408 frmganaderiamodificarincidencias.form:266
+msgid "Causa"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:313
+#: frmganaderiaincidencias.form:305 frmganaderiamodificarincidencias.form:441
+msgid "Carne"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:366
+#: frmganaderiamodificarincidencias.form:785
+msgid "Concepto"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:379
+#: frmganaderialistarincidencias.form:295
+#: frmganaderiamodificarincidencias.form:207 frminicial.form:644
+msgid "Inseminación"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:383
+#: frmganaderiaincidencias.form:736 frmganaderiamodificarincidencias.form:211
+msgid "Toro"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:393
+#: frmganaderiaincidencias.form:731 frmganaderiamodificarincidencias.form:220
+msgid "Técnico"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:403
+msgid "Dosis"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:413
+#: frmganaderiacentrogandeiro.form:987 frmganaderiaincidencias.form:445
+#: frmganaderialistarincidencias.form:629
+#: frmganaderiamodificarincidencias.form:234
+msgid "Media"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:418
+#: frmganaderiaincidencias.form:450 frmganaderiamodificarincidencias.form:240
+msgid "Entera"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:429
+#: frmganaderiamodificarincidencias.form:744
+msgid "Gardar incidencia"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:438
+msgid " Parto"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:446
+#: frmganaderiaincidencias.form:694 frmganaderiamodificarincidencias.form:605
+msgid "Macho"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:453
+#: frmganaderiaincidencias.form:701 frmganaderiamodificarincidencias.form:612
+msgid "Femia"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:463
+#: frmganaderiaincidencias.form:677 frmganaderiamodificarincidencias.form:622
+msgid "Vivo"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:470
+#: frmganaderiaincidencias.form:684 frmganaderiamodificarincidencias.form:629
+msgid "Morto"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:481
+#: frmganaderiaincidencias.form:596 frmganaderiamodificarincidencias.form:640
+msgid "Sexo"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:486
+#: frmganaderiaincidencias.form:605
+msgid "Nº Crías"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:495
+#: frmganaderiaincidencias.form:610 frmganaderiamodificarincidencias.form:654
+msgid "Futuro"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:504
+#: frmganaderiaincidencias.form:711 frmganaderiamodificarincidencias.form:471
+msgid "Venta"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:510
+#: frmganaderiaincidencias.form:622 frmganaderiamodificarincidencias.form:669
+msgid "Cría"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:525
+#: frmganaderiaincidencias.form:616 frmganaderiamodificarincidencias.form:684
+msgid "Sacrificio"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:530
+#: frmganaderiaincidencias.form:627 frmganaderiamodificarincidencias.form:689
+msgid "Problemas no Parto"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:549
+#: frmganaderiaincidencias.form:636 frmganaderiamodificarincidencias.form:707
+msgid "Dificultade Extrema"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:555
+#: frmganaderiaincidencias.form:642 frmganaderiamodificarincidencias.form:713
+msgid "Cesarea"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:561
+msgid "Forces "
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:567
+#: frmganaderiaincidencias.form:654 frmganaderiamodificarincidencias.form:725
+msgid "Precisou Asistencia"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:573
+#: frmganaderiaincidencias.form:666 frmganaderiamodificarincidencias.form:737
+msgid "Sen Problemas"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:580
+#: frmganaderiaincidencias.form:660 frmganaderiamodificarincidencias.form:731
+msgid "Leves"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:597
+msgid "PROGRAMACIÓN DO TRATAMENTO"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:607
+#: frmganaderiaincidencias.form:333 frminicial.form:1281
+msgid "Hora"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:636
+msgid "1"
+msgstr "1"
+
+#: frmganaderiacentrocontrolincidencias.form:643
+msgid "Engadir programación"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:691
+#: frmganaderiacentrogandeiro.form:698 frmganaderialistarincidencias.form:305
+#: frmganaderiamodificarincidencias.form:175 frminicial.form:619
+msgid "Abortos"
+msgstr "Abortos"
+
+#: frmganaderiacentrocontrolincidencias.form:695
+#: frmganaderiaincidencias.form:522 frmganaderiamodificarincidencias.form:179
+msgid "Novo Ciclo"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:700
+#: frmganaderiaincidencias.form:537 frmganaderiamodificarincidencias.form:184
+msgid "Parto"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:732
+#: frmganaderiaincidencias.form:896 frmganaderiamodificarincidencias.form:458
+msgid "Morte"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:739
+#: frmganaderiaincidencias.form:903 frmganaderiamodificarincidencias.form:465
+msgid "Reposición"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:751
+#: frmganaderiaincidencias.form:915 frmganaderiamodificarincidencias.form:477
+msgid "Traslado"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:757
+#: frmganaderiaincidencias.form:842 frmganaderiamodificarincidencias.form:483
+msgid "Tipo de Baixa"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:762
+#: frmganaderiaincidencias.form:847
+msgid "Causa da Baixa"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:768
+#: frmganaderiaincidencias.form:853 frmganaderiamodificarincidencias.form:494
+msgid "Baixa Viabilidade / Reproducción"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:775
+#: frmganaderiaincidencias.form:860 frmganaderiamodificarincidencias.form:501
+msgid "Proceso Dixestivo"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:781
+#: frmganaderiaincidencias.form:866 frmganaderiamodificarincidencias.form:507
+msgid "Enfermidade, lesión ou trauma"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:787
+#: frmganaderiaincidencias.form:872 frmganaderiamodificarincidencias.form:513
+msgid "Procesos Respiratorios"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:803
+#: frmganaderiaincidencias.form:883 frmganaderiamodificarincidencias.form:528
+msgid "Peso"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:826
+#: frmganaderiamodificarincidencias.form:304
+msgid "Transmisión Embrións"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:850
+#: frmganaderiaincidencias.form:759 frmganaderiamodificarincidencias.form:326
+msgid "Mai"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:861
+#: frmganaderiaincidencias.form:769 frmganaderiamodificarincidencias.form:336
+msgid "Donante"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:891
+#: frmganaderiacentrogandeiro.form:1230 frmganaderiaincidencias.form:781
+#: frmganaderiamodificarincidencias.form:550 frminicial.form:664
+msgid "Secado"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:895
+#: frmganaderiaincidencias.form:786
+msgid "Causas do Secado"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:900
+#: frmganaderiaincidencias.form:791 frmganaderiamodificarincidencias.form:559
+msgid "Preparación Parto"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:939
+#: frmganaderiamodificarincidencias.form:262
+msgid "Celo Non Cuberto"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:948
+#: frmganaderiaincidencias.form:403 frmganaderiamodificarincidencias.form:271
+msgid "Por Peso"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:954
+#: frmganaderiaincidencias.form:413 frmganaderiamodificarincidencias.form:277
+msgid "Por Idade"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:959
+#: frmganaderiaincidencias.form:418 frmganaderiamodificarincidencias.form:282
+msgid "Por Problemas Reproductivos"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:964
+msgid "Oservacións"
+msgstr ""
+
+#: frmganaderiacentrocontrolincidencias.form:982
+msgid "Incidencia Libre"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:191
+msgid "Est."
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:195
+msgid "Todas"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:200 frmimprimirganaderiaabortos.form:39
+#: frmimprimirganaderiacelo.form:34 frmimprimirganaderiadiagnostico.form:35
+#: frmimprimirganaderiaembrions.form:35
+#: frmimprimirganaderiainseminacion.form:35
+#: frmimprimirganaderialactacion.form:35 frmimprimirganaderiaparto.form:35
+#: frmimprimirganaderiasecado.form:35 frmimprimirganaderiatratamento.form:35
+#: frmimprimirgandeiria.form:33
+msgid "Activas"
+msgstr "Activas"
+
+#: frmganaderiacentrogandeiro.form:206 frmganaderiaconsumo.form:85
+#: frminicial.form:766
+msgid "Novillas"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:211
+msgid "En Produción"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:216
+msgid "Secas"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:219
+msgid "Fil."
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:223
+msgid "Prox. Diagnósticos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:228
+msgid "Prox. Celos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:233
+msgid "Prox. Secados"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:238
+msgid "Prox. Partos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:288 frmganaderialistarincidencias.form:130
+#: frminicial.form:750
+msgid "Datos Xerais"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:293 frmganaderialistarincidencias.form:134
+msgid "Último Parto"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:299 frmganaderialistarincidencias.form:139
+msgid "Última Inseminación"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:305 frmganaderialistarincidencias.form:144
+msgid "Data do último parto"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:318 frmganaderialistarincidencias.form:154
+#: frminicial.form:649
+msgid "Lactación"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:327 frmganaderialistarincidencias.form:160
+msgid "Total Acumulado"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:333 frmganaderialistarincidencias.form:170
+msgid "Días en lactación"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:341 frmganaderialistarincidencias.form:175
+msgid "Data da última inseminación"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:349 frmganaderialistarincidencias.form:180
+msgid "Próximo Parto"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:355 frmganaderialistarincidencias.form:185
+msgid "Data estimada próximo parto"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:363
+msgid "Lactación Nº"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:369 frmganaderialistarincidencias.form:195
+msgid "Número de lactacións da vaca"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:377 frmganaderialistarincidencias.form:200
+msgid "Prod. Media Diaria"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:383 frmganaderialistarincidencias.form:205
+msgid "Producción media por dia "
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:391 frmganaderialistarincidencias.form:210
+msgid "Días dende a última inseminación"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:399 frmganaderialistarincidencias.form:215
+msgid "Dias"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:405 frmganaderialistarincidencias.form:220
+msgid "Días ata o próximo parto"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:651 frmganaderialistarincidencias.form:240
+msgid "Incidencias"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:667 frmganaderialistarincidencias.form:270
+msgid "Selecione unha incidencia para ver todos os datos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:674 frmganaderialistarincidencias.form:276
+msgid "Rexistros Totais"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:678 frmganaderialistarincidencias.form:280
+#: frmwwwevaluacion.form:349
+msgid "Tratamentos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:683 frmganaderialistarincidencias.form:285
+msgid "Secados"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:688 frmganaderialistarincidencias.form:290
+#: frminicial.form:654
+msgid "Partos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:693
+msgid "Inseminacións"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:703
+msgid "Diagnosticos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:708 frmganaderialistarincidencias.form:320
+#: frminicial.form:639
+msgid "Embrións"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:713 frmganaderialistarincidencias.form:325
+#: frmwwwevaluacion.form:299
+msgid "Celos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:795 frmganaderialistarincidencias.form:412
+msgid "Ver"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:800 frmganaderialistarincidencias.form:419
+msgid "Todo"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:806 frmganaderialistarincidencias.form:424
+msgid "Mensual"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:831 frmganaderialistarincidencias.form:450
+#: frmganaderiatoros.form:272 frmgandarialactacions.form:104
+msgid "Grasa"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:837 frmganaderialistarincidencias.form:456
+#: frmganaderiatoros.form:277 frmgandarialactacions.form:109
+msgid "Proteina"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:848 frmganaderialistarincidencias.form:468
+msgid "Prod. Acumulada"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:854
+msgid "MEDIA GRASA"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:859 frmganaderialistarincidencias.form:481
+msgid "s/d"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:868
+msgid "MED. PROTEINA"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:882
+msgid "MEDIA RCS"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:896 frmganaderialistarincidencias.form:522
+msgid "P. Acumulada"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:909 frmganaderialistarincidencias.form:539
+msgid "Prod. 305 días"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:934
+msgid "Índices"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:940
+msgid "ÍNDICES DE RENTABILIDADE"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:945 frmganaderialistarincidencias.form:578
+msgid "Consumo en Concentrado por Vaca"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:966 frmganaderialistarincidencias.form:606
+#: frmpedidos.form:166 frmventas.form:48
+msgid "?"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:993
+msgid "ÍNDICES REPRODUCTIVOS"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:998 frmganaderialistarincidencias.form:641
+msgid "Fecundidade"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:1010 frmganaderialistarincidencias.form:653
+msgid "Prolificidade"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:1028 frmganaderialistarincidencias.form:671
+msgid "Problemas Detectados"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:1033 frmganaderialistarincidencias.form:677
+msgid "Produción Láctea"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:1059 frmganaderialistarincidencias.form:705
+msgid "Reconto de Células Somáticas"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:1106
+msgid "ANIMAL "
+msgstr "ANIMAL "
+
+#: frmganaderiacentrogandeiro.form:1117 frmganaderialistarincidencias.form:819
+msgid "Escoller"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:1201 frmganaderiaincidencias.form:517
+#: frmwwwevaluacion.form:284
+msgid "Aborto"
+msgstr "Aborto"
+
+#: frmganaderiacentrogandeiro.form:1209
+msgid "Celos non cubertos"
+msgstr ""
+
+#: frmganaderiacentrogandeiro.form:1251
+msgid "Incidencia libre"
+msgstr ""
+
+#: frmganaderiaconsumo.form:39
+msgid "RACIONAMENTO - CUSTE DIARIO"
+msgstr ""
+
+#: frmganaderiaconsumo.form:61
+msgid "Vacas en Lactación"
+msgstr ""
+
+#: frmganaderiaconsumo.form:73
+msgid "Vacas Secas"
+msgstr ""
+
+#: frmganaderiaconsumo.form:97
+msgid "Kg. Racionamento"
+msgstr ""
+
+#: frmganaderiaconsumo.form:139
+msgid "Coste/Ración"
+msgstr ""
+
+#: frmganaderiaconsumo.form:175
+msgid "Custo Total Diario"
+msgstr ""
+
+#: frmganaderiaconsumo.form:199
+msgid "Total Kg"
+msgstr ""
+
+#: frmganaderiaincidencias.form:147
+msgid "INCIDENCIAS"
+msgstr ""
+
+#: frmganaderiaincidencias.form:187
+msgid "Incidencia"
+msgstr ""
+
+#: frmganaderiaincidencias.form:251
+msgid "CAUSA"
+msgstr ""
+
+#: frmganaderiaincidencias.form:271 frmganaderiaindicesreproductivos.form:254
+msgid "OBSERVACIÓNS"
+msgstr ""
+
+#: frmganaderiaincidencias.form:291
+msgid "SUPRESIÓN"
+msgstr ""
+
+#: frmganaderiaincidencias.form:324
+msgid "Programación do Tratamento"
+msgstr ""
+
+#: frmganaderiaincidencias.form:398
+msgid "Celo N.C."
+msgstr ""
+
+#: frmganaderiaincidencias.form:435
+msgid "Insem."
+msgstr ""
+
+#: frmganaderiaincidencias.form:440
+msgid "Toro:"
+msgstr ""
+
+#: frmganaderiaincidencias.form:455
+msgid "Observacións:"
+msgstr ""
+
+#: frmganaderiaincidencias.form:465
+msgid "Dose:"
+msgstr ""
+
+#: frmganaderiaincidencias.form:474
+msgid "Técnico:"
+msgstr ""
+
+#: frmganaderiaincidencias.form:483
+msgid "Toros Xenéticamente Recomendados"
+msgstr ""
+
+#: frmganaderiaincidencias.form:544
+msgid "Diag.Gestación"
+msgstr ""
+
+#: frmganaderiaincidencias.form:648 frmganaderiamodificarincidencias.form:719
+msgid "Forces ??? Necesario"
+msgstr ""
+
+#: frmganaderiaincidencias.form:726
+msgid "Trans.Embrións"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:149
+msgid "INDICES REPRODUCTIVOS"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:153
+msgid "Índices Reproductivos Xerais"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:159
+msgid "Intervalo entre Partos (P-P)"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:165
+msgid "Intervalo Parto-Inse. Fecundante (P-If)"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:171
+msgid "% > 150 días lactación e non Xestantes"
+msgstr "% > 150 días lactación e non Xestantes"
+
+#: frmganaderiaindicesreproductivos.form:177
+msgid "Idade da primeira cubrición en novillas"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:183
+msgid "DESCRIPCION"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:189
+msgid "% de reposición por reproducción"
+msgstr "% de reposición por reproducción"
+
+#: frmganaderiaindicesreproductivos.form:195
+msgid "Días en Leche (DEL)"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:201
+msgid "(Días Abertos)"
+msgstr "(Días Abertos)"
+
+#: frmganaderiaindicesreproductivos.form:207
+msgid "Vacas problema"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:214
+msgid "ÍNDICE"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:227
+msgid "OPTIMO"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:234
+msgid "VARIACIÓN"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:261
+msgid "<400"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:275
+msgid "85 - 115"
+msgstr "85 - 115"
+
+#: frmganaderiaindicesreproductivos.form:295
+msgid "Porcentaxe de animais xestantes"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:308
+msgid "> 50 %"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:328
+msgid "Media de días de lactación "
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:341
+msgid "155 - 175"
+msgstr "155 - 175"
+
+#: frmganaderiaindicesreproductivos.form:361
+msgid "Cull Rate Reproductivo"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:374
+msgid "< 15 %"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:421
+msgid "Índice de Abortos"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:434
+msgid "< 5 %"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:461
+msgid "12 - 15"
+msgstr "12 - 15"
+
+#: frmganaderiaindicesreproductivos.form:481
+msgid "Idade primeiro parto en novillas"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:494
+msgid "22 - 24"
+msgstr "22 - 24"
+
+#: frmganaderiaindicesreproductivos.form:514
+msgid "Eficiencia das cubricións"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:520
+msgid "Fertilidade na 1ª cubrición"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:526
+msgid "Nº de Inseminacións por Gestación"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:538
+msgid "(Índice de Concepción)"
+msgstr "(Índice de Concepción)"
+
+#: frmganaderiaindicesreproductivos.form:544
+msgid "(Intervalo Parto 1era IA)"
+msgstr "(Intervalo Parto 1era IA)"
+
+#: frmganaderiaindicesreproductivos.form:550
+msgid "(Repeater Breeders)"
+msgstr "(Repeater Breeders)"
+
+#: frmganaderiaindicesreproductivos.form:556
+msgid "(Serv. por Concepción)"
+msgstr "(Serv. por Concepción)"
+
+#: frmganaderiaindicesreproductivos.form:576
+msgid "30 - 45"
+msgstr "30 - 45"
+
+#: frmganaderiaindicesreproductivos.form:624
+msgid "< 2.5"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:644
+msgid "Porcentaxe vacas repetidoras"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:677
+msgid "Intervalo parto 1er Servicio"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:690
+msgid "< 3.3"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:710
+msgid "Animales negativos al diagnóstico de gestación"
+msgstr "Animales negativos al diagnóstico de gestación"
+
+#: frmganaderiaindicesreproductivos.form:723
+msgid "< 35-50 %"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:743
+msgid "Eficiencia na detección de Celos"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:749
+msgid "Intervalo Intercelo (BI)"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:755
+msgid "Porcentaje de detección de celos a 24 días"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:767
+msgid "(Intervalo entre Celos)"
+msgstr "(Intervalo entre Celos)"
+
+#: frmganaderiaindicesreproductivos.form:787
+msgid "35-45"
+msgstr "35-45"
+
+#: frmganaderiaindicesreproductivos.form:835
+msgid ">80-85%"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:855
+msgid "Tasa de celos detectados"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:893
+msgid "Ïndice de ciclos perdidos"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:919
+msgid "ÍNDICES COMBINADOS"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:925
+msgid "Estado Reproductivo del Rebaño"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:931
+msgid "Índice de Fertilidad de Kruiff"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:943
+msgid "H.R.E"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:963
+msgid ">65%"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:1010
+msgid ">45%"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:1029
+msgid "Fertex"
+msgstr ""
+
+#: frmganaderiaindicesreproductivos.form:1042
+msgid "<=0"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:125
+msgid "INFORME "
+msgstr ""
+
+#: frmganaderialistarincidencias.form:165
+msgid "Nº Inseminacións"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:190
+msgid "Lactación Número"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:225
+msgid "Inseminacións para esta lactación"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:300
+msgid "Cambio Grupo"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:310
+msgid "Diag. +"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:315
+msgid "Diag. -"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:474
+msgid "Media Grasa"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:490
+msgid "Med. Proteina"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:506
+msgid "Media RCS"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:566
+msgid "Resultados"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:572
+msgid "Indices de Rendibilidade"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:635
+msgid "Índices Reproductivos"
+msgstr ""
+
+#: frmganaderialistarincidencias.form:802
+msgid "Animal"
+msgstr "Animal"
+
+#: frmganaderialistarincidenciascargando.form:14
+msgid "Cargando"
+msgstr ""
+
+#: frmganaderiamodificarincidencias.form:229
+msgid "Dose"
+msgstr ""
+
+#: frmganaderiamodificarincidencias.form:554
+msgid "Causa do Secado"
+msgstr ""
+
+#: frmganaderiamodificarincidencias.form:645
+msgid "Número Crías"
+msgstr ""
+
+#: frmganaderiaproximainseminacion.form:20
+#: frmganaderiaproximosdiagnosticos.form:20 frmganaderiaproximosecado.form:20
+#: frmganaderiaproximostratamentos.form:15 frmganderiaproximoparto.form:20
+#: frmimprimirCAP.form:18 frmimprimircultivos.form:28
+#: frmimprimircultivosparcelas.form:25 frmimprimirdiasenleite.form:28
+#: frmimprimirganaderiaabortos.form:29 frmimprimirganaderiabaixas.form:28
+#: frmimprimirganaderiacelo.form:29 frmimprimirganaderiadiagnostico.form:30
+#: frmimprimirganaderiaembrions.form:30
+#: frmimprimirganaderiainseminacion.form:30
+#: frmimprimirganaderialactacion.form:30 frmimprimirganaderiaparto.form:30
+#: frmimprimirganaderiaracionamento.form:25 frmimprimirganaderiasecado.form:30
+#: frmimprimirganaderiatratamento.form:30 frmimprimirgandeiria.form:28
+#: frmimprimirgando.form:24 frmimprimirgfarrendamentos.form:27
+#: frmimprimirgfgastosfinanceiros.form:27 frmimprimirgfinstalacions.form:27
+#: frmimprimirgfpersoal.form:27 frmimprimirgftributos.form:27
+#: frmimprimirinformeclientes.form:24 frmimprimirinformecobros.form:24
+#: frmimprimirinformecompras.form:24 frmimprimirinformecuentas.form:24
+#: frmimprimirinformepagos.form:24 frmimprimirinformepedidos.form:24
+#: frmimprimirinformeproductos.form:24 frmimprimirinformeproovedores.form:24
+#: frmimprimirinformescomprasanos.form:41 frmimprimirinformeventas.form:24
+#: frmimprimirinformeventasanos.form:42
+msgid "Xerando Informe"
+msgstr ""
+
+#: frmganaderiaracionamento.form:72
+msgid "RACIONAMENTO"
+msgstr ""
+
+#: frmganaderiaracionamento.form:80
+msgid "Ración de Producción"
+msgstr ""
+
+#: frmganaderiaracionamento.form:97
+msgid "100"
+msgstr "100"
+
+#: frmganaderiaracionamento.form:104
+msgid "Kg"
+msgstr ""
+
+#: frmganaderiaracionamento.form:114
+msgid "Kg. mat. seca"
+msgstr ""
+
+#: frmganaderiaracionamento.form:135
+msgid "Total Coste"
+msgstr ""
+
+#: frmganaderiaracionamento.form:152 frmgfarrendamentos.form:182
+msgid "Coste Unitario"
+msgstr ""
+
+#: frmganaderiaracionamento.form:157
+msgid "Gardar Táboa de Racionamento"
+msgstr ""
+
+#: frmganaderiaracionamento.form:184
+msgid "% materia seca"
+msgstr "% materia seca"
+
+#: frmganaderiaracionamento.form:189
+msgid "Buscar produtos"
+msgstr ""
+
+#: frmganaderiaracionamento.form:195
+msgid "Engadir produto a ración"
+msgstr ""
+
+#: frmganaderiaracionamento.form:199
+msgid "Ración de Secas"
+msgstr ""
+
+#: frmganaderiaracionamento.form:314
+msgid "Ración de Novillas"
+msgstr ""
+
+#: frmganaderiaracionamento.form:419
+msgid "Buscar produto"
+msgstr ""
+
+#: frmganaderiaracionamento.form:425
+msgid "Engadir producto a ración"
+msgstr ""
+
+#: frmganaderiatoros.form:97
+msgid "Buscar Toro"
+msgstr ""
+
+#: frmganaderiatoros.form:104
+msgid "Gardar Toro"
+msgstr ""
+
+#: frmganaderiatoros.form:112
+msgid "Modificar Datos Toro"
+msgstr ""
+
+#: frmganaderiatoros.form:148
+msgid "Activos"
+msgstr "Activos"
+
+#: frmganaderiatoros.form:200
+msgid "Limpar"
+msgstr ""
+
+#: frmganaderiatoros.form:206
+msgid "Descargar datos dende conafe"
+msgstr ""
+
+#: frmganaderiatoros.form:212
+msgid "Evaluar toro xenéticamente respecto ao gandaria total"
+msgstr ""
+
+#: frmganaderiatoros.form:227
+msgid ""
+"Tentando descargar os datos de xenética, \n"
+"por favor, espere"
+msgstr ""
+
+#: frmganaderiatoros.form:233 frminicial.form:406
+msgid "Alta Toros"
+msgstr "Alta Toros"
+
+#: frmganaderiatoros.form:262
+msgid "Fiabilidade"
+msgstr ""
+
+#: frmganaderiatoros.form:308
+msgid "Nº Fillos na explotación"
+msgstr ""
+
+#: frmganaderiatoros.form:313
+msgid "Nº Fillas na explotación"
+msgstr ""
+
+#: frmganaderiatoros.form:318
+msgid "Rasgos Auxiliares"
+msgstr ""
+
+#: frmganaderiatoros.form:327
+msgid "Indice Lonxevidade"
+msgstr ""
+
+#: frmganaderiatoros.form:332
+msgid "Indice RCS"
+msgstr ""
+
+#: frmganaderiatoros.form:337
+msgid "Indice DA"
+msgstr ""
+
+#: frmganaderiatoros.form:342
+msgid "Indice VOR"
+msgstr ""
+
+#: frmganaderiatoros.form:363
+msgid "Vida no rebaño"
+msgstr ""
+
+#: frmganaderiatoros.form:375
+msgid "Conformación"
+msgstr ""
+
+#: frmganaderiatoros.form:389
+msgid "Fortaleza Leiteira"
+msgstr ""
+
+#: frmganaderiatoros.form:394 frmganaderiaxenetica.form:186
+#: frmganaderiaxeneticadirecta.form:130
+msgid "Sistema Mamario"
+msgstr ""
+
+#: frmganaderiatoros.form:399
+msgid "Membros e Aplomos"
+msgstr ""
+
+#: frmganaderiatoros.form:419 frmganaderiaxenetica.form:154
+#: frmganaderiaxeneticadirecta.form:101
+msgid "Grupa"
+msgstr ""
+
+#: frmganaderiatoros.form:429 frmganaderiaxenetica.form:229
+#: frmganaderiaxeneticadirecta.form:178
+msgid "Estatura"
+msgstr ""
+
+#: frmganaderiatoros.form:460 frmproductos.form:201
+#: frmproductosengadircompras.form:59
+msgid "Stock"
+msgstr ""
+
+#: frmganaderiatoroscomparativa.form:124
+msgid "1º"
+msgstr "1º"
+
+#: frmganaderiatoroscomparativa.form:130
+msgid "3º"
+msgstr "3º"
+
+#: frmganaderiatoroscomparativa.form:136
+msgid "2º"
+msgstr "2º"
+
+#: frmganaderiatoroscomparativa.form:142
+msgid "10º"
+msgstr "10º"
+
+#: frmganaderiatoroscomparativa.form:148
+msgid "9º"
+msgstr "9º"
+
+#: frmganaderiatoroscomparativa.form:154
+msgid "8º"
+msgstr "8º"
+
+#: frmganaderiatoroscomparativa.form:160
+msgid "7º"
+msgstr "7º"
+
+#: frmganaderiatoroscomparativa.form:166
+msgid "6º"
+msgstr "6º"
+
+#: frmganaderiatoroscomparativa.form:172
+msgid "5º"
+msgstr "5º"
+
+#: frmganaderiatoroscomparativa.form:178
+msgid "4º"
+msgstr "4º"
+
+#: frmganaderiaxenetica.form:139 frmganaderiaxeneticadirecta.form:674
+#: frmoutrosingresos.form:49 frmproductos.form:99 frmsubvencions.form:57
+msgid "Gardar"
+msgstr ""
+
+#: frmganaderiaxenetica.form:150 frmganaderiaxeneticadirecta.form:97
+msgid "Estructura e Capacidade"
+msgstr ""
+
+#: frmganaderiaxenetica.form:174 frmganaderiaxeneticadirecta.form:116
+msgid "Estructura Leiteira"
+msgstr ""
+
+#: frmganaderiaxenetica.form:198 frmganaderiaxeneticadirecta.form:144
+msgid "Pata e Pes"
+msgstr ""
+
+#: frmganaderiaxenetica.form:249 frmganaderiaxeneticadirecta.form:199
+msgid "Tercio Anterior"
+msgstr ""
+
+#: frmganaderiaxenetica.form:269 frmganaderiaxeneticadirecta.form:220
+msgid "Anchura de Peito"
+msgstr "Anchura de Peito"
+
+#: frmganaderiaxenetica.form:280 frmganaderiaxeneticadirecta.form:232
+msgid "Profundidade Corporal"
+msgstr ""
+
+#: frmganaderiaxenetica.form:291 frmganaderiaxeneticadirecta.form:244
+msgid "Lomo"
+msgstr ""
+
+#: frmganaderiaxenetica.form:311 frmganaderiaxeneticadirecta.form:265
+msgid "Anchura de Isquións"
+msgstr "Anchura de Isquións"
+
+#: frmganaderiaxenetica.form:322 frmganaderiaxeneticadirecta.form:277
+msgid "Angulo da Grupa"
+msgstr "Angulo da Grupa"
+
+#: frmganaderiaxenetica.form:355 frmganaderiaxeneticadirecta.form:310
+msgid "Calificación Final"
+msgstr ""
+
+#: frmganaderiaxenetica.form:386 frmganaderiaxeneticadirecta.form:342
+msgid "Angulosidade"
+msgstr "Angulosidade"
+
+#: frmganaderiaxenetica.form:397 frmganaderiaxeneticadirecta.form:354
+msgid "Condición Corporal"
+msgstr ""
+
+#: frmganaderiaxenetica.form:422 frmganaderiaxeneticadirecta.form:380
+msgid "Textura"
+msgstr ""
+
+#: frmganaderiaxenetica.form:442 frmganaderiaxeneticadirecta.form:401
+msgid "Inserción Anterior"
+msgstr ""
+
+#: frmganaderiaxenetica.form:453 frmganaderiaxeneticadirecta.form:413
+msgid "Alt. Inserción Posterior"
+msgstr "Alt. Inserción Posterior"
+
+#: frmganaderiaxenetica.form:473 frmganaderiaxeneticadirecta.form:434
+msgid "Anchura Posterior"
+msgstr "Anchura Posterior"
+
+#: frmganaderiaxenetica.form:484 frmganaderiaxeneticadirecta.form:446
+msgid "Ligamento Sus. Medio"
+msgstr ""
+
+#: frmganaderiaxenetica.form:504 frmganaderiaxeneticadirecta.form:467
+msgid "Profundidade"
+msgstr ""
+
+#: frmganaderiaxenetica.form:515 frmganaderiaxeneticadirecta.form:479
+msgid "Colocación dos Pezóns"
+msgstr ""
+
+#: frmganaderiaxenetica.form:526 frmganaderiaxeneticadirecta.form:491
+msgid "Long. Pezóns Anteriores"
+msgstr ""
+
+#: frmganaderiaxenetica.form:577 frmganaderiaxeneticadirecta.form:542
+msgid "Patas e Pes"
+msgstr ""
+
+#: frmganaderiaxenetica.form:587 frmganaderiaxeneticadirecta.form:553
+msgid "Ángulo Podal"
+msgstr ""
+
+#: frmganaderiaxenetica.form:598 frmganaderiaxeneticadirecta.form:565
+msgid "Calidade do Hoso"
+msgstr ""
+
+#: frmganaderiaxenetica.form:618 frmganaderiaxeneticadirecta.form:586
+msgid "Vista Lateral"
+msgstr ""
+
+#: frmganaderiaxenetica.form:629 frmganaderiaxeneticadirecta.form:598
+msgid "Vista Posterior"
+msgstr ""
+
+#: frmganaderiaxenetica.form:649 frmganaderiaxeneticadirecta.form:619
+msgid "Movilidade"
+msgstr ""
+
+#: frmganaderiaxenetica.form:682 frmganaderiaxeneticadirecta.form:653
+msgid "Defectos observados"
+msgstr ""
+
+#: frmganaderiaxenetica.form:687 frmganaderiaxeneticadirecta.form:659
+msgid "calificador"
+msgstr ""
+
+#: frmgandarialactacions.form:52 frmgraficasvacaenlactacion.form:28
+msgid "Periodo"
+msgstr ""
+
+#: frmgandarialactacions.form:75
+msgid "Cargar datos"
+msgstr ""
+
+#: frmgandarialactacions.form:84
+msgid " Datos Medios"
+msgstr ""
+
+#: frmgandarialactacions.form:89
+msgid "Prod. Máxima"
+msgstr ""
+
+#: frmgandarialactacions.form:94
+msgid "Prod. Mínima"
+msgstr ""
+
+#: frmgandarialactacions.form:114
+msgid "Leite Acu."
+msgstr ""
+
+#: frmgandarialactacions.form:119
+msgid "Grasa Acu."
+msgstr ""
+
+#: frmgandarialactacions.form:124
+msgid "Proteina Acu."
+msgstr ""
+
+#: frmgfarrendamentos.form:40
+msgid "GASTOS FIXOS - ARRENDAMENTOS"
+msgstr ""
+
+#: frmgfarrendamentos.form:75 frmgffinanceiros.form:72
+#: frmgfinstalacions.form:55 frmgfmaoobra.form:68 frmgfmaquinaria.form:742
+#: frmgfnominas.form:76 frmgfseguros.form:70 frmgftributos.form:70
+msgid "Gardar o rexistro"
+msgstr ""
+
+#: frmgfarrendamentos.form:81 frmgffinanceiros.form:78
+msgid "Eliminar rexistro"
+msgstr ""
+
+#: frmgfarrendamentos.form:88 frmgffinanceiros.form:85
+#: frmgfinstalacions.form:68 frmgfmaoobra.form:81 frmgfseguros.form:83
+#: frmgftributos.form:83
+msgid "Novo Rexistro"
+msgstr ""
+
+#: frmgfarrendamentos.form:96 frmgffinanceiros.form:93
+#: frmgfinstalacions.form:76 frmgfmaoobra.form:89 frmgfseguros.form:91
+#: frmgftributos.form:91
+msgid "Gardar os cambios"
+msgstr ""
+
+#: frmgfarrendamentos.form:143
+msgid "Outros arrendamentos"
+msgstr ""
+
+#: frmgfarrendamentos.form:143
+msgid "Terras"
+msgstr ""
+
+#: frmgffinanceiros.form:35
+msgid "Gastos Fixos - Gastos Financeiros"
+msgstr ""
+
+#: frmgffinanceiros.form:147
+msgid "Importe Intereses"
+msgstr ""
+
+#: frmgffinanceiros.form:172
+msgid "Importe Capital"
+msgstr ""
+
+#: frmgfinstalacions.form:39
+msgid "Gastos Fixos - Instalacións"
+msgstr ""
+
+#: frmgfinstalacions.form:61 frmgfmaoobra.form:74 frmgfnominas.form:69
+#: frmgfseguros.form:76 frmgftributos.form:76
+msgid "Eliminar o rexistro"
+msgstr ""
+
+#: frmgfinstalacions.form:145 frmgfmaquinaria.form:239
+msgid "Ano Compra"
+msgstr "Ano Compra"
+
+#: frmgfinstalacions.form:155
+#, fuzzy
+msgid "Valor Compra"
+msgstr "Ano Compra"
+
+#: frmgfinstalacions.form:160 frmgfmaquinaria.form:372
+msgid "Valor Residual"
+msgstr ""
+
+#: frmgfinstalacions.form:165
+msgid "Periodo Amortización"
+msgstr ""
+
+#: frmgfinstalacions.form:170
+msgid "Vida Util"
+msgstr ""
+
+#: frmgfinstalacions.form:175
+msgid "Amortización Anual"
+msgstr "Amortización Anual"
+
+#: frmgfinstalacions.form:186
+msgid "Se calculará la amortización lineal"
+msgstr ""
+
+#: frmgfinstalacions.form:191
+msgid "Anos"
+msgstr "Anos"
+
+#: frmgfmaoobra.form:52
+msgid "Gastos Fixos - Man de Obra"
+msgstr ""
+
+#: frmgfmaoobra.form:133
+msgid "Coste Total"
+msgstr ""
+
+#: frmgfmaoobra.form:139
+msgid "Seguridad Soc."
+msgstr ""
+
+#: frmgfmaoobra.form:145
+msgid "Salario B. Mes"
+msgstr ""
+
+#: frmgfmaoobra.form:151
+msgid "Xornada Laboral"
+msgstr "Xornada Laboral"
+
+#: frmgfmaoobra.form:157
+msgid "Data Alta"
+msgstr ""
+
+#: frmgfmaoobra.form:163
+msgid "Tlf"
+msgstr ""
+
+#: frmgfmaoobra.form:169
+msgid "Dirección"
+msgstr ""
+
+#: frmgfmaoobra.form:187 frmgfnominas.form:139
+msgid "DNI"
+msgstr ""
+
+#: frmgfmaoobra.form:246
+msgid "Coste / Hora"
+msgstr ""
+
+#: frmgfmaoobra.form:252
+msgid "Horas / día"
+msgstr ""
+
+#: frmgfmaoobra.form:264
+msgid "Nacionalidade"
+msgstr ""
+
+#: frmgfmaoobra.form:270
+msgid "Data Baixa"
+msgstr ""
+
+#: frmgfmaquinaria.form:123
+msgid "GASTOS FIXOS - MAQUINARIA"
+msgstr ""
+
+#: frmgfmaquinaria.form:136
+msgid "Novo Rexistro de Maquinaria"
+msgstr ""
+
+#: frmgfmaquinaria.form:180
+msgid "(Elexir)"
+msgstr "(Elexir)"
+
+#: frmgfmaquinaria.form:208
+msgid "Identificador"
+msgstr ""
+
+#: frmgfmaquinaria.form:244
+msgid "Valor Adquisición (€)"
+msgstr ""
+
+#: frmgfmaquinaria.form:267 frminicial.form:269
+msgid "Datos"
+msgstr ""
+
+#: frmgfmaquinaria.form:278
+msgid "Vida Útil (horas)"
+msgstr ""
+
+#: frmgfmaquinaria.form:284
+msgid "Anchura de Traballo (m)"
+msgstr "Anchura de Traballo (m)"
+
+#: frmgfmaquinaria.form:296
+msgid "Superficie a Traballar Ano (ha)"
+msgstr ""
+
+#: frmgfmaquinaria.form:308
+msgid "Horas de Uso Anual"
+msgstr ""
+
+#: frmgfmaquinaria.form:326
+msgid "Potencia Nominal do Motor"
+msgstr ""
+
+#: frmgfmaquinaria.form:332
+msgid "Prezo do Combustible (€/L)"
+msgstr ""
+
+#: frmgfmaquinaria.form:350
+msgid "Prezo do Lubricante (€/L)"
+msgstr ""
+
+#: frmgfmaquinaria.form:356
+msgid "Tipo de Interese"
+msgstr ""
+
+#: frmgfmaquinaria.form:367
+msgid "Anos de Uso"
+msgstr "Anos de Uso"
+
+#: frmgfmaquinaria.form:377
+msgid "Consumo Específico"
+msgstr ""
+
+#: frmgfmaquinaria.form:382
+msgid "Capacidade Efectiva (ha/h)"
+msgstr ""
+
+#: frmgfmaquinaria.form:387
+msgid "Vida Económica (anos)"
+msgstr ""
+
+#: frmgfmaquinaria.form:434
+msgid "Costes Variables"
+msgstr ""
+
+#: frmgfmaquinaria.form:438
+msgid "Reparacións e Mantemento"
+msgstr ""
+
+#: frmgfmaquinaria.form:443
+msgid "Combustible"
+msgstr ""
+
+#: frmgfmaquinaria.form:448
+msgid "Lubricante"
+msgstr ""
+
+#: frmgfmaquinaria.form:453
+msgid "Mao de Obra"
+msgstr ""
+
+#: frmgfmaquinaria.form:458
+msgid "Tracción"
+msgstr ""
+
+#: frmgfmaquinaria.form:530
+msgid "€/Hora"
+msgstr "€/Hora"
+
+#: frmgfmaquinaria.form:555
+msgid "€/Ano"
+msgstr "€/Ano"
+
+#: frmgfmaquinaria.form:568
+msgid "Costes Fixos"
+msgstr ""
+
+#: frmgfmaquinaria.form:572
+msgid "Intereses do Capital"
+msgstr ""
+
+#: frmgfmaquinaria.form:628
+msgid "Aloxamento"
+msgstr "Aloxamento"
+
+#: frmgfmaquinaria.form:633
+msgid "Seguros e Impostos"
+msgstr ""
+
+#: frmgfmaquinaria.form:715
+msgid "Custo Total (€/h)"
+msgstr ""
+
+#: frmgfmaquinaria.form:728
+msgid "Custo Total (€/ha)"
+msgstr ""
+
+#: frmgfmaquinaria.form:756
+msgid "Custo Total Anual"
+msgstr ""
+
+#: frmgfmaquinaria.form:763
+msgid "Horas de Uso Rexistradas"
+msgstr ""
+
+#: frmgfmaquinaria.form:777
+msgid "Media Anual"
+msgstr ""
+
+#: frmgfnominas.form:35
+msgid "Gastos Fixos - Nóminas"
+msgstr ""
+
+#: frmgfnominas.form:51 frmgfseguros.form:49 frmgftributos.form:50
+#: frmoutrosingresos.form:92 frmsubvencions.form:95
+msgid " Ano"
+msgstr " Ano"
+
+#: frmgfnominas.form:113
+msgid "Abril"
+msgstr "Abril"
+
+#: frmgfnominas.form:113
+msgid "Agosto"
+msgstr "Agosto"
+
+#: frmgfnominas.form:113
+msgid "Decembro"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Febreiro"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Maio"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Marzo"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Novembro"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Outubro"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Setembro"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Xaneiro"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Xullo"
+msgstr ""
+
+#: frmgfnominas.form:113
+msgid "Xuño"
+msgstr ""
+
+#: frmgfnominas.form:114
+msgid "Mes"
+msgstr ""
+
+#: frmgfnominas.form:149
+msgid "Salario Base"
+msgstr ""
+
+#: frmgfnominas.form:154
+msgid "Seg. Social"
+msgstr ""
+
+#: frmgfseguros.form:33
+msgid "Gastos Fixos - Seguros"
+msgstr ""
+
+#: frmgfseguros.form:147 frmgftributos.form:151 frmsubvencions.form:160
+msgid "Importe"
+msgstr ""
+
+#: frmgftributos.form:35
+msgid "Gastos Fixos - Tributos"
+msgstr ""
+
+#: frmgftributos.form:167
+msgid "Organismo"
+msgstr ""
+
+#: frmgraficasvacaenlactacion.form:16
+msgid "1 ano"
+msgstr "1 ano"
+
+#: frmgraficasvacaenlactacion.form:16
+msgid "2 anos"
+msgstr "2 anos"
+
+#: frmgraficasvacaenlactacion.form:16
+msgid "3 anos"
+msgstr "3 anos"
+
+#: frmgraficasvacaenlactacion.form:16
+msgid "4 anos"
+msgstr "4 anos"
+
+#: frmgraficasvacaenlactacion.form:16
+msgid "5 anos"
+msgstr "5 anos"
+
+#: frmgraficasvacaenlactacion.form:23
+msgid "Vacas en Produción"
+msgstr ""
+
+#: frmimprimircultivosgastos.form:20
+msgid ">>"
+msgstr ""
+
+#: frmimprimircultivosparcelas.form:41
+msgid "Imprimir"
+msgstr ""
+
+#: frmimprimirganaderiaabortos.form:16
+msgid "INFORME - ABORTOS"
+msgstr ""
+
+#: frmimprimirganaderiaabortos.form:34 frmimprimirganaderiacelo.form:39
+#: frmimprimirganaderiadiagnostico.form:40 frmimprimirganaderiaembrions.form:40
+#: frmimprimirganaderiainseminacion.form:40
+#: frmimprimirganaderialactacion.form:40 frmimprimirganaderiaparto.form:40
+#: frmimprimirganaderiasecado.form:40 frmimprimirganaderiatratamento.form:40
+#: frmimprimirgandeiria.form:38
+msgid "Non Activas"
+msgstr ""
+
+#: frmimprimirganaderiabaixas.form:15
+msgid "INFORME - BAIXAS"
+msgstr ""
+
+#: frmimprimirganaderiacelo.form:16
+msgid "INFORME - CELOS NON CUBERTOS"
+msgstr ""
+
+#: frmimprimirganaderiadiagnostico.form:16
+msgid "INFORME - DIAGNÓSTICOS"
+msgstr ""
+
+#: frmimprimirganaderiaembrions.form:16
+msgid "INFORME - TRANSMISIÓN DE EMBRIÓNS"
+msgstr ""
+
+#: frmimprimirganaderiainseminacion.form:16
+msgid "INFORME - INSEMINACIÓNS"
+msgstr ""
+
+#: frmimprimirganaderialactacion.form:16
+msgid "INFORME -  LACTACIÓNS"
+msgstr ""
+
+#: frmimprimirganaderiaparto.form:16
+msgid "INFORME - PARTOS"
+msgstr ""
+
+#: frmimprimirganaderiaracionamento.form:14
+msgid "INFORME - RACIONAMENTO"
+msgstr ""
+
+#: frmimprimirganaderiasecado.form:16
+msgid "INFORME - SECADOS"
+msgstr ""
+
+#: frmimprimirganaderiatratamento.form:16
+msgid "INFORME - TRATAMENTOS VETERIARIOS"
+msgstr ""
+
+#: frmimprimirinformescomprasanos.form:61 frmimprimirinformeventasanos.form:62
+msgid "Cod. Cliente"
+msgstr ""
+
+#: frmimprimirinformescomprasanos.form:71 frmimprimirinformeventasanos.form:72
+msgid ">"
+msgstr ""
+
+#: frmimprimirinformescomprasanos.form:76 frmimprimirinformeventasanos.form:77
+msgid "<"
+msgstr ""
+
+#: frmimprimirinformeventasanos.form:27
+msgid "Informe"
+msgstr ""
+
+#: frmindices.form:31
+msgid "INFORMES - ÍNDICES DE RENTABILIDADE"
+msgstr ""
+
+#: frmindices.form:42
+msgid "UGM"
+msgstr ""
+
+#: frmindices.form:52
+msgid "CARGA GANDEIRA"
+msgstr ""
+
+#: frmindices.form:66
+msgid "UTAs"
+msgstr ""
+
+#: frmindices.form:76
+msgid "Producción por UTA"
+msgstr ""
+
+#: frmindices.form:90
+msgid "UGMs POR UTA"
+msgstr ""
+
+#: frmindices.form:104
+msgid "Litros Leite Vaca /Ano"
+msgstr ""
+
+#: frmindices.form:118
+msgid "Litros Leite por Hectárea"
+msgstr ""
+
+#: frmindices.form:132
+msgid "Gasto de concentrado por Litro de Leite"
+msgstr ""
+
+#: frminforme.form:17
+msgid "Menu"
+msgstr ""
+
+#: frminforme.form:21
+msgid "Copiar"
+msgstr ""
+
+#: frminforme.form:25
+msgid "Gardar / Imprimir"
+msgstr ""
+
+#: frminforme.form:29
+msgid "Analizar con Calc"
+msgstr "Analizar con Calc"
+
+#: frminformecodigo.form:24
+msgid "Informe por código"
+msgstr ""
+
+#: frminformecodigo.form:40
+msgid "Fecha Inicial"
+msgstr ""
+
+#: frminformecodigo.form:45
+msgid "Fecha Final"
+msgstr ""
+
+#: frminformecodigo.form:64
+msgid "Total uds compradas"
+msgstr ""
+
+#: frminformecodigo.form:74
+msgid "Prezo Medio"
+msgstr ""
+
+#: frminformecodigo.form:84
+msgid "Total Compras (€)"
+msgstr ""
+
+#: frminformecodigo.form:90
+msgid "-     -    -     -     -"
+msgstr "-     -    -     -     -"
+
+#: frminformecodigo.form:96 frmregularizarive.form:137
+msgid "Calcular"
+msgstr ""
+
+#: frminformeporconta.form:17 frminformeventas.form:17
+msgid "Informe por conta"
+msgstr ""
+
+#: frminformeporconta.form:33
+msgid "TOTAL COMPRAS:"
+msgstr ""
+
+#: frminformeporconta.form:40
+msgid "TOTAL VENTAS:"
+msgstr ""
+
+#: frminformeporconta.form:60
+msgid "Informe de Compras"
+msgstr ""
+
+#: frminformeventas.form:42
+msgid "TOTAL VENTAS"
+msgstr ""
+
+#: frminformeventas.form:62
+msgid "Informe de Vendas"
+msgstr ""
+
+#: frminicial.form:226
+msgid "AINFOGRA.COM  AinfoVac"
+msgstr "AINFOGRA.COM  AinfoVac"
+
+#: frminicial.form:233
+msgid "Ficheiro"
+msgstr ""
+
+#: frminicial.form:243
+msgid "Importar Conafe"
+msgstr ""
+
+#: frminicial.form:247
+msgid "Importar Censo"
+msgstr ""
+
+#: frminicial.form:252
+msgid "Importar Lactacións"
+msgstr ""
+
+#: frminicial.form:257
+msgid "Importar Calificacións"
+msgstr ""
+
+#: frminicial.form:263
+msgid "Sair"
+msgstr ""
+
+#: frminicial.form:277 frmproovedores.form:50
+msgid "Provedores"
+msgstr ""
+
+#: frminicial.form:287
+msgid "Contabilidade"
+msgstr ""
+
+#: frminicial.form:292
+msgid "Produtos por Conta"
+msgstr ""
+
+#: frminicial.form:298 frmproductosgraficas.form:26
+msgid "Compras"
+msgstr ""
+
+#: frminicial.form:301 frmpedidos.form:35
+msgid "Pedidos"
+msgstr ""
+
+#: frminicial.form:306
+msgid "Listar Pedidos"
+msgstr ""
+
+#: frminicial.form:311
+msgid "______________"
+msgstr ""
+
+#: frminicial.form:320
+msgid "Pagos"
+msgstr ""
+
+#: frminicial.form:325
+msgid "Tesourería"
+msgstr ""
+
+#: frminicial.form:334
+msgid "Informe por Código"
+msgstr ""
+
+#: frminicial.form:339
+msgid "Informe por Conta"
+msgstr ""
+
+#: frminicial.form:345 frmproductosgraficas.form:32 frmventas.form:33
+msgid "Vendas"
+msgstr ""
+
+#: frminicial.form:348
+msgid "Facturar"
+msgstr ""
+
+#: frminicial.form:353
+msgid "Listado Facturas"
+msgstr ""
+
+#: frminicial.form:358
+msgid "Listado Cobros"
+msgstr ""
+
+#: frminicial.form:363 frmsubvencions.form:33
+msgid "Subvencións"
+msgstr ""
+
+#: frminicial.form:368 frmoutrosingresos.form:33
+msgid "Outros Ingresos"
+msgstr ""
+
+#: frminicial.form:373
+msgid "_________________"
+msgstr ""
+
+#: frminicial.form:377
+msgid "Informe Vendas"
+msgstr ""
+
+#: frminicial.form:382 frmregularizarive.form:30
+msgid "Regularización IVE"
+msgstr ""
+
+#: frminicial.form:388
+msgid "Gandaría"
+msgstr ""
+
+#: frminicial.form:391
+msgid "Centro Control Gandeiro"
+msgstr ""
+
+#: frminicial.form:401
+msgid "Alta Lotes"
+msgstr "Alta Lotes"
+
+#: frminicial.form:411
+msgid "Xenética"
+msgstr ""
+
+#: frminicial.form:416
+msgid "Racionamento"
+msgstr ""
+
+#: frminicial.form:421
+msgid "Consumo Previsto"
+msgstr ""
+
+#: frminicial.form:426
+msgid "Control Leiteiro"
+msgstr ""
+
+#: frminicial.form:431
+msgid "Lactacións"
+msgstr ""
+
+#: frminicial.form:436
+msgid "Amortización Animais"
+msgstr "Amortización Animais"
+
+#: frminicial.form:441
+msgid "Indices Reproductivos"
+msgstr ""
+
+#: frminicial.form:460
+msgid "Cultivos Gastos"
+msgstr ""
+
+#: frminicial.form:466
+msgid "Gastos Xerais"
+msgstr ""
+
+#: frminicial.form:474
+msgid "Nóminas"
+msgstr ""
+
+#: frminicial.form:479
+msgid "Gastos Financeiros"
+msgstr ""
+
+#: frminicial.form:484
+msgid "Seguros"
+msgstr ""
+
+#: frminicial.form:489
+msgid "Tributos"
+msgstr ""
+
+#: frminicial.form:494
+msgid "Arrendamentos"
+msgstr ""
+
+#: frminicial.form:499
+msgid "Instalacións"
+msgstr ""
+
+#: frminicial.form:513
+msgid "Balance de Situación"
+msgstr ""
+
+#: frminicial.form:518
+msgid "Resultados Anuais"
+msgstr ""
+
+#: frminicial.form:523
+msgid "Conta de Resultados"
+msgstr ""
+
+#: frminicial.form:529
+msgid "Análise Tesouraría"
+msgstr "Análise Tesouraría"
+
+#: frminicial.form:534
+msgid "Marxe Por Litro Leite"
+msgstr ""
+
+#: frminicial.form:539
+msgid "Índices de Rendibilidade"
+msgstr ""
+
+#: frminicial.form:545
+msgid "Informes de Compra-Venda"
+msgstr ""
+
+#: frminicial.form:549
+msgid "Informe Vendas Datas"
+msgstr ""
+
+#: frminicial.form:554
+msgid "Informe Compras Datas"
+msgstr ""
+
+#: frminicial.form:559
+msgid "Compras por Ano"
+msgstr ""
+
+#: frminicial.form:564
+msgid "Listado de Clientes"
+msgstr ""
+
+#: frminicial.form:569
+msgid "Listado de Provedores"
+msgstr ""
+
+#: frminicial.form:574
+msgid "LIstado Contas Contables"
+msgstr ""
+
+#: frminicial.form:579
+msgid "Listado de Produtos"
+msgstr ""
+
+#: frminicial.form:599 frmlistarventas.form:109 frmwwwevaluacion.form:399
+msgid "Cobros"
+msgstr ""
+
+#: frminicial.form:610
+msgid "Informes Gandaría"
+msgstr ""
+
+#: frminicial.form:624
+msgid "Baixas"
+msgstr ""
+
+#: frminicial.form:629
+msgid "Celo"
+msgstr ""
+
+#: frminicial.form:634
+msgid "Diagnóstico"
+msgstr ""
+
+#: frminicial.form:674
+msgid "Días en Leite"
+msgstr ""
+
+#: frminicial.form:680
+msgid "Informes Produción Agraría"
+msgstr ""
+
+#: frminicial.form:700
+msgid "Informes Gastos Xerais"
+msgstr ""
+
+#: frminicial.form:730
+msgid "Persoal"
+msgstr ""
+
+#: frminicial.form:746
+msgid "Outros Informes"
+msgstr ""
+
+#: frminicial.form:754
+msgid "Prestamos"
+msgstr ""
+
+#: frminicial.form:758
+msgid "Horas Maquina"
+msgstr ""
+
+#: frminicial.form:762
+msgid "Stocks Alimentacion"
+msgstr ""
+
+#: frminicial.form:770
+msgid "Vacas"
+msgstr ""
+
+#: frminicial.form:778
+msgid "Venda Leite"
+msgstr ""
+
+#: frminicial.form:782
+msgid "Venda Vacas"
+msgstr ""
+
+#: frminicial.form:794
+msgid "Seguros Agrarios"
+msgstr ""
+
+#: frminicial.form:798
+msgid "Compra Medicamentos"
+msgstr ""
+
+#: frminicial.form:802
+msgid "Compra Outros Gastos Veterinarios/sanidade"
+msgstr ""
+
+#: frminicial.form:806
+msgid "Gasto en Semen"
+msgstr ""
+
+#: frminicial.form:810
+msgid "Servicios Veterinarios - Operacións"
+msgstr ""
+
+#: frminicial.form:814
+msgid "Gastos Podoloxía"
+msgstr ""
+
+#: frminicial.form:818
+msgid "Compra Higiene Limpieza"
+msgstr ""
+
+#: frminicial.form:822
+msgid "Suministros Gasoleo"
+msgstr ""
+
+#: frminicial.form:826
+msgid "Suministros Outros"
+msgstr ""
+
+#: frminicial.form:834
+msgid "Reparacións Instalacions"
+msgstr ""
+
+#: frminicial.form:838
+msgid "Reparacións Maquinaria"
+msgstr ""
+
+#: frminicial.form:846
+msgid "Alimentación"
+msgstr "Alimentación"
+
+#: frminicial.form:852
+msgid "Utilidades"
+msgstr ""
+
+#: frminicial.form:855
+msgid "Abonado"
+msgstr "Abonado"
+
+#: frminicial.form:864
+msgid "Facer Copia de Seguridade"
+msgstr ""
+
+#: frminicial.form:869
+msgid "Restaurar Copia de Seguridade"
+msgstr ""
+
+#: frminicial.form:876
+msgid "Axuda"
+msgstr ""
+
+#: frminicial.form:884
+msgid "Novidades"
+msgstr ""
+
+#: frminicial.form:890
+msgid "Comunicar Erros"
+msgstr ""
+
+#: frminicial.form:895
+msgid "Soporte"
+msgstr ""
+
+#: frminicial.form:900
+msgid "Analizar Base"
+msgstr "Analizar Base"
+
+#: frminicial.form:906
+msgid "Acerca de"
+msgstr "Acerca de"
+
+#: frminicial.form:909
+msgid "..Acerca De.."
+msgstr "..Acerca De.."
+
+#: frminicial.form:943
+msgid "Proovedores"
+msgstr ""
+
+#: frminicial.form:958
+msgid "Introducir Pedidos"
+msgstr ""
+
+#: frminicial.form:966
+msgid "Listar Facturas"
+msgstr ""
+
+#: frminicial.form:974
+msgid "Factura de Venda"
+msgstr ""
+
+#: frminicial.form:982
+msgid "Gandaría Incidencias"
+msgstr ""
+
+#: frminicial.form:1014
+msgid "Marxes por Litro"
+msgstr ""
+
+#: frminicial.form:1022
+msgid "Copia de Seguridade"
+msgstr ""
+
+#: frminicial.form:1030
+msgid "Sincronizar con AinfoVac no Android"
+msgstr ""
+
+#: frminicial.form:1038
+msgid "Sincronizar con AinfoHor no Android"
+msgstr ""
+
+#: frminicial.form:1058
+msgid "Gráfico evolución vacas en lactación"
+msgstr ""
+
+#: frminicial.form:1066
+msgid "Actualizar avisos"
+msgstr "Actualizar avisos"
+
+#: frminicial.form:1074
+msgid "Listado próximos secados"
+msgstr ""
+
+#: frminicial.form:1082
+msgid "Listado próximos partos"
+msgstr ""
+
+#: frminicial.form:1090
+msgid "Listado próximos diagnosticos"
+msgstr ""
+
+#: frminicial.form:1098
+msgid "Listado próximos celos"
+msgstr ""
+
+#: frminicial.form:1106
+msgid "Listado próximos tratamentos"
+msgstr ""
+
+#: frminicial.form:1232
+msgid "Cuota Láctea"
+msgstr ""
+
+#: frminicial.form:1241
+msgid "Litros Vendidos dende o 1 de Xaneiro deste ano"
+msgstr ""
+
+#: frminicial.form:1252
+msgid "%"
+msgstr "%"
+
+#: frminicial.form:1266
+msgid "Produción "
+msgstr ""
+
+#: frmlistarcobros.form:24
+msgid "Listado de Cobros"
+msgstr ""
+
+#: frmlistarcobros.form:48 frmlistarventas.form:69 frmpagos.form:83
+#: frmverfactura.form:26 frmverventa.form:40
+msgid "Factura"
+msgstr ""
+
+#: frmlistarcobros.form:58 frmpagos.form:92
+msgid "Data E."
+msgstr ""
+
+#: frmlistarcobros.form:68
+msgid "Data de Cobro"
+msgstr ""
+
+#: frmlistarcobros.form:70
+msgid "Data C."
+msgstr ""
+
+#: frmlistarcobros.form:81
+msgid "Cantidade"
+msgstr ""
+
+#: frmlistarcobros.form:91 frmverventa.form:136
+msgid "Cobrado"
+msgstr ""
+
+#: frmlistarcobros.form:96 frmlistarventas.form:114
+msgid "Cobrados"
+msgstr ""
+
+#: frmlistarcobros.form:96
+msgid "Non cobrados"
+msgstr ""
+
+#: frmlistarfacturas.form:23
+msgid "Listado de Facturas"
+msgstr ""
+
+#: frmlistarfacturas.form:33
+msgid "Ir a Pagos"
+msgstr ""
+
+#: frmlistarfacturas.form:52 frmlistarpedidos.form:73 frmverpedido.form:27
+msgid "Pedido"
+msgstr ""
+
+#: frmlistarfacturas.form:72 frmlistarpedidos.form:113
+msgid "Provedor"
+msgstr ""
+
+#: frmlistarpedidos.form:28
+msgid "Listado de Pedidos"
+msgstr ""
+
+#: frmlistarpedidos.form:41
+msgid "Marcar todos como facturados"
+msgstr ""
+
+#: frmlistarpedidos.form:47
+msgid "Facturar Pedido"
+msgstr ""
+
+#: frmlistarpedidos.form:53
+msgid "Desfacturar o Pedido"
+msgstr ""
+
+#: frmlistarpedidos.form:87
+msgid "Ped. Prov."
+msgstr ""
+
+#: frmlistarpedidos.form:126 frmverpedido.form:133
+msgid "Facturado"
+msgstr ""
+
+#: frmlistarpedidos.form:133 frmverpedido.form:124
+msgid "Non Facturado"
+msgstr ""
+
+#: frmlistarventas.form:27
+msgid "Listado de Vendas"
+msgstr ""
+
+#: frmlistarventas.form:43
+msgid "Marcar como Cobrado"
+msgstr ""
+
+#: frmlistarventas.form:49
+msgid "Marcar coma NON Cobrado"
+msgstr ""
+
+#: frmlistarventas.form:89 frmventamodificar.form:152 frmventas.form:53
+#: frmverventa.form:58
+msgid "Cliente"
+msgstr ""
+
+#: frmlistarventas.form:114
+msgid "Non Cobrados"
+msgstr ""
+
+#: frmoutrosingresos.form:56
+msgid "Novo Ingreso"
+msgstr ""
+
+#: frmoutrosingresos.form:118
+msgid "Texto a Buscar"
+msgstr ""
+
+#: frmoutrosingresos.form:146
+msgid "importe"
+msgstr ""
+
+#: frmpagos.form:33
+msgid "Listado de Pagos"
+msgstr ""
+
+#: frmpagos.form:46
+msgid "Marcar todos como pagados"
+msgstr ""
+
+#: frmpagos.form:59
+msgid "Marcar como pagado"
+msgstr ""
+
+#: frmpagos.form:65
+msgid "Marcar como non pagado"
+msgstr ""
+
+#: frmpagos.form:102
+msgid "Data P."
+msgstr ""
+
+#: frmpagos.form:112
+msgid "Cantidad"
+msgstr ""
+
+#: frmpagos.form:121 frmverfactura.form:132
+msgid "Pagado"
+msgstr ""
+
+#: frmpagos.form:126
+msgid "Non pagado"
+msgstr ""
+
+#: frmpagos.form:149
+msgid "Introducir Fecha de Efecto"
+msgstr ""
+
+#: frmpedidomodificar.form:47 frmpedidos.form:51 frmverfactura.form:36
+#: frmverpedido.form:38
+msgid "Nº Pedido"
+msgstr ""
+
+#: frmpedidomodificar.form:59 frmpedidos.form:63
+msgid "Proveedor"
+msgstr ""
+
+#: frmpedidomodificar.form:121
+msgid "Gardar a factura"
+msgstr ""
+
+#: frmpedidomodificar.form:128 frmventamodificar.form:113
+msgid "7"
+msgstr "7"
+
+#: frmpedidomodificar.form:143 frmpedidos.form:155
+msgid "Ref. Pro."
+msgstr ""
+
+#: frmpedidomodificar.form:149 frmpedidos.form:171 frmventamodificar.form:131
+#: frmventas.form:73
+msgid "Modificar liña factura"
+msgstr ""
+
+#: frmpedidomodificar.form:157 frmpedidos.form:178 frmventamodificar.form:139
+#: frmventas.form:162
+msgid "Eliminar liña factura"
+msgstr ""
+
+#: frmpedidomodificar.form:175 frmpedidos.form:195
+msgid "Desconto PP"
+msgstr ""
+
+#: frmpedidomodificar.form:187 frmpedidos.form:90 frmventamodificar.form:71
+#: frmventas.form:66
+msgid "Engadir produto"
+msgstr ""
+
+#: frmpedidos.form:130 frmventamodificar.form:107 frmventas.form:89
+msgid "Gardar factura"
+msgstr ""
+
+#: frmpedidos.form:211
+msgid "Factura Automática"
+msgstr ""
+
+#: frmproductos.form:89
+msgid "Novo Producto"
+msgstr ""
+
+#: frmproductos.form:176 frmproductosengadircompras.form:86
+msgid "8"
+msgstr "8"
+
+#: frmproductos.form:188 frmproductosengadircompras.form:70
+msgid "Stock Mín."
+msgstr ""
+
+#: frmproductos.form:213
+msgid "Ref."
+msgstr ""
+
+#: frmproductos.form:219 frmproductosengadircompras.form:48
+msgid "Prezo"
+msgstr ""
+
+#: frmproductos.form:244
+msgid "Seleccione o Grupo correspondente"
+msgstr ""
+
+#: frmproductosengadircompras.form:32
+msgid "Escolla o Grupo correspondente"
+msgstr ""
+
+#: frmproductosengadircompras.form:116
+msgid "Nome do Producto"
+msgstr ""
+
+#: frmproductosengadircompras.form:123
+msgid "Escolla o Grupo ao que pertenece este producto. (Faga dobre clic sobre o grupo elexido)"
+msgstr ""
+
+#: frmproductosgraficas.form:38
+msgid "Analizar a envolucion do prezo medio"
+msgstr "Analizar a envolucion do prezo medio"
+
+#: frmproductosgraficas.form:45
+msgid "Analizar a envolucion das unidades compradas"
+msgstr "Analizar a envolucion das unidades compradas"
+
+#: frmproductosgraficas.form:46
+msgid "U"
+msgstr ""
+
+#: frmproductosgraficas.form:52
+msgid "Analizar a envolucion do gasto total"
+msgstr "Analizar a envolucion do gasto total"
+
+#: frmproovedores.form:65
+msgid "Gardar Novo Proveedor"
+msgstr ""
+
+#: frmproovedores.form:81
+msgid "Cancelar cambios"
+msgstr ""
+
+#: frmregularizarive.form:77
+msgid "Total Compras"
+msgstr ""
+
+#: frmregularizarive.form:82
+msgid "Total Vendas"
+msgstr ""
+
+#: frmregularizarive.form:87
+msgid "IVE Soportado"
+msgstr ""
+
+#: frmregularizarive.form:92
+msgid "IVE Repercutido"
+msgstr ""
+
+#: frmregularizarive.form:98
+msgid "Regularización"
+msgstr ""
+
+#: frmregularizarive.form:103
+msgid "Seleccione Intervalo de Datas"
+msgstr ""
+
+#: frmregularizarive.form:107
+msgid "Data Inicial"
+msgstr ""
+
+#: frmregularizarive.form:112
+msgid "Data Final"
+msgstr ""
+
+#: frmregularizarive.form:144
+msgid "Imprimir informe"
+msgstr ""
+
+#: frmsincronizarainfohor.form:40
+msgid ""
+"1º. Conecte o seu mobil por USB \n"
+"2º. Active a opción \"Depuración USB\" dentro \n"
+"do menú Opcións de desarrollador.\n"
+"3º. Clicar no botón Sincronizar"
+msgstr ""
+"1º. Conecte o seu mobil por USB \n"
+"2º. Active a opción \"Depuración USB\" dentro \n"
+"do menú Opcións de desarrollador.\n"
+"3º. Clicar no botón Sincronizar"
+
+#: frmsincronizarainfohor.form:49
+msgid "Sincronizar con Ainfohor"
+msgstr ""
+
+#: frmsoporte.form:32
+msgid "Investigación e Desenvolvemento Tecnolóxico Rural"
+msgstr ""
+
+#: frmsoporte.form:39
+msgid "Federación EFA Galicia"
+msgstr ""
+
+#: frmsoporte.form:44
+msgid "Para calquera dúbida, consulta, comentario... por favor póñase en contacto con nós por calquera dos seguintes medios:"
+msgstr ""
+
+#: frmsoporte.form:49
+msgid "ainfovac@efagalicia.org"
+msgstr "ainfovac@efagalicia.org"
+
+#: frmsoporte.form:54
+msgid "981 554 150 / 680 622 929"
+msgstr "981 554 150 / 680 622 929"
+
+#: frmsoporte.form:59
+msgid "www.ainfogra.com / www.efagalicia.org"
+msgstr ""
+
+#: frmsubvencions.form:64
+msgid "Nova Subvención"
+msgstr ""
+
+#: frmtesoureria.form:24
+msgid "Informe de Tesourería"
+msgstr ""
+
+#: frmtesoureria.form:84
+msgid "Impagos"
+msgstr ""
+
+#: frmtesoureria.form:90
+msgid "Pagos a 10 días"
+msgstr ""
+
+#: frmtesoureria.form:96
+msgid "Pagos a 20 días"
+msgstr ""
+
+#: frmtesoureria.form:102
+msgid "Pagos a 30 días"
+msgstr ""
+
+#: frmtesoureria.form:108
+msgid "Pagos a 60 días"
+msgstr ""
+
+#: frmtesoureria.form:114
+msgid "Pagos a 120 días"
+msgstr ""
+
+#: frmtipopago.form:18
+msgid "Seleccione Forma de Pago"
+msgstr ""
+
+#: frmtipopago.form:24
+msgid "Contado"
+msgstr ""
+
+#: frmtipopago.form:29
+msgid "10 Días"
+msgstr "10 Días"
+
+#: frmtipopago.form:34
+msgid "30 Días"
+msgstr "30 Días"
+
+#: frmtipopago.form:39
+msgid "45 Días"
+msgstr "45 Días"
+
+#: frmtipopago.form:44
+msgid "60 Días"
+msgstr "60 Días"
+
+#: frmtipopago.form:49
+msgid "120 Días"
+msgstr "120 Días"
+
+#: frmtipopago.form:54
+msgid "90 Días"
+msgstr "90 Días"
+
+#: frmtipopago.form:64
+msgid "Escolla forma de Pago"
+msgstr ""
+
+#: frmventamodificar.form:146 frmventas.form:137
+msgid "Factura Nº"
+msgstr ""
+
+#: frmventamodificar.form:158 frmventas.form:169 frmverventa.form:148
+msgid "Retención"
+msgstr ""
+
+#: frmventamodificar.form:164 frmventas.form:176
+msgid "-2"
+msgstr "-2"
+
+#: frmverfactura.form:104 frmverpedido.form:103
+msgid "Proovedor"
+msgstr ""
+
+#: frmverfactura.form:123
+msgid "Non Pagado"
+msgstr ""
+
+#: frmverventa.form:28
+msgid "Venda"
+msgstr ""
+
+#: frmverventa.form:127
+msgid "Non Cobrado"
+msgstr ""
+
+#: frmwwwevaluacion.form:99
+msgid "txtaborto"
+msgstr ""
+
+#: frmwwwevaluacion.form:104
+msgid "txtamortizaanimais"
+msgstr ""
+
+#: frmwwwevaluacion.form:109
+msgid "txtbaixas"
+msgstr ""
+
+#: frmwwwevaluacion.form:114
+msgid "txtcelo"
+msgstr ""
+
+#: frmwwwevaluacion.form:119
+msgid "txtdiagnostico"
+msgstr ""
+
+#: frmwwwevaluacion.form:124
+msgid "txtembrions"
+msgstr ""
+
+#: frmwwwevaluacion.form:129
+msgid "txtgando"
+msgstr ""
+
+#: frmwwwevaluacion.form:134
+msgid "txtins"
+msgstr ""
+
+#: frmwwwevaluacion.form:279
+msgid "Coste Cultivos"
+msgstr ""
+
+#: frmwwwevaluacion.form:289
+msgid "Amorti animais"
+msgstr "Amorti animais"
+
+#: frmwwwevaluacion.form:294
+msgid "baixas"
+msgstr ""
+
+#: frmwwwevaluacion.form:304
+msgid "Diganosticos"
+msgstr ""
+
+#: frmwwwevaluacion.form:309
+msgid "Embrions"
+msgstr ""
+
+#: frmwwwevaluacion.form:314
+msgid "gando"
+msgstr ""
+
+#: frmwwwevaluacion.form:319
+msgid "inseminacions"
+msgstr ""
+
+#: frmwwwevaluacion.form:324
+msgid "lactacion"
+msgstr ""
+
+#: frmwwwevaluacion.form:329
+msgid "parto"
+msgstr ""
+
+#: frmwwwevaluacion.form:334
+msgid "racionamento"
+msgstr ""
+
+#: frmwwwevaluacion.form:339
+msgid "secado"
+msgstr ""
+
+#: frmwwwevaluacion.form:344
+msgid "Supresion"
+msgstr ""
+
+#: frmwwwevaluacion.form:354
+msgid "arrendamentos"
+msgstr ""
+
+#: frmwwwevaluacion.form:359
+msgid "Gastos financeiros"
+msgstr ""
+
+#: frmwwwevaluacion.form:364
+msgid "instalacions"
+msgstr ""
+
+#: frmwwwevaluacion.form:369
+msgid "maquinaria"
+msgstr ""
+
+#: frmwwwevaluacion.form:374
+msgid "nominas"
+msgstr ""
+
+#: frmwwwevaluacion.form:379
+msgid "persoal"
+msgstr ""
+
+#: frmwwwevaluacion.form:384
+msgid "seguros"
+msgstr ""
+
+#: frmwwwevaluacion.form:389
+msgid "tributos"
+msgstr ""
+
+#: frmwwwevaluacion.form:404
+msgid "facturas"
+msgstr ""
+
+#: frmwwwevaluacion.form:409
+msgid "lineafacturas"
+msgstr ""
+
+#: frmwwwevaluacion.form:414
+msgid "lineapedido"
+msgstr ""
+
+#: frmwwwevaluacion.form:419
+msgid "ventas"
+msgstr ""
+
+#: frmwwwevaluacion.form:424
+msgid "pagos"
+msgstr ""
+
+#: frmwwwevaluacion.form:429
+msgid "pedidos"
+msgstr ""
+
+#: frmwwwevaluacion.form:434
+msgid "productos"
+msgstr ""
+
+#: frmwwwevaluacion.form:439
+msgid "provedores"
+msgstr ""
+
+#: frmwwwevaluacion.form:444
+msgid "subvencions"
+msgstr ""
+
+#: frmwwwevaluacion.form:454
+msgid "outrosingersos"
+msgstr ""
+
+#: frmwwwevaluacion.form:464
+msgid "TOTAL REXISTROS UNICOS"
+msgstr ""
+
+#: frmwwwevaluacion.form:469
+msgid "SEN CONAFE"
+msgstr ""
+
+#: frmzprimeiraapertura.form:41
+msgid "Esta é a primeira vez que inicia esta aplicación. Vaise crear no seu cartafol persoal un cartafol co nome .ainfovac. Neste directorio vaise almacenar todo a información precisa para Ainfovac."
+msgstr ""

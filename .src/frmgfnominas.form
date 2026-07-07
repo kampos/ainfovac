@@ -1,0 +1,118 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,108,63)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Gastos Fixos - Nóminas")
+  Icon = Picture["icons/29-nominas.png"]
+  Arrangement = Arrange.Vertical
+  { HBox3 HBox
+    MoveScaled(0,0,109,5)
+    { Panel4 Panel
+      MoveScaled(0,0,8,30)
+    }
+    { Pedido Label
+      MoveScaled(10,0,5,5)
+      Font = Font["+2"]
+      Alignment = Align.Left
+      Text = (" Ano")
+    }
+    { txtfano TextBox
+      MoveScaled(16,0,11,5)
+      Font = Font["+2"]
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(0,5,109,34)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,39)
+      { Button1 ToolButton
+        MoveScaled(2,5,4,4)
+        ToolTip = ("Eliminar o rexistro")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      { tbinserir ToolButton
+        MoveScaled(1,28,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Gardar o rexistro")
+        Picture = Picture["icons/guardar.png"]
+      }
+    }
+    { Tabla ColumnView
+      MoveScaled(8,0,100,34)
+      Expand = True
+      Sorted = True
+      Editable = True
+      Resizable = True
+    }
+  }
+  { HBox2 HBox
+    MoveScaled(0,39,109,24)
+    { Panel3 Panel
+      MoveScaled(0,0,8,30)
+    }
+    { Panel1 Panel
+      MoveScaled(8,0,53,24)
+      { txtdni TextBox
+        MoveScaled(15,1,15,3.7778)
+      }
+      { txtano TextBox
+        MoveScaled(39,1,9,3.7778)
+        Alignment = Align.Left
+      }
+      { cbmeses ComboBox
+        MoveScaled(15,5,15,3.7778)
+        List = [("Xaneiro"), ("Febreiro"), ("Marzo"), ("Abril"), ("Maio"), ("Xuño"), ("Xullo"), ("Agosto"), ("Setembro"), ("Outubro"), ("Novembro"), ("Decembro")]
+        Text = ("Mes")
+      }
+      { txtbase TextBox
+        MoveScaled(15,10,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txtss TextBox
+        MoveScaled(15,14,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txttotal TextBox
+        MoveScaled(15,18,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txtmes TextBox
+        MoveScaled(15,5,8,3.7778)
+        Visible = False
+      }
+      { Label1 Label
+        MoveScaled(2,1,10,3.7778)
+        Text = ("DNI")
+      }
+      { Label2 Label
+        MoveScaled(2,5,10,3.7778)
+        Text = ("Mes")
+      }
+      { Label4 Label
+        MoveScaled(2,10,12,3.7778)
+        Text = ("Salario Base")
+      }
+      { Label5 Label
+        MoveScaled(2,14,12,3.7778)
+        Text = ("Seg. Social")
+      }
+      { Label3 Label
+        MoveScaled(33,1,5,4)
+        Text = ("Ano")
+      }
+      { Label6 Label
+        MoveScaled(2,18,11,3.7778)
+        Text = ("Total")
+      }
+    }
+    { tbtraballadores ColumnView
+      MoveScaled(61,0,47,24)
+      Expand = True
+      Sorted = True
+      Editable = True
+      Header = False
+    }
+  }
+}

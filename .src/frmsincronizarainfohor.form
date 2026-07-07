@@ -1,0 +1,43 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,60,42)
+  Font = Font["Helvetica Condensed"]
+  Border = False
+  { txtestado TextBox
+    MoveScaled(21,25,33,5)
+    Border = False
+  }
+  { txtsos TextBox
+    MoveScaled(34,46,58,15)
+    Text = ("TextBox1")
+  }
+  { LCDLabel1 LCDLabel
+    MoveScaled(22,9,31,17)
+  }
+  { lblinfo Label
+    MoveScaled(14,1,52,41)
+    Font = Font["+1"]
+    Tracking = True
+    Text = ("1º. Conecte o seu mobil por USB \n2º. Active a opción \"Depuración USB\" dentro \ndo menú Opcións de desarrollador.\n3º. Clicar no botón Sincronizar")
+  }
+  { Panel1 Panel
+    MoveScaled(0,-1,8,43)
+    { btlocalizarbasedatos ToolButton
+      MoveScaled(1,2,6,6)
+      ToolTip = ("Sincronizar con Ainfohor")
+      Picture = Picture["icons/sincronizar.png"]
+    }
+    { btcancelar ToolButton
+      MoveScaled(1,10,6,6)
+      ToolTip = ("Sincronizar con Ainfohor")
+      Picture = Picture["icons/iconfinbt_cancelar.png"]
+    }
+    { tbpechar ToggleButton
+      MoveScaled(1,36,6,6)
+      ToolTip = ("Sair ")
+      Picture = Picture["icons/sair.png"]
+      Border = False
+    }
+  }
+}

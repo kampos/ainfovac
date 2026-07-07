@@ -1,0 +1,1518 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private anoaprocesar As Integer
+Private anoactual As Integer
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+
+anoactual = Year(Date(Now))
+lblano3.Text = anoactual
+lblano2.Text = anoactual - 1
+lblano1.Text = anoactual - 2
+
+lblanoxeral.Text = lblano3.Text & "-" & lblano2.Text & "(%)"
+completar_ano_actual()
+completar_ano_anterior()
+completar_ano_anterior_anterior()
+incrementos()
+End
+
+Private Function completar_ano_actual() As Boolean
+Dim buscar As String
+Dim buscar2 As String
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResultventas As Result
+Dim hResultcompras As Result
+Dim hResultlineaventas As Result
+Dim hResultlineacompras As Result
+Dim total_leite As Float
+Dim total_gando As Float
+Dim total_subvencions As Float
+Dim total_outrosingresos As Float
+Dim total_inventario As Float
+Dim producto_bruto As Float
+Dim total_gastos_alimentacion As Float
+Dim total_gastos_concentrado As Float
+Dim total_gastos_mezclas As Float
+Dim total_gastos_forraxes As Float
+Dim total_veterinarios As Float
+Dim total_semillas As Float
+Dim total_suministros As Float
+Dim marxe_bruta As Float
+Dim total_gastos_variables As Float
+Dim total_man_obra As Float
+Dim total_ss As Float
+Dim total_financeiros As Float
+Dim total_tributos As Float
+Dim total_arrendamentos As Float
+Dim valor_de_paso As Integer
+Dim meses_arrendamento As Integer
+Dim meses_corresponden As Integer
+Dim arrendamento_parcial As Integer
+Dim total_reparacions As Float
+Dim total_carburantes As Float
+Dim total_outros_gastos As Float
+Dim total_amortizacions As Float
+Dim ano_finalizacion_amortizacion As Integer
+Dim total_gastos_fixos As Float
+Dim marxe_neta As Float
+Dim anocompra As Integer
+
+'inicializacion variables
+ total_leite = 0
+ total_gando = 0
+ total_subvencions = 0
+ total_outrosingresos = 0
+ total_inventario = 0
+ producto_bruto = 0
+ total_gastos_alimentacion = 0
+ total_gastos_concentrado = 0
+ total_gastos_mezclas = 0
+ total_gastos_forraxes = 0
+ total_veterinarios = 0
+ total_semillas = 0
+ total_suministros = 0
+ marxe_bruta = 0
+ total_gastos_variables = 0
+ total_man_obra = 0
+ total_ss = 0
+ total_financeiros = 0
+ total_tributos = 0
+ total_arrendamentos = 0
+ valor_de_paso = 0
+ meses_arrendamento = 0
+ meses_corresponden = 0
+ arrendamento_parcial = 0
+ total_reparacions = 0
+ total_carburantes = 0
+ total_outros_gastos = 0
+ total_amortizacions = 0
+ ano_finalizacion_amortizacion = 0
+ total_gastos_fixos = 0
+ marxe_neta = 0
+'fin inicializacion
+anoaprocesar = lblano3.Text
+' VENTA DE LEITE
+buscar2 = "*" & Right$(CString(anoaprocesar), 2)
+buscar = "701%"
+
+If conn.cb_kfactura() Then Return
+   hResultventas = conn.hConn_kfactura.Exec("select * from ventas")
+   Do While hResultventas.Available
+    If (CString(hResultventas["data"]) Like buscar2) Then
+        hResultlineaventas = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1 and codigo like &2", hResultventas["factura"], buscar)
+        Do While hResultlineaventas.Available
+        total_leite = total_leite + hResultlineaventas["total"]
+        hResultlineaventas.MoveNext
+        Loop
+    End If
+   hResultventas.MoveNext
+   Loop
+  txtleite3.Text = Format$(total_leite, "-,#.### €")
+ 
+' FIN VENTA DE LEITE
+
+'VENTA DE GANDO
+'inicializacion variables
+total_gando = 0
+'fin inicializacion
+anoaprocesar = lblano3.Text
+' VENTA DE LEITE
+buscar2 = "*" & Right$(CString(anoaprocesar), 2)
+buscar = "702%"
+If conn.cb_kfactura() Then Return
+   hResultventas = conn.hConn_kfactura.Exec("select * from ventas")
+   Do While hResultventas.Available
+    If (CString(hResultventas["data"]) Like buscar2) Then
+        hResultlineaventas = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1 and codigo like &2", hResultventas["factura"], buscar)
+        Do While hResultlineaventas.Available
+        total_gando = total_gando + hResultlineaventas["total"]
+        hResultlineaventas.MoveNext
+        Loop
+    End If
+   hResultventas.MoveNext
+   Loop
+  txtgando3.Text = Format$(total_gando, "-#.### €")
+'FIN VENTA DE GANDO  
+
+' SUBVENCIÓNS
+
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from subvencions")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+       total_subvencions = total_subvencions + hResult["importe"]
+    End If
+   hResult.MoveNext
+   Loop
+ txtsubvencions3.Text = Format$(total_subvencions, "-#.### €")
+
+'FIN SUBVENCIONS
+
+' INGRESOS VARIOS
+
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from outrosingresos")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+       total_outrosingresos = total_outrosingresos + hResult["importe"]
+    End If
+   hResult.MoveNext
+   Loop
+ txtingresosvarios3.Text = Format$(total_outrosingresos, "-#.### €")
+
+'FIN INGRESOS VARIOS
+
+' VARIACIÓN INVENTARIO
+      ' de momento non a imos calcular, seguinte versión
+      total_inventario = 0
+      txtvariacioninventario3.Text = Format$(total_inventario, "-#.### €")
+'FIN VARIACIÓN INVENTARIO
+
+'PRODUCTO BRUTO
+producto_bruto = total_leite + total_gando + total_subvencions + total_outrosingresos + total_inventario
+txtpb3.Text = Format$(producto_bruto, "-#.### €")
+'FIN PRODUCTO BRUTO
+
+' GASTOS ALIMENTACION
+buscar = "10%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_alimentacion = total_gastos_alimentacion + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtgastosalimentacion3.Text = Format$(total_gastos_alimentacion, "-#.### €")
+
+' FIN GASTOS ALIMENTACION
+
+' CONCENTRADOS
+buscar = "101%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_concentrado = total_gastos_concentrado + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtconcentrados3.Text = Format$(total_gastos_concentrado, "-#.### €")
+' FIN CONCENTRADOS
+
+' MEZCLAS
+buscar = "102%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_mezclas = total_gastos_mezclas + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtmezclas3.Text = Format$(total_gastos_mezclas, "-#.### €")
+' FIN MEZCLAS
+
+' FORRAXES
+buscar = "103%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_forraxes = total_gastos_forraxes + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtforraxes3.Text = Format$(total_gastos_forraxes, "-#.### €")
+' FIN FORRAXES
+
+' VETERINARIOS
+buscar = "20%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_veterinarios = total_veterinarios + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtveterinarios3.Text = Format$(total_veterinarios, "-#.### €")
+' FIN VETERINARIOS
+
+' SEMILLAS ABONOS FERTILIZANTES
+buscar = "25%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_semillas = total_semillas + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtsemillas3.Text = Format$(total_semillas, "-#.### €")
+' FIN SEMILLAS ABONOS FERTILIZANTES
+
+
+' OUTROS SUMINISTROS
+buscar = "30%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_suministros = total_suministros + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtsuministros3.Text = Format$(total_suministros, "-#.### €")
+' FIN OUTROS SUMINISTROS
+
+'GASTOS VARIABLES
+total_gastos_variables = total_gastos_concentrado + total_gastos_mezclas + total_gastos_forraxes + total_veterinarios + total_semillas + total_suministros
+txtgastosvariables3.Text = Format$(total_gastos_variables, "-#.### €")
+'FIN GASTOS VARIABLES
+
+' MARXE BRUTA
+marxe_bruta = producto_bruto - total_gastos_variables
+txtmarxebruta3.Text = Format$(marxe_bruta, "-#.### €")
+'FIN MARXE BRUTA
+
+' MAN DE OBRA
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1", anoaprocesar)
+    Do While hResult.Available
+    total_man_obra = total_man_obra + hResult["base"]
+    hResult.MoveNext
+    Loop
+txtmandeobra3.Text = Format$(total_man_obra, "-#.### €")
+' FIN MAN DE OBRA
+
+' SEGURIDADE SOCIAL
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1", anoaprocesar)
+    Do While hResult.Available
+    total_ss = total_ss + hResult["ss"]
+    hResult.MoveNext
+    Loop
+txtss3.Text = Format$(total_ss, "-#.### €")
+' FIN SEGURIDADE SOCIAL
+
+' FINANCEIROS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from gastosfinanceiros")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_financeiros = total_financeiros + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+txtfinanceiros3.Text = Format$(total_financeiros, "-#.### €")
+' FIN FINANCEIROS
+
+' TRIBUTOS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from tributos")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_tributos = total_tributos + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+txttributos3.Text = Format$(total_tributos, "-#.### €")
+' FIN FINANCEIROS
+
+' ARRENDAMENTOS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from arrendamentos")
+    Do While hResult.Available
+    valor_de_paso = CInteger(Year(hResult["data_fin"]))
+       If (valor_de_paso >= anoactual) Then ' isto indica que hay custo neste ano
+            ' tres posibilidades
+              '- estea todo dentro deste ano
+            
+              If (Year(hResult["data_fin"]) = anoaprocesar) Then
+                If (Year(hResult["data_inicio"]) = anoaprocesar) Then
+                    total_arrendamentos = total_arrendamentos + hResult["total"]
+                 End If
+              End If
+              'fin 1ªposibilidad
+              '2ª posiblidade que comezase no pasado e acabe neste ano
+               If (Year(hResult["data_fin"]) = anoaprocesar) Then
+                If (Year(hResult["data_inicio"]) < anoaprocesar) Then
+                    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 8)
+                    meses_corresponden = DateDiff("01/01/" & anoaprocesar, hResult["data_fin"], 8)
+                    arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+                    total_arrendamentos = total_arrendamentos + arrendamento_parcial
+                 End If
+              End If
+              'fin 3ª posibilidade
+              'terceira posibilidade comeze este ano e termine proximos
+                If (Year(hResult["data_fin"]) > anoactual) Then
+                If (Year(hResult["data_inicio"]) = anoactual) Then
+                    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 8)
+                    meses_corresponden = DateDiff(hResult["data_fin"], "12/31/" & anoactual, 8)
+                    arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+                    total_arrendamentos = total_arrendamentos + arrendamento_parcial
+                 End If
+              End If
+              
+              'fin 3ª posibilidade
+            
+         
+        End If
+    hResult.MoveNext
+    Loop
+txtarrendamentos3.Text = Format$(total_arrendamentos, "-#.### €")
+' FIN ARRENDAMENTOS
+
+' REPARACIÓNS
+buscar = "55%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_reparacions = total_reparacions + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtreparacions3.Text = Format$(total_reparacions, "-#.### €")
+' FIN REPARACIÓNS
+
+' CARBURANTES
+buscar = "60%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_carburantes = total_carburantes + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtcarburantes3.Text = Format$(total_carburantes, "-#.### €")
+' FIN CARBURANTES
+
+
+
+' OUTROS GASTOS
+  'seguros
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from seguros")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_outros_gastos = total_outros_gastos + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+
+txtoutrosgastos3.Text = Format$(total_outros_gastos, "-#.### €")
+' FIN OUTROS GASTOS
+
+' AMORTIZACIÓNS
+  ' amortizacións do inmobilizado
+   If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from instalacions")
+    Do While hResult.Available
+    anocompra = hResult["anocompra"]
+    ano_finalizacion_amortizacion = anocompra + hResult["periodoamortizacion"]
+           If (ano_finalizacion_amortizacion >= anoaprocesar) Then
+            If (anoaprocesar >= anocompra) Then
+           total_amortizacions = total_amortizacions + hResult["amortizacionanual"]
+            End If
+        End If
+    hResult.MoveNext
+    Loop
+  ' fin inmobilizado
+  
+  'amortizacions maquinaria
+    If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from maquinaria")
+    Do While hResult.Available
+    anocompra = hResult["ano_compra"]
+    ano_finalizacion_amortizacion = anocompra + hResult["vida_util"]
+           If (ano_finalizacion_amortizacion >= anoaprocesar) Then
+            If (anoaprocesar >= anocompra) Then
+           total_amortizacions = total_amortizacions + hResult["amortizacionanual"]
+            End If
+        End If
+    hResult.MoveNext
+    Loop
+  
+  'fin maquinaria
+  
+  
+  'AMORTIZACION GANADERIA
+   If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from amortizacions where ano=&1", anoaprocesar)
+   Do While hResult.Available
+   total_amortizacions = total_amortizacions + hResult["amortizacion"]
+   hResult.MoveNext
+   Loop
+   
+  
+  'FIN AMORTIZACIÓN GANADERÍA
+txttotalamortizacions3.Text = Format$(total_amortizacions, "-#.### €")
+'FIN AMORTIZACIONS
+
+'GASTOS FIXOS
+total_gastos_fixos = total_man_obra + total_ss + total_financeiros + total_tributos + total_arrendamentos + total_reparacions + total_carburantes + total_outros_gastos + total_amortizacions
+txttotalgastosfixos3.Text = Format$(total_gastos_fixos, "-#.### €")
+'FIN GASTOS FIXOS
+
+'MARXE NETO
+
+marxe_neta = marxe_bruta - total_gastos_fixos
+txtmarxeneta3.Text = Format$(marxe_neta, "-#.### €")
+'FIN MARXE NETO
+End
+
+'_________________________________________________________________________________________________
+
+Private Function completar_ano_anterior() As Boolean
+Dim buscar As String
+Dim buscar2 As String
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResultventas As Result
+Dim hResultcompras As Result
+Dim hResultlineaventas As Result
+Dim hResultlineacompras As Result
+Dim total_leite As Float
+Dim total_gando As Float
+Dim total_subvencions As Float
+Dim total_outrosingresos As Float
+Dim total_inventario As Float
+Dim producto_bruto As Float
+Dim total_gastos_alimentacion As Float
+Dim total_gastos_concentrado As Float
+Dim total_gastos_mezclas As Float
+Dim total_gastos_forraxes As Float
+Dim total_veterinarios As Float
+Dim total_semillas As Float
+Dim total_suministros As Float
+Dim marxe_bruta As Float
+Dim total_gastos_variables As Float
+Dim total_man_obra As Float
+Dim total_ss As Float
+Dim total_financeiros As Float
+Dim total_tributos As Float
+Dim total_arrendamentos As Float
+Dim valor_de_paso As Integer
+Dim meses_arrendamento As Integer
+Dim meses_corresponden As Integer
+Dim arrendamento_parcial As Integer
+Dim total_reparacions As Float
+Dim total_carburantes As Float
+Dim total_outros_gastos As Float
+Dim total_amortizacions As Float
+Dim ano_finalizacion_amortizacion As Integer
+Dim total_gastos_fixos As Float
+Dim marxe_neta As Float
+Dim anocompra As Integer
+'inicializacion variables
+ total_leite = 0
+ total_gando = 0
+ total_subvencions = 0
+ total_outrosingresos = 0
+ total_inventario = 0
+ producto_bruto = 0
+ total_gastos_alimentacion = 0
+ total_gastos_concentrado = 0
+ total_gastos_mezclas = 0
+ total_gastos_forraxes = 0
+ total_veterinarios = 0
+ total_semillas = 0
+ total_suministros = 0
+ marxe_bruta = 0
+ total_gastos_variables = 0
+ total_man_obra = 0
+ total_ss = 0
+ total_financeiros = 0
+ total_tributos = 0
+ total_arrendamentos = 0
+ valor_de_paso = 0
+ meses_arrendamento = 0
+ meses_corresponden = 0
+ arrendamento_parcial = 0
+ total_reparacions = 0
+ total_carburantes = 0
+ total_outros_gastos = 0
+ total_amortizacions = 0
+ ano_finalizacion_amortizacion = 0
+ total_gastos_fixos = 0
+ marxe_neta = 0
+'fin inicializacion
+anoaprocesar = CInteger(lblano2.Text)
+
+' VENTA DE LEITE
+buscar2 = "*" & Right$(CString(anoaprocesar), 2)
+buscar = "701%"
+If conn.cb_kfactura() Then Return
+   hResultventas = conn.hConn_kfactura.Exec("select * from ventas")
+   Do While hResultventas.Available
+    If (CString(hResultventas["data"]) Like buscar2) Then
+        hResultlineaventas = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1 and codigo like &2", hResultventas["factura"], buscar)
+        Do While hResultlineaventas.Available
+        total_leite = total_leite + hResultlineaventas["total"]
+        hResultlineaventas.MoveNext
+        Loop
+    End If
+   hResultventas.MoveNext
+   Loop
+  txtleite2.Text = Format$(total_leite, "-#.### €")
+' FIN VENTA DE LEITE
+
+'VENTA DE GANDO
+'inicializacion variables
+total_gando = 0
+'fin inicializacion
+
+buscar = "702%"
+If conn.cb_kfactura() Then Return
+   hResultventas = conn.hConn_kfactura.Exec("select * from ventas")
+   Do While hResultventas.Available
+    If (CString(hResultventas["data"]) Like buscar2) Then
+        hResultlineaventas = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1 and codigo like &2", hResultventas["factura"], buscar)
+        Do While hResultlineaventas.Available
+        total_gando = total_gando + hResultlineaventas["total"]
+        hResultlineaventas.MoveNext
+        Loop
+    End If
+   hResultventas.MoveNext
+   Loop
+  txtgando2.Text = Format$(total_gando, "-#.### €")
+'FIN VENTA DE GANDO  
+
+' SUBVENCIÓNS
+
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from subvencions")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+       total_subvencions = total_subvencions + hResult["importe"]
+    End If
+   hResult.MoveNext
+   Loop
+ txtsubvencions2.Text = Format$(total_subvencions, "-#.### €")
+
+'FIN SUBVENCIONS
+
+' INGRESOS VARIOS
+
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from outrosingresos")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+       total_outrosingresos = total_outrosingresos + hResult["importe"]
+    End If
+   hResult.MoveNext
+   Loop
+ txtingresosvarios2.Text = Format$(total_outrosingresos, "-#.### €")
+
+'FIN INGRESOS VARIOS
+
+' VARIACIÓN INVENTARIO
+      ' de momento non a imos calcular, seguinte versión
+      total_inventario = 0
+      txtvariacioninventario2.Text = Format$(total_inventario, "-#.### €")
+'FIN VARIACIÓN INVENTARIO
+
+'PRODUCTO BRUTO
+producto_bruto = total_leite + total_gando + total_subvencions + total_outrosingresos + total_inventario
+txtpb2.Text = Format$(producto_bruto, "-#.### €")
+'FIN PRODUCTO BRUTO
+
+' GASTOS ALIMENTACION
+buscar = "10%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_alimentacion = total_gastos_alimentacion + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtgastosalimentacion2.Text = Format$(total_gastos_alimentacion, "-#.### €")
+
+' FIN GASTOS ALIMENTACION
+
+' CONCENTRADOS
+buscar = "101%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_concentrado = total_gastos_concentrado + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtconcentrados2.Text = Format$(total_gastos_concentrado, "-#.### €")
+' FIN CONCENTRADOS
+
+' MEZCLAS
+buscar = "102%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_mezclas = total_gastos_mezclas + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtmezclas2.Text = Format$(total_gastos_mezclas, "-#.### €")
+' FIN MEZCLAS
+
+' FORRAXES
+buscar = "103%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_forraxes = total_gastos_forraxes + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtforraxes2.Text = Format$(total_gastos_forraxes, "-#.### €")
+' FIN FORRAXES
+
+' VETERINARIOS
+buscar = "20%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_veterinarios = total_veterinarios + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtveterinarios2.Text = Format$(total_veterinarios, "-#.### €")
+' FIN VETERINARIOS
+
+' SEMILLAS ABONOS FERTILIZANTES
+buscar = "25%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_semillas = total_semillas + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtsemillas2.Text = Format$(total_semillas, "-#.### €")
+' FIN SEMILLAS ABONOS FERTILIZANTES
+
+
+' OUTROS SUMINISTROS
+buscar = "30%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_suministros = total_suministros + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtsuministros2.Text = Format$(total_suministros, "-#.### €")
+' FIN OUTROS SUMINISTROS
+
+'GASTOS VARIABLES
+total_gastos_variables = total_gastos_concentrado + total_gastos_mezclas + total_gastos_forraxes + total_veterinarios + total_semillas + total_suministros
+txtgastosvariables2.Text = Format$(total_gastos_variables, "-#.### €")
+'FIN GASTOS VARIABLES
+
+' MARXE BRUTA
+marxe_bruta = producto_bruto - total_gastos_variables
+txtmarxebruta2.Text = Format$(marxe_bruta, "-#.### €")
+'FIN MARXE BRUTA
+
+' MAN DE OBRA
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1", anoaprocesar)
+    Do While hResult.Available
+    total_man_obra = total_man_obra + hResult["base"]
+    hResult.MoveNext
+    Loop
+txtmandeobra2.Text = Format$(total_man_obra, "-#.### €")
+' FIN MAN DE OBRA
+
+' SEGURIDADE SOCIAL
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1", anoaprocesar)
+    Do While hResult.Available
+    total_ss = total_ss + hResult["ss"]
+    hResult.MoveNext
+    Loop
+txtss2.Text = Format$(total_ss, "-#.### €")
+' FIN SEGURIDADE SOCIAL
+
+' FINANCEIROS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from gastosfinanceiros")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_financeiros = total_financeiros + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+txtfinanceiros2.Text = Format$(total_financeiros, "-#.### €")
+' FIN FINANCEIROS
+
+' TRIBUTOS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from tributos")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_tributos = total_tributos + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+txttributos2.Text = Format$(total_tributos, "-#.### €")
+' FIN FINANCEIROS
+
+' ARRENDAMENTOS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from arrendamentos")
+    Do While hResult.Available
+    valor_de_paso = CInteger(Year(hResult["data_fin"]))
+       If (valor_de_paso >= anoaprocesar) Then ' isto indica que hay custo neste ano
+            ' tres posibilidades
+              '- estea todo dentro deste ano
+            
+              If (Year(hResult["data_fin"]) = anoaprocesar) Then
+                If (Year(hResult["data_inicio"]) = anoaprocesar) Then
+                    total_arrendamentos = total_arrendamentos + hResult["total"]
+                 End If
+              End If
+              'fin 1ªposibilidad
+              '2ª posiblidade que comezase no pasado e acabe neste ano
+               If (Year(hResult["data_fin"]) = anoaprocesar) Then
+                If (CInteger(Year(hResult["data_inicio"])) < anoaprocesar) Then
+                    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 8)
+                    meses_corresponden = DateDiff("01/01/" & anoaprocesar, hResult["data_fin"], 8)
+                    arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+                    total_arrendamentos = total_arrendamentos + arrendamento_parcial
+                 End If
+              End If
+              'fin 2ª posibilidade
+              'terceira posibilidade comeze este ano e termine proximos
+                If (Year(hResult["data_fin"]) > anoaprocesar) Then
+                If (Year(hResult["data_inicio"]) = anoaprocesar) Then
+                    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 8)
+                    meses_corresponden = DateDiff("12/31/" & anoaprocesar, hResult["data_fin"], 8)
+                    arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+                    total_arrendamentos = total_arrendamentos + arrendamento_parcial
+                 End If
+              End If
+              
+              'fin 2ª posibilidade
+            
+         
+        End If
+    hResult.MoveNext
+    Loop
+txtarrendamentos2.Text = Format$(total_arrendamentos, "-#.### €")
+' FIN ARRENDAMENTOS
+
+' REPARACIÓNS
+buscar = "55%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_reparacions = total_reparacions + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtreparacions2.Text = Format$(total_reparacions, "-#.### €")
+' FIN REPARACIÓNS
+
+' CARBURANTES
+buscar = "60%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_carburantes = total_carburantes + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtcarburantes2.Text = Format$(total_carburantes, "-#.### €")
+' FIN CARBURANTES
+
+
+' OUTROS GASTOS
+  'seguros
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from seguros")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_outros_gastos = total_outros_gastos + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+  'outros productos
+  buscar = "30%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult2 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &2", hResult["pedido"], buscar)
+        Do While hResult2.Available
+        total_outros_gastos = total_outros_gastos + hResult2["total"]
+        hResult2.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+txtoutrosgastos2.Text = Format$(total_outros_gastos, "-#.### €")
+' FIN OUTROS GASTOS
+
+' AMORTIZACIÓNS
+  ' amortizacións do inmobilizado
+   If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from instalacions")
+    Do While hResult.Available
+    anocompra = hResult["anocompra"]
+    ano_finalizacion_amortizacion = anocompra + hResult["periodoamortizacion"]
+           If (ano_finalizacion_amortizacion >= anoaprocesar) Then
+            If (anoaprocesar >= anocompra) Then
+           total_amortizacions = total_amortizacions + hResult["amortizacionanual"]
+            End If
+        End If
+    hResult.MoveNext
+    Loop
+  ' fin inmobilizado
+  
+  'amortizacions maquinaria
+   If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from maquinaria")
+    Do While hResult.Available
+    anocompra = hResult["ano_compra"]
+    ano_finalizacion_amortizacion = anocompra + hResult["vida_util"]
+           If (ano_finalizacion_amortizacion >= anoaprocesar) Then
+            If (anoaprocesar >= anocompra) Then
+           total_amortizacions = total_amortizacions + hResult["amortizacionanual"]
+            End If
+        End If
+    hResult.MoveNext
+    Loop
+    'fin maquinaria
+
+txttotalamortizacions2.Text = Format$(total_amortizacions, "-#.### €")
+'FIN AMORTIZACIONS
+
+'GASTOS FIXOS
+total_gastos_fixos = total_man_obra + total_ss + total_financeiros + total_tributos + total_arrendamentos + total_reparacions + total_carburantes + total_outros_gastos + total_amortizacions
+txttotalgastosfixos2.Text = Format$(total_gastos_fixos, "-#.### €")
+'FIN GASTOS FIXOS
+
+'MARXE NETO
+
+marxe_neta = marxe_bruta - total_gastos_fixos
+txtmarxeneta2.Text = Format$(marxe_neta, "-#.### €")
+'FIN MARXE NETO
+End
+
+'______________________________________________________________________________
+
+
+
+Private Function completar_ano_anterior_anterior() As Boolean
+Dim buscar As String
+Dim buscar2 As String
+Dim hResult As Result
+Dim hResult1 As Result
+Dim hResultventas As Result
+Dim hResultcompras As Result
+Dim hResultlineaventas As Result
+Dim hResultlineacompras As Result
+Dim total_leite As Float
+Dim total_gando As Float
+Dim total_subvencions As Float
+Dim total_outrosingresos As Float
+Dim total_inventario As Float
+Dim producto_bruto As Float
+Dim total_gastos_alimentacion As Float
+Dim total_gastos_concentrado As Float
+Dim total_gastos_mezclas As Float
+Dim total_gastos_forraxes As Float
+Dim total_veterinarios As Float
+Dim total_semillas As Float
+Dim total_suministros As Float
+Dim marxe_bruta As Float
+Dim total_gastos_variables As Float
+Dim total_man_obra As Float
+Dim total_ss As Float
+Dim total_financeiros As Float
+Dim total_tributos As Float
+Dim total_arrendamentos As Float
+Dim valor_de_paso As Integer
+Dim meses_arrendamento As Integer
+Dim meses_corresponden As Integer
+Dim arrendamento_parcial As Integer
+Dim total_reparacions As Float
+Dim total_carburantes As Float
+Dim total_outros_gastos As Float
+Dim total_amortizacions As Float
+Dim ano_finalizacion_amortizacion As Integer
+Dim total_gastos_fixos As Float
+Dim marxe_neta As Float
+Dim anocompra As Integer
+'inicializacion variables
+ total_leite = 0
+ total_gando = 0
+ total_subvencions = 0
+ total_outrosingresos = 0
+ total_inventario = 0
+ producto_bruto = 0
+ total_gastos_alimentacion = 0
+ total_gastos_concentrado = 0
+ total_gastos_mezclas = 0
+ total_gastos_forraxes = 0
+ total_veterinarios = 0
+ total_semillas = 0
+ total_suministros = 0
+ marxe_bruta = 0
+ total_gastos_variables = 0
+ total_man_obra = 0
+ total_ss = 0
+ total_financeiros = 0
+ total_tributos = 0
+ total_arrendamentos = 0
+ valor_de_paso = 0
+ meses_arrendamento = 0
+ meses_corresponden = 0
+ arrendamento_parcial = 0
+ total_reparacions = 0
+ total_carburantes = 0
+ total_outros_gastos = 0
+ total_amortizacions = 0
+ ano_finalizacion_amortizacion = 0
+ total_gastos_fixos = 0
+ marxe_neta = 0
+'fin inicializacion
+anoaprocesar = CInteger(lblano3.Text) - 1
+' VENTA DE LEITE
+buscar2 = "*" & Right$(CString(anoaprocesar), 1)
+buscar = "701%"
+If conn.cb_kfactura() Then Return
+   hResultventas = conn.hConn_kfactura.Exec("select * from ventas")
+   Do While hResultventas.Available
+    If (CString(hResultventas["data"]) Like buscar2) Then
+        hResultlineaventas = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1 and codigo like &1", hResultventas["factura"], buscar)
+        Do While hResultlineaventas.Available
+        total_leite = total_leite + hResultlineaventas["total"]
+        hResultlineaventas.MoveNext
+        Loop
+    End If
+   hResultventas.MoveNext
+   Loop
+  txtleite1.Text = Format$(total_leite, "-#.### €")
+' FIN VENTA DE LEITE
+
+'VENTA DE GANDO
+'inicializacion variables
+total_gando = 0
+'fin inicializacion
+
+buscar = "702%"
+If conn.cb_kfactura() Then Return
+   hResultventas = conn.hConn_kfactura.Exec("select * from ventas")
+   Do While hResultventas.Available
+    If (CString(hResultventas["data"]) Like buscar2) Then
+        hResultlineaventas = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1 and codigo like &1", hResultventas["factura"], buscar)
+        Do While hResultlineaventas.Available
+        total_gando = total_gando + hResultlineaventas["total"]
+        hResultlineaventas.MoveNext
+        Loop
+    End If
+   hResultventas.MoveNext
+   Loop
+  txtgando1.Text = Format$(total_gando, "-#.### €")
+'FIN VENTA DE GANDO  
+
+' SUBVENCIÓNS
+
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from subvencions")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+       total_subvencions = total_subvencions + hResult["importe"]
+    End If
+   hResult.MoveNext
+   Loop
+ txtsubvencions1.Text = Format$(total_subvencions, "-#.### €")
+
+'FIN SUBVENCIONS
+
+' INGRESOS VARIOS
+
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from outrosingresos")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+       total_outrosingresos = total_outrosingresos + hResult["importe"]
+    End If
+   hResult.MoveNext
+   Loop
+ txtingresosvarios1.Text = Format$(total_outrosingresos, "-#.### €")
+
+'FIN INGRESOS VARIOS
+
+' VARIACIÓN INVENTARIO
+      ' de momento non a imos calcular, seguinte versión
+      total_inventario = 0
+      txtvariacioninventario1.Text = Format$(total_inventario, "-#.### €")
+'FIN VARIACIÓN INVENTARIO
+
+'PRODUCTO BRUTO
+producto_bruto = total_leite + total_gando + total_subvencions + total_outrosingresos + total_inventario
+txtpb1.Text = Format$(producto_bruto, "-#.### €")
+'FIN PRODUCTO BRUTO
+
+' GASTOS ALIMENTACION
+buscar = "10%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_alimentacion = total_gastos_alimentacion + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtgastosalimentacion1.Text = Format$(total_gastos_alimentacion, "-#.### €")
+
+' FIN GASTOS ALIMENTACION
+
+' CONCENTRADOS
+buscar = "101%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_concentrado = total_gastos_concentrado + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtconcentrados1.Text = Format$(total_gastos_concentrado, "-#.### €")
+' FIN CONCENTRADOS
+
+' MEZCLAS
+buscar = "102%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_mezclas = total_gastos_mezclas + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtmezclas1.Text = Format$(total_gastos_mezclas, "-#.### €")
+' FIN MEZCLAS
+
+' FORRAXES
+buscar = "103%"
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResultcompras.Available
+    If (CString(hResultcompras["data"]) Like buscar2) Then
+        hResultlineacompras = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResultcompras["pedido"], buscar)
+        Do While hResultlineacompras.Available
+        total_gastos_forraxes = total_gastos_forraxes + hResultlineacompras["total"]
+        hResultlineacompras.MoveNext
+        Loop
+    End If
+   hResultcompras.MoveNext
+   Loop
+  txtforraxes1.Text = Format$(total_gastos_forraxes, "-#.### €")
+' FIN FORRAXES
+
+' VETERINARIOS
+buscar = "20%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult1 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResult["pedido"], buscar)
+        Do While hResult1.Available
+        total_veterinarios = total_veterinarios + hResult1["total"]
+        hResult1.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtveterinarios1.Text = Format$(total_veterinarios, "-#.### €")
+' FIN VETERINARIOS
+
+' SEMILLAS ABONOS FERTILIZANTES
+buscar = "25%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult1 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResult["pedido"], buscar)
+        Do While hResult1.Available
+        total_semillas = total_semillas + hResult1["total"]
+        hResult1.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtsemillas1.Text = Format$(total_semillas, "-#.### €")
+' FIN SEMILLAS ABONOS FERTILIZANTES
+
+
+' OUTROS SUMINISTROS
+buscar = "30%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult1 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResult["pedido"], buscar)
+        Do While hResult1.Available
+        total_suministros = total_suministros + hResult1["total"]
+        hResult1.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtsuministros1.Text = Format$(total_suministros, "-#.### €")
+' FIN OUTROS SUMINISTROS
+
+'GASTOS VARIABLES
+total_gastos_variables = total_gastos_concentrado + total_gastos_mezclas + total_gastos_forraxes + total_veterinarios + total_semillas + total_suministros
+txtgastosvariables1.Text = Format$(total_gastos_variables, "-#.### €")
+'FIN GASTOS VARIABLES
+
+' MARXE BRUTA
+marxe_bruta = producto_bruto - total_gastos_variables
+txtmarxebruta1.Text = Format$(marxe_bruta, "-#.### €")
+'FIN MARXE BRUTA
+
+' MAN DE OBRA
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1", anoaprocesar)
+    Do While hResult.Available
+    total_man_obra = total_man_obra + hResult["base"]
+    hResult.MoveNext
+    Loop
+txtmandeobra1.Text = Format$(total_man_obra, "-#.### €")
+' FIN MAN DE OBRA
+
+' SEGURIDADE SOCIAL
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1", anoaprocesar)
+    Do While hResult.Available
+    total_ss = total_ss + hResult["ss"]
+    hResult.MoveNext
+    Loop
+txtss1.Text = Format$(total_ss, "-#.### €")
+' FIN SEGURIDADE SOCIAL
+
+' FINANCEIROS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from gastosfinanceiros")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_financeiros = total_financeiros + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+txtfinanceiros1.Text = Format$(total_financeiros, "-#.### €")
+' FIN FINANCEIROS
+
+' TRIBUTOS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from tributos")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_tributos = total_tributos + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+txttributos1.Text = Format$(total_tributos, "-#.### €")
+' FIN FINANCEIROS
+
+' ARRENDAMENTOS
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from arrendamentos")
+    Do While hResult.Available
+    valor_de_paso = CInteger(Year(hResult["data_fin"]))
+       If (valor_de_paso >= anoaprocesar) Then ' isto indica que hay custo neste ano
+            ' tres posibilidades
+              '- estea todo dentro deste ano
+            
+              If (Year(hResult["data_fin"]) = anoaprocesar) Then
+                If (Year(hResult["data_inicio"]) = anoaprocesar) Then
+                    total_arrendamentos = total_arrendamentos + hResult["total"]
+                 End If
+              End If
+              'fin 1ªposibilidad
+              '1ª posiblidade que comezase no pasado e acabe neste ano
+               If (Year(hResult["data_fin"]) = anoaprocesar) Then
+                If (Year(hResult["data_inicio"]) < anoaprocesar) Then
+                    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 8)
+                    meses_corresponden = DateDiff("01/01/" & anoaprocesar, hResult["data_fin"], 8)
+                    arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+                    total_arrendamentos = total_arrendamentos + arrendamento_parcial
+                 End If
+              End If
+              'fin 1ª posibilidade
+              'terceira posibilidade comeze este ano e termine proximos
+                If (Year(hResult["data_fin"]) > anoaprocesar) Then
+                If (Year(hResult["data_inicio"]) = anoaprocesar) Then
+                    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 8)
+                    meses_corresponden = DateDiff("11/11/" & anoaprocesar, hResult["data_fin"], 8)
+                    arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+                    total_arrendamentos = total_arrendamentos + arrendamento_parcial
+                 End If
+              End If
+              
+              'fin 1ª posibilidade
+            
+         
+        End If
+    hResult.MoveNext
+    Loop
+txtarrendamentos1.Text = Format$(total_arrendamentos, "-#.### €")
+' FIN ARRENDAMENTOS
+
+' REPARACIÓNS
+buscar = "55%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult1 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResult["pedido"], buscar)
+        Do While hResult1.Available
+        total_reparacions = total_reparacions + hResult1["total"]
+        hResult1.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtreparacions1.Text = Format$(total_reparacions, "-#.### €")
+' FIN REPARACIÓNS
+
+' CARBURANTES
+buscar = "60%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult1 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResult["pedido"], buscar)
+        Do While hResult1.Available
+        total_carburantes = total_carburantes + hResult1["total"]
+        hResult1.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+  txtcarburantes1.Text = Format$(total_carburantes, "-#.### €")
+' FIN CARBURANTES
+
+
+' OUTROS GASTOS
+  'seguros
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from seguros")
+    Do While hResult.Available
+       If (CString(hResult["data"]) Like buscar2) Then
+         total_outros_gastos = total_outros_gastos + hResult["importe"]
+        End If
+    hResult.MoveNext
+    Loop
+  'outros productos
+  buscar = "30%"
+If conn.cb_kfactura() Then Return
+   hResult = conn.hConn_kfactura.Exec("select * from facturas")
+   Do While hResult.Available
+    If (CString(hResult["data"]) Like buscar2) Then
+        hResult1 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1 and codigo like &1", hResult["pedido"], buscar)
+        Do While hResult1.Available
+        total_outros_gastos = total_outros_gastos + hResult1["total"]
+        hResult1.MoveNext
+        Loop
+    End If
+   hResult.MoveNext
+   Loop
+txtoutrosgastos1.Text = Format$(total_outros_gastos, "-#.### €")
+' FIN OUTROS GASTOS
+
+' AMORTIZACIÓNS
+  ' amortizacións do inmobilizado
+   If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from instalacions")
+    Do While hResult.Available
+    anocompra = hResult["anocompra"]
+    ano_finalizacion_amortizacion = anocompra + hResult["periodoamortizacion"]
+           If (ano_finalizacion_amortizacion >= anoaprocesar) Then
+            If (anoaprocesar >= anocompra) Then
+           total_amortizacions = total_amortizacions + hResult["amortizacionanual"]
+            End If
+        End If
+    hResult.MoveNext
+    Loop
+  ' fin inmobilizado
+  
+  'amortizacions maquinaria
+   'amortizacions maquinaria
+    If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from maquinaria")
+    Do While hResult.Available
+    anocompra = hResult["ano_compra"]
+    ano_finalizacion_amortizacion = anocompra + hResult["vida_util"]
+           If (ano_finalizacion_amortizacion >= anoaprocesar) Then
+            If (anoaprocesar >= anocompra) Then
+           total_amortizacions = total_amortizacions + hResult["amortizacionanual"]
+            End If
+        End If
+    hResult.MoveNext
+    Loop
+  'fin maquinaria
+  
+  'fin maquinaria
+
+txttotalamortizacions1.Text = Format$(total_amortizacions, "-#.### €")
+'FIN AMORTIZACIONS
+
+'GASTOS FIXOS
+total_gastos_fixos = total_man_obra + total_ss + total_financeiros + total_tributos + total_arrendamentos + total_reparacions + total_carburantes + total_outros_gastos + total_amortizacions
+txttotalgastosfixos1.Text = Format$(total_gastos_fixos, "-#.### €")
+'FIN GASTOS FIXOS
+
+'MARXE NETO
+
+marxe_neta = marxe_bruta - total_gastos_fixos
+txtmarxeneta1.Text = Format$(marxe_neta, "-#.### €")
+'FIN MARXE NETO
+End
+
+
+Private Function incrementos() As Boolean
+
+Try txtpb.Text = Format$((txtpb2.Text / txtpb3.Text), "###.# %")
+Try txtleite.Text = Format$((txtleite2.Text / txtleite3.Text), "###.# %")
+Try txtgando.Text = Format$((txtgando2.Text / txtgando3.Text), "###.# %")
+Try txtsubvencions.Text = Format$((txtsubvencions2.Text / txtsubvencions3.Text), "###.# %")
+Try txtingresosvarios.Text = Format$((txtingresosvarios2.Text / txtingresosvarios3.Text), "###.# %")
+Try txtvariacioninventario.Text = Format$((txtvariacioninventario2.Text / txtvariacioninventario3.Text), "###.# %")
+Try txtgastosvariables.Text = Format$((txtgastosvariables2.Text / txtgastosvariables3.Text), "###.# %")
+Try txtgastosalimentacion.Text = Format$((txtgastosalimentacion2.Text / txtgastosalimentacion3.Text), "###.# %")
+Try txtconcentrados.Text = Format$((txtconcentrados2.Text / txtconcentrados3.Text), "###.# %")
+Try txtmezclas.Text = Format$((txtmezclas2.Text / txtmezclas3.Text), "###.# %")
+Try txtforraxes.Text = Format$((txtforraxes2.Text / txtforraxes3.Text), "###.# %")
+Try txtveterinarios.Text = Format$((txtveterinarios2.Text / txtveterinarios3.Text), "###.# %")
+Try txtsemillas.Text = Format$((txtsemillas2.Text / txtsemillas3.Text), "###.# %")
+Try txtsuministros.Text = Format$((txtsuministros2.Text / txtpb3.Text), "###.# %")
+Try txtmarxebruta.Text = Format$((txtmarxebruta2.Text / txtmarxebruta3.Text), "###.# %")
+Try txttotalgastosfixos.Text = Format$((txttotalgastosfixos2.Text / txttotalgastosfixos3.Text), "###.# %")
+Try txtmandeobra.Text = Format$((txtmandeobra2.Text / txtmandeobra3.Text), "###.# %")
+Try txtss.Text = Format$((txtss2.Text / txtss3.Text), "###.# %")
+Try txtfinanceiros.Text = Format$((txtfinanceiros2.Text / txtfinanceiros3.Text), "###.# %")
+Try txttributos.Text = Format$((txttributos2.Text / txttributos3.Text), "###.# %")
+Try txtarrendamentos.Text = Format$((txtarrendamentos2.Text / txtarrendamentos3.Text), "###.# %")
+Try txtreparacions.Text = Format$((txtreparacions2.Text / txtreparacions3.Text), "###.# %")
+Try txtcarburantes.Text = Format$((txtcarburantes2.Text / txtcarburantes3.Text), "###.# %")
+Try txtoutrosgastos.Text = Format$((txtoutrosgastos2.Text / txtoutrosgastos3.Text), "###.# %")
+Try txttotalamortizacions.Text = Format$((txttotalamortizacions2.Text / txttotalamortizacions3.Text), "###.# %")
+Try txtmarxeneta.Text = Format$((txtmarxeneta2.Text / txtmarxeneta3.Text), "###.# %")
+
+End
+

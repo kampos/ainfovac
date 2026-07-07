@@ -1,0 +1,214 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+Public dato_externo As String
+Private bfactura As String
+Private bdataemision As String
+Private bdatacobro As String
+Private bcantidad As String
+Private bcobro As String
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+
+ bfactura = "%"
+ bdataemision = "%"
+ bdatacobro = "%"
+ bcobro = "%"
+ bcantidad = "%"
+ txtbfactura.Text = Year(Now)
+completar_tabla()
+  
+If (dato_externo <> "") Then
+txtbfactura.Text = dato_externo
+txtbfactura_Change()
+completar_tabla()
+End If
+
+End
+
+
+Private Function completar_tabla() As Boolean
+  Dim fecha As Date
+  Dim Clave As String
+  Dim hResul As Result
+  Dim hResul7 As Result
+  Dim hResul8 As Result
+  Dim fecha_comprobar As String
+  cvpedidos.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  cvpedidos.Columns.Count = 7
+  cvpedidos.Columns[0].Text = "FACTURA Nº"
+  cvpedidos.Columns[0].Width = 90
+  
+  cvpedidos.Columns[1].Text = "CLIENTE"
+  cvpedidos.Columns[1].Width = 290
+  
+  cvpedidos.Columns[2].Text = "DATA EMISIÓN"
+  cvpedidos.Columns[2].Width = 100
+  cvpedidos.Columns[3].Text = "DATA COBRO"
+  cvpedidos.Columns[3].Width = 100
+
+  cvpedidos.Columns[4].Text = "COBRADO"
+  cvpedidos.Columns[4].Width = 90
+  cvpedidos.Columns[4].Alignment = 3
+  cvpedidos.Columns[5].Text = "DATA COBRADO"
+  cvpedidos.Columns[5].Width = 100
+  cvpedidos.Columns[5].Alignment = 2
+  cvpedidos.Columns[6].Text = "TOTAL"
+  cvpedidos.Columns[6].Width = 100
+  cvpedidos.Columns[6].Alignment = 2
+
+ hResul = conn.hConn_kfactura.Exec("select * from cobros where cod_factura LIKE &1 and data_emision LIKE &2 and data_cobro LIKE &3 and cobrado LIKE &4 and cantidad LIKE &5", bfactura, bdataemision, bdatacobro, bcobro, bcantidad)
+ ' hResul = conn.hConn_kfactura.Exec("select * from cobros")
+ 
+  Do While hResul.Available
+  Clave = hResul["cod_factura"]
+  cvpedidos.Add(Clave, Clave)
+  
+    conn.cb_kfactura()
+    hResul7 = conn.hConn_kfactura.Exec("select * from ventas where factura=&1", hResul["cod_factura"])
+      If (hResul7.Available = True) Then
+        hResul8 = conn.hConn_kfactura.Exec("select * from cliente where dni=&1", hResul7["cliente"])
+        If (hResul8.Available = True) Then
+          cvpedidos[Clave][1] = hResul8["razon_social"]
+        Else
+          cvpedidos[Clave][1] = ""
+        End If
+      End If
+  
+  fecha = hResul["data_emision"]
+  'cvpedidos[Clave][2] = Day(fecha) & "/" & Month(fecha) & "/" & Year(fecha)
+  cvpedidos[Clave][2] = Format(Date(fecha), "dd/mm/yyyy")
+  
+  fecha = hResul["data_cobro"]
+ ' cvpedidos[Clave][3] = Day(fecha) & "/" & Month(fecha) & "/" & Year(fecha)
+  System.Language = "es_ES"
+  cvpedidos[Clave][3] = Format(Date(fecha), "dd/mm/yyyy")
+    
+  cvpedidos[Clave][4] = hResul["cobrado"]
+  fecha_comprobar = Day(hResul["data_cobrado"]) & "/" & Month(hResul["data_cobrado"]) & "/" & Year(hResul["data_cobrado"])
+  
+
+  
+  If (fecha_comprobar = "0/0/0") Then
+  cvpedidos[Clave][5] = ""
+  Else
+  cvpedidos[Clave][5] = fecha_comprobar
+  End If
+  
+  cvpedidos[Clave][6] = Format$(hResul["cantidad"], "#.###")
+ 
+hResul.MoveNext
+
+Loop
+'cvpedidos.Sorted("facturado")
+
+conn.CerrarC_kfactura()
+
+End
+
+
+Public Sub cvpedidos_Click()
+
+  
+
+End
+
+
+
+
+
+Public Sub txtbfactura_Change()
+
+   bfactura = "%" & txtbfactura.Text & "%"
+  If (txtbfactura.Text = "") Then
+  bfactura = "%"
+  End If
+  Try completar_tabla()
+  
+
+End
+
+Public Sub txtbdataemision_Change()
+
+   bdataemision = "%" & txtbdataemision.Text & "%"
+  If (txtbdataemision.Text = "") Then
+  bdataemision = "%"
+  End If
+  Try completar_tabla()
+
+End
+
+Public Sub txtbdatacobro_Change()
+Inc Application.Busy
+Dim dataintermedia As String[]
+   'bdatacobro = "%" & txtbdatacobro.Text & "%"
+   
+    dataintermedia = Split(txtbdatacobro.Text, "/", "", 0)
+     
+     If (dataintermedia.Count = 0) Then 
+       bdatacobro = "%"
+     End If
+     If (dataintermedia.Count = 1) Then 
+       bdatacobro = "%-" & dataintermedia[0] & "%"
+     End If
+      If (dataintermedia.Count = 2) Then 
+       bdatacobro = "%-" & dataintermedia[1] & "%-" & dataintermedia[0] & "%"
+     End If
+     If (dataintermedia.Count = 3) Then 
+       bdatacobro = "%" & dataintermedia[2] & "%-" & dataintermedia[1] & "-" & dataintermedia[0] & "%"
+     End If
+     
+   
+  If (txtbdatacobro.Text = "") Then
+  bdatacobro = "%"
+  End If
+  Try completar_tabla()
+
+Dec Application.Busy
+End
+
+Public Sub txtbcantidad_Change()
+
+   bcantidad = "%" & txtbcantidad.Text & "%"
+  If (txtbcantidad.Text = "") Then
+  bcantidad = "%"
+  End If
+ Try completar_tabla()
+
+End
+Public Sub txtbcobros_Change()
+  If (txtbcobros.Text = "Todos") Then bcobro = "%"
+  If (txtbcobros.Text = "Cobrados") Then bcobro = "1"
+  If (txtbcobros.Text = "Non cobrados") Then bcobro = "0"
+ 
+  Try completar_tabla()
+
+End
+
+Public Sub txtbcobros_Click()
+
+  
+
+End
+
+Public Sub HBox2_MouseDown()
+
+ 
+
+End
+
+Public Sub Panel1_MouseDown()
+
+ 
+
+End

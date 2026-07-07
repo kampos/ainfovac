@@ -1,0 +1,255 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public codigo_vaca_ver As String
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Try completar_txt()
+Me.Center
+End
+
+
+Public Sub sl1_Change()
+
+  lbl1.Text = sl1.Value
+
+End
+
+Public Sub sl2_Change()
+
+   lbl2.Text = sl2.Value
+
+End
+
+Public Sub sl3_Change()
+
+   lbl3.Text = sl3.Value
+
+End
+
+
+
+Private Function inserir_rexistro() As Boolean
+'borramos o rexistro
+If conn.cb_xenes() Then Return
+Try conn.hConn_xenes.Exec("delete from crotais where codigo=&1", codigo_vaca_ver)
+If conn.cb_xenes() Then Return
+Try conn.hConn_xenes.Exec("insert into crotais values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14,&15,&16,&17,&18,&19,&20,&21,&22,&23,&24,&25,&26,&27,&28,&29,&30,&31)", codigo_vaca_ver, lbl1.Text, lbl2.Text, lbl3.Text, lbl4.Text, lbl5.Text, lbl6.Text, lbl7.Text, lbl8.Text, lbl9.Text, lbl11.Text, lbl10.Text, lbl12.Text, lbl13.Text, lbl14.Text, lbl15.Text, lbl16.Text, lbl17.Text, lbl18.Text, lbl19.Text, lbl20.Text, lbl21.Text, lbl22.Text, txtestructura.text, txtgrupa.Text, txtestructuraleiteira.text, txtsistemamamario.text, txtpatasepes.text, txtcalificacionfinal.text, txtdefectos.text, txtcalificador.text)
+  If Error Then
+      message.Info(Error.Text)
+    Else
+  message.Info("Datos gardados correctamente")
+  End If
+  
+conn.CerrarC_xenes()
+
+
+End
+
+Public Sub tbinserir_Click()
+
+  inserir_rexistro()
+  frmganaderiaaltacrotal.Form_Open()
+
+End
+
+Public Sub tbbuscar_Click()
+
+
+
+End
+
+Public Sub sl4_Change()
+  lbl4.Text = sl4.Value
+End
+Public Sub sl5_Change()
+  lbl5.Text = sl5.Value
+End
+Public Sub sl6_Change()
+  lbl6.Text = sl6.Value
+End
+Public Sub sl7_Change()
+  lbl7.Text = sl7.Value
+End
+Public Sub sl8_Change()
+  lbl8.Text = sl8.Value
+End
+Public Sub sl9_Change()
+  lbl9.Text = sl9.Value
+End
+
+Public Sub sl11_Change()
+  lbl11.Text = sl11.Value
+End
+Public Sub sl12_Change()
+  lbl12.Text = sl12.Value
+End
+Public Sub sl13_Change()
+  lbl13.Text = sl13.Value
+End
+Public Sub sl14_Change()
+  lbl14.Text = sl14.Value
+End
+Public Sub sl15_Change()
+  lbl15.Text = sl15.Value
+End
+Public Sub sl16_Change()
+  lbl16.Text = sl16.Value
+End
+Public Sub sl17_Change()
+  lbl17.Text = sl17.Value
+End
+Public Sub sl18_Change()
+  lbl18.Text = sl18.Value
+End
+Public Sub sl19_Change()
+  lbl19.Text = sl19.Value
+End
+Public Sub sl20_Change()
+  lbl20.Text = sl20.Value
+End
+Public Sub sl21_Change()
+  lbl21.Text = sl21.Value
+End
+Public Sub sl22_Change()
+  lbl22.Text = sl22.Value
+End
+Public Sub sl10_Change()
+  lbl10.Text = sl10.Value
+End
+
+
+Public Sub Tabla_Click()
+
+  limplar_datos()
+ 
+  completar_txt()
+
+End
+
+Private Function completar_txt() As Boolean
+Dim hResult As Result
+
+If conn.cb_xenes() Then Return
+hResult = conn.hConn_xenes.Exec("select * from crotais where codigo=&1", codigo_vaca_ver)
+  If (hResult.Available = True) Then
+  sl1.Value = hResult["sl1"]
+  sl2.Value = hResult["sl2"]
+  sl3.Value = hResult["sl3"]
+  sl4.Value = hResult["sl4"]
+  sl5.Value = hResult["sl5"]
+  sl6.Value = hResult["sl6"]
+  sl7.Value = hResult["sl7"]
+  sl8.Value = hResult["sl8"]
+  sl9.Value = hResult["sl9"]
+  sl10.Value = hResult["sl10"]
+  sl11.Value = hResult["sl11"]
+  sl12.Value = hResult["sl12"]
+  sl13.Value = hResult["sl13"]
+  sl14.Value = hResult["sl14"]
+  sl15.Value = hResult["sl15"]
+  sl16.Value = hResult["sl16"]
+  sl17.Value = hResult["sl17"]
+  sl18.Value = hResult["sl18"]
+  sl19.Value = hResult["sl19"]
+  sl20.Value = hResult["sl20"]
+  sl21.Value = hResult["sl21"]
+  sl22.Value = hResult["sl22"]
+  txtestructura.text = hResult["estructura"]
+  txtgrupa.Text = hResult["grupa"]
+  txtestructuraleiteira.Text = hResult["estructuraleiteira"]
+  txtsistemamamario.Text = hResult["sistemamamario"]
+  txtpatasepes.Text = hResult["patapes"]
+  txtcalificacionfinal.Text = hResult["calificacionfinal"]
+  txtdefectos.Text = hResult["defectos"]
+  txtcalificador.Text = hResult["calificador"]
+  End If
+  conn.CerrarC_xenes()
+End
+
+Private Function calcular_puntuacion() As Boolean
+  
+Try txtcalificacionfinal.Text = (((txtestructura.Text + txtgrupa.Text) / 2) * 0.25) + (txtpatasepes.Text * 0.2) + (txtestructura.Text * 0.15) + (txtsistemamamario.text * 0.4)
+  
+End
+
+Public Sub txtestructura_Change()
+
+Try calcular_puntuacion()
+
+End
+
+Public Sub txtgrupa_Change()
+
+ Try calcular_puntuacion()
+
+End
+
+Public Sub txtestructuraleiteira_Change()
+
+   Try calcular_puntuacion()
+
+End
+
+Public Sub txtsistemamamario_Change()
+
+Try calcular_puntuacion()
+
+End
+
+Public Sub txtpatasepes_Change()
+
+   Try calcular_puntuacion()
+
+End
+Private Function limplar_datos() As Boolean
+  sl1.Value = 0
+  sl2.Value = 0
+  sl3.Value = 0
+  sl4.Value = 0
+  sl5.Value = 0
+  sl6.Value = 0
+  sl7.Value = 0
+  sl8.Value = 0
+  sl9.Value = 0
+  sl10.Value = 0
+  sl11.Value = 0
+  sl12.Value = 0
+  sl13.Value = 0
+  sl14.Value = 0
+  sl15.Value = 0
+  sl16.Value = 0
+  sl17.Value = 0
+  sl18.Value = 0
+  sl19.Value = 0
+  sl20.Value = 0
+  sl21.Value = 0
+  sl22.Value = 0
+  txtestructura.Text = "0"
+  txtcalificacionfinal.Text = "0"
+  txtestructuraleiteira.Text = "0"
+  txtgrupa.Text = "0"
+  txtpatasepes.Text = "0"
+  txtsistemamamario.Text = "0 "
+  
+  
+  
+  
+End
+
+
+Public Sub txtdefectos_Enter()
+
+   txtdefectos.Text = ""
+
+End

@@ -1,0 +1,15 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,77,50)
+  Font = Font["Helvetica Condensed"]
+  Icon = Picture["logos/ainfovac.xpm"]
+  { txtLink TextBox
+    MoveScaled(6,0,25,4)
+    Visible = False
+  }
+  { lblLink Label
+    MoveScaled(36,1,42,3)
+    Visible = False
+  }
+}

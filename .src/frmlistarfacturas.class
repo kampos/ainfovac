@@ -1,0 +1,240 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public codigo_factura_ver As String
+
+Private bpedido As String
+Private bdata As String
+Private bproovedor As String
+Private btotal As String
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  Dim fecha As Date
+  Dim sql As String
+
+  cvpedidos.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  cvpedidos.Columns.Count = 7
+  cvpedidos.Columns[0].Text = "Nº FACTURA"
+  cvpedidos.Columns[0].Width = 90
+  cvpedidos.Columns[1].Text = "Nº PROOVEDOR"
+  cvpedidos.Columns[1].Width = 100
+  cvpedidos.Columns[2].Text = "DATA"
+  cvpedidos.Columns[2].Width = 85
+  cvpedidos.Columns[3].Text = "PROOVEDOR"
+  cvpedidos.Columns[3].Width = 350
+ 
+  cvpedidos.Columns[4].Text = "IVE"
+  cvpedidos.Columns[4].Width = 80
+  cvpedidos.Columns[4].Alignment = 2
+  cvpedidos.Columns[5].Text = "SUBTOTAL"
+  cvpedidos.Columns[5].Width = 80
+  cvpedidos.Columns[5].Alignment = 2
+  cvpedidos.Columns[6].Text = "TOTAL"
+  cvpedidos.Columns[6].Width = 80
+  cvpedidos.Columns[6].Alignment = 2
+
+ 
+   'sql = "select * from facturas where pedido Like '" & bpedido & "' AND pedido_proovedor LIKE '%" & bpedido & "%' and data Like '" & bdata & "' And proovedor Like '" & bproovedor & "' And total > '" & btotal & "' ORDER BY pedido DESC"
+   ' sql = "select * from facturas where pedido LIKE '%" & bpedido & "%' AND pedido_proovedor LIKE '%" & bpedido & "%' AND data LIKE '%" & bdata & "%' AND proovedor LIKE '%" & bproovedor & "%' LIKE total Like '%" & btotal & "%' ORDER BY pedido DESC"
+   'sql = "select * from facturas where pedido LIKE '" & bpedido & "' AND pedido_proovedor LIKE '" & bpedido & "' AND data LIKE '" & bdata & "' AND proovedor LIKE '" & bproovedor & "' AND total Like '" & btotal & "' ORDER BY pedido DESC"
+  
+   'sql = "select * from pedidos where pedido Like '" & bpedido & "' AND pedido_proovedor LIKE '%" & bpedidoproovedor & "%' and data Like '" & bdata & "' And proovedor Like '" & bproovedor & "' And facturado Like '" & bfacturado & "' ORDER BY pedido DESC" 
+ ' sql = "select * from pedidos where pedido Like '" & bpedido & "' and data Like '" & bdata & "' And proovedor Like '" & bproovedor & "' And facturado Like '" & bfacturado & "' ORDER BY pedido DESC"
+ ' 
+ ' 
+ '  sql = "select * from facturas where pedido LIKE '" & bpedido & "' AND pedido_proovedor LIKE '%" & bpedido & "%' AND data LIKE '" & bdata & "' AND proovedor LIKE '" & bproovedor & "' AND total like '" & btotal & "' ORDER BY pedido DESC"
+   sql = "select * from facturas where pedido_proovedor LIKE '" & bpedido & "' OR pedido LIKE '" & bpedido & "' AND data LIKE '" & bdata & "' AND proovedor LIKE '" & bproovedor & "' AND total like '" & btotal & "' ORDER BY pedido DESC"
+  hResult = conn.hConn_kfactura.Exec(sql)
+  
+  Do While hResult.Available
+  Clave = hResult["pedido"]
+  cvpedidos.Add(Clave, Clave)
+  cvpedidos[Clave][1] = hResult["pedido_proovedor"]
+  fecha = hResult["data"]
+  
+   System.Language = "es_ES"
+  cvpedidos[Clave][2] = Format(Date(fecha), "dd/mm/yyyy")
+  
+  'cvpedidos[Clave][2] = Day(fecha) & "/" & Month(fecha) & "/" & Year(fecha)
+ 
+  cvpedidos[Clave][3] = hResult["proovedor"]
+  cvpedidos[Clave][4] = hResult["ive"]
+  cvpedidos[Clave][5] = hResult["subtotal"]
+  cvpedidos[Clave][6] = hResult["total"]
+
+hResult.MoveNext
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+bpedido = "%"
+bdata = "%"
+bproovedor = "%"
+btotal = "%"
+txtbpedido.Text = Year(Now)
+completar_tabla()
+ 
+End
+
+
+Public Sub tbfacturar_Click()
+frmpagos.ShowModal
+Me.Close
+
+
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+cvpedidos.Current[7] = "1"
+
+conn.cb_kfactura()
+
+If (cvpedidos.Current[7] = True) Then
+  Message.Warning("Pedido XA Pagado, imposible volver facturar")
+  Else
+  sCriteria = "pedido=&1"
+  parametro = cvpedidos.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("pedidos", sCriteria, parametro)
+  hResult["facturado"] = True
+  Try hResult.Update
+  Try conn.hConn_kfactura.Commit
+  conn.CerrarC_kfactura()
+  
+  If Error Then
+    frmerro.textoerro = "Erro ao conectar coa base de datos"
+    frmerro.codigoerro = "0122"
+    frmerro.Show
+    completar_tabla()
+    Else
+     
+    End If
+End If
+
+End
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+Public Sub cvpedidos_Click()
+
+  
+
+End
+
+Public Sub cvpedidos_DblClick()
+
+  
+Try codigo_factura_ver = cvpedidos.Current[0]
+Try frmverfactura.ShowModal
+
+
+End
+
+
+Public Sub txtbpedido_Change()
+
+   bpedido = "%" & txtbpedido.Text & "%"
+  If (txtbpedido.Text = "") Then
+  bpedido = "%"
+  End If
+   completar_tabla()
+  
+
+End
+
+Public Sub txtbdata_Change()
+Inc Application.Busy
+   'bdata = "%" & txtbdata.Text & "%"
+ Dim dataintermedia As String[]
+   
+    dataintermedia = Split(txtbdata.Text, "/", "", 0)
+     
+     If (dataintermedia.Count = 0) Then 
+       bdata = "%"
+     End If
+     If (dataintermedia.Count = 1) Then 
+       bdata = "%-" & dataintermedia[0] & "%"
+     End If
+      If (dataintermedia.Count = 2) Then 
+       bdata = "%-" & dataintermedia[1] & "%-" & dataintermedia[0] & "%"
+     End If
+     If (dataintermedia.Count = 3) Then 
+       bdata = "%" & dataintermedia[2] & "%-" & dataintermedia[1] & "-" & dataintermedia[0] & "%"
+     End If
+   
+   
+   
+  If (txtbdata.Text = "") Then
+  bdata = "%"
+  End If
+  Try completar_tabla()
+Dec Application.Busy
+End
+
+Public Sub txtbproovedor_Change()
+  bproovedor = "%" & txtbproovedor.Text & "%"
+   
+  'hResul_proovedor = conn.hConn_kfactura.Exec("select * from proovedor where razon_social LIKE &1", bproovedor)
+  'bproovedor = "%" & hResul_proovedor["dni"] & "%"
+
+  
+  If (txtbproovedor.Text = "") Then
+    bproovedor = "%"
+  End If
+  Try completar_tabla()
+End
+
+Public Sub txtbtotal_Change()
+
+   btotal = "%" & txtbtotal.Text & "%"
+  If (txtbtotal.Text = "") Then
+  btotal = "%"
+  End If
+ Try completar_tabla()
+
+End
+
+
+
+Public Sub HBox2_MouseDown()
+
+ 
+
+End
+
+Public Sub Panel2_MouseDown()
+
+ 
+
+End

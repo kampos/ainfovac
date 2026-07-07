@@ -1,0 +1,40 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,58,41)
+  Font = Font["Helvetica Condensed,+1"]
+  Border = False
+  SkipTaskbar = True
+  { Label2 Label
+    MoveScaled(0,28,58,4)
+  }
+  { Label1 Label
+    MoveScaled(-3,0,61,9)
+  }
+  { PictureBox1 PictureBox
+    MoveScaled(20,2,20,6)
+    Background = Color.SelectedForeground
+    Picture = Picture.Load("logos/novo_logo_ainfovac.png")
+    Stretch = True
+  }
+  { aviso TextArea
+    MoveScaled(4,11,50,14)
+    Font = Font["Bold"]
+    Foreground = Color.SelectedForeground
+    Text = ("Esta é a primeira vez que inicia esta aplicación. Vaise crear no seu cartafol persoal un cartafol co nome .ainfovac. Neste directorio vaise almacenar todo a información precisa para Ainfovac.")
+    Alignment = Align.Center
+    Wrap = True
+    Border = False
+    ScrollBar = Scroll.None
+  }
+  { pb1 ProgressBar
+    MoveScaled(7,23,40,3)
+  }
+  { tm1 #Timer
+  }
+  { btaceptar Button
+    MoveScaled(20,34,17,4)
+    Visible = False
+    Text = ("Aceptar")
+  }
+}

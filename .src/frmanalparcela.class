@@ -1,0 +1,150 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private memoria As String
+Private memoria2 As String
+Private memoria3 As String
+Private memoria4 As String
+Private memoria5 As String
+
+
+Public Sub cb1_Change()
+
+  If (cb1.Text = "Pradeira 1º Corte") Then
+  txtnecesidadesnitroxeno.Text = "120"
+  txtnecesidadesfosforo.Text = "120"
+  txtnecesidadespotasio.Text = "150"
+  memoria = 20000
+  End If
+  If (cb1.Text = "Pradeira 2º Corte") Then
+  txtnecesidadesnitroxeno.Text = "80"
+  txtnecesidadesfosforo.Text = "0"
+  txtnecesidadespotasio.Text = "0"
+  memoria = 20000
+  End If
+  If (cb1.Text = "Millo") Then
+  txtnecesidadesnitroxeno.Text = "250"
+  txtnecesidadesfosforo.Text = "120"
+  txtnecesidadespotasio.Text = "180"
+  memoria = 16500
+  End If
+calculos()
+End
+Public Sub calculos()
+     
+Try txtaportenitroxeno.Text = (txtpurin.Text * txtnitroxeno.Text) / memoria
+Try txtaportefosforo.Text = (txtpurin.Text * txtfosforo.Text) / 10000
+Try txtaportepotasio.Text = (txtpurin.Text * txtpotasio.Text) / 10000
+Try txtabononitroxeno.Text = txtnecesidadesnitroxeno.Text - txtaportenitroxeno.Text
+Try txtabonofosforo.Text = txtnecesidadesfosforo.Text - txtaportefosforo.Text
+Try txtabonopotasio.Text = txtnecesidadespotasio.Text - txtaportepotasio.Text
+  
+Try txttabonon.Text = (txtabononitroxeno.Text * 100) / txttipoabono1.Text
+Try txttabonop.Text = (txtabonofosforo.Text * 100) / txttipoabono2.Text
+Try txttabonok.Text = (txtabonopotasio.Text * 100) / txttipoabono3.Text
+  
+   memoria2 = txttabonon.Text
+  If (txttabonon.Text > txttabonop.Text) Then
+      memoria2 = txttabonop.Text
+  End If
+  memoria3 = memoria2
+  If (memoria2 > txttabonok.Text) Then
+  memoria3 = txttabonok.Text
+  End If
+  txtkgha.Text = memoria3
+  If (memoria3 < "0") Then
+    txtkgha.Text = "0"
+  End If
+  
+  txttipoabonon.Text = (txttipoabono1.Text * txtkgha.Text) / 100
+  txttipoabonop.Text = (txttipoabono2.Text * txtkgha.Text) / 100
+  txttipoabonok.Text = (txttipoabono3.Text * txtkgha.Text) / 100
+  
+ 
+Try txtdeficitn.Text = txtnecesidadesnitroxeno.Text - (txtaportenitroxeno.Text + txttipoabonon.Text)
+Try txtdeficitp.Text = txtnecesidadesfosforo.Text - (txtaportefosforo.Text + txttipoabonop.Text)
+Try txtdeficitk.Text = txtnecesidadespotasio.Text - (txtaportepotasio.Text + txttipoabonok.Text)
+    
+  lblcompletarn.Visible = False
+  lblcompletarp.Visible = False
+  lblcompletark.Visible = False
+  If (txtdeficitn.Text > "10") Then
+  lblcompletarn.Visible = True
+  End If
+  If (txtdeficitp.Text > "10") Then
+  lblcompletarp.Visible = True
+  End If
+  If (txtdeficitk.Text > "10") Then
+  lblcompletark.Visible = True
+  End If
+  
+  memoria4 = txtdeficitn.Text
+  If (txtdeficitn.Text < "10") Then
+  memoria4 = 0
+  End If
+  
+   memoria5 = txtdeficitp.Text
+  If (txtdeficitp.Text < "10") Then
+  memoria5 = 0
+  End If
+  
+  If (txtnac.Text = "NAC 27%") Then
+  txtvalornac.Text = CInteger(memoria4 / 0.27)
+  End If
+  If (txtnac.Text = "UREA 46%") Then
+  txtvalornac.Text = CInteger(memoria4 / 0.46)
+  End If
+  
+  txtsuperfosfato2.Text = memoria5 * 100 / txtsuperfosfato.Text
+  
+  
+  txtrdtipoabono1.Text = txttipoabono1.Text
+  txtrdtipoabono2.Text = txttipoabono2.Text
+  txtrdtipoabono3.Text = txttipoabono3.Text
+  txtrdtipoabono4.Text = txtnac.Text
+  
+  txtrdkgha1.Text = txtkgha.Text
+  txtrdkgha2.Text = txtvalornac.Text
+  txtrdkgha3.Text = txtsuperfosfato2.Text
+ Try txtrdsacos1.Text = CInteger(txtrdkgha1.Text / 40)
+ Try txtrdsacos2.Text = CInteger(txtrdkgha2.Text / 40)
+ Try txtrdsacos3.Text = CInteger(txtrdkgha3.Text / 40)
+  
+  
+
+End
+
+Public Sub txtnac_Click()
+calculos()
+  
+
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+
+End

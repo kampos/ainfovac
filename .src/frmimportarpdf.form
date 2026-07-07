@@ -1,0 +1,211 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  Move(385,22,864,632)
+  #Scaled = False
+  Font = Font["Helvetica Condensed"]
+  Text = ("Importar Pedido PDF")
+  Icon = Picture["logos/ainfovac.xpm"]
+  { Label1 Label
+    Move(14,8,77,30)
+    Alignment = Align.Left
+    Text = ("PDF")
+  }
+  { txtpdf TextBox
+    Move(104,8,600,30)
+    ReadOnly = True
+  }
+  { tbseleccionarpdf ToolButton
+    Move(712,8,40,30)
+    ToolTip = ("Seleccionar PDF")
+    Text = ("") & "..."
+  }
+  { tbprocesar ToolButton
+    Move(760,0,48,48)
+    ToolTip = ("Importar datos do PDF")
+    Picture = Picture["icons/download.png"]
+  }
+  { tbcerrar ToolButton
+    Move(816,0,48,48)
+    ToolTip = ("Pechar")
+    Picture = Picture["icons/sair.png"]
+  }
+  { TextLabel1 TextLabel
+    Move(14,56,90,27)
+    Text = ("Nº Pedido")
+    Alignment = Align.Left
+  }
+  { txtpedido TextBox
+    Move(104,56,105,30)
+    Enabled = False
+    Alignment = Align.Center
+    ReadOnly = True
+  }
+  { TextLabel4 TextLabel
+    Move(225,54,81,27)
+    Text = ("Ref. Pro.")
+    Alignment = Align.Left
+  }
+  { txtreferencia TextBox
+    Move(312,56,112,30)
+  }
+  { TextLabel2 TextLabel
+    Move(459,57,49,30)
+    Text = ("Data")
+    Alignment = Align.Left
+  }
+  { txtfecha TextBox
+    Move(512,56,112,30)
+    Alignment = Align.Center
+  }
+  { TextLabel3 TextLabel
+    Move(16,104,99,27)
+    Text = ("Proveedor")
+    Alignment = Align.Left
+  }
+  { txtterceroid TextBox
+    Move(128,104,105,30)
+    Alignment = Align.Center
+  }
+  { txtterceironome TextBox
+    Move(232,104,392,30)
+  }
+  { tbengadirlinea ToolButton
+    Move(9,147,48,48)
+    Font = Font["Arial"]
+    ToolTip = ("Engadir produto")
+    Drop = True
+    Expand = True
+    Picture = Picture["icons/engadir.png"]
+    Toggle = True
+  }
+  { tbmodificarlinea PictureBox
+    Move(344,160,32,32)
+    ToolTip = ("Modificar liña factura")
+    Picture = Picture.Load("icons/modificar.png")
+    Stretch = True
+  }
+  { tbeliminarlinea PictureBox
+    Move(400,160,32,32)
+    ToolTip = ("Eliminar liña factura")
+    Picture = Picture.Load("icons/iconfinbt_eliminar.png")
+    Stretch = True
+  }
+  { tabla ColumnView
+    Move(0,200,864,328)
+    Drop = True
+    Editable = True
+    Resizable = True
+    AutoResize = False
+    Border = False
+    ScrollBar = Scroll.Vertical
+  }
+  { tbregistrar ToolButton
+    Move(18,552,64,64)
+    Font = Font["Arial"]
+    ToolTip = ("Gardar pedido importado")
+    Drop = True
+    Expand = True
+    Picture = Picture["icons/guardar.png"]
+    Toggle = True
+  }
+  { Label10 Label
+    Move(664,528,80,40)
+    Font = Font["+1"]
+    Alignment = Align.Left
+    Text = ("Subtotal")
+  }
+  { txtsubtotal TextBox
+    Move(752,528,112,40)
+    Alignment = Align.Right
+    Border = False
+  }
+  { Label11 Label
+    Move(664,568,40,32)
+    Font = Font["+1"]
+    Alignment = Align.Left
+    Text = ("IVE")
+  }
+  { txtiva TextBox
+    Move(752,568,112,32)
+    Alignment = Align.Right
+    Border = False
+  }
+  { Label13 Label
+    Move(664,600,80,40)
+    Font = Font["+1"]
+    Alignment = Align.Left
+    Text = ("Total")
+  }
+  { txttotal TextBox
+    Move(752,600,112,40)
+    Font = Font["Helvetica,Bold"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { cbvencemento ComboBox
+    Move(464,568,96,28)
+    Visible = False
+    List = [("contado"), ("10 dias"), ("30 dias"), ("45 dias"), ("60 dias"), ("90 dias"), ("120 dias")]
+    Text = ("contado")
+  }
+  { cbtipo ComboBox
+    Move(568,568,80,28)
+    Visible = False
+    List = [("Auto"), ("Compra"), ("Venda")]
+    Text = ("Compra")
+  }
+  { cbextraccion ComboBox
+    Move(464,600,96,28)
+    Visible = False
+    List = [("Auto"), ("Forzar texto"), ("Forzar OCR")]
+    Text = ("Auto")
+  }
+  { txtretencion TextBox
+    Move(568,600,80,28)
+    Visible = False
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { txttipofinal TextBox
+    Move(392,568,64,28)
+    Visible = False
+    ReadOnly = True
+    Border = False
+  }
+  { txtendpoint TextBox
+    Move(96,640,192,28)
+    Visible = False
+  }
+  { txtmodelo TextBox
+    Move(296,640,192,28)
+    Visible = False
+  }
+  { txttexto TextEdit
+    Move(496,640,184,28)
+    Visible = False
+  }
+  { txtestado TextArea
+    Move(96,552,520,64)
+    Visible = False
+  }
+  { panEspera Panel
+    Move(220,240,424,128)
+    Visible = False
+    Ignore = True
+    Border = Border.Plain
+    { lblEspera Label
+      Move(8,32,408,36)
+      Font = Font["Bold,+1"]
+      Alignment = Align.Center
+      Text = ("Procesando documento") & "..."
+    }
+    { pbarEspera ProgressBar
+      Move(80,80,304,24)
+    }
+  }
+  { tmtlmstudio #Timer
+    #Move(840,600)
+    Delay = 250
+  }
+}

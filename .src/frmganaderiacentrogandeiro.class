@@ -1,0 +1,3186 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+Private ejeX As New String[]
+Private datos As New Float[]
+Private maximaproducion As Float
+Private minimaproducion As Float
+Private maximaproducionproteina As Float
+Private minimaproducionproteina As Float
+Private maximaproduciongrasa As Float
+Private minimaproduciongrasa As Float
+Private filtro As String
+Private datosmaximos As New Float[]
+Private datosminimos As New Float[]
+
+Private total_tratamentos As Integer
+Private total_secados As Integer
+Private total_partos As Integer
+Private total_inseminacions As Integer
+Private total_embrions As Integer
+Private total_diagnosticospositivos As Integer
+Private total_diagnosticosnegativos As Integer
+Private total_celos As Integer
+Private total_abortos As Integer
+Private total_partos_vivos As Integer
+Private indice_vivos As Integer
+Private total_produccion As Float
+Private total_celulas_somaticas As Float
+Private media_g As Float
+Private media_p As Float
+Private media_l As Float
+Private dato_g As Float
+Private dato_lac As Float
+Private dato_leite As Float
+Private dato_p As Float
+Private dato_rcs As Float
+Private ano As Integer
+Private mes As Integer
+Private x As Integer
+'pas graficas
+Private total As Integer
+Private multiplicador As Float
+Public codigo_externo As String
+
+Public Function RECARGAR() As Boolean
+cvincidencias.Clear
+cargar_incidencias_taboa2()
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim hresultin As Result
+Dim existe As Boolean
+
+Dim f As File
+
+
+
+Me.Center
+'engadimos base de datos incidencias se non existen e completamos os datos
+If (conn.tipobase = "sqlite") Then
+  existe = Exist(System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "inci")
+If (existe == True) Then
+ Else
+ Try Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "incidencias"
+   Inc Application.Busy
+   message.Warning("Vanse Actualizar as Bases de Datos, Por favor, espere ata que remate completamente o proceso. O mesmo pode demorar varios minutos. NON CERRE O PROGRAMA ATA QUE RESPONDA!.  Gracias")
+   Try Copy "/usr/share/ainfovac/bases/incidencias" To System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "incidencias"
+   Try conafepartosduplicados.partosconafe()
+   Try completar_base_incidencias2()
+   Try completar_por_codigo()
+   
+   Try f = Open System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "inci" For Create 
+   Try f.EndOfLine = gb.unix
+   Try Print #f, "1"
+   Try f.Close
+
+   Dec Application.Busy
+   End If
+ End If
+
+
+If (conn.tipobase = "mysql") Then
+  conn.cb_gando()
+  hresultin = conn.hConn_gando.Exec("select * from incidencias")
+  If (hresultin.Count > 0) Then
+  Else
+   Try completar_base_incidencias2()
+   Try completar_por_codigo()
+  Endif
+Endif
+
+completar_tabla_activas()
+
+  CVPRODUCCION2.Columns.Count = 9
+  CVPRODUCCION2.Columns[0].Text = "NUM"
+  CVPRODUCCION2.Columns[0].Width = 0
+  CVPRODUCCION2.Columns[1].Text = "ANO"
+  CVPRODUCCION2.Columns[1].Width = 30
+  CVPRODUCCION2.Columns[1].Alignment = 2
+  CVPRODUCCION2.Columns[2].Text = "MES"
+  CVPRODUCCION2.Columns[2].Width = 30
+  CVPRODUCCION2.Columns[2].Alignment = 2
+  CVPRODUCCION2.Columns[3].Text = "LEITE"
+  CVPRODUCCION2.Columns[3].Width = 30
+  CVPRODUCCION2.Columns[3].Alignment = 2
+  CVPRODUCCION2.Columns[4].Text = "GRA"
+  CVPRODUCCION2.Columns[4].Width = 30
+  CVPRODUCCION2.Columns[4].Alignment = 2
+  CVPRODUCCION2.Columns[5].Text = "PRO"
+  CVPRODUCCION2.Columns[5].Width = 30
+  CVPRODUCCION2.Columns[5].Alignment = 2
+  CVPRODUCCION2.Columns[6].Text = "RC"
+  CVPRODUCCION2.Columns[6].Width = 30
+  CVPRODUCCION2.Columns[6].Alignment = 2
+  CVPRODUCCION2.Columns[7].Text = "id"
+  CVPRODUCCION2.Columns[7].Width = 30
+  CVPRODUCCION2.Columns[7].Width = 0
+  
+If (codigo_externo <> "") Then
+    txtcodigo.Text = codigo_externo
+    txtfiltro.Text = codigo_externo
+    completar_combo()
+    maximaproduccion()
+    txtfiltro_Change
+    completar_txt()
+    txtcodigo_Change()
+    Dec Application.Busy
+Else
+   'cbtodas_Click()
+   completar_combo()
+   produccion_media_explotacion()
+    
+End If
+
+maximaproduccion()
+completar_combo_datos()
+
+Me.center
+Me.Refresh
+
+End
+
+
+
+
+Private Function cargar_datos_produccion() As Boolean
+  Dim hResult As Result
+  Dim x As Integer
+  
+  Dim clave As String
+
+  CVPRODUCCION.Clear()
+  CVPRODUCCION.Refresh
+  CVPRODUCCION.Columns.Count = 9
+  CVPRODUCCION2.Columns.Count = 9
+  CVPRODUCCION.Columns[0].Text = "NUM"
+  CVPRODUCCION.Columns[0].Width = 0
+  CVPRODUCCION.Columns[0].Alignment = 2
+  CVPRODUCCION.Columns[1].Text = "ANO"
+  CVPRODUCCION.Columns[1].Alignment = 2
+  CVPRODUCCION.Columns[1].Width = 40
+  CVPRODUCCION.Columns[2].Text = "MES"
+  CVPRODUCCION.Columns[2].Alignment = 2
+  CVPRODUCCION.Columns[2].Width = 40
+  CVPRODUCCION.Columns[3].Text = "LEITE"
+  CVPRODUCCION.Columns[3].Alignment = 2
+  CVPRODUCCION.Columns[3].Width = 40
+  CVPRODUCCION.Columns[4].Text = "GRA"
+  CVPRODUCCION.Columns[4].Alignment = 2
+  CVPRODUCCION.Columns[4].Width = 40
+  CVPRODUCCION.Columns[5].Text = "PRO"
+  CVPRODUCCION.Columns[5].Alignment = 2
+  CVPRODUCCION.Columns[5].Width = 40
+  CVPRODUCCION.Columns[6].Text = "RC"
+  CVPRODUCCION.Columns[6].Alignment = 2
+  CVPRODUCCION.Columns[6].Width = 40
+  'CVPRODUCCION.Columns[7].Text = "LAC"
+  'CVPRODUCCION.Columns[7].Alignment = 2 
+  CVPRODUCCION.Columns[7].Text = "id"
+  CVPRODUCCION.Columns[7].Width = 0
+   total_produccion = 0
+   media_g = 0
+   media_l = 0
+   media_p = 0
+   total_celulas_somaticas = 0
+  
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1", txtcrotal.Text)
+  
+  Do While hResult.Available
+
+  Inc x
+  Clave = x
+  CVPRODUCCION.Add(Clave, Clave)
+  CVPRODUCCION[Clave][1] = hResult["ano"]
+  CVPRODUCCION[Clave][2] = hResult["mes"]
+  CVPRODUCCION[Clave][3] = hResult["leite"]
+  CVPRODUCCION[Clave][4] = hResult["g"]
+  CVPRODUCCION[Clave][5] = hResult["p"]
+  CVPRODUCCION[Clave][6] = hResult["rcs"]
+  CVPRODUCCION[Clave][7] = hResult["id"]
+ 
+  CVPRODUCCION2.Add(Clave, Clave)
+  CVPRODUCCION2[Clave][1] = hResult["ano"]
+  CVPRODUCCION2[Clave][2] = hResult["mes"]
+  CVPRODUCCION2[Clave][3] = hResult["leite"]
+  CVPRODUCCION2[Clave][4] = hResult["g"]
+  CVPRODUCCION2[Clave][5] = hResult["p"]
+  CVPRODUCCION2[Clave][6] = hResult["rcs"]
+  CVPRODUCCION2[Clave][7] = hResult["id"]
+  
+  hResult.MoveNext
+  Loop
+  x = 0
+
+ Try datos_graficas()
+
+conn.CerrarC_gando()
+
+End
+
+Private Function completar_combo() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+posicion = 1
+'Introducir de primeiro a palabra escoller
+cbnome.Add("Escoller", 0)
+'fin
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando")
+Do While hResult.Available
+ If (hResult["causa_baixa"] = "") Then
+    cbnome.Add(hResult["nome"], posicion)
+    posicion = posicion + 1
+  End If
+hResult.MoveNext
+Loop
+ 
+conn.CerrarC_gando()
+  
+End
+
+Public Sub cbnome_Change()
+
+Dim hResult As Result
+Try limpar_rentabilidade()
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where codigo=&1", txtcodigo.Text)
+If hResult.Available Then txtcrotal.Text = hResult["rexistro"]
+conn.CerrarC_gando()
+
+Try pbfoto.Picture.Clear
+Try pbfoto.Refresh
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where nome=&1", cbnome.Text)
+If (hResult.Available = True) Then
+txtcodigo.Text = hResult["codigo"]
+Else
+txtcodigo.Text = ""
+End If
+conn.CerrarC_gando()
+     
+
+framexeral.Text = "DATOS XERAIS"
+
+End
+
+
+
+
+
+Private Function cargar_incidencias_taboa2() As Boolean
+Dim codigo As Integer
+Dim hresult_t As Result
+Dim Clave As Integer
+
+
+cvincidencias.Clear
+  cvincidencias.Columns.Count = 5
+  cvincidencias.Columns[0].Text = ""
+  cvincidencias.Columns[0].Width = 1
+  cvincidencias.Columns[1].Text = ""
+  cvincidencias.Columns[1].Width = 80
+  cvincidencias.Columns[2].Text = ""
+  cvincidencias.Columns[2].Width = 120
+  cvincidencias.Columns[3].Text = ""
+  cvincidencias.Columns[3].Width = 0
+  cvincidencias.Columns[4].Text = ""
+  cvincidencias.Columns[4].Width = 0
+  
+ TXTtotal_abortos.Text = ""
+ total_abortos = 0
+ TXTtotal_celos.Text = ""
+ total_celos = 0
+ TXTtotal_diagnosticospositivos.Text = ""
+ total_diagnosticospositivos = 0
+ TXTtotal_embrions.Text = ""
+ total_embrions = 0
+ TXTtotal_inseminacions.Text = ""
+ total_inseminacions = 0
+ TXTtotal_partos.Text = ""
+ total_partos = 0
+ TXTtotal_secados.Text = ""
+ total_secados = 0
+ TXTtotal_tratamentos.Text = ""
+ total_tratamentos = 0
+  
+  'traspasados os datos temos que volcalos na taboa de incidencias
+codigo = 0
+If conn.cb_gandoincidencias() Then Return
+hresult_t = conn.hConn_gandoincidencias.Exec("select * from incidencias where codigo=&1 ORDER BY data DESC", txtcodigo.Text)
+hresult_t.MoveFirst
+Do While hresult_t.Available
+
+'Seleccionamos a icona
+Select Case hresult_t["incidencia"]
+Case "ABORTO"
+icona_ver = picture_aborto
+total_abortos = total_abortos + 1
+Case "BAIXA"
+ icona_ver = picture_baixa
+Case "CELO"
+  icona_ver = picture_celo
+  total_celos = total_celos + 1
+Case "DIAGNÓSTICO"
+  icona_ver = picture_diagnostico
+  total_diagnosticospositivos = total_diagnosticospositivos + 1
+Case "EMBRIÓNS"
+ icona_ver = picture_embrions
+ total_embrions = total_embrions + 1
+Case "INSEMINACIÓN"
+ icona_ver = picture_inseminacion
+ total_inseminacions = total_inseminacions + 1
+Case "PARTO"
+ icona_ver = picture_parto
+ total_partos = total_partos + 1
+Case "SECADO"
+ icona_ver = picture_secado
+ total_secados = total_secados + 1
+Case "TRATAMENTO"
+ icona_ver = picture_tratamento
+ total_tratamentos = total_tratamentos + 1
+ 
+ Case Else
+    icona_ver = picture_libre
+End Select
+'fin seleccionar icona
+
+Inc codigo
+  Clave = codigo
+  cvincidencias.Add(Clave, Clave, icona_ver.Picture)
+  cvincidencias[Clave][1] = Format(hresult_t["data"], "dd/mm/yyyy")
+  cvincidencias[Clave][2] = hresult_t["incidencia"]
+  cvincidencias[Clave][3] = hresult_t["idreal"]
+  cvincidencias[Clave][4] = hresult_t["id"]
+    
+hresult_t.MoveNext
+' listavisos.Add(Clave, Clave, icona1.Picture)
+Loop
+
+
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+  
+End
+
+Private Function calcular_indices() As Boolean
+  
+  TXTtotal_abortos.Text = total_abortos
+  TXTtotal_celos.Text = total_celos
+  TXTtotal_diagnosticospositivos.Text = total_diagnosticospositivos
+  TXTtotal_embrions.Text = total_embrions
+  TXTtotal_inseminacions.Text = total_inseminacions
+  TXTtotal_partos.Text = total_partos
+  TXTtotal_secados.Text = total_secados
+  TXTtotal_tratamentos.Text = total_tratamentos
+ 
+End
+
+
+
+Private Function completar_por_codigo() As Boolean
+Dim hResult As Result
+
+If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando where codigo=&1", txtcodigo.Text)
+ Try cbnome.Text = hResult["nome"]
+ Try txtcrotal.Text = hResult["rexistro"]
+End
+
+
+Private Function rentabilidade() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim anoactual As String
+Dim mesactual As String
+Dim produccion_Actual_xeral As Float
+Dim numerovacasenlactacion As Integer
+Dim vacaenlactacion As String
+Dim produccion_Actual As Float
+Dim kg_concentrado As Float
+Dim numeropartos As Integer
+Dim numerovivos As Integer
+Dim numeroinseminacions As Integer
+Dim prolificidade As Float
+Dim indice_concentrado As Float
+Dim indice_concentrado_medio As Float
+Dim indice_fecundidade As Float
+Dim haiproblemas As Boolean
+Dim anoproceso As Integer
+Dim mesproceso As Integer
+Dim abortos As Float
+
+
+
+haiproblemas = 0
+ txtconsumoconcentrado.Background = Color.Default
+ txtfecundidade.Background = Color.Default
+ txtprolificidade.Background = Color.Default
+ lblproblemas.Text = ""
+   
+ 'calculamos a ultimo dato existente
+     If conn.cb_gando() Then Return
+     hResult = conn.hConn_gando.Exec("select * from lactacion")
+     If (hResult.Available = True) Then
+     hResult.MoveLast
+      anoproceso = hResult["ano"]
+      mesproceso = hResult["mes"]
+     End If
+ 'fin calculo ultimo dato existente   
+
+' calculamos o indice xeral
+numerovacasenlactacion = 0
+anoactual = Year(Date(Now))
+mesactual = Month(Date(Now))
+
+ If conn.cb_gando() Then Return
+  hResult2 = conn.hConn_gando.Exec("select * from lactacion")
+  Do While hResult2.Available
+    If (hResult2["ano"] = anoproceso) Then
+      If (hResult2["mes"] = mesproceso) Then
+          produccion_Actual_xeral = produccion_Actual_xeral + CFloat(hResult2["leite"])
+          Inc numerovacasenlactacion
+      End If
+    End If
+  hResult2.MoveNext
+  Loop
+ Try produccion_Actual_xeral = produccion_Actual_xeral / numerovacasenlactacion
+  
+kg_concentrado = costeracionamento.racionamento_concentrado()
+Try indice_concentrado_medio = (kg_concentrado / produccion_Actual_xeral)
+txtconsumoconcentradomedio.Text = Round(indice_concentrado_medio, -2)
+
+' fin calculo indice xera
+
+
+vacaenlactacion = "no"
+
+
+' consumo en concentrado por vaca
+  'calculamos se esta en lactacion ou non
+   
+
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1", txtcrotal.Text)
+  Do While hResult.Available
+    If (hResult["ano"] = anoproceso) Then
+      If (hResult["mes"] = mesproceso) Then
+        vacaenlactacion = "si"
+        produccion_Actual = CFloat(hResult["leite"])
+  
+      End If
+    End If
+  hResult.MoveNext
+  Loop
+' se está en lactacion calculamos o indice, senon pasamos 
+If (vacaenlactacion = "si") Then
+kg_concentrado = costeracionamento.racionamento_concentrado()
+Try indice_concentrado = kg_concentrado / produccion_Actual
+txtconsumoconcentrado.Text = Round(indice_concentrado, -2)
+
+  If (txtconsumoconcentrado.Text > txtconsumoconcentradomedio.Text) Then
+  lblresultado.Text = ">"
+  lblresultado.Foreground = Color.Red
+  Else
+  lblresultado.Text = "<"
+  lblresultado.Foreground = "255"
+  End If
+
+End If
+' fin do indice consumo concentrado por vaca
+
+'produccion media vaca produccion total media explotacion
+If (txtproduccionlactea.Text > txtproduccionlacteamediatotal.Text) Then
+  lblresultado2.Text = ">"
+  lblresultado2.Foreground = "255"
+End If
+  If (txtproduccionlactea.Text < txtproduccionlacteamediatotal.Text) Then
+  lblresultado2.Text = "<"
+  lblresultado2.Foreground = Color.Red
+End If
+'fin produccion
+
+'reconto celulas somaticas
+If (txtcelulassomaticas.Text > txtcelulassomaticasmediastotales.Text) Then
+  lblresultado3.Text = ">"
+  lblresultado3.Foreground = Color.Red
+End If
+If (txtcelulassomaticas.Text < txtcelulassomaticasmediastotales.Text) Then
+  lblresultado3.Text = "<"
+  lblresultado3.Foreground = "255"
+End If
+'fin celulas somaticas
+
+' indice de fecundidade
+If (TXTtotal_partos.Text = 0) Then
+txtfecundidade.Text = "-"
+Else
+Try indice_fecundidade = TXTtotal_inseminacions.Text / TXTtotal_partos.Text
+txtfecundidade.Text = Round(indice_fecundidade, -2)
+End If
+
+
+' fin indice fecundidade
+
+' indice de prolificidade
+numerovivos = 0
+numeropartos = 0
+If conn.cb_gando() Then Return
+  hResult3 = conn.hConn_gando.Exec("select * from parto where codigo=&1", txtcodigo.Text)
+  Do While hResult3.Available
+  If (hResult3["estado"] = "1" Or hResult3["estado"] = "") Then
+  Inc numerovivos
+  End If
+  Inc numeropartos
+   hResult3.MoveNext
+  Loop
+  If (numeropartos = 0) Then
+  txtprolificidade.Text = "-"
+  Else
+ Try prolificidade = (numerovivos / numeropartos)
+  txtprolificidade.Text = Round(prolificidade, -2)
+  End If
+  
+ 
+' fin indice prolificidade
+
+'indice fecundidade
+numeroinseminacions = 0
+
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1", txtcodigo.Text)
+  Do While hResult.Available
+  Inc numeroinseminacions
+  hResult.MoveNext
+  Loop
+  If (TXTtotal_partos.Text = 0) Then
+  txtfecundidade.Text = "-"
+  Else
+  Try txtfecundidade.Text = Format((numeroinseminacions / TXTtotal_partos.Text), "#0.###")
+  End If
+  
+' fin indice fecundidade
+
+' indice abortos
+If (prolificidade > 0) Then
+abortos = 1 - prolificidade
+
+txtabortos.Text = Round(abortos, -2)
+Else
+txtabortos.Text = "-"
+End If
+
+'fin indice abortos
+
+' imos cos problemas detectados no animal
+  'kilos concentrado
+     If (indice_concentrado > (indice_concentrado_medio * 1.1)) Then
+     lblproblemas.Text = "<p>Consumo Concentrado Superior ao aconsellable --> Baixa Rendabilidade</p>"
+     txtconsumoconcentrado.Background = Color.Red
+     haiproblemas = 1
+     End If
+  'fecundidade
+     If (indice_fecundidade > 3) Then
+     lblproblemas.Text = lblproblemas.Text & "<p>Índice Fecundidade Moi Elevado --> Baixa Rendabilidade</p>"
+     txtfecundidade.Background = Color.Red
+     haiproblemas = 1
+     End If
+  ' prolificidade
+  
+     If (prolificidade < 0.85 And prolificidade > 0) Then
+     lblproblemas.Text = lblproblemas.Text & "<p>Índice Prolificidade Baixo --> Baixa Rendabilidade</p>"
+     txtprolificidade.Background = Color.Red
+     haiproblemas = 1
+     End If
+    
+    'aborto
+     If (abortos > 0.15) Then
+     lblproblemas.Text = lblproblemas.Text & "<p>Índice Aborto Alto --> Baixa Rendabilidade</p>"
+     txtabortos.Background = Color.Red
+     haiproblemas = 1
+     End If
+     
+  ' se non hai problemas
+     If (haiproblemas = 0) Then
+      lblproblemas.Text = "Animal Dentro dos parámetros normais de Productividade"
+       txtprolificidade.Background = Color.Default
+       txtfecundidade.Background = Color.Default
+       txtabortos.Background = Color.Default
+     End If
+      
+' fin problemas
+
+
+
+ conn.CerrarC_gando()
+ 
+ 
+End
+
+
+
+Private Function cargar_foto() As Boolean
+Dim num_foto As String
+Dim foto As Picture
+
+
+Try num_foto = System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "frontal" &/ txtcodigo.Text & ".jpg"
+Try foto = Picture.Load(num_foto)
+Try pbfoto.Picture = foto
+  
+End
+
+Public Sub txtcrota_KeyRelease()
+
+Dim hResult As Result
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where rexistro=&1", txtcrotal.Text)
+If (hresult.Available = True) Then
+cbnome.Text = hResult["nome"]
+txtcodigo.Text = hResult["codigo"]
+End If
+
+End
+  
+
+Public Sub txtcodigo_Change()
+Dim hResult As Result
+
+cbdatosmedios.Value = True
+cbdatostotales.Value = False
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where codigo=&1", txtcodigo.Text)
+If (hResult.Available = True) Then
+Try cbnome.Text = hResult["nome"]
+
+conn.CerrarC_gando()
+
+cvincidencias.Clear
+
+
+framexeral.Text = cbnome.Text
+
+cubrir_datos_xerais()
+
+completar_por_codigo()
+
+completar_combo_lactacions()
+
+
+If (cbdatosmedios.Value = True) Then
+ Try cargar_datos_produccion_medios()
+Else
+ Try cargar_datos_produccion()
+End If
+
+txttotalacumulado.Text = txtproduciontotal.Text
+
+
+
+'listar_incidencias2()
+
+cargar_incidencias_taboa2()
+
+calcular_indices()
+rentabilidade()
+
+txtproducionacumulada2.Text = ""
+
+Try pbfoto.Picture.Clear
+
+Try cargar_foto()
+
+ToolButton2.Enabled = False
+End If
+
+
+End
+
+
+Public Sub txtcrotal_KeyPress()
+
+  Try localizarporcrotal()
+
+End
+
+Private Function localizarporcrotal() As Boolean
+  
+Dim hResult As Result
+Try pbfoto.Refresh
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where rexistro=&1", txtcrotal.Text)
+If (hResult.Available = True) Then
+cbnome.Text = hResult["nome"]
+txtcodigo.Text = hResult["codigo"]
+End If
+conn.CerrarC_gando()
+  
+End
+
+Public Sub cvincidencias_KeyRelease()
+
+ Dim hdel As Integer
+  If key.code = key.Delete Then
+  If cvincidencias.Current = Null Then Return
+  If cvincidencias.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+End
+
+Private Function borrar_registro() As Boolean
+Dim borrado As Boolean
+Dim idrealborrar As String
+Dim hresultbuscar As Result
+Dim sCriteria As String
+Dim parametro As String
+Dim hresult As Result
+
+borrado = 0
+
+If conn.cb_gando() Then Return
+
+
+ 
+  'buscamos o idreal para borrar incidencia
+  If conn.cb_gandoincidencias() Then Return
+  hresultbuscar = conn.hConn_gandoincidencias.Exec("Select * From incidencias where id=&1", cvincidencias.Current[4])
+  idrealborrar = hresultbuscar["idreal"]
+  
+  'borrado da incidencia no listado rápido
+  If conn.cb_gandoincidencias() Then Return
+  conn.hConn_gandoincidencias.Exec("delete from incidencias where id=&1", cvincidencias.Current[4])
+ 
+   
+Select Case cvincidencias.Current[2]
+
+Case "ABORTO"
+  Try conn.hConn_gando.Exec("delete from aborto where id=&1", idrealborrar)
+ 
+  If Error Then
+    message.Error("Imposible borrar o rexistro")
+  Else
+   ' cvincidencias.Current.Delete
+    Try TXTtotal_abortos.Text = CInt(TXTtotal_abortos.Text - 1)
+    'borrado na base indice
+  End If
+
+Case "BAIXA"
+  Try conn.hConn_gando.Exec("delete from baixas where id=&1", idrealborrar)
+  'borramos a data_baixa
+  conn.cb_gando()
+  sCriteria = "codigo=&1"
+  parametro = tbcodigo.Text
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+  hResult["data_baixa"] = ""
+  hResult["causa_baixa"] = ""
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+  If Error Then
+    frmerro.textoerro = "Non foi posible conectar coa base de datos"
+    frmerro.codigoerro = "G001"
+    frmerro.Show
+  End If
+
+Case "CELO"
+  Try conn.hConn_gando.Exec("delete from celo where id=&1", idrealborrar)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+ ' cvincidencias.Current.Delete
+   Try TXTtotal_celos.Text = CInt(TXTtotal_celos.Text - 1)
+  End If
+  
+Case "DIAGNÓSTICO"
+  Try conn.hConn_gando.Exec("delete from diagnostico where id=&1", idrealborrar)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+ ' cvincidencias.Current.Delete
+    If (cvincidencias.Current[3] = "Resultado: Positivo") Then
+    Try TXTtotal_diagnosticospositivos.Text = CInt(TXTtotal_diagnosticospositivos.Text - 1)
+    Else
+      ' TXTtotal_diagnosticosnegativos.Text = CInt(TXTtotal_diagnosticosnegativos.Text - 1)
+    End If
+  End If
+  
+Case "EMBRIÓNS"
+  Try conn.hConn_gando.Exec("delete from embrions where id=&1", idrealborrar)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+ ' cvincidencias.Current.Delete
+  Try TXTtotal_embrions.Text = CInt(TXTtotal_embrions.Text - 1)
+  End If
+  
+Case "INSEMINACIÓN"
+  Try conn.hConn_gando.Exec("delete from inseminacion where id=&1", idrealborrar)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+ ' cvincidencias.Current.Delete
+  Try TXTtotal_inseminacions.Text = CInt(TXTtotal_inseminacions.Text - 1)
+  End If
+  
+Case "PARTO"
+   conn.hConn_gando.Exec("delete from parto where id=&1", idrealborrar)
+ ' cvincidencias.Current.Delete
+ '  TXTtotal_partos.Text = CInt(TXTtotal_partos.Text - 1)
+  
+Case "SECADO"
+   Try conn.hConn_gando.Exec("delete from secado where id=&1", idrealborrar)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+'  cvincidencias.Current.Delete
+  Try TXTtotal_secados.Text = CInt(TXTtotal_secados.Text - 1)
+  End If
+  
+Case "TRATAMENTO"
+  Try conn.hConn_gando.Exec("delete from tratamento where id=&1", idrealborrar)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+ ' cvincidencias.Current.Delete
+  Try TXTtotal_tratamentos.Text = CInt(TXTtotal_tratamentos.Text - 1)
+  End If
+End Select
+conn.CerrarC_gando()
+ cvincidencias.Current.Delete
+cargar_incidencias_taboa2()
+
+'   limpar_rentabilidade()
+'   completar_por_codigo()
+'   listar_incidencias()  
+'   cargar_datos_produccion()
+'   rentabilidade()
+End
+
+Private Function borrar_registro2() As Boolean
+  If conn.cb_gando() Then Return
+  Try conn.hConn_gando.Exec("delete from lactacion where id=&1", CVPRODUCCION.Current[7])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  CVPRODUCCION.Current.Delete
+  End If
+  
+  
+End
+
+
+Public Sub ToolButton1_Click()
+
+  Dim hdel As Integer
+
+  txtdetallesincidencias.Text = ""
+
+  If cvincidencias.Current = Null Then Return
+  If cvincidencias.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  
+
+End
+
+
+Private Function limpar_rentabilidade() As Boolean
+  
+txtconsumoconcentrado.Text = ""
+'txtconsumoconcentradomedio.Text = ""
+txtproduccionlactea.Text = ""
+'txtproduccionlacteamediatotal.Text = ""
+txtcelulassomaticas.Text = ""
+'txtcelulassomaticasmediastotales.Text = ""
+txtfecundidade.Text = ""
+txtprolificidade.Text = ""
+txtabortos.Text = ""
+lblproblemas.Text = ""
+lblresultado.Text = "?"
+lblresultado2.Text = "?"
+lblresultado3.Text = "?"
+lblresultado.Foreground = "0"
+txttotalacumulado.Text = ""
+txtproduciontotal.Text = ""
+txtmediagrasa.Text = ""
+txtmediaproteina.Text = ""
+txtmediarcs.Text = ""
+txtpromediodiario.Text = ""
+End
+
+
+
+
+
+
+
+Private Function produccion_media_explotacion() As Boolean
+  Dim hResult As Result
+  Dim produccion_total As Float
+  Dim celulas_somaticas As Float
+  
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from lactacion")
+  Do While hResult.Available
+  Try produccion_total = produccion_total + hResult["leite"]
+  Try celulas_somaticas = celulas_somaticas + hResult["rcs"]
+  hResult.MoveNext
+  Loop
+  Try txtproduccionlacteamediatotal.Text = Format$(produccion_total / hResult.Count, "0.###")
+  Try txtcelulassomaticasmediastotales.Text = Format$(celulas_somaticas / hResult.Count, "0.###")
+ 
+End
+
+
+
+Public Sub CBGRASA_MouseDown()
+
+
+'CBPROTEINA.Value = FALSE
+'CBLEITE.Value = FALSE
+
+If (cbdatosmedios.Value = True) Then
+ multiplicador = 20
+Try cargar_datos_produccion_medios()
+End If
+
+If (cbdatostotales.Value = True) Then
+ multiplicador = 20
+Try cargar_datos_produccion()
+End If
+
+
+End
+
+Public Sub CBPROTEINA_MouseDown()
+
+
+'CBGRASA.Value = FALSE
+
+'CBLEITE.Value = FALSE
+If (cbdatosmedios.Value = True) Then
+multiplicador = 20
+Try cargar_datos_produccion_medios()
+End If
+
+If (cbdatostotales.Value = True) Then
+ multiplicador = 20
+ Try cargar_datos_produccion()
+End If
+
+End
+
+
+
+Public Sub CBLEITE_MouseDown()
+
+'CBGRASA.Value = FALSE
+'CBPROTEINA.Value = FALSE
+
+If (cbdatosmedios.Value = True) Then
+multiplicador = 2.5
+Try cargar_datos_produccion_medios()
+End If
+
+If (cbdatostotales.Value = True) Then
+multiplicador = 2.5
+Try cargar_datos_produccion()
+End If
+
+End
+
+
+Private Function cubrir_datos_xerais() As Boolean
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult4 As Result
+Dim hoxe As Date
+Dim dias_contados As Integer
+Dim fecha_parto As Date
+Dim produccion_total As Float
+Dim contador As Integer
+Dim numero_partos As Integer
+Dim data_inicial As Date
+Dim data_final As Date
+Dim fecha_parto2 As Date
+
+
+produccion_total = 0
+dias_contados = 0
+numero_partos = 0
+contador = 0
+hoxe = Date(Now)
+ limpar_datos_xerais()
+  'calcular ultimo parto
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from parto where codigo=&1 ORDER BY data ASC", txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+ Try txtultimoparto.Text = Format(hResult["data"], "dd/mm/yyyy")
+    'calculamos dias
+    dias_contados = DateDiff(hResult["data"], hoxe, 5)
+    txtlactacion.Text = dias_contados
+  Else
+  txtultimoparto.Text = "-"
+  txtlactacion.Text = "-"
+  End If
+  conn.CerrarC_gando()
+  
+  'calcular ultima iseminacion
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 ORDER BY data ASC", txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+  txtultimainseminacion.Text = Format(hResult["data"], "dd/mm/yyyy")
+    'calculamos dias
+    dias_contados = DateDiff(hResult["data"], hoxe, 5)
+    txtdiasinseminacion.Text = dias_contados
+  Else
+  txtultimainseminacion.Text = "-"
+  txtdiasinseminacion.Text = "-"
+  End If
+  conn.CerrarC_gando()
+  
+   'calcular próximo parto
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1 ORDER BY data ASC", txtcodigo.Text)
+  If (hResult.Available = True) Then
+  hResult.MoveLast
+   fecha_parto2 = hResult["data"]
+    'comprobamos que non haxa un aborto ou inseminación posterior a data da inseminacion
+    If conn.cb_gando() Then Return
+      hResult2 = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>&2", txtcodigo.Text, fecha_parto2)
+      If (hResult2.Available = False) Then
+        hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2", txtcodigo.Text, fecha_parto2)
+        If (hResult2.Available = False) Then
+          fecha_parto = DateAdd(hResult["data"], 8, 9)
+           txtpromimoparto.Text = Format(fecha_parto, "dd/mm/yyyy")
+           'calculamos dias
+          dias_contados = DateDiff(hoxe, fecha_parto, 5)
+          txtdiasproximoparto.Text = dias_contados
+        End If
+  
+      End If
+      'fin da comprobacion
+ 
+  
+  
+    
+  Else
+  txtultimainseminacion.Text = "-"
+  txtdiasinseminacion.Text = "-"
+  End If
+      'se hai diagnostico positivo dexamolo como está, do contrario pintamos roxo
+      If conn.cb_gando() Then Return
+      hResult2 = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>&2", txtcodigo.Text, fecha_parto2)
+      If (hResult2.Available = True) Then
+      hResult2.MoveLast
+        If (hResult2["resultado"] = False) Then
+          txtpromimoparto.Text = "-"
+        End If
+      Else
+       txtpromimoparto.Foreground = Color.Red
+      End If
+      'fin
+      conn.CerrarC_gando()
+  'fin calcular porxio parto
+  
+  'calcular numero lactacion
+      If conn.cb_gando() Then Return
+      hResult4 = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", txtcodigo.Text)
+      If (hResult4.Available = True And hResult4["num_partos"] <> "") Then
+       numero_partos = hResult4["num_partos"]
+      Else
+      numero_partos = 0
+      End If
+      
+      txtnumerolactacion.Text = numero_partos
+      conn.CerrarC_gando()
+   'fin buscar
+   
+  'calcular numero inseminacions (modificado, so para a ultima inseminacion
+   If conn.cb_gando() Then Return
+   hResult4 = conn.hConn_gando.Exec("select * from parto WHERE codigo=&1", txtcodigo.Text)
+   If (hResult4.Available = True)
+   If (hResult4.Count > 1) Then
+   hResult4.MoveLast
+   data_final = hResult4["data"]
+   hResult4.MovePrevious
+   data_inicial = hResult4["data"]
+   hResult3 = conn.hConn_gando.Exec("select * from inseminacion WHERE codigo=&1 and data>&2 and data<&3", txtcodigo.Text, data_inicial, data_final)
+  ' txtnumeroinseminacion.Text = hResult3.Count
+   End If
+   End If
+   
+  
+  'calcular produccion acumulada (poñer so esta lactacion)
+  
+  txttotalacumulado.Text = txtproduciontotal.Text
+  'fin
+  'calcular produccion media
+  'DO WHILE hResult.Available
+  'produccion_total = produccion_total + hResult["leite"]
+  'LOOP 
+  'fin
+  'calcular numero insemnacions
+  
+  'fin
+'CATCH 
+conn.CerrarC_gando()
+End
+
+Public Sub ToolButton2_Click()
+
+   Dim hdel As Integer
+
+  If CVPRODUCCION.Current = Null Then Return
+  If CVPRODUCCION.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro2()
+
+
+End
+Private Function limpar_datos_xerais() As Boolean
+  txtpromimoparto.Foreground = "0"
+  txtultimoparto.Text = "-"
+  txtultimainseminacion.Text = "-"
+  txtpromimoparto.Text = "-"
+  txtlactacion.Text = "-"
+  txtdiasinseminacion.Text = "-"
+  txtdiasproximoparto.Text = "-"
+  txtnumerolactacion.Text = "-"
+  'txtpromediodiario.Text = "-"
+  'txtnumeroinseminacion.Text = "-"
+  'txttotalacumulado.Text = "-"
+End
+
+Private Function cargar_datos_produccion_medios() As Boolean
+ Dim hResult As Result
+ Dim contador As Integer
+ Dim i As Integer
+ Dim j As Integer
+ 
+ Dim dato_leite2 As Float
+ Dim dato_g2 As Float
+ Dim dato_p2 As Float
+ Dim dato_rcs2 As Float
+ Dim dato_lac2 As Float
+ 
+   
+  CVPRODUCCION.Clear()
+  CVPRODUCCION.Refresh
+  CVPRODUCCION.Columns.Count = 9
+  CVPRODUCCION2.Columns.Count = 9
+  CVPRODUCCION.Columns[0].Text = "NUM"
+  CVPRODUCCION.Columns[0].Width = 0
+  CVPRODUCCION.Columns[0].Alignment = 2
+  CVPRODUCCION.Columns[1].Text = "ANO"
+  CVPRODUCCION.Columns[1].Alignment = 2
+  CVPRODUCCION.Columns[1].Width = 40
+  CVPRODUCCION.Columns[2].Text = "MES"
+  CVPRODUCCION.Columns[2].Alignment = 2
+  CVPRODUCCION.Columns[2].Width = 40
+  CVPRODUCCION.Columns[3].Text = "LEITE"
+  CVPRODUCCION.Columns[3].Alignment = 2
+  CVPRODUCCION.Columns[3].Width = 40
+  CVPRODUCCION.Columns[4].Text = "GRA"
+  CVPRODUCCION.Columns[4].Alignment = 2
+  CVPRODUCCION.Columns[4].Width = 40
+  CVPRODUCCION.Columns[5].Text = "PRO"
+  CVPRODUCCION.Columns[5].Alignment = 2
+  CVPRODUCCION.Columns[5].Width = 40
+  CVPRODUCCION.Columns[6].Text = "RC"
+  CVPRODUCCION.Columns[6].Alignment = 2
+  CVPRODUCCION.Columns[6].Width = 40
+  'CVPRODUCCION.Columns[7].Text = "LAC"
+  'CVPRODUCCION.Columns[7].Alignment = 2 
+  CVPRODUCCION.Columns[7].Text = "id"
+  CVPRODUCCION.Columns[7].Width = 0
+  total_produccion = 0
+  media_g = 0
+  media_l = 0
+  media_p = 0
+  total_celulas_somaticas = 0
+  total = 0
+  dato_leite = 0
+  dato_g = 0
+  'dato_lac = 0
+  dato_p = 0
+  dato_rcs = 0
+  dato_leite2 = 0
+  dato_g2 = 0
+  dato_lac2 = 0
+  dato_p2 = 0
+  dato_rcs2 = 0
+  x = 0
+  'ano = Year(Now) 
+  ano = Year(Now) - 9
+  'mes = Month(Now)
+ mes = 1
+  For i = 1 To 10
+      For j = 1 To 12
+       contador = 0
+       conn.cb_gando()
+       hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1 AND ano=&2 AND mes=&3", txtcrotal.Text, ano, mes)
+          Do While hResult.Available
+             Try dato_leite2 = dato_leite2 + hResult["leite"]
+             Try dato_g2 = dato_g2 + hResult["g"]
+             Try dato_p2 = dato_p2 + hResult["p"]
+             Try dato_rcs2 = dato_rcs2 + hResult["rcs"]
+             Try dato_lac2 = dato_lac2 + hResult["lac"]
+             hResult.MoveNext
+             Inc contador
+          Loop
+          
+      If (dato_leite2 > 0) Then
+          'calculamos medias
+             Try dato_leite = dato_leite2 / contador
+             Try dato_g = dato_g2 / contador
+             Try dato_p = dato_p2 / contador
+             Try dato_rcs = dato_rcs2 / contador
+          'fin calculo medias
+       Inc total
+   Try cargar_datos_produccion_medios_grafica()
+     End If
+  dato_leite = 0
+  dato_g = 0
+  'dato_lac = 0
+  dato_p = 0
+  dato_rcs = 0
+  dato_leite2 = 0
+  dato_g2 = 0
+  dato_lac2 = 0
+  dato_p2 = 0
+  dato_rcs2 = 0
+      
+      Inc mes
+        If (mes = 13) Then
+        mes = 1
+        Break
+        End If
+        conn.CerrarC_gando()
+      Next
+      
+  dato_leite = 0
+  dato_g = 0
+  'dato_lac = 0
+  dato_p = 0
+  dato_rcs = 0
+  
+  Inc ano
+  
+  Next
+
+If (total = 0) Then
+total = 1
+End If
+
+ datos_graficas()
+ 
+  
+  
+  
+End
+
+  
+  
+Private Function cargar_datos_produccion_medios_grafica() As Boolean
+
+Dim clave As String
+
+  Inc x
+  Clave = x
+  CVPRODUCCION.Add(Clave, Clave)
+  CVPRODUCCION[Clave][1] = ano
+  CVPRODUCCION[Clave][2] = mes
+  CVPRODUCCION[Clave][3] = dato_leite
+  CVPRODUCCION[Clave][4] = dato_g
+  CVPRODUCCION[Clave][5] = dato_p
+  CVPRODUCCION[Clave][6] = dato_rcs
+  CVPRODUCCION[Clave][7] = dato_lac
+  CVPRODUCCION[Clave][8] = ""
+  
+  CVPRODUCCION2.Add(Clave, Clave)
+  CVPRODUCCION2[Clave][1] = ano
+  CVPRODUCCION2[Clave][2] = mes
+  CVPRODUCCION2[Clave][3] = dato_leite
+  CVPRODUCCION2[Clave][4] = dato_g
+  CVPRODUCCION2[Clave][5] = dato_p
+  CVPRODUCCION2[Clave][6] = dato_rcs
+  CVPRODUCCION2[Clave][7] = dato_lac
+  CVPRODUCCION2[Clave][8] = ""
+
+        ' CALCULOS CON PRODUCCION
+        total_produccion = total_produccion + dato_leite
+        total_celulas_somaticas = total_celulas_somaticas + dato_rcs
+        media_g = media_g + dato_g
+        media_p = media_p + dato_p
+        media_l = media_l + dato_lac
+
+'Format(dato_a_imprimir, "-#,###.##"))
+
+ Try txtproduciontotal.Text = Format((total_produccion * 30), "-#,###.##")
+ Try txtmediagrasa.Text = Format((media_g / CVPRODUCCION.Count), "-#,###.##")
+ Try txtmediaproteina.Text = Format((media_p / CVPRODUCCION.Count), "-#,###.##")
+
+Try txtproduccionlactea.Text = Format(total_produccion / CVPRODUCCION.Count, "-#,###.##")
+Try txtcelulassomaticas.Text = Format(total_celulas_somaticas / CVPRODUCCION.Count, "-#,###.##")
+Try txtpromediodiario.Text = Format((total_produccion / CVPRODUCCION.Count), "-#,###.##")
+Try txtmediarcs.Text = txtcelulassomaticas.Text
+conn.CerrarC_gando()
+
+End
+
+Public Sub cbdatosmedios_MouseDown()
+cbdatostotales.Value = False
+' cbdatosmedios.Value = TRUE
+cblactacion.Text = "Todo"
+Try cargar_datos_produccion_medios()
+  
+
+End
+
+Public Sub cbdatostotales_MouseDown()
+
+cbdatosmedios.Value = False
+cblactacion.Text = "Todo"
+  '  cbdatostotales.Value = TRUE
+Try cargar_datos_produccion()
+ToolButton2.Enabled = True
+
+End
+
+Public Sub datos_grafica_Click()
+Dim i As Integer
+
+dw.Clear
+ejeX.Clear
+datos.Clear
+
+If (cbdatosmedios.Value = True) Then
+
+  If (cblactacion.Text <> "Todo" And CVPRODUCCION.Count > 0) Then
+    dw.Clear
+    datos.Clear
+    
+    For i = 0 To CVPRODUCCION.Count - 1
+    ejeX.Add(i)
+      
+      ' datos.Add(CVPRODUCCION.Current[3], i)
+       If (rbleite.Value = True) Then
+       Try datos.Add(CVPRODUCCION.Current[3], i)
+       Try datosmaximos.Add(maximaproducion, i)
+       Try datosminimos.Add(minimaproducion, i)
+       End If
+    
+       If (rbgrasa.Value = True) Then
+       Try datos.Add(CVPRODUCCION.Current[4], i)
+       Try datosmaximos.Add(maximaproduciongrasa, i)
+       Try datosminimos.Add(minimaproduciongrasa, i)
+       End If
+    
+       If (rbproteina.Value = True) Then
+       Try datos.Add(CVPRODUCCION.Current[5], i)
+       Try datosmaximos.Add(maximaproducionproteina, i)
+       Try datosminimos.Add(minimaproducionproteina, i)
+       End If
+    
+    
+    Try CVPRODUCCION.Current.MoveAfter
+    Next
+    Try CVPRODUCCION.Current.MoveLast
+    CVPRODUCCION.Refresh
+  dibujar()
+
+  Else
+  Try cargar_datos_produccion_medios()
+  End If
+End If
+
+If (cbdatostotales.Value = True) Then
+  If (cblactacion.Text = "Todo") Then
+   Try cargar_datos_produccion()
+  Else
+     completar_por_lactacions()
+  End If
+End If
+
+End
+
+Public Sub cvincidencias_Click()
+Dim dato As String
+Dim dato1 As String
+Dim dato2 As String
+Dim dato3 As String
+Dim dato4 As String
+Dim hresult As Result
+Dim texto_incidencias As String
+
+
+
+Select Case cvincidencias.Current[2]
+Case "ABORTO"
+'TABOA DE ABORTO
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from aborto where id=&1", cvincidencias.Current[3])
+      If (hResult["parto"] = True) Then dato = "Parto"
+      If (hResult["novociclo"] = True) Then dato = "Novo Ciclo"
+      texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & dato & "<p>" & hresult[5]
+ conn.CerrarC_gando()
+  ' fin
+Case "BAIXA"
+'TABOA DE BAIXAS
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from baixas where id=&1", cvincidencias.Current[3])
+ 
+    If (hresult.Available = True) Then
+      If (hResult["tipobaixa"] = "1") Then dato = " Morte"
+      If (hResult["tipobaixa"] = "2") Then dato = " Reposición"
+      If (hResult["tipobaixa"] = "3") Then dato = " Venda"
+      If (hResult["tipobaixa"] = "4") Then dato = " Traslado"
+      
+      If (hResult["causabaixa"] = "1") Then dato1 = " Baixa Viabilidade / Reproducción"
+      If (hResult["causabaixa"] = "2") Then dato1 = " Proceso Dixestivo"
+      If (hResult["causabaixa"] = "3") Then dato1 = " Enfermidade, lesión ou trauma"
+      If (hResult["causabaixa"] = "4") Then dato1 = " Procesos Respiratorios"
+      If (hResult["causabaixa"] = "5") Then dato1 = " Outros"
+      
+     texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Tipo Baixa: " & dato & "<p>" & "Causa Baixa: " & dato1 & "<p>" & "Peso: " & hresult[5] & "<p>" & "Observacións: " & hresult[6]
+     End If
+ conn.CerrarC_gando()
+  ' fin
+Case "CELO"
+'TABOA DE CELO
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from celo where id=&1", cvincidencias.Current[3])
+ 
+     
+      If (hResult["causa"] = "1") Then dato = "Por Peso"
+      If (hResult["causa"] = "2") Then dato = "Por Idade"
+      If (hResult["causa"] = "3") Then dato = "Por Problemas Reproductivos"
+    
+ texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Causa: " & dato & "<p>" & "Observacións: " & hresult[4]
+     
+conn.CerrarC_gando()
+  ' fin
+Case "DIAGNÓSTICO"
+  'TABOA DE DIAGNOSTICO
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from diagnostico where id=&1", cvincidencias.Current[3])
+  If (hresult.Available = True) Then
+      If (hResult["resultado"] = "1") Then dato = "Positivo"
+      If (hResult["resultado"] = "2") Then dato = "Negativo"
+      
+      texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Resultado: " & dato & "<p>" & "Observacións: " & hresult[4]  
+  End If
+conn.CerrarC_gando()
+Case "EMBRIÓNS"
+ 'TABOA DE EMBRIONS
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from embrions where id=&1", cvincidencias.Current[3])
+  texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Toro: " & hresult[3] & "<p>" & "Técnico: " & hresult[4] & "<p>" & "Mai: " & hresult[5] & "<p>" & "Donante: " & hresult[6] & "<p>" & "Oservacións: " & hresult[7]   
+conn.CerrarC_gando()
+  ' fin
+Case "INSEMINACIÓN"
+ 'TABOA DE INSEMINACION
+    If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from inseminacion where id=&1", cvincidencias.Current[3])
+    If (hresult.Available = True) Then
+      If (hResult["dosis"] = "1") Then dato = "Media"
+      If (hResult["dosis"] = "2") Then dato = "Enteira"
+        texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Toro: " & hresult[3] & "<p>" & "Técnico: " & hresult[4] & "<p>" & "Dosis: " & dato & "<p>" & "Observacións: " & hresult[6] & "<p>" & "Data Parto Prevista: " & hresult[7]
+      '  texto_incidencias = hresult[1] & "<p>" & "Toro: " & hresult[3] & "<p>" & "Técnico: " & hresult[4] & "<p>" & "Dosis: " & dato & "<p>" & "Observacións: " & hresult[6]   
+    End If
+conn.CerrarC_gando()
+  ' fin
+Case "PARTO"
+  'TABOA DE PARTO
+    If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from parto where id=&1", cvincidencias.Current[3])
+ 
+    If (hresult.Available = True) Then
+      If (hResult["estado"] = "1") Then dato = "Vivo"
+      If (hResult["estado"] = "2") Then dato = "Morto"
+      
+      If (hResult["sexo"] = "1") Then dato1 = "Macho"
+      If (hResult["sexo"] = "2") Then dato1 = "Femia"
+      
+      If (hResult["futuro"] = "1") Then dato2 = "Cría"
+      If (hResult["futuro"] = "2") Then dato2 = "Venta"
+      
+      If (hResult["futuroventa"] = "1") Then dato3 = "Sacrifício"
+      If (hResult["futuroventa"] = "2") Then dato3 = "Cría"
+      
+      If (hResult["problemas"] = "1") Then dato4 = "Sen Problemas"
+      If (hResult["problemas"] = "2") Then dato4 = "Leves"
+      If (hResult["problemas"] = "3") Then dato4 = "Precisou Asistencia"
+      If (hResult["problemas"] = "4") Then dato4 = "Forces"
+      If (hResult["problemas"] = "5") Then dato4 = "Dificultade Extrema"
+      If (hResult["problemas"] = "6") Then dato4 = "Cesarea"
+      
+      
+       Try texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Estado: " & dato & "<p>" & "Sexo: " & dato1 & "<p>" & "Nº Crías: " & hresult[5] & "<p>" & "Futuro: " & dato2 & "<p>" & "Futuro Venda: " & dato3 & "<p>" & "Problemas: " & dato4 & "<p>" & "Observacións: " & hresult["observacions"]  
+ 
+ End If
+conn.CerrarC_gando()
+
+  ' fin
+Case "SECADO"
+   'TABOA DE SECADO
+    If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from secado where id=&1", cvincidencias.Current[3])
+ 
+      If (hResult["causa"] = "1") Then dato = "Preparación Parto"
+      If (hResult["causa"] = "2") Then dato = "Mamitis"
+      If (hResult["causa"] = "3") Then dato = "Traumatismos"
+      If (hResult["causa"] = "4") Then dato = "Outros"
+      
+     texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Causa: " & dato & "<p>" & "Observacións: " & hresult[4]  
+conn.CerrarC_gando()
+  ' fin
+Case "TRATAMENTO"
+  'TABOA DE TRATAMENTO
+    If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from tratamento where id=&1", cvincidencias.Current[3])
+ If (hresult.Available = True) Then
+      If (hResult["causa"] = "1") Then dato = "Mamitis"
+      If (hResult["causa"] = "2") Then dato = "Reproducción"
+      If (hResult["causa"] = "3") Then dato = "Dixestión"
+      If (hResult["causa"] = "4") Then dato = "Patas"
+      If (hResult["causa"] = "5") Then dato = "Traumatismos"
+      If (hResult["causa"] = "6") Then dato = "Outros"
+  
+     texto_incidencias = Format(hresult[1], "dd/mm/yyyy") & "<p>" & "Causa: " & dato & "<p>" & "Observacións: " & hresult[4]  
+  End If
+conn.CerrarC_gando()
+
+ ' fin
+End Select
+
+
+
+
+
+
+
+
+'texto_incidencias = cvincidencias.Current[1] & "<p>" & cvincidencias.Current[2] & "<p>" & cvincidencias.Current[3] &
+'"<p>" & cvincidencias.Current[4] & "<p>" & cvincidencias.Current[5] & "<p>" & cvincidencias.Current[6] & "<p>" &
+'cvincidencias.Current[7] & "<p>" & cvincidencias.Current[38] & "<p>" & cvincidencias.Current[9] & "<p>" &
+'cvincidencias.Current[10] & "<p>" & cvincidencias.Current[11] & "<p>" & cvincidencias.Current[12] & "<p>"
+txtdetallesincidencias.Text = texto_incidencias
+End
+Private Function completar_por_lactacions() As Boolean
+  
+  Dim hResult As Result
+  Dim hResult7 As Result
+  Dim x As Integer
+  Dim i As Integer
+  Dim data_final As Date
+  Dim data_inicial As Date
+  Dim mes_inicial As Integer
+  Dim mes_final As Integer
+  Dim ano_final As Integer
+  Dim ano_inicial As Integer
+  Dim clave As String
+  Dim data_comparar As Date
+  Dim total_rexistros As Integer
+  Dim dias_lactacion_reales As Integer
+  Dim hResult8 As Result
+  Dim contador As Integer
+  
+  CVPRODUCCION.Clear()
+  CVPRODUCCION.Refresh
+  CVPRODUCCION2.Clear()
+  CVPRODUCCION2.Refresh
+  CVPRODUCCION.Columns.Count = 9
+  CVPRODUCCION.Columns[0].Text = "NUM"
+  CVPRODUCCION.Columns[0].Width = 0
+  CVPRODUCCION.Columns[0].Alignment = 2
+  CVPRODUCCION.Columns[1].Text = "ANO"
+  CVPRODUCCION.Columns[1].Alignment = 2
+  CVPRODUCCION.Columns[1].Width = 40
+  CVPRODUCCION.Columns[2].Text = "MES"
+  CVPRODUCCION.Columns[2].Alignment = 2
+  CVPRODUCCION.Columns[2].Width = 40
+  CVPRODUCCION.Columns[3].Text = "LEITE"
+  CVPRODUCCION.Columns[3].Alignment = 2
+  CVPRODUCCION.Columns[3].Width = 40
+  CVPRODUCCION.Columns[4].Text = "GRA"
+  CVPRODUCCION.Columns[4].Alignment = 2
+  CVPRODUCCION.Columns[4].Width = 40
+  CVPRODUCCION.Columns[5].Text = "PRO"
+  CVPRODUCCION.Columns[5].Alignment = 2
+  CVPRODUCCION.Columns[5].Width = 40
+  CVPRODUCCION.Columns[6].Text = "RC"
+  CVPRODUCCION.Columns[6].Alignment = 2
+  CVPRODUCCION.Columns[6].Width = 40
+  CVPRODUCCION.Columns[7].Text = "id"
+  CVPRODUCCION.Columns[7].Width = 0
+  
+  
+  dias_lactacion_reales = 0
+  total_produccion = 0
+  media_g = 0
+  media_l = 0
+  media_p = 0
+  total_celulas_somaticas = 0
+  total_rexistros = 0
+  x = 0
+  i = 0
+  contador = 0
+  
+  If conn.cb_gando() Then Return
+  hResult7 = conn.hConn_gando.Exec("select * from parto where codigo=&1", txtcodigo.Text)
+  If (hResult7.Available = True) Then
+    For i = 1 To cblactacion.Index
+    data_inicial = hResult7["data"]
+    mes_inicial = Month(data_inicial)
+    ano_inicial = Year(data_inicial)
+    hResult7.MoveNext
+    Next
+     
+    'imos buscar a data final, que será o seguinte secado
+    hResult8 = conn.hConn_gando.Exec("select * from secado where codigo=&1 and data>&2", txtcodigo.Text, data_inicial)
+    If (hResult8.Available = True)
+    hResult8.MoveFirst
+    data_final = hResult8["data"]
+    Else
+      If (hResult7.Available = True) Then
+        data_final = hResult7["data"]
+        mes_final = Month(data_final)
+        ano_final = Year(data_final)
+      Else
+        data_final = Date(Now)
+        mes_final = Month(data_inicial)
+        ano_final = Year(data_inicial)
+      End If
+    End If
+  End If
+  dias_lactacion_reales = DateDiff(data_inicial, data_final, 5)
+  txtdiaslactacionreales.Text = dias_lactacion_reales
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1 and mes>=&2 and ano=&3 UNION select * from lactacion where crotal=&1 and ano>&4", txtcrotal.Text, mes_inicial, ano_inicial, ano_inicial)
+  
+  x = 0
+  Do While hResult.Available
+     data_comparar = CDate(Round(hResult["mes"], -2) & "/01/" & Round(hResult["ano"], -2))
+     'data_comparar
+     
+    If (DateDiff(data_final, data_comparar, Gb.Day) < 0) Then
+        Inc x
+        Clave = x
+        CVPRODUCCION.Add(Clave, Clave)
+        CVPRODUCCION[Clave][1] = Left(CString(hResult["ano"]), 4)
+        CVPRODUCCION[Clave][2] = Round(hResult["mes"], -2)
+        CVPRODUCCION[Clave][3] = hResult["leite"]
+        CVPRODUCCION[Clave][4] = hResult["g"]
+        CVPRODUCCION[Clave][5] = hResult["p"]
+        CVPRODUCCION[Clave][6] = hResult["rcs"]
+        CVPRODUCCION[Clave][7] = hResult["id"]
+          
+        CVPRODUCCION2.Add(Clave, Clave)
+        CVPRODUCCION2[Clave][1] = Left(CString(hResult["ano"]), 4)
+        CVPRODUCCION2[Clave][2] = Round(hResult["mes"], -2)
+        CVPRODUCCION2[Clave][3] = hResult["leite"]
+        CVPRODUCCION2[Clave][4] = hResult["g"]
+        CVPRODUCCION2[Clave][5] = hResult["p"]
+        CVPRODUCCION2[Clave][6] = hResult["rcs"]
+        CVPRODUCCION2[Clave][7] = hResult["id"]
+          
+        'PARA CALCULAR AS MEDIAS DA LACTACION
+        Inc total_rexistros
+        total_produccion = total_produccion + hResult["leite"]
+        Try total_celulas_somaticas = total_celulas_somaticas + hResult["rcs"]
+        Try media_g = media_g + hResult["g"]
+        Try media_p = media_p + hResult["p"]
+        ' media_l = media_l + hResult["leite"]
+        'FIN CALCULO MEDIAS LACTACION
+    End If
+   hResult.MoveNext
+  
+  Loop
+
+'Format(dato_a_imprimir, "-#,###.##"))
+
+Try txtproduciontotal.Text = Format((total_produccion / total_rexistros * dias_lactacion_reales), "-#,###.##")  'dias reais en lactacion
+Try txtproducionacumulada2.Text = Format((total_produccion / total_rexistros * 305), "-#,###.##")   'normalizada a 305 dias
+Try txtmediarcs.Text = Format((total_celulas_somaticas / total_rexistros), "-#,###.##") 
+Try txtmediagrasa.Text = Format((media_g / total_rexistros), "-#,###.##") 
+Try txtmediaproteina.Text = Format((media_p / total_rexistros), "-#,###.##") 
+
+
+
+
+Try datos_graficas()
+
+conn.CerrarC_gando()
+'se selecciono ver todas
+
+'ver grafica
+ ''TRY Draw_Chart()
+End
+Private Function limpar_produccionsacumuladas() As Boolean
+  
+  'txtproduciontotal.Text = ""
+  txtproducionacumulada2.Text = ""
+  'txtmediagrasa = ""
+  'txtmediaproteina = ""
+  'txtmediarcs = ""
+  
+End
+
+Private Function completar_combo_lactacions() As Boolean
+Dim hResult As Result
+Dim x As Integer
+cblactacion.Clear
+x = 0
+ cblactacion.Add("Todo", 0)
+If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from parto where codigo=&1", txtcodigo.Text)
+  Do While hResult.Available
+  Inc x
+  cblactacion.Add("LAC Nº:" & x, x)
+  hResult.MoveNext
+  Loop
+End
+
+
+
+
+Public Sub cblactacion_Change()
+limpar_produccionsacumuladas()
+If (cblactacion.Text = "Todo") Then
+  If (cbdatostotales.Value = True) Then
+    Try cargar_datos_produccion()
+  Else
+    Try cargar_datos_produccion_medios()
+  End If
+  
+Else
+     completar_por_lactacions()
+    'cbdatosmedios.Value = FALSE
+    'cbdatostotales.Value = TRUE
+    
+End If
+End
+
+
+
+Public Sub cbnome_KeyPress()
+
+If (key.Code = key.Return) Then
+    If (Tabla2.Count = 1) Then
+      Try txtcodigo.Text = Tabla2.Current[0]
+       txtcodigo_Change()
+       Tabla2.Visible = False
+     End If
+  End If
+
+
+End
+
+Public Sub Tabla2_Click()
+
+  
+txtcrotal.Text = Tabla2.Current[0]
+cbnome.Text = Tabla2.Current[1]
+Tabla2.Visible = False
+
+End
+
+Public Sub cbnome_GotFocus()
+
+  'cbnome.Text = ""
+
+End
+
+
+
+
+Private Sub dibujar() 'funcion para redibujar el grafico
+ If (ejeX.Count > 0) Then
+  dw.Clear 'limpiamos el area de dibujo
+  Draw.Begin(dw) 'iniciamos el trazado
+  Chart.CountDataSets = 3
+Try Chart.Count = ejeX.Count 'le inidcamos al grafico cuantos valores tiene el eje X
+  Chart.Headers.Values = ejeX  'le asignamos los valores a ser mostrados por el eje X
+  Chart[0].Values = datos  'asignamos los valores a ser mostrados
+  Chart[0].Text = "" 'colocamos el nombre de nuestra serie en la leyenda
+  Chart[1].Values = datosmaximos  'asignamos los valores a ser mostrados
+  Chart[1].Text = "" 'colocamos el nombre de nuestra serie en la leyenda
+  Chart[2].Values = datosminimos  'asignamos los valores a ser mostrados
+  Chart[2].Text = "" 'colocamos el nombre de nuestra serie en la leyenda
+  Chart.Proportionnal = True
+  Chart.Title.Text = "" 'Le indicamos el titulo de nuestro grafico
+  Chart.Legend.Visible = False ' le indicamos que la leyenda sera visible
+  Chart.Type = ChartType.Lines 'le indicamos el tipo de grafico
+  Chart.Style = ChartStyle.Default 'el estilo de grafico perosnalizado
+  chart.Legend.Title = "" 'colocamos el titulo a la leyenda
+'  chart.Legend.Position = chart.Legend.Bottom 'indicamos donde queremos la leyenda
+  Chart.YAxe.ShowIntervalLines = False 'le indicamos que no muestre las lienas de refrencia del eje y
+  Chart.Width = dw.W
+  Chart.Height = dw.h
+Try Chart.Draw() 'dibujamos el grafico
+  Draw.End 'terminamos el trazado
+End If
+End
+
+
+Private Function datos_graficas() As Boolean
+Dim i As Integer
+
+
+dw.Clear
+ejeX.Clear
+datos.Clear
+CVPRODUCCION2.MoveFirst
+  For i = 0 To CVPRODUCCION2.Count
+
+  If (i < CVPRODUCCION2.Count) Then
+    ejeX.Add(i)
+    
+    If (rbleite.Value = True) Then
+     datos.Add(CVPRODUCCION2.item[3], i)
+     datosmaximos.Add(maximaproducion, i)
+     datosminimos.Add(minimaproducion, i)
+    End If
+     
+    If (rbgrasa.Value = True) Then
+     datos.Add(CVPRODUCCION2.item[4], i)
+     datosmaximos.Add(maximaproduciongrasa, i)
+     datosminimos.Add(minimaproduciongrasa, i)
+    End If
+    
+    If (rbproteina.Value = True) Then
+     datos.Add(CVPRODUCCION2.item[5], i)
+     datosmaximos.Add(maximaproducionproteina, i)
+     datosminimos.Add(minimaproducionproteina, i)
+    End If
+  
+  End If
+  
+   Try CVPRODUCCION2.MoveNext
+    
+  Next
+  
+  CVPRODUCCION2.Clear
+  
+  dibujar()
+ 
+End
+
+Public Sub cvincidencias_Select()
+
+  cvincidencias_Click()
+
+End
+
+Public Sub tbmodificar_Click()
+ If cvincidencias.Current = Null Then Return
+ If cvincidencias.Current.Selected = False Then Return
+ 
+txtdetallesincidencias.Text = ""
+frmganaderiamodificarincidencias.codigo = txtcodigo.Text
+frmganaderiamodificarincidencias.concepto = cvincidencias.Current[2]
+frmganaderiamodificarincidencias.data = cvincidencias.Current[1]
+frmganaderiamodificarincidencias.idreal = cvincidencias.Current[3]
+frmganaderiamodificarincidencias.idlist = cvincidencias.Current[4]
+frmganaderiamodificarincidencias.Show
+
+End
+
+
+Private Function maximaproduccion() As Boolean
+Dim hresult As Result
+
+'buscamos os valores mais altos de produccion e demais
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select max(leite) from lactacion")
+If hresult.count > 0 Then
+Try maximaproducion = hResult[0]
+End If
+
+'buscamos os valores mais baixos de produccion e demais
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select min(leite) from lactacion")
+If hresult.count > 0 Then
+ Try minimaproducion = hResult[0]
+End If
+
+'buscamos os valores mais altos de grasa e demais
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select max(g) from lactacion")
+If hresult.count > 0 Then
+Try maximaproduciongrasa = hResult[0]
+End If
+
+'buscamos os valores mais baixos de grasa e demais
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select min(g) from lactacion")
+If hresult.count > 0 Then
+Try minimaproduciongrasa = hResult[0]
+End If
+
+'buscamos os valores mais altos de proteina e demais
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select max(p) from lactacion")
+If hresult.count > 0 Then
+Try maximaproducionproteina = hResult[0]
+End If
+
+'buscamos os valores mais baixos de proteina e demais
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select min(p) from lactacion")
+If hresult.count > 0 Then
+Try minimaproducionproteina = hResult[0]
+End If
+
+End
+
+Public Sub cbnome_KeyRelease()
+
+  Dim hResult As Result
+Dim clave As String
+Dim textobuscar As String
+Dim id As Integer
+
+  Tabla2.Columns.Count = 2
+  Tabla2.Columns[0].Text = "cod"
+  Tabla2.Columns[0].Width = 90
+  Tabla2.Columns[1].Text = "nome"
+  Tabla2.Columns[1].Width = 190
+Tabla2.Clear
+
+
+id = 0
+
+textobuscar = "%" & cbnome.Text & "%"
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where nome LIKE &1 OR codigo LIKE &2 OR rexistro LIKE &3", textobuscar, textobuscar, textobuscar)
+
+Do While hResult.Available
+Inc id
+Clave = hResult["codigo"]
+Tabla2.Add(Clave, Clave)
+Tabla2[Clave][1] = hResult["nome"]
+hResult.MoveNext
+Loop
+If (key.Code <> 4117 And key.Code <> 4115) Then
+Tabla2.Visible = True
+End If
+
+
+End
+
+
+Private Function completar_combo_lotes() As Boolean
+  
+ Dim hResult As Result
+ Dim hResultlotes As Result
+ Dim posicion As Integer
+posicion = 1
+cbnome.Clear
+'Introducir de primeiro a palabra escoller
+cbnome.Add("Escoller", 0)
+'fin
+If (cblote2.Text = "Todo") Then
+If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando")
+  Do While hResult.Available
+   If (hResult["causa_baixa"] = "") Then
+    cbnome.Add(hResult["nome"], posicion)
+    posicion = posicion + 1
+   End If
+    hResult.MoveNext
+  Loop
+Else
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando")
+  Do While hResult.Available
+   If conn.cb_lotes() Then Return
+    hResultlotes = conn.hConn_lotes.Exec("select * from asignacions where codigo=&1 and grupo=&2", hresult[0], cblote2.Text)
+   If (hResultlotes.Available = True) Then
+      If (hResult["causa_baixa"] = "") Then
+        cbnome.Add(hResult["nome"], posicion)
+        posicion = posicion + 1
+     End If
+   End If
+   hResult.MoveNext
+  Loop
+End If
+
+conn.CerrarC_gando()
+  
+End
+
+Public Sub cblote2_Change()
+
+  completar_combo_lotes()
+
+
+End
+Private Function completar_combo_datos() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cblote2.Add("Todo", 0)
+   'fin
+  If conn.cb_lotes() Then Return
+  hResult = conn.hConn_lotes.Exec("select * from grupos")
+  Do While hResult.Available
+  cblote2.Add(hResult["nome"], posicion)
+  posicion = posicion + 1
+
+  hResult.MoveNext
+
+Loop
+ 
+conn.Cerrar_lotes()
+  
+End
+
+
+
+Private Function completar_tabla_activas() As Boolean
+  
+  Dim hResult As Result
+  Dim clave As String
+  Dim filtro As String
+  
+  Tabla.Clear()
+  filtro = "%" & txtfiltro.Text & "%"
+  If conn.cb_gando() Then Return
+  Tabla.Columns.Count = 1
+  Tabla.Columns[0].Text = "COD"
+hResult = conn.hConn_gando.Exec("select * from gando where nome LIKE &1 OR codigo LIKE &2 OR rexistro LIKE &3 OR data_nacemento LIKE &4 ", filtro, filtro, filtro, filtro)
+ Do While hResult.Available
+ If (cbactivas.Value = True) Then
+    If (hResult["causa_baixa"] = "" Or hResult["causa_baixa"] = Null) Then
+      Clave = hResult["nome"]
+      Try Tabla.Add(Clave, Clave)
+      Try Tabla[Clave][1] = hResult["codigo"]
+    Else
+      'causa_baixa = ""
+      'Clave = hResult["nome"]
+    End If
+ End If
+    hresult.MoveNext
+ Loop
+ 
+ End
+
+Private Function completar_tabla_todas() As Boolean
+  
+  Dim hResult As Result
+  Dim clave As String
+  Dim filtro As String
+  
+  Tabla.Clear()
+  filtro = "%" & txtfiltro.Text & "%"
+  If conn.cb_gando() Then Return
+  Tabla.Columns.Count = 1
+  Tabla.Columns[0].Text = "COD"
+hResult = conn.hConn_gando.Exec("select * from gando where nome LIKE &1 OR codigo LIKE &2 OR rexistro LIKE &3 OR data_nacemento LIKE &4 ", filtro, filtro, filtro, filtro)
+ Do While hResult.Available
+      Clave = hResult["nome"]
+Try Tabla.Add(Clave, Clave)
+    hresult.MoveNext
+ Loop
+ 
+ End
+ 
+ 
+ Private Function completar_tabla_novillas() As Boolean
+  
+  Dim hResult As Result
+  Dim clave As String
+  Dim filtro As String
+  
+  Tabla.Clear()
+  filtro = "%" & txtfiltro.Text & "%"
+  If conn.cb_gando() Then Return
+  Tabla.Columns.Count = 1
+  Tabla.Columns[0].Text = "COD"
+hResult = conn.hConn_gando.Exec("select * from gando where nome LIKE &1 OR codigo LIKE &2 OR rexistro LIKE &3 OR data_nacemento LIKE &4 ", filtro, filtro, filtro, filtro)
+ Do While hResult.Available
+ If (hresult["causa_baixa"] == Null) Then
+  If (DateDiff(hresult["data_nacemento"], Date(Now), 8) < 25) Then
+    Try Clave = hResult["nome"]
+    Try Tabla.Add(Clave, Clave)
+  End If
+ End If
+    hresult.MoveNext
+ Loop
+ 
+ End
+Private Function completar_tabla_proximoparto() As Boolean
+  
+Dim numcolor As Integer
+''novo
+
+Dim data_actual As Date
+Dim data_finalizacion As Date
+Dim dias_gestacion As Integer
+Dim hResult_vaca As Result
+Dim clave As String
+Dim hoxe As Date
+Dim dias As Integer
+Dim hResult_aborto As Result
+Dim hResult_diag As Result
+Dim data_inseminacion As Date
+Dim data_inseminacion_vaca As Date
+Dim hResult_ver_vacas As Result
+Dim hResult_ver_vacas_inseminacion As Result
+Dim data_parto As Date
+Dim hResult_PARTO_POSTERIOR As Result
+
+Tabla.Clear
+filtro = "%" & txtfiltro.Text & "%"
+
+
+data_actual = Date(Now)
+data_finalizacion = DateAdd(data_actual, 5, 30)
+data_inseminacion = DateAdd(data_actual, 8, -11)
+
+If conn.cb_gando() Then Return
+
+hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+'hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando")
+
+Do While hResult_ver_vacas.Available
+
+      hResult_ver_vacas_inseminacion = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo=&1 AND data>&2", hResult_ver_vacas["codigo"], data_inseminacion)
+      hResult_ver_vacas_inseminacion.MoveLast
+      If (hResult_ver_vacas_inseminacion.Available = True) Then
+      data_inseminacion_vaca = hResult_ver_vacas_inseminacion["data"]
+          hResult_diag = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+          hResult_diag.MoveLast
+          If (hResult_diag.Available = True) Then
+              hResult_aborto = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  If (hResult_aborto.Available = False) Then
+                      hResult_PARTO_POSTERIOR = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  If (hResult_PARTO_POSTERIOR.Available = False) Then
+                        data_parto = DateAdd(data_inseminacion_vaca, 8, 9)
+                         hoxe = Date(Now)
+                        dias_gestacion = DateDiff(hResult_ver_vacas_inseminacion["data"], hoxe, 5)
+                       
+                        dias = DateDiff(hoxe, data_parto, 5)
+                      
+                        If (data_parto <= data_finalizacion) Then
+                               hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+                                Clave = hResult_vaca["nome"]
+                               Tabla.Add(Clave, Clave)
+                          Inc numcolor
+                         End If
+                         End If
+                  End If
+          End If
+      
+      End If
+hResult_ver_vacas.MoveNext
+Loop
+
+
+
+
+
+
+
+End
+
+Private Function completar_tabla_proximainseminacion() As Boolean
+  
+  
+Dim numcolor As Integer
+''novo
+
+Dim data_actual As Date
+Dim data_finalizacion As Date
+Dim hResult_vaca As Result
+Dim clave As String
+Dim fecha_parto As Date
+Dim dias As Integer
+Dim hResult_parto As Result
+Dim hResult_comprobar As Result
+Dim hResult_ver_vacas As Result
+Dim continuar As Integer
+Dim fecha_aviso As Date
+
+numcolor = 0
+
+tabla.Clear
+filtro = "%" & txtfiltro.Text & "%"
+     
+data_actual = Date(Now)
+
+data_finalizacion = DateAdd(data_actual, 5, 30)
+
+If conn.cb_gando() Then Return
+
+hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+Do While hResult_ver_vacas.Available
+continuar = 0
+  hResult_parto = conn.hConn_gando.Exec("SELECT * FROM parto where codigo = &1", hResult_ver_vacas["codigo"])
+  If (hResult_parto.Available = True) Then
+  hResult_parto.MoveLast
+  fecha_parto = hResult_parto["data"]
+  fecha_aviso = DateAdd(fecha_parto, 5, 30)
+  
+ 
+ dias = DateDiff(data_actual, fecha_aviso, 5)
+   If (dias < 21) Then
+    hResult_comprobar = conn.hConn_gando.Exec("Select * from celo where codigo=&1", hResult_ver_vacas["codigo"])
+    Try hResult_comprobar.MoveLast
+    If (hResult_comprobar.Available = True) Then
+    If (hResult_comprobar["data"] > fecha_parto) Then continuar = 1
+    End If
+    hResult_comprobar = conn.hConn_gando.Exec("Select * from inseminacion where codigo=&1", hResult_ver_vacas["codigo"])
+    Try hResult_comprobar.MoveLast
+    If (hResult_comprobar.Available = True) Then
+    If (hResult_comprobar["data"] > fecha_parto) Then continuar = 1
+    End If
+    If (continuar = 0) Then
+      hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+      Clave = hResult_vaca["nome"]
+      Tabla.Add(Clave, Clave)
+      Inc numcolor
+    End If
+  End If
+  End If
+hResult_ver_vacas.MoveNext
+Loop
+
+conn.CerrarC_gando()
+
+
+  
+End
+
+
+Private Function completar_tabla_proximosecado() As Boolean
+  
+  
+Dim numcolor As Integer
+''novo
+
+Dim data_actual As Date
+Dim data_finalizacion As Date
+Dim dias_gestacion As Integer
+Dim hResult_vaca As Result
+Dim clave As String
+Dim hoxe As Date
+Dim dias As Integer
+Dim hResult_aborto As Result
+Dim hResult_diag As Result
+Dim data_inseminacion_vaca As Date
+Dim hResult_ver_vacas As Result
+Dim hResult_ver_vacas_inseminacion As Result
+Dim data_secado As Date
+Dim hResult_PARTO_POSTERIOR As Result
+Dim data_parto As Date
+Dim hResult_secado As Result
+Dim hResultpartos As Result
+
+numcolor = 0
+filtro = "%" & txtfiltro.Text & "%"
+ tabla.Clear
+ 
+ data_actual = Date(Now)
+data_finalizacion = DateAdd(data_actual, 5, 30)
+If conn.cb_gando() Then Return
+
+hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+Do While hResult_ver_vacas.Available
+      ' hResult_ver_vacas_inseminacion = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo=&1 AND data>&2", hResult_ver_vacas["codigo"], data_inseminacion)
+      hResult_ver_vacas_inseminacion = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo=&1", hResult_ver_vacas["codigo"])
+      hResult_ver_vacas_inseminacion.MoveLast
+      If (hResult_ver_vacas_inseminacion.Available = True) Then
+      data_inseminacion_vaca = hResult_ver_vacas_inseminacion["data"]
+          hResult_diag = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+          hResult_diag.MoveLast
+          If (hResult_diag.Available = True) Then
+              hResult_aborto = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  If (hResult_aborto.Available = False) Then
+                      hResult_PARTO_POSTERIOR = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  If (hResult_PARTO_POSTERIOR.Available = False) Then
+                    hResult_secado = conn.hConn_gando.Exec("select * from secado where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                    
+                  If (hResult_secado.Available = False) Then
+                   hoxe = Date(Now)
+                        data_parto = DateAdd(data_inseminacion_vaca, 8, 9)
+                        data_secado = DateAdd(data_inseminacion_vaca, 8, 7)
+                        dias_gestacion = DateDiff(hResult_ver_vacas_inseminacion["data"], hoxe, 5)
+                        dias = DateDiff(hoxe, data_secado, 5)
+                       
+                        If (data_secado <= data_finalizacion) Then
+                          'comprobamos que non sexa o primeiro parto, do contrario é unha novilla
+                          hResultpartos = conn.hConn_gando.Exec("select * from parto where codigo=&1", hResult_ver_vacas_inseminacion["codigo"])
+                          If (hResultpartos.Count > 0) Then
+                               hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+                                 Clave = hResult_vaca["nome"]
+                                Tabla.Add(Clave, Clave)
+                          Inc numcolor
+                          End If
+                          
+                         End If
+                         End If
+                         End If
+                  End If
+          End If
+      
+      End If
+hResult_ver_vacas.MoveNext
+Loop
+
+conn.CerrarC_gando()
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+End
+  
+
+
+Private Function completar_tabla_proximosdiagnosticos() As Boolean
+  
+  
+Dim numcolor As Integer
+''novo
+
+Dim data_actual As Date
+Dim data_finalizacion As Date
+Dim hResult_vaca As Result
+Dim clave As String
+Dim fecha_parto As Date
+Dim dias As Integer
+Dim hResult_parto As Result
+Dim hResult_comprobar As Result
+Dim hResult_ver_vacas As Result
+Dim continuar As Integer
+Dim fecha_aviso As Date
+
+numcolor = 0
+
+    tabla.Clear
+     filtro = "%" & txtfiltro.Text & "%"
+
+data_actual = Date(Now)
+
+data_finalizacion = DateAdd(data_actual, 5, 30)
+
+If conn.cb_gando() Then Return
+
+hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+Do While hResult_ver_vacas.Available
+continuar = 0
+  hResult_parto = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo = &1", hResult_ver_vacas["codigo"])
+  If (hResult_parto.Available = True) Then
+    hResult_parto.MoveLast
+    fecha_parto = hResult_parto["data"]
+    fecha_aviso = DateAdd(fecha_parto, 5, 40)
+    dias = DateDiff(data_actual, fecha_aviso, 5)
+    If (dias < 21) Then
+      hResult_comprobar = conn.hConn_gando.Exec("Select * from diagnostico where codigo=&1", hResult_ver_vacas["codigo"])
+      Try hResult_comprobar.MoveLast
+      If (hResult_comprobar.Available = True) Then
+        If (hResult_comprobar["data"] > fecha_parto) Then continuar = 1
+      End If
+   
+      If (continuar = 0) Then
+        hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+          Clave = hResult_vaca["nome"]
+          Tabla.Add(Clave, Clave)
+        Inc numcolor
+      End If
+    End If
+  End If
+hResult_ver_vacas.MoveNext
+Loop
+
+conn.CerrarC_gando()
+
+  
+End
+
+
+Public Sub cbactivas_Click()
+tabla.Clear
+cvincidencias.Clear
+  completar_tabla_activas()
+  cbtodas.Value = False
+cbnovillas.Value = False
+End
+
+Public Sub cbtodas_Click()
+tabla.Clear
+cvincidencias.Clear
+  cbactivas.Value = False
+  cbnovillas.Value = False
+  completar_tabla_todas()
+
+End
+
+Public Sub cbnovillas_Click()
+tabla.Clear
+cvincidencias.Clear
+  cbactivas.Value = False
+  cbtodas.Value = False
+  
+  completar_tabla_novillas()
+
+End
+
+Public Sub cbppartos_Click()
+tabla.Clear
+cbpinseminacions.Value = False
+cbpsecados.Value = False
+cbpdiagnosticos.Value = False
+
+  completar_tabla_proximoparto()
+
+End
+
+Public Sub Tabla_Click()
+Inc Application.busy
+  cbnome.Text = Tabla.Current[0]
+  completar_txt()
+
+ Dec Application.Busy
+txtdetallesincidencias.Text = ""
+
+End
+
+'  tabla.Clear
+  
+
+
+Private Function completar_txt() As Boolean
+ Dim hResult As Result
+ Dim hResult_toro As Result
+ 
+ 
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where codigo=&1", txtcodigo.Text)
+tbcodigo.Text = hresult["codigo"]
+tbnome.Text = hresult["nome"]
+Try tbdatanacemento.Text = Format(hresult["data_nacemento"], "dd/mm/yyyy")
+tbcomentarios.Text = hresult["comentarios"]
+tbmorfoloxia.Text = hresult["morfoloxia"]
+tbcrotal.Text = hresult["rexistro"]
+       If conn.cb_xenes() Then Return
+      hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["pai"])
+        If (hResult_toro.Available = True) Then
+                txtpai.Text = hResult["pai"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+               txtpai.Text = hResult["pai"]
+        End If
+      'Buscar nome nai
+        hResult_toro = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult["nai"])
+        If (hResult_toro.Available = True) Then
+                txtnai.Text = hResult["nai"] & "    (" & hResult_toro["nome"] & ")"
+          Else
+                txtnai.Text = hResult["nai"]
+          End If
+     'Buscar nome paiabo
+     If conn.cb_xenes() Then Return
+     hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["paiabo"])
+        If (hResult_toro.Available = True) Then
+                txtpaiabo.Text = hResult["paiabo"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                txtpaiabo.Text = hResult["paiabo"]
+        End If
+     
+     'Buscar nome paiaboa
+      If conn.cb_xenes() Then Return
+     hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["paiaboa"])
+        If (hResult_toro.Available = True) Then
+               txtpaiaboa.Text = hResult["paiaboa"] & "    (" & hResult_toro["nome"] & ")"
+         Else
+                txtpaiaboa.Text = hResult["paiaboa"]
+        End If
+     
+          'Buscar nome naiabo
+          If conn.cb_xenes() Then Return
+          hResult_toro = conn.hConn_xenes.Exec("select * from toros where codigo=&1", hResult["naiabo"])
+           If (hResult_toro.Available = True) Then
+                txtnaiabo.Text = hResult["naiabo"] & "    (" & hResult_toro["nome"] & ")"
+           Else
+                txtnaiabo.Text = hResult["naiabo"]
+           End If
+      
+        'Buscar nome naiaboa
+            hResult_toro = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult["naiaboa"])
+             If (hResult_toro.Available = True) Then
+                txtnaiaboa.Text = hResult["naiaboa"] & "    (" & hResult_toro["nome"] & ")"
+               Else
+                txtnaiaboa.Text = hResult["naiaboa"]
+               End If
+
+
+Try puntuacion_xenetica()
+End
+
+Private Function puntuacion_xenetica() As Boolean
+Dim hResult As Result
+Dim puntuacion As Float
+
+If conn.cb_xenes() Then Return
+Try hResult = conn.hConn_xenes.Exec("select * from crotais where codigo=&1", tbcodigo.Text)
+  If (hResult.Available = True) Then
+  puntuacion = hResult["calificacionfinal"]
+  If (puntuacion < 70) Then tbmorfoloxia.Text = "Insuficiente (I)"
+  If (puntuacion > 69 And puntuacion < 75) Then tbmorfoloxia.Text = "Regular (R)"
+  If (puntuacion > 74 And puntuacion < 80) Then tbmorfoloxia.Text = "Bueno (B)"
+  If (puntuacion > 79 And puntuacion < 85) Then tbmorfoloxia.Text = "Más que bueno (BB)"
+  If (puntuacion > 84 And puntuacion < 90) Then tbmorfoloxia.Text = "Muy bueno (MB)"
+  If (puntuacion > 89) Then tbmorfoloxia.Text = "Excelente (EX)"
+  Else
+  tbmorfoloxia.Text = "s/d"
+  End If
+End
+
+Public Sub cbpsecados_Click()
+tabla.Clear
+cbppartos.Value = False
+cbpinseminacions.Value = False
+
+cbpdiagnosticos.Value = False
+  
+  completar_tabla_proximosecado()
+
+End
+
+Public Sub cbpinseminacions_Click()
+tabla.Clear
+cbppartos.Value = False
+
+cbpsecados.Value = False
+cbpdiagnosticos.Value = False
+  
+Try completar_tabla_proximainseminacion()
+End
+
+Public Sub cbpdiagnosticos_Click()
+tabla.Clear
+cbppartos.Value = False
+cbpinseminacions.Value = False
+cbpsecados.Value = False
+
+completar_tabla_proximosdiagnosticos()
+End
+
+Public Sub Tabla_Select()
+
+  Tabla_Click()
+
+End
+
+Public Sub btaborto_Click()
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "ABORTO"
+
+
+  frmganaderiacentrocontrolincidencias.Show
+
+End
+
+
+Public Sub btcelo_Click()
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "CELO"
+frmganaderiacentrocontrolincidencias.Show
+  
+
+End
+
+Public Sub btparto_Click()
+
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "PARTO"
+frmganaderiacentrocontrolincidencias.Show
+
+End
+
+Public Sub btdiagnostico_Click()
+
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "DIAGNÓSTICO"
+frmganaderiacentrocontrolincidencias.Show
+
+End
+
+Public Sub btembrions_Click()
+
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "EMBRIONS"
+frmganaderiacentrocontrolincidencias.Show
+
+End
+
+Public Sub btinseminacion_Click()
+
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "INSEMINACIÓN"
+frmganaderiacentrocontrolincidencias.Show
+
+
+End
+
+Public Sub btsecado_Click()
+
+  Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "SECADO"
+frmganaderiacentrocontrolincidencias.Show
+
+End
+
+Public Sub bttratamentos_Click()
+
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "TRATAMENTOS"
+frmganaderiacentrocontrolincidencias.Show
+
+End
+
+Public Sub btbaixa_Click()
+
+  Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "BAIXA"
+frmganaderiacentrocontrolincidencias.Show
+
+End
+
+Public Sub TXTtotal_diagnosticospositivos_KeyPress()
+
+  
+
+End
+
+Public Sub cbenproducion_Click()
+tabla.Clear
+cvincidencias.Clear
+  completar_tabla_vacasenproducion()
+
+End
+
+Private Function completar_tabla_vacasenproducion() As Boolean
+  
+''novo
+
+Dim data_actual As Date
+Dim clave As String
+Dim hResult_secada As Result
+Dim hResult_ver_vacas As Result
+Dim hResult_parto As Result
+Dim data_limite As Date
+
+Tabla.Clear
+filtro = "%" & txtfiltro.Text & "%"
+data_actual = Date(Now)
+data_limite = DateAdd(data_actual, 8, -14)
+If conn.cb_gando() Then Return
+hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa='' and nome like &1", filtro)
+Do While hResult_ver_vacas.Available
+      hResult_parto = conn.hConn_gando.Exec("SELECT * FROM parto where codigo=&1 ORDER BY data DESC", hResult_ver_vacas["codigo"])
+      If (hResult_parto.Available = True) Then
+     ' hResult_parto.MoveFirst
+       If (hResult_parto["data"] >= data_limite) Then
+        hResult_secada = conn.hConn_gando.Exec("SELECT * FROM secado where codigo=&1 and data>&2", hResult_ver_vacas["codigo"], hResult_parto["data"])
+        If (hResult_secada.Available = False) Then
+           Clave = hResult_ver_vacas["nome"]
+           Tabla.Add(Clave, Clave)
+           Tabla[Clave][1] = hResult_ver_vacas["codigo"]
+        Endif
+       End If
+      End If
+hResult_ver_vacas.MoveNext
+Loop 
+      
+  
+
+End
+
+Public Sub cbsecas_Click()
+
+  Tabla.Clear
+  cvincidencias.Clear
+  completar_tabla_secas()
+
+End
+
+Public Sub txtpromediodiario_KeyPress()
+
+  
+
+End
+
+Public Sub txtdiasinseminacion_KeyPress()
+
+  
+
+End
+
+Public Sub txtfiltro_Change()
+If (cbtodas.Value = True) Then Try completar_tabla_todas()
+If (cbactivas.Value = True) Then Try completar_tabla_activas()
+If (cbnovillas.Value = True) Then Try completar_tabla_novillas()
+If (cbenproducion.Value = True) Then Try completar_tabla_vacasenproducion()
+If (cbppartos.Value = True) Then Try completar_tabla_proximoparto()
+If (cbpsecados.Value = True) Then Try completar_tabla_proximosecado()
+If (cbpinseminacions.Value = True) Then Try completar_tabla_proximainseminacion()
+If (cbpdiagnosticos.Value = True) Then Try completar_tabla_proximosdiagnosticos()
+
+
+End
+
+Public Sub tbmorfoloxia_MouseDown()
+
+  If (tbmorfoloxia.Text <> "") Then
+  Try frmganaderiaxeneticadirecta.codigo_vaca_ver = txtcodigo.Text
+ Try frmganaderiaxeneticadirecta.ShowModal
+End If
+End
+
+
+
+Private Function completar_base_incidencias2() As Boolean
+ 
+
+  Dim hResult As Result
+  Dim codigo As Integer
+
+  codigo = 0
+
+'limpamos traspasos
+If conn.cb_gandoincidencias() Then Return
+'connempresa.hConn_gandoincidencias.Exec("delete from incidencias")
+'connempresa.Cerra_Empresas()
+'fin limpar traspasos
+  
+'TABOA DE ABORTO
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from aborto")
+  Do While hResult.Available
+  Inc codigo
+   If conn.cb_gandoincidencias() Then Return
+    Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "ABORTO", hResult["id"])
+    Inc total_abortos
+    hResult.MoveNext
+  Loop
+  conn.CerrarC_gando()
+  connempresa.Cerra_Traspasos()
+  'fin
+
+  'TABOA DE BAIXAS
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from baixas")
+  Do While hResult.Available
+  Inc codigo 
+   If conn.cb_gandoincidencias() Then Return
+     Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "BAIXA", hResult["id"])
+  hResult.MoveNext
+  Loop
+  conn.CerrarC_gando()
+  connempresa.Cerra_Traspasos()
+  ' fin
+  
+
+'TABOA DE CELO
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from celo")
+  Do While hResult.Available
+  Inc codigo
+   If conn.cb_gandoincidencias() Then Return
+      Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "CELO", hResult["id"])
+      'CALCULOS
+       Inc total_celos
+  hResult.MoveNext
+  Loop
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+ 
+  ' fin
+  
+
+   'TABOA DE EMBRIONS
+    If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from embrions")
+  Do While hResult.Available
+  Inc codigo
+   If conn.cb_gandoincidencias() Then Return
+      If conn.cb_gandoincidencias() Then Return
+     Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "EMBRIÓNS", hResult["id"])
+
+       'CALCULOS
+       Inc total_embrions
+  hResult.MoveNext
+  Loop
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+  ' fin
+
+   'TABOA DE INSEMINACION
+    If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from inseminacion")
+  Do While hResult.Available
+  Inc codigo
+   If conn.cb_gandoincidencias() Then Return
+    Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "INSEMINACIÓN", hResult["id"])
+ 
+       'CALCULOS
+       Inc total_inseminacions
+  hResult.MoveNext
+  Loop
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+  ' fin
+
+   'TABOA DE PARTO
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from parto")
+  Do While hResult.Available
+    Inc codigo
+    If conn.cb_gandoincidencias() Then Return
+    Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "PARTO", hResult["id"])
+       'CALCULOS
+       Inc total_partos
+       If (hResult["estado"] = "1") Then
+         Inc total_partos_vivos
+         Try indice_vivos = total_partos_vivos / total_partos
+ '       txtratiopartos.Text = indice_vivos
+       End If
+  hResult.MoveNext
+  Loop
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+  ' fin
+
+   'TABOA DE SECADO
+    If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from secado")
+  Do While hResult.Available
+  Inc codigo
+   If conn.cb_gandoincidencias() Then Return
+     Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "SECADO", hResult["id"])
+       'CALCULOS
+       Inc total_secados
+  hResult.MoveNext
+  Loop
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+  ' fin
+
+   'TABOA DE TRATAMENTO
+    If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from tratamento")
+  Do While hResult.Available
+  Inc codigo
+   If conn.cb_gandoincidencias() Then Return
+     Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "TRATAMENTO", hResult["id"])
+       'CALCULOS
+      Inc total_tratamentos
+  hResult.MoveNext
+  Loop
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+ ' fin
+ 'calcular_indices() 
+ 
+
+ 'TABOA DE DIAGNOSTICO
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from diagnostico")
+  Do While hResult.Available
+  Inc codigo
+  If conn.cb_gandoincidencias() Then Return
+     Try conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigo, hresult["codigo"], hResult["data"], "DIAGNÓSTICO", hResult["id"])
+  
+      'CALCULOS
+      If (hResult["resultado"] = "1") Then
+       Inc total_diagnosticospositivos
+      End If
+      If (hResult["resultado"] = "2") Then
+       Inc total_diagnosticosnegativos
+      End If
+  hResult.MoveNext
+  Loop
+ '  calcular_indices() 
+conn.CerrarC_gando()
+connempresa.Cerra_Traspasos()
+  ' fin
+
+
+
+'calcular_indices()
+'cargar_incidencias_taboa()
+
+
+
+
+End
+
+Private Function completar_tabla_secas() As Boolean
+''novo
+
+Dim clave As String
+Dim hResult_secas As Result
+Dim hResult_secada As Result
+Dim hResult_ver_vacas As Result
+Dim estado As Integer
+
+Tabla.Clear
+filtro = "%" & txtfiltro.Text & "%"
+If conn.cb_gando() Then Return
+hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa='' and nome like &1", filtro)
+Do While hResult_ver_vacas.Available
+  
+    If conn.cb_gandoincidencias() Then Return
+    hResult_secas = conn.hConn_gandoincidencias.Exec("SELECT * FROM incidencias where codigo=&1 and incidencia=&2 ORDER BY data DESC", hResult_ver_vacas["codigo"], "SECADO")
+      If (hResult_secas.Available = True) Then
+         If conn.cb_gandoincidencias() Then Return
+         hResult_secada = conn.hConn_gandoincidencias.Exec("SELECT * FROM incidencias where codigo=&1 and data > &2 and incidencia = &3", hResult_ver_vacas["codigo"], hResult_secas["data"], "PARTO")
+         estado = 0
+         If (hResult_secada.Available = True) Then
+           estado = 1
+         Endif
+        
+        If (estado = 0) Then
+           Clave = hResult_ver_vacas["nome"]
+          Try Tabla.Add(Clave, Clave)
+           Tabla[Clave][1] = hResult_ver_vacas["codigo"]
+        End If
+      End If
+hResult_ver_vacas.MoveNext
+Loop 
+      
+  
+
+End
+
+Public Sub ToggleButton1_Click()
+
+  
+
+End
+
+Public Sub Frame6_MouseDown()
+
+  
+
+End
+
+Public Sub btlibre_Click()
+
+Dim codigo As String
+Dim hResultc As Result
+
+If tabla.Current = Null Then 
+  Message.Info("Non se seleccionou ningúnha vaca")
+  Return
+End If
+
+If conn.cb_gando() Then Return
+ hResultc = conn.hConn_gando.Exec("select * from gando where nome=&1", tabla.Current[0])
+ If (hResultc.Available = True) Then
+ codigo = hresultc["codigo"]
+ End If
+frmganaderiacentrocontrolincidencias.codigo = codigo
+frmganaderiacentrocontrolincidencias.concepto = "LIBRE"
+frmganaderiacentrocontrolincidencias.Show
+
+End
+
+Public Sub TabStrip2_Click()
+
+ 
+
+End
+
+Public Sub cbtodas2_Click()
+
+ tabla.Clear
+ cbppartos.Value = False
+cbpinseminacions.Value = False
+cbpsecados.Value = False
+cbpdiagnosticos.Value = False
+
+  completar_tabla_todas()
+
+End
+
+Public Sub Panel1_MouseDown()
+
+ 
+
+End
+
+Public Sub VBox3_MouseDown()
+
+ 
+
+End
+
+Public Sub VBox1_MouseDown()
+
+ 
+
+End
+
+Public Sub Label9_MouseDown()
+
+ 
+
+End

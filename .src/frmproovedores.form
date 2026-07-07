@@ -1,0 +1,186 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(45,27,124,71)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Provedores")
+  Icon = Picture["icons/4-proovedores.png"]
+  Arrangement = Arrange.Column
+  AutoResize = True
+  { VBox1 VPanel
+    MoveScaled(0,0,8,65)
+    Expand = True
+    { Panel4 Panel
+      MoveScaled(0,0,8,48)
+      { tbinserir ToolButton
+        MoveScaled(1,19,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Gardar Novo Proveedor")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { btmodificar ToolButton
+        MoveScaled(1,19,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar as Modificacións")
+        Picture = Picture["icons/modificar.png"]
+      }
+      { btnovo ToolButton
+        MoveScaled(1,28,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Cancelar cambios")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+      { tbbuscar ToolButton
+        MoveScaled(1,1,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Buscar")
+        Picture = Picture["icons/iconfinbt_buscar.png"]
+      }
+    }
+  }
+  { Panel1 Panel
+    MoveScaled(8,0,116,72)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox1 VBox
+      MoveScaled(0,0,116,44)
+      Expand = True
+      { Tabla ColumnView
+        MoveScaled(0,0,114,44)
+        Expand = True
+        Ignore = True
+        Sorted = True
+      }
+      { frabuscar Frame
+        MoveScaled(0,10,30,8)
+        Visible = False
+        Ignore = True
+        Text = ("Cadena a Buscar")
+        { txtbuscar TextBox
+          MoveScaled(1,2,28,4)
+        }
+      }
+    }
+    { HBox2 HPanel
+      MoveScaled(0,44,116,27)
+      { Panel3 Panel
+        MoveScaled(0,0,84,27)
+        { Id TextLabel
+          MoveScaled(2,2,11.1111,3.1111)
+          Text = ("DNI/NIF")
+          Alignment = Align.Left
+        }
+        { txtdni TextBox
+          MoveScaled(14,2,14,3)
+        }
+        { txtrazonsocial TextBox
+          MoveScaled(44,2,32,3)
+        }
+        { txtnome TextBox
+          MoveScaled(14,5,18,3)
+        }
+        { txtapelidos TextBox
+          MoveScaled(44,5,32,3)
+        }
+        { txtrua TextBox
+          MoveScaled(14,8,44,3)
+        }
+        { txtnumero TextBox
+          MoveScaled(68,8,8,3)
+        }
+        { txtcp TextBox
+          MoveScaled(14,11,10,3)
+        }
+        { txtpoboacion TextBox
+          MoveScaled(36,11,40,3)
+        }
+        { txtprovincia TextBox
+          MoveScaled(14,14,38,3)
+        }
+        { txttlf TextBox
+          MoveScaled(58,14,18,3)
+        }
+        { TextLabel7 TextLabel
+          MoveScaled(26,11,10,3)
+          Text = ("Poboación")
+          Alignment = Align.Left
+        }
+        { TextLabel4 TextLabel
+          MoveScaled(33,5,8,3)
+          Text = ("Apelidos")
+          Alignment = Align.Left
+        }
+        { TextLabel2 TextLabel
+          MoveScaled(32,2,12,3)
+          Text = ("Razón Social")
+          Alignment = Align.Left
+        }
+        { TextLabel9 TextLabel
+          MoveScaled(53,14,4,3)
+          Text = ("Tlf.")
+          Alignment = Align.Left
+        }
+        { TextLabel11 TextLabel
+          MoveScaled(53,17,5,3)
+          Text = ("Tlf 2")
+          Alignment = Align.Left
+        }
+        { TextLabel3 TextLabel
+          MoveScaled(60,8,8,3)
+          Text = ("Número")
+          Alignment = Align.Left
+        }
+        { TextLabel1 TextLabel
+          MoveScaled(2,5,11.1111,3.1111)
+          Text = ("Nome")
+          Alignment = Align.Left
+        }
+        { TextLabel5 TextLabel
+          MoveScaled(2,8,11.1111,3.1111)
+          Text = ("Rúa")
+          Alignment = Align.Left
+        }
+        { TextLabel8 TextLabel
+          MoveScaled(2,11,11.1111,3.1111)
+          Text = ("C.P.")
+          Alignment = Align.Left
+        }
+        { TextLabel10 TextLabel
+          MoveScaled(2,14,11.1111,3.1111)
+          Text = ("Provincia")
+          Alignment = Align.Left
+        }
+        { TextLabel12 TextLabel
+          MoveScaled(2,17,11.1111,3.1111)
+          Text = ("Web")
+          Alignment = Align.Left
+        }
+        { txtweb TextBox
+          MoveScaled(14,17,38,3)
+        }
+        { txttlf2 TextBox
+          MoveScaled(58,17,18,3)
+        }
+        { txtmail TextBox
+          MoveScaled(14,20,38,3)
+        }
+        { TextLabel6 TextLabel
+          MoveScaled(2,20,11.1111,3.1111)
+          Text = ("EMail")
+          Alignment = Align.Left
+        }
+        { txtcontacto TextBox
+          MoveScaled(14,23,38,3)
+        }
+        { TextLabel13 TextLabel
+          MoveScaled(2,23,11.1111,3.1111)
+          Text = ("Contacto")
+          Alignment = Align.Left
+        }
+      }
+    }
+  }
+}

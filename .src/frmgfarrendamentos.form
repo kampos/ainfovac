@@ -1,0 +1,148 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,116,73)
+  Font = Font["Helvetica Condensed"]
+  Text = ("GASTOS FIXOS - ARRENDAMENTOS")
+  Icon = Picture["icons/33-alugueres.png"]
+  Arrangement = Arrange.Vertical
+  { HBox3 HBox
+    MoveScaled(0,0,116,5)
+    { Panel4 Panel
+      MoveScaled(0,0,8,30)
+    }
+    { Pedido Label
+      MoveScaled(9,0,7,5)
+      Font = Font["+2"]
+      Alignment = Align.Left
+      Text = ("Ano")
+    }
+    { txtfano TextBox
+      MoveScaled(16,0,13,5)
+      Font = Font["+2"]
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(0,5,116,37)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,37)
+      { tbinserir ToolButton
+        MoveScaled(1,22,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar o rexistro")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(2,2,4,4)
+        ToolTip = ("Eliminar rexistro")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      { btmodificar2 ToolButton
+        MoveScaled(1,9,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Novo Rexistro")
+        Picture = Picture["icons/engadir.png"]
+      }
+      { btmodificar ToolButton
+        MoveScaled(1,22,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar os cambios")
+        Picture = Picture["icons/modificar.png"]
+      }
+      { btcancelar ToolButton
+        MoveScaled(1,30,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Cancelar")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+    }
+    { Tabla ColumnView
+      MoveScaled(8,0,103,37)
+      Expand = True
+      Sorted = True
+      Editable = True
+    }
+  }
+  { HBox2 HBox
+    MoveScaled(0,42,116,31)
+    { Panel1 Panel
+      MoveScaled(0,0,119,31)
+      Enabled = False
+      { dcdatafin DateChooser
+        MoveScaled(78,2,34,22)
+        Visible = False
+        Font = Font["Arial"]
+      }
+      { dcdatainicio DateChooser
+        MoveScaled(78,2,34,25)
+        Visible = False
+      }
+      { txtdescripcion TextBox
+        MoveScaled(25,5,52,3.7778)
+      }
+      { cbtipo ComboBox
+        MoveScaled(25,1,26,3.7778)
+        List = [("Terras"), ("Maquinaria"), ("Outros arrendamentos")]
+        Text = ("Seleccionar")
+      }
+      { txtdatainicio TextBox
+        MoveScaled(25,9,15,3.7778)
+        Alignment = Align.Right
+        ReadOnly = True
+      }
+      { txtdatafin TextBox
+        MoveScaled(25,13,15,3.7778)
+        Alignment = Align.Right
+        ReadOnly = True
+      }
+      { txtuds TextBox
+        MoveScaled(25,17,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txtcosteunitario TextBox
+        MoveScaled(25,21,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txttotal TextBox
+        MoveScaled(25,25,15,3.7778)
+        Alignment = Align.Right
+        ReadOnly = True
+      }
+      { Label5 Label
+        MoveScaled(9,25,16,3.7778)
+        Text = ("Total")
+      }
+      { Label3 Label
+        MoveScaled(9,21,16,3.7778)
+        Text = ("Coste Unitario")
+      }
+      { Label4 Label
+        MoveScaled(9,17,16,3.7778)
+        Text = ("Uds")
+      }
+      { Label7 Label
+        MoveScaled(9,13,16,3.7778)
+        Text = ("Data Fin")
+      }
+      { Label1 Label
+        MoveScaled(9,9,16,3.7778)
+        Text = ("Data Inicio")
+      }
+      { Label2 Label
+        MoveScaled(9,5,16,3.7778)
+        Text = ("Descripción")
+      }
+      { Label6 Label
+        MoveScaled(9,1,16,3.7778)
+        Text = ("Tipo")
+      }
+      { Panel3 Panel
+        MoveScaled(0,0,8,31)
+      }
+    }
+  }
+}

@@ -1,0 +1,364 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private textura As String
+Private hConn As Connection
+
+Public Sub RunNew(Data As Connection)
+hConn = Data
+Me.ShowModal
+End
+
+Public Sub calculos()
+ 
+Try txtkgpuro.Text = (txtpesochan.Text * txtdiferencia1.Text) / 1000
+Try txtkgpuro3.Text = (txtpesochan.Text * txtdiferencia2.Text) / 1000
+Try txtkgpuro2.Text = txtkgpuro.Text * 2.29
+Try txtkgpuro4.Text = txtkgpuro.Text * 1.025
+Try txtcantidadabono1.Text = "0"
+Try txtcantidadabono2.Text = "0"
+
+If (txtk.Text <> "0") Then
+Try txtcantidadabono2.Text = CInt(txtkgpuro4.Text / (txtk.Text * 0.5 / 100))
+End If
+
+If (txtp.Text = "0") Then
+Try txtcantidadabono1.Text = CInt(txtkgpuro2.Text / (txtp.Text * 0.75 / 100))
+End If
+
+Try txtratio.text = txtdatos4.text / txtdatos5.text
+Try txtsaturacion.Text = (txtdatos7.Text / (txtdatos3.Text + txtdatos4.Text + txtdatos5.Text + txtdatos6.Text + txtdatos7.Text)) * 100
+If (txtsaturacion.Text > "10") Then
+Try txtencalar.Text = (80.723 * txtsaturacion.Text) - 198.8
+End If
+If (txtsaturacion.Text < "10") Then
+Try txtencalar.Text = (80.723 * 2.462) - 198.8
+End If
+
+lblfosforoexceso.Visible = False
+lblfosforocompletar.Visible = False
+lblpotasioexceso.Visible = False
+lblpotasiocompletar.Visible = False
+lblmagnesiocompletar.Visible = False
+lblmagnesioexceso.Visible = False
+
+If (txtdiferencia1.Text > "0") Then
+lblfosforoexceso.Visible = True
+End If
+If (txtdiferencia1.Text < "0") Then
+lblfosforocompletar.Visible = True
+End If
+If (txtdiferencia2.Text > "0") Then
+lblpotasioexceso.Visible = True
+End If
+If (txtdiferencia2.Text < "0") Then
+lblpotasiocompletar.Visible = True
+End If
+If (txtdiferencia5.Text < "0") Then
+lblmagnesiocompletar.Visible = True
+End If
+If (txtdiferencia5.Text > "0") Then
+lblmagnesioexceso.Visible = True
+End If
+
+End
+
+
+Public Sub calcular_restar()
+
+
+Try txtdiferencia1.Text = txtdatos1.Text - txttextura1.Text
+Try txtdiferencia2.Text = txtdatos2.Text - txttextura2.Text 
+Try txtdiferencia4.Text = txtdatos4.Text - txttextura4.Text 
+Try txtdiferencia5.Text = txtdatos5.Text - txttextura5.Text
+  
+End
+
+
+Public Sub chkareosa_Click()
+textura = "Areosa"
+txttextura1.Text = "11"
+txttextura2.Text = "60"
+txttextura4.Text = "7"
+txttextura5.Text = "1.5"
+txttextura6.Text = "0.3"
+Try calcular_restar()
+txtpesochan.Text = "2300"
+Try calcular_restar()
+Try calculos()
+End
+Public Sub chkfrancoareosa_Click()
+textura = "Franco Areosa"
+txttextura1.Text = "13"
+txttextura2.Text = "80"
+txttextura4.Text = "9"
+txttextura5.Text = "1.8"
+txttextura6.Text = "0.5"
+Try calcular_restar()
+txtpesochan.Text = "2500"
+End
+Public Sub chkfranco_Click()
+textura = "Franco"
+txttextura1.Text = "15"
+txttextura2.Text = "110"
+txttextura4.Text = "11"
+txttextura5.Text = "2.2"
+txttextura6.Text = "0.65"
+Try calcular_restar()
+txtpesochan.Text = "2700"
+End
+Public Sub chkfrancoarcillosa_Click()
+textura = "Franco Arcillosa"
+txttextura1.Text = "18"
+txttextura2.Text = "130"
+txttextura4.Text = "12.5"
+txttextura5.Text = "2.5"
+txttextura6.Text = "0.85"
+Try calcular_restar()
+txtpesochan.Text = "3000"
+End
+Public Sub chkarcillosa_Click()
+textura = "Arcillosa"
+txttextura1.Text = "24"
+txttextura2.Text = "160"
+txttextura4.Text = "15"
+txttextura5.Text = "3"
+txttextura6.Text = "1.25"
+Try calcular_restar()
+txtpesochan.Text = "3200"
+End
+
+Public Sub btgardar_Click()
+If (txtcod.Text = "" Or txtdata.Text = "") Then
+Message.Info("Faltan Datos")
+Else
+
+frmanallistaparcelas.novaalta = False
+If conn.cb_kabono() Then Return
+ conn.hConn_kabono.Exec("insert into parcelas values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14})", txtcod.Text, txtparcela.Text, txtdata.Text, txtdatos1.Text, txtdatos2.Text, txtdatos3.Text, txtdatos4.Text, txtdatos5.Text, txtdatos6.Text, txtdatos7.Text, textura, txtn.Text, txtp.Text, txtk.Text)
+btgardar.Visible = False
+
+End If
+conn.CerrarC_kfactura()
+
+End
+Public Sub txtn_Change()
+Try calculos()
+End
+Public Sub txtp_Change()
+Try calculos()
+End
+Public Sub txtk_Change()
+Try calculos()
+End
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim hResul As Result
+If (frmanallistaparcelas.novaalta = True) Then
+ txtcod.Text = Frmanallistaparcelas.seleccion
+ Else
+
+btgardar.Visible = False
+  If conn.cb_kabono() Then Return
+ Try hResul = conn.hConn_kabono.Exec("select * from parcelas where id=&1", frmanallistaparcelas.seleccion)
+ If (hResul.Available = True) Then
+  txtcod.Text = hResul["id"]
+  txtparcela.Text = hResul["parcela"]
+  txtdata.Text = hResul["data"]
+  txtdatos1.Text = hResul["fosforo"]
+  txtdatos2.Text = hResul["potasio"]
+  txtdatos3.Text = hResul["potasio_cmol"]
+  txtdatos4.Text = hResul["calcio_cmol"]
+  txtdatos5.Text = hResul["magnesio_cmol"]
+  txtdatos6.Text = hResul["sodio_cmol"]
+  txtdatos7.Text = hResul["aluminio_cmol"]
+  textura = hResul["textura"]
+  If (textura = "Areosa") Then
+  chkareosa.Value = True
+  End If
+  If (textura = "Franco Areosa") Then
+  chkfrancoareosa.Value = True
+  End If
+  If (textura = "Franco") Then
+  chkfranco.Value = True
+  End If
+  If (textura = "Franco Arcillosa") Then
+  chkfrancoarcillosa.Value = True
+  End If
+  If (textura = "Arcillosa") Then
+  chkarcillosa.Value = True
+  End If
+  txtn.Text = hResul["tipoabonon"]
+  txtp.Text = hResul["tipoabonop"]
+  txtk.Text = hResul["tipoabonok"]
+   calculos()
+End If
+End If
+conn.CerrarC_kabono()
+
+
+
+End
+
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+
+conn.cb_kabono()
+  sCriteria = "id=&1"
+  parametro = txtcod.Text
+  conn.hConn_kabono.Begin
+  hResult = conn.hConn_kabono.Edit("parcelas", sCriteria, parametro)
+  hResult["parcela"] = txtparcela.Text
+  hResult["data"] = txtdata.Text
+  hResult["fosforo"] = txtdatos1.Text
+  hResult["potasio"] = txtdatos2.Text
+  hResult["potasio_cmol"] = txtdatos3.Text
+  hResult["calcio_cmol"] = txtdatos4.Text
+  hResult["magnesio_cmol"] = txtdatos5.Text
+  hResult["sodio_cmol"] = txtdatos6.Text
+  hResult["aluminio_cmol"] = txtdatos7.Text
+  hResult["textura"] = textura
+ Try hResult["tipoabonon"] = txtn.Text
+ Try hResult["tipoabonop"] = txtp.text
+ Try hResult["tipoabonok"] = txtk.Text
+ 
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kabono.Commit
+  
+
+conn.CerrarC_kabono()
+
+
+End
+
+
+
+Public Sub Form_Close()
+ Try editar_datos()
+frmanallistaparcelas.actualizar_lista()
+
+frmanallistaparcelas.novaalta = False
+'Me.Close
+End
+
+Public Sub chkareosa_MouseDown()
+chkfrancoareosa.Value = False
+chkfranco.Value = False
+chkfrancoarcillosa.Value = False
+chkarcillosa.Value = False
+End
+Public Sub chkfrancoareosa_MouseDown()
+chkareosa.Value = False
+chkfranco.Value = False
+chkfrancoarcillosa.Value = False
+chkarcillosa.Value = False
+End
+Public Sub chkfranco_MouseDown()
+chkareosa.Value = False
+chkfrancoareosa.Value = False
+chkfrancoarcillosa.Value = False
+chkarcillosa.Value = False
+End
+Public Sub chkfrancoarcillosa_MouseDown()
+chkareosa.Value = False
+chkfrancoareosa.Value = False
+chkfranco.Value = False
+chkarcillosa.Value = False
+End
+Public Sub chkarcillosa_MouseDown()
+chkareosa.Value = False
+chkfrancoareosa.Value = False
+chkfranco.Value = False
+chkfrancoarcillosa.Value = False
+End
+
+
+
+Public Sub tbcerrar_Click()
+Me.Hide
+Me.Close
+ 
+
+End
+
+Public Sub lblsuperior_MouseUp()
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+  
+
+End
+
+
+
+
+Public Sub txtdatos1_KeyPress()
+
+ If (Key.Code = "44") Then
+txtdatos1.Text = ""
+ End If
+
+End
+
+Public Sub txtdatos2_KeyPress()
+
+   If (Key.Code = "44") Then
+ txtdatos2.Text = ""
+ End If
+
+End
+
+Public Sub txtdatos3_KeyPress()
+
+   If (Key.Code = "44") Then
+ txtdatos3.Text = ""
+ End If
+
+End
+
+Public Sub txtdatos4_KeyPress()
+
+   If (Key.Code = "44") Then
+ txtdatos4.Text = ""
+ End If
+
+End
+
+Public Sub txtdatos5_KeyPress()
+
+   If (Key.Code = "44") Then
+ txtdatos5.Text = ""
+ End If
+
+End
+
+Public Sub txtdatos6_KeyPress()
+
+   If (Key.Code = "44") Then
+ txtdatos6.Text = ""
+ End If
+
+End
+
+Public Sub txtdatos7_KeyPress()
+
+   If (Key.Code = "44") Then
+ txtdatos7.Text = ""
+ End If
+
+End

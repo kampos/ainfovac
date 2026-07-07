@@ -1,0 +1,352 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private filtroabuscar As String
+Public importpdf_auto_alta As Boolean
+Public importpdf_dni As String
+Public importpdf_razon_social As String
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  Tabla.Columns.Count = 14
+  Tabla.Columns[0].Text = "DNI/NIF"
+  Tabla.Columns[0].Width = 90
+  Tabla.Columns[1].Text = "Razón Social"
+    Tabla.Columns[1].Width = 220
+  Tabla.Columns[2].Text = "Nome"
+  Tabla.Columns[3].Text = "Apelidos"
+  Tabla.Columns[4].Text = "Rúa"
+  Tabla.Columns[5].Text = "Número"
+  Tabla.Columns[6].Text = "C.P."
+  Tabla.Columns[7].Text = "Poboación"
+  Tabla.Columns[8].Text = "Provincia"
+  Tabla.Columns[9].Text = "Tlf."
+  Tabla.Columns[10].Text = "Tlf."
+  Tabla.Columns[11].Text = "Web"
+  Tabla.Columns[12].Text = "EMail"
+  Tabla.Columns[13].Text = "Contacto"
+  
+hResult = conn.hConn_kfactura.Exec("select * from proovedor where dni LIKE &1 OR razon_social LIKE &2 OR nome LIKE &3 OR apelidos LIKE &4 OR provincia LIKE &5", filtroabuscar, filtroabuscar, filtroabuscar, filtroabuscar, filtroabuscar)
+  
+  Do While hResult.Available
+  Clave = hResult["dni"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["razon_social"]
+  Tabla[Clave][2] = hResult["nome"]
+  Tabla[Clave][3] = hResult["apelidos"]
+  Tabla[Clave][4] = hResult["rua"]
+  Tabla[Clave][5] = hResult["numero"]
+  Tabla[Clave][6] = hResult["cp"]
+  Tabla[Clave][7] = hResult["poboacion"]
+  Tabla[Clave][8] = hResult["provincia"]
+  Tabla[Clave][9] = hResult["tlf"]
+  Tabla[Clave][10] = hResult["tlf2"]
+  Tabla[Clave][11] = hResult["web"]
+  Tabla[Clave][12] = hResult["email"]
+  Tabla[Clave][13] = hResult["contacto"]
+  
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+ filtroabuscar = "%"
+Try completar_tabla()
+Try preconfigurar_importpdf()
+
+End
+
+Private Function preconfigurar_importpdf() As Boolean
+
+Dim hResult As Result
+Dim dni As String
+Dim razon As String
+
+dni = Trim(importpdf_dni)
+razon = Trim(importpdf_razon_social)
+
+If (dni = "" And razon = "") Then Return False
+
+txtdni.Text = dni
+txtrazonsocial.Text = razon
+
+If (importpdf_auto_alta = False) Then
+  txtdni.SetFocus
+  Return True
+End If
+
+If (dni = "" Or razon = "") Then
+  txtdni.SetFocus
+  Return True
+End If
+
+If conn.cb_kfactura() Then Return True
+hResult = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1 OR razon_social=&2", dni, razon)
+If (hResult.Available = True) Then
+  conn.CerrarC_kfactura()
+  limpar_contexto_importpdf()
+  Me.Close
+  Return True
+End If
+conn.CerrarC_kfactura()
+
+Try inserir_rexistro()
+
+If conn.cb_kfactura() Then Return True
+hResult = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1 OR razon_social=&2", dni, razon)
+conn.CerrarC_kfactura()
+If (hResult.Available = True) Then
+  limpar_contexto_importpdf()
+  Me.Close
+  Return True
+End If
+
+txtdni.SetFocus
+Return True
+
+End
+
+Private Function limpar_contexto_importpdf() As Boolean
+
+importpdf_auto_alta = False
+importpdf_dni = ""
+importpdf_razon_social = ""
+
+End
+
+Private Function completar_txt() As Boolean
+  
+txtdni.Text = tabla.Current[0]
+txtrazonsocial.Text = tabla.Current[1]
+txtnome.Text = tabla.Current[2]
+txtapelidos.Text = tabla.Current[3]
+txtrua.text = tabla.Current[4]
+txtnumero.Text = tabla.Current[5]
+txtcp.Text = tabla.Current[6]
+txtpoboacion.Text = tabla.Current[7]
+txtprovincia.Text = tabla.Current[8]
+txttlf.Text = tabla.Current[9]
+txttlf2.Text = tabla.Current[10]
+txtweb.Text = tabla.Current[11]
+txtmail.Text = tabla.Current[12]
+txtcontacto.Text = tabla.Current[13]
+  
+End
+
+Public Sub Tabla_Click()
+completar_txt()
+btmodificar.Visible = True
+btnovo.Visible = True
+End
+
+Private Function borrar_registro() As Boolean
+btmodificar.Visible = False
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("delete from proovedor where dni=&1", txtdni.Text)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  End If
+  conn.CerrarC_kfactura()
+End
+
+Public Sub Tabla_KeyRelease()
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  
+   
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+  
+  conn.CerrarC_kfactura()
+End
+
+Private Function inserir_rexistro() As Boolean
+
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("insert into proovedor values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14})", txtdni.Text, txtrazonsocial.Text, txtnome.Text, txtapelidos.Text, txtrua.Text, txtnumero.Text, txtcp.Text, txtpoboacion.Text, txtprovincia.Text, txttlf.Text, txttlf2.Text, txtweb.Text, txtmail.Text, txtcontacto.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  limpar()
+  completar_tabla()
+  End If
+End
+Public Sub Tabla_DragMove()
+
+  completar_txt()
+
+End
+
+Public Sub Tabla_Select()
+
+  completar_txt()
+
+End
+
+
+
+Public Sub tbinserir_Click()
+If (txtdni.Text = "" Or txtrazonsocial.Text = "") Then
+message.Info("O DNI/NIF e a Razón Social son obligatorios")
+Else
+   inserir_rexistro()
+End If
+
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+  
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+Public Sub btmodificar_Click()
+
+btmodificar.Visible = False
+btnovo.Visible = False
+
+Try editar_datos()
+  
+
+End
+
+' MODIFICAR DATOS
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_kfactura()
+  sCriteria = "dni=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("proovedor", sCriteria, parametro)
+  hResult["razon_social"] = txtrazonsocial.Text
+  hResult["nome"] = txtnome.Text
+  hResult["apelidos"] = txtapelidos.Text
+  hResult["rua"] = txtrua.Text
+  hResult["numero"] = txtnumero.Text
+  hResult["cp"] = txtcp.Text
+  hResult["poboacion"] = txtpoboacion.Text
+  hResult["provincia"] = txtprovincia.Text
+  hResult["tlf"] = txttlf.Text
+  hResult["tlf2"] = txttlf2.Text
+  hResult["web"] = txtweb.Text
+  hResult["email"] = txtmail.text
+  hResult["contacto"] = txtcontacto.Text
+ 
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+
+  If Error Then
+    Message.Error("Produciuse un Erro, volva intentalo")
+  End If
+
+  conn.CerrarC_kfactura()
+   completar_tabla()
+limpar()
+
+End
+Public Sub txtbuscar_KeyRelease()
+  If key.code = key.Return Then
+  filtroabuscar = "%" & txtbuscar.Text & "%"
+  frabuscar.SetFocus
+  completar_tabla()
+  frabuscar.Visible = False
+  End If
+
+
+End
+
+Public Sub tbbuscar_Click()
+
+  frabuscar.Visible = True
+  txtbuscar.SetFocus
+
+End
+
+Public Sub Button1_Click()
+Dim hdel As String
+ If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+
+
+End
+
+Private Function limpar() As Boolean
+  
+  txtdni.Text = ""
+  txtrazonsocial.Text = ""
+  txtapelidos.Text = ""
+  txtcontacto.Text = ""
+  txtcp.Text = ""
+  txtdni.Text = ""
+  txtmail.Text = ""
+  txtnome.Text = ""
+  txtnumero.Text = ""
+  txtpoboacion.Text = ""
+  txtprovincia.Text = ""
+  txtrua.Text = ""
+  txttlf.Text = ""
+  txttlf2.Text = ""
+  txtweb.Text = ""
+  
+  
+End
+
+
+Public Sub btnovo_Click()
+
+  completar_tabla()
+  limpar()
+  btnovo.Visible = False
+  btmodificar.Visible = False
+txtdni.SetFocus
+
+End
+
+Public Sub Form_Close()
+
+  Try frmpedidos.actualizar()
+  Try frmpedidomodificar.actualizar()
+  
+
+End

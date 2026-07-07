@@ -1,0 +1,92 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,85,7)
+  Font = Font["Ubuntu Condensed"]
+  Text = ("Engadir Produtos")
+  Icon = Picture["logos/ainfovac.xpm"]
+  Resizable = False
+  { txtcontabilidade TextBox
+    MoveScaled(75,0,8,4)
+    Visible = False
+    Font = Font["Arial"]
+    Alignment = Align.Right
+  }
+  { txtdes TextBox
+    MoveScaled(13,3,29,4)
+    ToolTip = ("Enter para engadir producto novo")
+  }
+  { txtcod TextBox
+    MoveScaled(1,3,9,4)
+    Alignment = Align.Right
+  }
+  { txtuds TextBox
+    MoveScaled(43,3,9,4)
+    Alignment = Align.Right
+  }
+  { txtpu TextBox
+    MoveScaled(53,3,9,4)
+    Alignment = Align.Right
+  }
+  { txttotal TextBox
+    MoveScaled(63,3,11,4)
+    Alignment = Align.Right
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(2,0,8,3)
+    Font = Font["Helvetica Condensed"]
+    Text = ("Código")
+    Alignment = Align.Normal
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(14,0,12,3)
+    Text = ("Descripción")
+    Alignment = Align.Normal
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(44,0,8,3)
+    Text = ("Uds")
+    Alignment = Align.Normal
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(54,0,7,3)
+    Text = ("P.U.")
+    Alignment = Align.Normal
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(64,0,6,3)
+    Text = ("Total")
+    Alignment = Align.Normal
+  }
+  { tbcancelar ToolButton
+    MoveScaled(80,3,4,4)
+    Font = Font["Arial"]
+    ToolTip = ("Cancelar Liña Factura")
+    Picture = Picture["icons/iconfinbt_cancelar.png"]
+    Border = True
+  }
+  { tmcod #Timer
+    #MoveScaled(1,19)
+    Delay = 100
+  }
+  { tbaceptar PictureBox
+    MoveScaled(75,3,4,4)
+    ToolTip = ("Engadir Liña a Factura")
+    Picture = Picture.Load("icons/guardar.png")
+    Stretch = True
+    Alignment = Align.Center
+  }
+  { Tabla ColumnView
+    MoveScaled(13,7,61,11)
+    Font = Font["Ubuntu"]
+    Expand = True
+    Header = False
+    AutoResize = False
+    Border = False
+  }
+  { btvisualizarproductos ToolButton
+    MoveScaled(10,3,3,4)
+    ToolTip = ("Busqueda visual de produtos")
+    Picture = Picture["icons/iconfinbt_buscar.png"]
+  }
+}

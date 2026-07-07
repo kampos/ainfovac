@@ -1,0 +1,17 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,43,32)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Calendario")
+  Icon = Picture["logos/ainfovac.xpm"]
+  { dcpedidos DateChooser
+    MoveScaled(2,2,38,22)
+    Border = False
+  }
+  { vtok ToolButton
+    MoveScaled(18,26,5,5)
+    Font = Font["Bold"]
+    Picture = Picture["icons/aceptar.png"]
+  }
+}

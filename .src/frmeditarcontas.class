@@ -1,0 +1,168 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  Tabla.Columns.Count = 3
+  Tabla.Columns[0].Text = "Id"
+  Tabla.Columns[1].Text = "Cuenta"
+  Tabla.Columns[2].Text = "Descripcion"
+     
+  hResult = conn.hConn_kfactura.Exec("select * from cuentas")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["cuenta"]
+  Tabla[Clave][2] = hResult["descripcion"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+completar_tabla()
+ 
+End
+
+
+Private Function completar_txt() As Boolean
+
+  
+txtid.Text = tabla.Current[0]
+txtconta.Text = tabla.Current[1]
+txtdescripcion.Text = tabla.Current[2]
+  
+End
+
+Public Sub Tabla_Click()
+completar_txt()
+btmodificar.Visible = True
+End
+Private Function borrar_registro() As Boolean
+
+If conn.hConn_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("delete from cuentas where id=&1", txtid.Text)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  End If
+End
+
+Public Sub Tabla_KeyRelease()
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  
+   
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+  
+End
+
+Private Function inserir_rexistro() As Boolean
+
+If conn.hConn_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("insert into cuentas values (&1,&2,&3)", txtid.Text, txtconta.Text, txtdescripcion.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  completar_tabla()
+  End If
+End
+Public Sub Tabla_DragMove()
+
+  completar_txt()
+
+End
+
+Public Sub Tabla_Select()
+
+  completar_txt()
+
+End
+
+Public Sub ToolButton1_Click()
+
+  
+
+End
+
+Public Sub tbinserir_Click()
+
+   inserir_rexistro()
+
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+Public Sub btmodificar_Click()
+
+btmodificar.Visible = False
+Try editar_datos()
+  
+
+End
+
+' MODIFICAR DATOS
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.hConn_kfactura()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("cuentas", sCriteria, parametro)
+  hResult["cuenta"] = txtconta.Text
+  hResult["descripcion"] = txtdescripcion.Text
+   ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+  conn.CerrarC_kfactura()
+   completar_tabla()
+  If Error Then
+    Message.Error("Produciuse un Erro, volva intentalo")
+  End If
+
+
+End

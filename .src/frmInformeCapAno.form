@@ -1,0 +1,28 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,40,21)
+  Font = Font["Helvetica Condensed"]
+  { Button1 Button
+    MoveScaled(12,16,16,4)
+    Text = ("Aceptar")
+  }
+  { cbano ComboBox
+    MoveScaled(12,6,16,4)
+    Text = ("ComboBox1")
+  }
+  { Label1 Label
+    MoveScaled(8,2,23,4)
+    Alignment = Align.Center
+    Text = ("Escolla o Ano a Consultar")
+  }
+  { rbpdf RadioButton
+    MoveScaled(9,11,14,4)
+    Text = ("Imprimir (Pdf)")
+    Value = True
+  }
+  { rbcalc RadioButton
+    MoveScaled(23,11,17,4)
+    Text = ("Calc")
+  }
+}

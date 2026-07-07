@@ -1,0 +1,148 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  Move(0,0,872,600)
+  #Scaled = False
+  Font = Font["Helvetica Condensed"]
+  Resizable = False
+  { txtpedido TextBox
+    Move(104,8,128,30)
+    Enabled = False
+  }
+  { txtpedproovedor TextBox
+    Move(360,8,128,30)
+  }
+  { TextLabel1 TextLabel
+    Move(8,8,88,30)
+    Text = ("Nº Pedido")
+    Alignment = Align.Left
+  }
+  { TextLabel2 TextLabel
+    Move(528,8,64,30)
+    Text = ("Data")
+    Alignment = Align.Left
+  }
+  { TextLabel3 TextLabel
+    Move(8,48,88,30)
+    Text = ("Proveedor")
+    Alignment = Align.Left
+  }
+  { txtproovedor TextBox
+    Move(136,48,144,30)
+    Alignment = Align.Center
+  }
+  { txtsubtotal TextBox
+    Move(729,495,128,30)
+    Font = Font["+1"]
+    Text = ("0")
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel7 TextLabel
+    Move(640,496,88,30)
+    Font = Font["+1"]
+    Text = ("Subtotal")
+    Alignment = Align.Left
+  }
+  { cbproovedor ComboBox
+    Move(280,48,384,30)
+    Text = (" ")
+  }
+  { txtive TextBox
+    Move(729,528,128,30)
+    Font = Font["+1"]
+    Text = ("0")
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel5 TextLabel
+    Move(640,528,56,30)
+    Font = Font["+1"]
+    Text = ("IVE")
+    Alignment = Align.Left
+  }
+  { txttotal TextBox
+    Move(736,560,128,30)
+    Font = Font["+1"]
+    Text = ("0")
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel6 TextLabel
+    Move(640,560,88,30)
+    Font = Font["+1"]
+    Text = ("Total")
+    Alignment = Align.Left
+  }
+  { tbgardar ToolButton
+    Move(24,520,64,56)
+    Font = Font["Arial"]
+    ToolTip = ("Gardar a factura")
+    Picture = Picture["icons/guardar.png"]
+  }
+  { txtporcentaxeive TextBox
+    Move(696,528,32,30)
+    Font = Font["+1"]
+    Text = ("7")
+    Alignment = Align.Center
+  }
+  { cvproductos ColumnView
+    Move(0,144,856,344)
+    Drop = True
+    Editable = True
+    AutoResize = False
+    Border = False
+    ScrollBar = Scroll.Vertical
+  }
+  { TextLabel4 TextLabel
+    Move(288,8,72,30)
+    Text = ("Ref. Pro.")
+    Alignment = Align.Left
+  }
+  { Pbmodificar PictureBox
+    Move(384,104,32,32)
+    ToolTip = ("Modificar liña factura")
+    Picture = Picture.Load("icons/modificar.png")
+    Stretch = True
+    Border = Border.Etched
+  }
+  { PictureBox2 PictureBox
+    Move(448,104,32,32)
+    ToolTip = ("Eliminar liña factura")
+    Picture = Picture.Load("icons/iconfinbt_eliminar.png")
+    Stretch = True
+    Border = Border.Etched
+  }
+  { txtdesconto TextBox
+    Move(459,558,54,36)
+    Visible = False
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { TextLabel8 TextLabel
+    Move(369,567,88,24)
+    Visible = False
+    Text = ("Desconto PP")
+    Alignment = Align.Left
+  }
+  { tbengadirproovedor ToolButton
+    Move(104,48,32,30)
+    Picture = Picture["icons/engadir.png"]
+  }
+  { tbengadir ToolButton
+    Move(8,96,48,48)
+    Font = Font["Arial"]
+    ToolTip = ("Engadir produto")
+    Drop = True
+    Expand = True
+    Picture = Picture["icons/engadir.png"]
+  }
+  { txtdata TextBox
+    Move(702,45,112,32)
+    Visible = False
+  }
+  { !dcpedidos DateBox
+    Move(576,8,120,32)
+    #Public = True
+  }
+}

@@ -1,0 +1,326 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Private filtroabuscar As String
+
+Private Function completar_tabla() As Boolean
+  Dim fecha As Date
+  Dim hResult As Result
+  Dim Clave As String
+  Dim dataa As Date
+  Dim datab As Date
+  
+  Tabla.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  Tabla.Columns.Count = 5
+  Tabla.Columns[0].Text = "ID"
+  Tabla.Columns[0].Width = "80"
+  Tabla.Columns[1].Text = "Data"
+  Tabla.Columns[2].Text = "Descrición"
+  Tabla.Columns[2].Width = "260"
+  Tabla.Columns[3].Text = "Importe"
+  Tabla.Columns[3].Width = "130"
+  Tabla.Columns[3].Alignment = 2
+  Tabla.Columns[4].Text = "Observacións"
+  Tabla.Columns[4].Alignment = 4
+  
+  
+ If (filtroabuscar = "%") Then
+   If (txtfano.Length < 4) Then
+   dataa = "01/01/1500 00:00:00"
+   datab = "12/31/3000 00:00:00"
+   Else
+   dataa = "01/01/" & txtfano.Text & " 00:00:00"
+   datab = "12/31/" & txtfano.Text & " 00:00:00"
+   End If
+   hResult = conn.hConn_kfactura.Exec("select * from subvencions where data BETWEEN &1 AND &2", dataa, datab)
+ Else
+  hResult = conn.hConn_kfactura.Exec("select * from subvencions where data LIKE &1 or descripcion LIKE &2 or importe LIKE &3 or observacions LIKE &4", filtroabuscar, filtroabuscar, filtroabuscar, filtroabuscar)
+ End If
+ 
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  
+  fecha = hResult["data"]
+  Tabla[Clave][1] = Day(fecha) & "/" & Month(fecha) & "/" & Year(fecha)
+  Tabla[Clave][2] = hResult["descripcion"]
+  Tabla[Clave][3] = hResult["importe"]
+  Tabla[Clave][4] = hResult["observacions"]
+   
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+  System.Language = ("es_ES.UTF-8")
+txtfano.Text = Year(Now)
+filtroabuscar = "%"
+completar_tabla()
+' txtdata.Text = Format(Date(Now), "dd/mm/yyyy")
+ Panel3.Enabled = False
+ tbinserir.Enabled = False
+ 
+End
+
+
+Private Function borrar_registro() As Boolean
+
+If conn.cb_kfactura() Then Return
+
+ conn.hConn_kfactura.Exec("delete from subvencions where id=&1", tabla.Current[0])
+ 
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  
+  End If
+  conn.CerrarC_kfactura()
+End
+
+Public Sub Tabla_KeyRelease()
+ Dim hdel As Integer
+
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+
+End
+
+Private Function inserir_rexistro() As Boolean
+Dim hResult As Result
+Dim codigo As Integer
+codigo = 0
+
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from subvencions")
+If (hResult.Available = True) Then
+hResult.MoveLast
+codigo = hResult["id"]
+Inc codigo
+Else
+codigo = 0
+End If
+ 
+
+
+
+
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("insert into subvencions values (&1,&2,&3,&4,&5)", codigo, txtdata.Value, txtdescripcion.Text, txtimporte.Text, txtobservacions.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  completar_tabla()
+  End If
+conn.CerrarC_kfactura()
+End
+
+
+
+Public Sub dcpedidos_Change()
+
+txtdata.Text = txtdata.Day & "/" & txtdata.Month & "/" & txtdata.Year
+txtdata.SetFocus
+
+End
+
+
+
+Public Sub tbinserir_Click()
+If (txtdata.value = "" Or txtdescripcion.Text = "" Or txtimporte.Text = "") Then
+message.Info("Debe completar a data, descripción e importe da subvención")
+Else
+Try inserir_rexistro()
+Try limpar()
+Panel3.Enabled = False
+tbinserir.Enabled = False
+End If
+
+End
+
+Public Sub txtimporte_KeyPress()
+
+  
+
+End
+Private Function limpar() As Boolean
+  
+ ' txtdata.Value = Format$(Date(Now), "dd/mm/yyyy")
+  txtimporte.Text = ""
+  txtobservacions.Text = ""
+  txtdescripcion.Text = ""
+  
+End
+
+Public Sub Button1_Click()
+
+   Dim hdel As Integer
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+
+
+End
+
+Public Sub tbbuscar_Click()
+
+   frabuscar.Visible = True
+  txtbuscar.SetFocus
+
+End
+
+Public Sub txtbuscar_KeyRelease()
+
+  If key.code = key.Return Then
+  txtfano.Text = ""
+ 
+  filtroabuscar = "%" & txtbuscar.Text & "%"
+  frabuscar.SetFocus
+  completar_tabla()
+  frabuscar.Visible = False
+ 
+  End If
+
+
+End
+
+Public Sub tbcargarconta_Click()
+'dcpedidos.Visible = True
+txtdata.Value = Date(Now)
+Panel3.Enabled = True
+tbinserir.Visible = True
+tbinserir.Enabled = True
+btmodificar.Visible = False
+limpar()
+
+End
+
+Public Sub txtimporte_KeyRelease()
+
+    
+Dim texto_anterior As String
+texto_anterior = txtimporte.Text
+If (Key.Code = "44") Then
+ txtimporte.Text = Replace(texto_anterior, ",", ".")
+End If
+
+
+
+End
+
+Public Sub Tabla_Click()
+
+  btmodificar.Visible = True
+  Panel3.Enabled = True
+tbinserir.Visible = False
+completar_txt()
+End
+
+Public Sub btmodificar_Click()
+
+ Try editar_datos()
+btmodificar.Visible = False
+Panel3.Enabled = False
+tbinserir.Enabled = False
+tbinserir.Visible = True
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_kfactura()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_gf.Begin
+  hResult = conn.hConn_kfactura.Edit("subvencions", sCriteria, parametro)
+  hResult["data"] = txtdata.Value
+  hResult["descripcion"] = txtdescripcion.Text
+  hResult["importe"] = txtimporte.text
+  hResult["observacions"] = txtobservacions.Text
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+  
+ 
+
+If Error Then
+    frmerro.textoerro = "Produciuse un erro na actualización dos datos"
+    frmerro.codigoerro = "0081"
+    frmerro.Show
+End If
+  conn.CerrarC_kfactura()
+   
+completar_tabla()
+
+End
+
+Private Function completar_txt() As Boolean
+Dim hresult As Result
+Dim Elt As String[]
+
+Elt = Split(tabla.Current[1], " /")
+txtdata.Value = Elt[1] & "/" & Elt[0] & "/" & Elt[2]
+txtdescripcion.Text = tabla.Current[2]
+txtimporte.Text = tabla.Current[3]
+txtobservacions.Text = tabla.Current[4]
+
+conn.cb_kfactura()
+hresult = conn.hConn_kfactura.Exec("select * from subvencions where id=&1", tabla.Current[0])
+If (hresult.Available = True) Then
+txtdata.Value = hresult["data"]
+End If
+End
+
+
+Public Sub Tabla_Select()
+
+  Tabla_Click()
+
+End
+
+Public Sub txtfano_Change()
+
+
+
+
+End
+
+Public Sub txtfano_KeyRelease()
+
+    txtbuscar.Text = ""
+  filtroabuscar = "%"
+
+  completar_tabla()
+
+End
+
+Public Sub txtfano_KeyPress()
+
+ 
+
+End

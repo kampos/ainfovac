@@ -1,0 +1,115 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,109,68)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Gastos Fixos - Seguros")
+  Icon = Picture["icons/31-seguros.png"]
+  Arrangement = Arrange.Vertical
+  { HBox3 HBox
+    MoveScaled(0,0,112,5)
+    { Panel4 Panel
+      MoveScaled(0,0,8,30)
+    }
+    { Pedido Label
+      MoveScaled(9,0,6,5)
+      Font = Font["+2"]
+      Alignment = Align.Left
+      Text = (" Ano")
+    }
+    { txtfano TextBox
+      MoveScaled(15,0,12,5)
+      Font = Font["+2"]
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(0,5,109,37)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,39)
+      { tbinserir ToolButton
+        MoveScaled(1,20,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar o rexistro")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(2,3,4,4)
+        ToolTip = ("Eliminar o rexistro")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      { btmodificar3 ToolButton
+        MoveScaled(1,11,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Novo Rexistro")
+        Picture = Picture["icons/engadir.png"]
+      }
+      { btmodificar ToolButton
+        MoveScaled(1,20,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar os cambios")
+        Picture = Picture["icons/modificar.png"]
+      }
+      { btcancelar ToolButton
+        MoveScaled(1,30,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Cancelar")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+    }
+    { Tabla ColumnView
+      MoveScaled(8,0,101,37)
+      Expand = True
+      Sorted = True
+      Editable = True
+    }
+  }
+  { HBox2 HBox
+    MoveScaled(0,42,109,27)
+    { Panel1 Panel
+      MoveScaled(0,0,108,26)
+      Enabled = False
+      { txtdata TextBox
+        MoveScaled(21,1,15,3.7778)
+        ReadOnly = True
+      }
+      { txtdescripcion TextBox
+        MoveScaled(21,5,41,3.7778)
+      }
+      { txtimporte TextBox
+        MoveScaled(21,9,15,3.7778)
+        Alignment = Align.Right
+      }
+      { Label1 Label
+        MoveScaled(9,1,11,3.7778)
+        Text = ("Data")
+      }
+      { Label2 Label
+        MoveScaled(9,5,12,3.7778)
+        Text = ("Descripción")
+      }
+      { Label4 Label
+        MoveScaled(9,9,12,3.7778)
+        Text = ("Importe")
+      }
+      { Label5 Label
+        MoveScaled(9,13,12,3.7778)
+        Text = ("Observacións")
+      }
+      { dcdata DateChooser
+        MoveScaled(67,1,39,24)
+        Visible = False
+        Border = False
+      }
+      { txtobservacions TextArea
+        MoveScaled(21,13,41,10)
+      }
+      { Panel3 Panel
+        MoveScaled(0,0,8,30)
+      }
+    }
+  }
+}

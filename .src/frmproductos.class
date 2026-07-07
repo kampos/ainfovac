@@ -1,0 +1,455 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private filtroabuscar As String
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  Tabla.Columns.Count = 7
+  Tabla.Columns[0].Text = "Ref"
+  tabla.Columns[0].Alignment = 2
+  tabla.Columns[0].Width = 90
+  Tabla.Columns[1].Text = "Nome"
+  tabla.Columns[1].Width = 300
+  Tabla.Columns[2].Text = "Prezo"
+  tabla.Columns[2].Alignment = "2"
+  Tabla.Columns[3].Text = "Stock"
+  tabla.Columns[3].Alignment = "2"
+  Tabla.Columns[4].Text = "IVE"
+  tabla.Columns[4].Alignment = "2"
+  Tabla.Columns[5].Text = "Conta"
+  tabla.Columns[5].Alignment = "2"
+  Tabla.Columns[6].Text = "St.Min."
+  tabla.Columns[6].Alignment = "2"
+  
+  hResult = conn.hConn_kfactura.Exec("select * from productos WHERE id LIKE &1 or nome LIKE &2 or prezo LIKE &3 or stock LIKE &4 or conta LIKE &5 or observacions LIKE &6 or stockminimo LIKE &7 ", filtroabuscar, filtroabuscar, filtroabuscar, filtroabuscar, filtroabuscar, filtroabuscar, filtroabuscar)
+  
+  Do While hResult.Available
+  If (hResult["id"] = "") Then
+  Else
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+Try Tabla[Clave][1] = hResult["nome"]
+Try Tabla[Clave][2] = Format(hResult["prezo"], "#0.###")
+Try Tabla[Clave][3] = Format(hResult["stock"], "#0.###")
+Try Tabla[Clave][4] = hResult["ive"]
+Try Tabla[Clave][5] = hResult["conta"]
+Try Tabla[Clave][6] = hResult["stockminimo"]
+Try Tabla[Clave][7] = hResult["observacions"]
+End If
+
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+
+filtroabuscar = "%"
+
+Try completar_tabla()
+
+Try completar_arbol()
+End
+
+Private Function completar_txt() As Boolean
+  
+txtid.Text = tabla.Current[0]
+txtnome.Text = tabla.Current[1]
+txtprezo.Text = tabla.Current[2]
+txtstock.Text = tabla.Current[3]
+txtstockminimo.Text = tabla.Current[6]
+txtive.text = tabla.Current[4]
+txtconta.Text = tabla.Current[5]
+txtobservacions.Text = tabla.Current[7]
+  
+End
+
+Public Sub Tabla_Click()
+completar_txt()
+btmodificar.Visible = True
+desbloquear_textos()
+tbcargarconta.Visible = False
+End
+Private Function borrar_registro() As Boolean
+
+If conn.cb_kfactura() Then Return
+ conn.hConn_kfactura.Exec("delete from productos where id=&1", txtid.Text)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  End If
+  
+conn.CerrarC_kfactura()
+End
+
+Public Sub Tabla_KeyRelease()
+If key.code = key.Delete Then
+Button1_Click()
+End If
+End
+
+Private Function inserir_rexistro() As Boolean
+
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", txtid.Text, txtnome.Text, txtprezo.Text, txtstock.Text, txtive.Text, txtconta.Text, txtobservacions.Text, txtstockminimo.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  completar_tabla()
+  End If
+conn.CerrarC_kfactura()
+End
+Public Sub Tabla_DragMove()
+
+  completar_txt()
+
+End
+
+Public Sub Tabla_Select()
+
+  completar_txt()
+
+End
+
+Public Sub ToolButton1_Click()
+
+  
+End
+
+Public Sub tbinserir_Click()
+
+txtconta.Text = tvcontas.Key
+
+If (txtid.Text = "451" Or txtconta.Text = "704" Or txtconta.Text = "351" Or txtconta.Text = "401" Or txtconta.Text = "651" Or txtconta.Text = "652") Then
+  If (txtconta.Text = "704") Then
+    message.Info("Para inxerir unha subvención emprege o menú Vendas - Subvencións")
+  End If
+  If (txtconta.Text = "351") Then
+    message.Info("Para inxerir custos de persoal emprege o menú Gastos Fixos - Man de Obra")
+  End If
+  If (txtconta.Text = "401") Then
+    message.Info("Para inxerir un préstamo emprege o menú Gastos Fixos - Préstamos")
+  End If
+  If (txtconta.Text = "651") Then
+    message.Info("Para inxerir unha amortización de instalacións emprege o menú Gastos Fixos - Instalacións")
+  End If
+  If (txtconta.Text = "652") Then
+    message.Info("Para inxerir unha amortización de maquinaria emprege o menú Gastos Fixos - Maquinaria")
+  End If
+  If (txtconta.Text = "451") Then
+    message.Info("Para inxerir unha impostos emprege o menú Gastos Fixos - Facenda")
+  End If
+  
+Else
+Try inserir_rexistro()
+tbcancelar.Visible = False
+End If
+tbcargarconta.Visible = True
+tbinserir.Visible = False
+bloquear_textos()
+fr_contas.Visible = False
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+  
+
+End
+
+Public Sub Panel1_MouseUp()
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+Public Sub btmodificar_Click()
+Dim posicion As String
+Dim i As Integer
+posicion = tabla.Current.key
+
+
+btmodificar.Visible = False
+Try editar_datos()
+bloquear_textos()
+tbcargarconta.Visible = True
+
+tabla.MoveFirst
+For i = 0 To Tabla.Count
+If (Tabla.Item[0] = posicion) Then
+'tabla.Current.EnsureVisible
+tabla.Item.Picture = png.Picture
+Break
+Else
+tabla.MoveNext
+End If
+Next
+End
+
+' MODIFICAR DATOS
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  conn.cb_kfactura()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+  Try hResult["nome"] = txtnome.Text
+  Try hResult["prezo"] = txtprezo.Text
+  Try hResult["stock"] = txtstock.Text
+  Try hResult["ive"] = txtive.Text
+  Try hResult["conta"] = txtconta.Text
+  Try hResult["observacions"] = txtobservacions.Text
+  Try hResult["stockminimo"] = txtstockminimo.Text
+   ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+  conn.CerrarC_kfactura()
+   completar_tabla()
+  If Error Then
+    Message.Error("Produciuse un Erro, volva intentalo")
+  End If
+
+conn.CerrarC_kfactura()
+End
+  
+  
+Public Sub tbcargarconta_Click()
+
+If (fr_contas.Visible = True) Then
+fr_contas.Visible = False
+tbcancelar.Visible = False
+Else
+fr_contas.Visible = True
+tbcancelar.Visible = True
+End If
+tbcargarconta.Visible = False
+tbinserir.Visible = True
+
+End
+
+
+Private Function completar_arbol() As Boolean
+    Dim hResult As Result
+    Dim picprincipal As Picture
+    Dim nomea As String
+    Dim nomeb As String
+    Dim nomec As String
+   
+  picprincipal = Picture["icons/flecha_mini.png"]
+ 
+  tvcontas.Clear
+      
+ If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from cuentas")
+  
+  Do While hResult.Available
+  nomea = hResult["id"]
+  nomeb = hResult["nome"]
+  nomec = hResult["raiz"]
+  tvcontas.Add(nomea, nomeb, picprincipal, nomec)
+  hResult.MoveNext
+  Loop
+
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub tvcontas_Click()
+
+txtid.Text = ""
+
+End
+
+Public Sub tvcontas_DblClick()
+
+Dim hResult As Result
+Dim resultado As String
+
+resultado = ""
+limpar_textos()
+desbloquear_textos()
+txtconta.Text = tvcontas.Key
+
+If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from productos where conta=&1", tvcontas.Key)
+ hResult.MoveLast
+
+ Try resultado = hResult["id"]
+If (resultado <> "") Then
+
+
+txtid.Text = CInt(hResult["id"]) + 1
+Else
+txtid.Text = tvcontas.key & "000"
+End If
+
+If (txtid.Length < 6) Then
+txtid.Text = ""
+bloquear_textos()
+End If
+
+conn.CerrarC_kfactura()
+End
+Private Function desbloquear_textos() As Boolean
+  
+  txtnome.Enabled = True
+  txtprezo.Enabled = True
+  txtstock.Enabled = True
+  txtive.Enabled = True
+  txtconta.Enabled = True
+  txtstockminimo.Enabled = True
+  txtobservacions.Enabled = True
+   txtstockminimo.Enabled = True
+  
+End
+Private Function bloquear_textos() As Boolean
+  
+  txtnome.Enabled = False
+  txtprezo.Enabled = False
+  txtstock.Enabled = False
+  txtive.Enabled = False
+  txtconta.Enabled = False
+  txtobservacions.Enabled = False
+  txtstockminimo.Enabled = False
+End
+
+Public Sub txtprezo_KeyPress()
+
+If (Key.Code = "44") Then
+txtprezo.Text = ""
+End If
+
+End
+Private Function limpar_textos() As Boolean
+  
+  txtnome.Text = ""
+  txtprezo.Text = "0"
+  txtive.Text = "7"
+  txtstock.Text = "0"
+  txtstockminimo.Text = "0"
+  txtobservacions.Text = ""
+ 
+End
+
+
+Public Sub txtbuscar_KeyRelease()
+  If key.code = key.Return Then
+  filtroabuscar = "%" & txtbuscar.Text & "%"
+  frabuscar.SetFocus
+  completar_tabla()
+  frabuscar.Visible = False
+  End If
+
+
+End
+
+Public Sub Button1_Click()
+
+  Dim hdel As Integer
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  If (Right$(txtid.Text, 3) = "000") Then
+  message.Info("Non pode eliminar os Productos Xerais, se o desexa pode cambiarlle o nome")
+  Else
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  bloquear_textos()
+  limpar_textos()
+  btmodificar.Visible = False
+  conn.CerrarC_kfactura()
+  tbcargarconta.Visible = True
+  End If
+End
+
+Public Sub tbbuscar_Click()
+
+  frabuscar.Visible = True
+  txtbuscar.SetFocus
+
+End
+
+Public Sub Tabla_DblClick()
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+
+  frmproductosgraficas.codigo_producto = tabla.Current[0]
+  frmproductosgraficas.ShowDialog
+
+End
+
+Public Sub txtprezo_KeyRelease()
+
+  Dim texto_anterior As String
+texto_anterior = txtprezo.Text
+  If (Key.Code = "44") Then
+txtprezo.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub txtstock_KeyRelease()
+ Dim texto_anterior As String
+texto_anterior = txtstock.Text
+  If (Key.Code = "44") Then
+txtstock.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+End
+
+Public Sub txtstockminimo_KeyRelease()
+
+   Dim texto_anterior As String
+texto_anterior = txtstockminimo.Text
+  If (Key.Code = "44") Then
+txtstockminimo.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub tbcancelar_Click()
+limpar_textos()
+tbcancelar.Visible = False
+  tbcargarconta.Visible = True
+tbinserir.Visible = False
+bloquear_textos()
+fr_contas.Visible = False
+
+End
+
+
+Public Sub txtid_Change()
+  
+  If (txtid.Text = "") Then tbinserir.Enabled = False
+  If (txtid.Text <> "") Then tbinserir.Enabled = True
+
+End
+
+

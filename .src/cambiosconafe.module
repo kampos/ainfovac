@@ -1,0 +1,54 @@
+' Gambas module file
+
+Private codigo As String
+Private naiabo As String
+
+
+Public Function cambioconafe() As Boolean
+Dim hResult As Result
+Dim F As File
+
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from gando")
+hResult.MoveFirst
+
+Do While hResult.Available
+  If (hResult["conafe"] <> "") Then
+    If (hResult["naiabo"] = "") Then
+    codigo = hResult["codigo"]
+    naiabo = hResult["paiabo"]
+    Try editar_datos()
+    End If
+  End If
+ 
+  hResult.MoveNext
+Loop
+'comprobacion
+
+f = Open System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo & ".kk" For Create 'abrir el archivo archivo.txt para crearlo.
+f.EndOfLine = gb.unix
+Print #f, "1"
+f.Close
+
+
+End
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+
+conn.cb_gando()
+  sCriteria = "codigo=&1"
+  parametro = codigo
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+ 
+  hResult["paiabo"] = ""
+  hResult["naiabo"] = naiabo
+
+  Try hResult.Update
+
+  Try conn.hConn_gando.Commit
+  
+End

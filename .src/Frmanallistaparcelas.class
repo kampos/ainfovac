@@ -1,0 +1,161 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public seleccion As Integer
+Public novaalta As String
+Public codigo As Integer
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Me.Center
+  Tabla.Clear()
+  
+  'Cambiar base de datos sqlite2 a sqlite3
+  'baseDatos2 = System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono"
+  'baseDatos3 = System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono3"
+  'Wait 5.0
+  'Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono"
+  'Move System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono3" To System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono"
+  '
+  If conn.cb_kabono() Then Return
+  Tabla.Columns.Count = 3
+  Tabla.Columns[0].Text = "Id"
+  Tabla.Columns[1].Text = "Parcela"
+  Tabla.Columns[2].Text = "Data"
+     
+  hResult = conn.hConn_kabono.Exec("select * from parcelas")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["parcela"]
+  Tabla[Clave][2] = hResult["data"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kabono()
+End
+
+Public Sub btengadir_Click()
+Dim hResul As Result
+
+
+ codigo = 0
+ If conn.cb_kabono() Then Return
+ Try hResul = conn.hConn_kabono.Exec("select * from parcelas")
+ If hResul.Available = True Then
+   hResul.MoveLast
+   codigo = hResul["id"]
+   Inc codigo
+End If  
+ 
+ 
+ conn.hConn_kabono.Exec("insert into parcelas values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14})", codigo, "", Format$(Now, "dd/mm/yyyy"), "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0")
+ novaalta = True
+
+
+seleccion = codigo
+'frmanalise.Show
+   frmanalise.ShowModal
+conn.CerrarC_kabono()
+End
+
+Public Sub btparcela_Click()
+
+  frmanalparcela.Show
+  
+
+End
+
+Public Function actualizar_lista() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_kabono() Then Return
+  Tabla.Columns.Count = 3
+  Tabla.Columns[0].Width = "0"
+  Tabla.Columns[0].Text = "Id"
+  Tabla.Columns[1].Text = "Parcela"
+  Tabla.Columns[2].Text = "Data"
+     
+  hResult = conn.hConn_kabono.Exec("select * from parcelas")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["parcela"]
+  Tabla[Clave][2] = hResult["data"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kabono()
+  
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+Public Sub Tabla_DblClick()
+
+  
+seleccion = tabla.Current[0]
+frmanalise.ShowModal
+  
+
+End
+
+Public Sub Tabla_KeyRelease()
+
+  Dim hdel As Integer
+
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+
+
+End
+
+Private Function borrar_registro() As Boolean
+
+If conn.cb_kabono() Then Return
+ Try conn.hConn_kabono.Exec("delete from parcelas where id=&1", Tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+   
+  End If
+  conn.CerrarC_kfactura()
+End

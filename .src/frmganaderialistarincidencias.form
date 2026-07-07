@@ -1,0 +1,585 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,121,89)
+  Font = Font["Ubuntu,+1"]
+  Text = ("INFORME ")
+  Icon = Picture["icons/25-informevacas.png"]
+  { framexeral Frame
+    MoveScaled(0,14,80,21)
+    Text = ("Datos Xerais")
+    { Label26 Label
+      MoveScaled(2,4,12,4)
+      Text = ("Último Parto")
+    }
+    { Label27 Label
+      MoveScaled(2,7,18,4)
+      Text = ("Última Inseminación")
+    }
+    { txtultimoparto TextBox
+      MoveScaled(21,4,12,4)
+      ToolTip = ("Data do último parto")
+    }
+    { Label32 Label
+      MoveScaled(37,7,13,4)
+      Text = ("Días")
+    }
+    { Label31 Label
+      MoveScaled(37,4,14,4)
+      ToolTip = ("Lactación")
+      Text = ("Lactación")
+    }
+    { Label35 Label
+      MoveScaled(37,17,15,4)
+      Text = ("Total Acumulado")
+    }
+    { Label34 Label
+      MoveScaled(37,14,16,4)
+      Text = ("Nº Inseminacións")
+    }
+    { txtlactacion TextBox
+      MoveScaled(53,4,10,4)
+      ToolTip = ("Días en lactación")
+    }
+    { txtultimainseminacion TextBox
+      MoveScaled(21,7,12,4)
+      ToolTip = ("Data da última inseminación")
+    }
+    { Label28 Label
+      MoveScaled(2,10,18,4)
+      Text = ("Próximo Parto")
+    }
+    { txtpromimoparto TextBox
+      MoveScaled(21,10,12,4)
+      ToolTip = ("Data estimada próximo parto")
+    }
+    { Label29 Label
+      MoveScaled(2,14,18,4)
+      Text = ("Lactación Número")
+    }
+    { txtnumerolactacion TextBox
+      MoveScaled(21,14,12,4)
+      ToolTip = ("Número de lactacións da vaca")
+    }
+    { Label30 Label
+      MoveScaled(2,17,18,4)
+      Text = ("Prod. Media Diaria")
+    }
+    { txtpromediodiario TextBox
+      MoveScaled(21,17,12,4)
+      ToolTip = ("Producción media por dia ")
+    }
+    { txtdiasinseminacion TextBox
+      MoveScaled(53,7,10,4)
+      ToolTip = ("Días dende a última inseminación")
+    }
+    { Label33 Label
+      MoveScaled(37,10,14,4)
+      Text = ("Dias")
+    }
+    { txtdiasproximoparto TextBox
+      MoveScaled(53,10,10,4)
+      ToolTip = ("Días ata o próximo parto")
+    }
+    { txtnumeroinseminacion TextBox
+      MoveScaled(53,14,10,4)
+      ToolTip = ("Inseminacións para esta lactación")
+    }
+    { txttotalacumulado TextBox
+      MoveScaled(53,17,10,4)
+    }
+  }
+  { TabStrip1 TabStrip
+    MoveScaled(1,36,120,53)
+    Font = Font["Arial,Bold"]
+    Foreground = Color.Foreground
+    Count = 3
+    Index = 0
+    Text = ("Incidencias")
+    Picture = Picture["icons/baul.jpg"]
+    { Panel1 Panel
+      MoveScaled(2,37,124,10)
+    }
+    { txtratiopartos ValueBox
+      MoveScaled(115,36,4,4)
+      Visible = False
+    }
+    { cvincidencias ColumnView
+      MoveScaled(4,2,36,41)
+      Font = Font["Ubuntu,+1"]
+      Expand = True
+      Header = False
+      Resizable = True
+    }
+    { ToolButton1 ToolButton
+      MoveScaled(0,2,4,5)
+      Picture = Picture["icons/eliminar2.png"]
+      Border = True
+    }
+    { txtdetallesincidencias TextLabel
+      MoveScaled(42,2,25,41)
+      Border = Border.Plain
+      Text = ("Selecione unha incidencia para ver todos os datos")
+    }
+    { Frame2 Frame
+      MoveScaled(83,4,25,37)
+      Font = Font["+1"]
+      Text = ("Rexistros Totais")
+      { Label2 Label
+        MoveScaled(2,4,16,3)
+        Text = ("Tratamentos")
+      }
+      { Label3 Label
+        MoveScaled(2,7,11,3)
+        Text = ("Secados")
+      }
+      { Label4 Label
+        MoveScaled(2,10,8,3)
+        Text = ("Partos")
+      }
+      { Label5 Label
+        MoveScaled(2,13,14,3)
+        Text = ("Inseminación")
+      }
+      { Label10 Label
+        MoveScaled(2,16,16,3)
+        Text = ("Cambio Grupo")
+      }
+      { Label11 Label
+        MoveScaled(2,19,11,3)
+        Text = ("Abortos")
+      }
+      { Label7 Label
+        MoveScaled(2,22,7,3)
+        Text = ("Diag. +")
+      }
+      { Label8 Label
+        MoveScaled(2,25,8,3)
+        Text = ("Diag. -")
+      }
+      { Label6 Label
+        MoveScaled(2,28,12,3)
+        Text = ("Embrións")
+      }
+      { Label9 Label
+        MoveScaled(2,31,8,3)
+        Text = ("Celos")
+      }
+      { TXTtotal_tratamentos TextBox
+        MoveScaled(19,4,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_secados TextBox
+        MoveScaled(19,7,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_partos TextBox
+        MoveScaled(19,10,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_inseminacions TextBox
+        MoveScaled(19,13,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_cambiogrupo TextBox
+        MoveScaled(19,16,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_abortos TextBox
+        MoveScaled(19,19,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_diagnosticospositivos TextBox
+        MoveScaled(19,22,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_diagnosticosnegativos TextBox
+        MoveScaled(19,25,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_embrions TextBox
+        MoveScaled(19,28,5,3)
+        Alignment = Align.Right
+      }
+      { TXTtotal_celos TextBox
+        MoveScaled(19,31,5,3)
+        Alignment = Align.Right
+      }
+    }
+    { tbmodificar ToolButton
+      MoveScaled(0,11,4,5)
+      Picture = Picture["icons/modific.png"]
+      Border = True
+    }
+    { TextBox1 TextBox
+      MoveScaled(81,-5,23,4)
+      Text = ("TextBox1")
+    }
+    Index = 1
+    Text = ("Produción")
+    Picture = Picture["icons/indices2.jpg"]
+    { CVPRODUCCION ColumnView
+      MoveScaled(4,3,35,33)
+      Font = Font["Ubuntu,+1"]
+      Drop = True
+    }
+    { Label16 Label
+      MoveScaled(5,38,4,4)
+      Text = ("Ver")
+    }
+    { cblactacion ComboBox
+      MoveScaled(9,38,19,4)
+      Font = Font["-2"]
+      Text = ("Todo")
+    }
+    { cbdatosmedios CheckBox
+      MoveScaled(44,38,15,3)
+      Text = ("Mensual")
+      Value = CheckBox.True
+    }
+    { cbdatostotales CheckBox
+      MoveScaled(59,38,9,3)
+      Text = ("Todos")
+    }
+    { rbleite RadioButton datos_grafica
+      Name = "rbleite"
+      MoveScaled(75,38,12,3)
+      Text = ("Leite")
+      Value = True
+    }
+    { ToolButton2 ToolButton
+      MoveScaled(0,3,4,5)
+      Enabled = False
+      Picture = Picture["icons/eliminar2.png"]
+      Border = True
+    }
+    { rbgrasa RadioButton datos_grafica
+      Name = "rbgrasa"
+      MoveScaled(90,38,12,3)
+      Text = ("Grasa")
+    }
+    { rbproteina RadioButton datos_grafica
+      Name = "rbproteina"
+      MoveScaled(104,38,14,3)
+      Text = ("Proteina")
+    }
+    { dw DrawingArea
+      MoveScaled(75,3,44,33)
+      Border = Border.Plain
+      Cached = True
+    }
+    { Frame3 Frame
+      MoveScaled(40,2,16,34)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Prod. Acumulada")
+      { Label15 Label
+        MoveScaled(1,11,14,4)
+        Font = Font["Ubuntu,Bold,+1"]
+        Alignment = Align.Center
+        Text = ("Media Grasa")
+      }
+      { txtmediagrasa TextBox
+        MoveScaled(1,14,14,4)
+        Font = Font["Ubuntu,+1"]
+        Text = ("s/d")
+        Alignment = Align.Center
+        Border = False
+      }
+      { Label14 Label
+        MoveScaled(1,18,14,4)
+        Font = Font["Ubuntu,Bold,+1"]
+        Alignment = Align.Center
+        Text = ("Med. Proteina")
+      }
+      { txtmediaproteina TextBox
+        MoveScaled(1,21,14,4)
+        Font = Font["Ubuntu,+1"]
+        Text = ("s/d")
+        Alignment = Align.Center
+        Border = False
+      }
+      { Label25 Label
+        MoveScaled(1,25,14,4)
+        Font = Font["Ubuntu,Bold,+1"]
+        Alignment = Align.Center
+        Text = ("Media RCS")
+      }
+      { txtmediarcs TextBox
+        MoveScaled(1,28,14,4)
+        Font = Font["Ubuntu,+1"]
+        Text = ("s/d")
+        Alignment = Align.Center
+        Border = False
+      }
+      { Label13 Label
+        MoveScaled(1,4,14,4)
+        Font = Font["Ubuntu,Bold,+1"]
+        Alignment = Align.Center
+        Text = ("P. Acumulada")
+      }
+      { txtproduciontotal TextBox
+        MoveScaled(1,7,14,4)
+        Font = Font["Ubuntu,+1"]
+        Text = ("s/d")
+        Alignment = Align.Center
+        Border = False
+      }
+    }
+    { Frame4 Frame
+      MoveScaled(57,2,16,34)
+      Visible = False
+      Font = Font["Ubuntu,+1"]
+      Text = ("Prod. 305 días")
+      { Label36 Label
+        MoveScaled(1,4,14,4)
+        Font = Font["Bold"]
+        Alignment = Align.Center
+        Text = ("P. Acumulada")
+      }
+      { txtproduciontotal2 TextBox
+        MoveScaled(1,7,14,4)
+        Text = ("s/d")
+        Alignment = Align.Center
+        Border = False
+      }
+      { txtdiaslactacionreales TextBox
+        MoveScaled(1,13,14,4)
+        Visible = False
+        Text = ("s/d")
+        Alignment = Align.Center
+        Border = False
+      }
+    }
+    Index = 2
+    Text = ("Resultados")
+    Picture = Picture["icons/paste.jpg"]
+    { Label12 Label
+      MoveScaled(1,2,38,3)
+      Font = Font["Bold,+1"]
+      Text = ("Indices de Rendibilidade")
+    }
+    { Label17 Label
+      MoveScaled(2,5,38,3)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Consumo en Concentrado por Vaca")
+    }
+    { lblproblemas TextEdit
+      MoveScaled(78,4,38,33)
+      Font = Font["Ubuntu,+1"]
+      ScrollBar = Scroll.None
+    }
+    { txtconsumoconcentrado TextBox
+      MoveScaled(40,5,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+    }
+    { txtfecundidade TextBox
+      MoveScaled(40,17,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+    }
+    { lblresultado3 Label
+      MoveScaled(53,11,3,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+      Text = ("?")
+    }
+    { lblresultado Label
+      MoveScaled(53,5,3,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+      Text = ("?")
+    }
+    { txtconsumoconcentradomedio TextBox
+      MoveScaled(57,5,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+      Border = False
+    }
+    { Label23 Label
+      MoveScaled(57,3,10,3)
+      Font = Font["Bold,+1"]
+      Alignment = Align.Top
+      Text = ("Media")
+    }
+    { Label18 Label
+      MoveScaled(1,15,38,3)
+      Font = Font["Bold,+1"]
+      Text = ("Índices Reproductivos")
+    }
+    { Label19 Label
+      MoveScaled(2,18,18,3)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Fecundidade")
+    }
+    { txtprolificidade TextBox
+      MoveScaled(40,20,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+    }
+    { Label20 Label
+      MoveScaled(2,21,17,3)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Prolificidade")
+    }
+    { Label21 Label
+      MoveScaled(2,24,17,3)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Abortos")
+    }
+    { txtabortos TextBox
+      MoveScaled(40,23,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+    }
+    { Label22 Label
+      MoveScaled(78,1,28,4)
+      Font = Font["Bold,+1"]
+      Text = ("Problemas Detectados")
+    }
+    { Label1 Label
+      MoveScaled(2,8,38,3)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Produción Láctea")
+    }
+    { txtproduccionlactea TextBox
+      MoveScaled(40,8,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+    }
+    { txtproduccionlacteamediatotal TextBox
+      MoveScaled(57,8,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+      Border = False
+    }
+    { lblresultado2 Label
+      MoveScaled(53,8,3,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+      Text = ("?")
+    }
+    { Label24 Label
+      MoveScaled(2,11,38,3)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Reconto de Células Somáticas")
+    }
+    { txtcelulassomaticas TextBox
+      MoveScaled(40,11,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+    }
+    { txtcelulassomaticasmediastotales TextBox
+      MoveScaled(57,11,12,3)
+      Font = Font["Ubuntu,+1"]
+      Alignment = Align.Center
+      Border = False
+    }
+    Index = 0
+  }
+  { picture_aborto PictureBox
+    MoveScaled(4,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/icons_avisos_aborto.png")
+  }
+  { picture_baixa PictureBox
+    MoveScaled(9,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/baixa.png")
+  }
+  { picture_celo PictureBox
+    MoveScaled(14,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/icons_avisos_celo.png")
+  }
+  { picture_diagnostico PictureBox
+    MoveScaled(2,93,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/icons_avisos_diagnostico.png")
+  }
+  { picture_embrions PictureBox
+    MoveScaled(25,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/icons_avisos_embrions.png")
+  }
+  { picture_inseminacion PictureBox
+    MoveScaled(29,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/icons_avisos_inseminacion.png")
+  }
+  { picture_parto PictureBox
+    MoveScaled(34,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/ternero.png")
+  }
+  { picture_secado PictureBox
+    MoveScaled(39,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/icons_avisos_secado.png")
+  }
+  { picture_tratamento PictureBox
+    MoveScaled(43,93,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/icons_avisos_tratamento.png")
+  }
+  { icona_ver PictureBox
+    MoveScaled(49,94,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/ternero.png")
+  }
+  { pbfoto PictureBox
+    MoveScaled(82,1,39,34)
+    Font = Font["Arial"]
+    Drop = True
+    Expand = True
+    Ignore = True
+    Stretch = True
+    Border = Border.Etched
+  }
+  { CVPRODUCCION2 ColumnView
+    MoveScaled(58,89,47,40)
+    Visible = False
+    Editable = True
+  }
+  { Frame1 Frame
+    MoveScaled(0,1,80,12)
+    Text = ("Animal")
+    { TextLabel3 TextLabel
+      MoveScaled(1,5,8,4)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Código")
+      Alignment = Align.Left
+    }
+    { txtcodigo TextBox
+      MoveScaled(9,5,13,4)
+      Font = Font["Ubuntu,+1"]
+    }
+    { cbnome ComboBox
+      MoveScaled(23,5,41,4)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Escoller")
+    }
+    { txtcrotal TextBox
+      MoveScaled(65,5,14,4)
+      Font = Font["Ubuntu,+1"]
+    }
+    { lblcrotal Label
+      MoveScaled(65,9,14,3)
+      Font = Font["Arial"]
+    }
+    { cblote2 ComboBox
+      MoveScaled(25,1,35,4)
+      Font = Font["Ubuntu,+1"]
+    }
+  }
+  { Tabla2 ColumnView
+    MoveScaled(23,10,41,8)
+    Visible = False
+    Font = Font["Ubuntu,+1"]
+    Expand = True
+    Sorted = True
+    Editable = True
+    Header = False
+    Resizable = True
+  }
+}

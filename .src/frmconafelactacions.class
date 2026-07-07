@@ -1,0 +1,505 @@
+' Gambas class file
+
+Private nome_ficheiro As String
+Private contadortempo As Integer
+Private numerointentos As Integer
+Private p As Integer
+Private total_importaciones As Integer
+Private total_rexistros As Integer
+Private tamanoficheiro As Float
+Private finalizado As Boolean
+Private contadoremerxencia As Integer
+Private finalizado2 As Boolean
+
+Public Sub dirchoose_Change()
+  fileview.Dir = dirchoose.Value
+End
+
+Public Sub fileview_Select()
+  Dim hdel As String
+  Dim cadenacomparar As String
+  Dim resultado As Integer
+  resultado = 0
+
+  ' Buscamos ficheiros que empecen por "Lact"
+  cadenacomparar = "Lact"
+  resultado = InStr(fileview.Current, cadenacomparar)
+  
+  If (Left$(fileview.Current, 4) = "Lact") Then
+    Button1.Enabled = True
+    arquivo.Text = dirchoose.Value &/ fileview.Current
+  Else
+    hdel = Message.Warning(("O ficheiro parece non ser o ficheiro de Lactacións correcto.\nEstá seguro de querer continuar?"), "Continuar", "Cancelar")
+    If hdel = 1 Then
+      Button1.Enabled = True
+    End If
+  End If
+End
+
+Private Function descomprension() As Boolean
+  ' Copiamos o CSV seleccionado para traballar con el
+  Try Kill System.User.Home &/ ".ainfovac/lactacion.csv"
+  Try Copy arquivo.Text To System.User.Home &/ ".ainfovac/lactacion.csv"
+  nome_ficheiro = fileview.Current
+End
+
+Public Sub Button1_Click()
+  Me.Border = 0
+  TMCENSO2.Enabled = True
+  TMCENSO.Enabled = True
+  pnprogreso.Visible = True
+End
+
+Private Function sacarbasedatos() As Boolean
+  ' Mantemos para compatibilidade co timer
+  Return True
+End
+
+' --- PASO 1: Cargar o texto do CSV no Editor (Máis rápido que a grella) ---
+Private Function cargar_datos_censo() As Boolean
+  Dim lineCtr As Integer
+  Dim hFile As File
+  Dim sInputLine As String
+  
+  Editor1.Text = ""
+  
+  If Exist(System.User.Home &/ ".ainfovac/lactacion.csv") Then
+      hFile = Open System.User.Home &/ ".ainfovac/lactacion.csv" For Read
+      While Not Eof(hFile)
+        Try Line Input #hFile, sInputLine
+        If lineCtr > 0 Then 
+           Editor1.Text = Editor1.Text & sInputLine & "\n"
+        End If
+        Inc lineCtr
+      Wend
+      Close #hFile
+  End If
+  
+  ' Unha vez cargado o texto, chamamos a procesar na seguinte volta do timer
+  Return True
+End
+
+' --- PASO 2: Procesar o texto e metelo na Táboa Visual ---
+Private Function procesar_censo() As Boolean
+  Dim linhas As String[]
+  Dim columnas As String[]
+  Dim i As Integer
+  Dim x As Integer
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  ' Dividimos o texto cargado
+  linhas = Split(Editor1.Text, "\n")
+  x = 0
+  
+  For i = 0 To linhas.Count - 1
+    
+    If Len(Trim(linhas[i])) = 0 Then Continue
+    If InStr(linhas[i], "numerosa") > 0 Then Continue ' Salta cabeceira se quedou algunha
+    
+    ' Separador punto e coma
+    columnas = Split(linhas[i], ";")
+    
+    If columnas.Count > 10 Then
+      Inc x
+      Clave = CStr(x)
+      Tabla.Add(Clave, Clave)
+      
+      ' --- MAPEO CRÍTICO ---
+      ' CSV: 0=numerosa, 1=collar, 2=numero(conafe)...
+      ' Gardamos NUMEROSA (columna 0) na columna 2 da Táboa para usala na busca.
+      
+      Try Tabla[Clave][1] = Trim(columnas[1]) ' Collar
+      Try Tabla[Clave][2] = Trim(columnas[0]) ' NUMEROSA -> Para buscar en Rexistro
+      
+      Try Tabla[Clave][3] = columnas[3] ' nparto
+      Try Tabla[Clave][4] = columnas[4] ' anopar
+      Try Tabla[Clave][5] = columnas[5] ' mespar
+      
+      ' Data (limpamos a hora)
+      Try Tabla[Clave][6] = Left$(Trim(columnas[6]), 10)
+      
+      Try Tabla[Clave][7] = columnas[7]  ' dialan
+      Try Tabla[Clave][8] = columnas[8]  ' klechn
+      Try Tabla[Clave][9] = columnas[9]  ' kgrasn
+      Try Tabla[Clave][10] = columnas[10] ' kprotn
+      Try Tabla[Clave][11] = columnas[11] ' klech3
+      Try Tabla[Clave][12] = columnas[12] ' kgras3
+      Try Tabla[Clave][13] = columnas[13] ' kprot3
+    End If
+  Next
+
+  finalizado = True
+  Try Kill System.User.Home &/ ".ainfovac/lactacion.csv"
+End
+
+Private Function traspasarcenso() As Boolean
+  Dim valor_numerosa As String
+  Dim hresult As Result
+  Dim hresul3 As Result
+  Dim hresul7 As Result
+  Dim codigo As String
+  Dim i As Integer
+  Dim datatxt As String
+  Dim dataparto As Date
+  Dim dia As Integer
+  Dim mes As Integer
+  Dim ano As Integer
+  Dim id As Integer
+  Dim diasenlactacion As Integer
+  Dim datasecado As Date
+  Dim z As Integer
+  Dim leite As Float
+  Dim grasa As Float
+  Dim proteina As Float
+  Dim hResultincidencia As Result
+  Dim codigoincidencia As Integer
+  Dim numerodepartos As Integer
+  Dim parametro As String
+  Dim hResultgarda As Result
+  Dim sCriteria As String
+  Dim partesData As String[]
+  Dim kgeleite As Float
+  Dim kggrasa As Float
+  Dim kgprot As Float
+  Dim non_atopados As Integer
+
+  non_atopados = 0
+  Tabla.MoveFirst
+
+  ' SOLUCIÓN AO BLOQUEO: Desactivamos o Timer temporalmente para que non interfira
+  TMCENSO.Enabled = False
+
+  For i = 1 To Tabla.Count
+    
+    ' --- SOLUCIÓN PARA QUE NON SALTE "ESPERAR" ---
+    ' Cada 10 ou 50 rexistros, deixamos que o sistema respire
+    If (i Mod 20 = 0) Then 
+       Wait 0.01 
+       ' Opcional: Actualizar a barra de progreso ou etiqueta visualmente
+       lblprogreso.Text = "Procesando " & i & " de " & Tabla.Count
+    End If
+    ' ---------------------------------------------
+
+    ' Recuperamos o valor 'numerosa' que gardamos na columna 2
+    valor_numerosa = Tabla.Item[2] 
+    
+    If conn.cb_gando() Then Return
+    
+    ' BUSCA: Comparar NUMEROSA con REXISTRO na base de datos
+    hresult = conn.hConn_gando.Exec("select * from gando where rexistro=&1", valor_numerosa)
+    
+    ' Se non atopa, probamos quitando espazos
+    If Not hresult.Available Then
+       hresult = conn.hConn_gando.Exec("select * from gando where rexistro=&1", Trim(valor_numerosa))
+    Endif
+
+    ' Se atopa o animal, procesamos a lactación
+    If (hresult.Available = True) Then
+      codigo = hresult["codigo"]
+      
+      ' -- Procesar Data --
+      datatxt = Tabla.Item[6]
+      partesData = Split(datatxt, "/")
+      
+      If partesData.Count >= 3 Then
+        dia = CInt(partesData[0])
+        mes = CInt(partesData[1])
+        ano = CInt(Left$(partesData[2], 4))
+        
+        If (ano < 100) Then
+           If (ano > 50) Then ano = 1900 + ano Else ano = 2000 + ano
+        Endif
+        
+        Try dataparto = Date(ano, mes, dia)
+        
+        If Not Error Then
+           If conn.cb_gando() Then Return
+           
+           ' PARTO
+           hresul3 = conn.hConn_gando.Exec("Select * from parto")
+           If (hresul3.Available = True) Then
+             hresul3.MoveLast
+             id = hresul3["id"] + 1
+           Else
+             id = 0
+           End If
+           
+           ' Evitar duplicados comprobando se ese parto xa existe
+           hresul7 = conn.hConn_gando.Exec("Select * from parto where data=&1 and codigo=&2", dataparto, codigo)
+           
+           If (hresul7.Available = True) Then
+             Inc total_rexistros
+           Else
+             conn.hConn_gando.Exec("insert into parto values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", id, dataparto, codigo, "", "", "", "", "", "", "")
+             
+             ' INCIDENCIA PARTO
+             If conn.cb_gandoincidencias() Then Return
+             hResultincidencia = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+             If (hResultincidencia.Available = True) Then
+               hResultincidencia.MoveLast
+               codigoincidencia = hResultincidencia[0] + 1
+             Else
+               codigoincidencia = 0
+             End If
+             conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigoincidencia, codigo, dataparto, "PARTO", id)
+             
+             Inc id
+             Inc total_importaciones
+             
+             ' ACTUALIZAR NUMERO DE PARTOS NA FICHA
+             numerodepartos = 0
+             Try numerodepartos = hresult["num_partos"]
+             Inc numerodepartos
+             
+             conn.cb_gando()
+             sCriteria = "codigo=&1"
+             parametro = codigo
+             conn.hConn_gando.Begin
+             hResultgarda = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+             hResultgarda["num_partos"] = numerodepartos
+             Try hResultgarda.Update
+             Try conn.hConn_gando.Commit
+             
+             ' SECADO
+             Try diasenlactacion = CInt(Tabla.Item[7])
+             If Error Then diasenlactacion = 305
+             datasecado = DateAdd(dataparto, 5, diasenlactacion)
+             
+             If conn.cb_gando() Then Return
+             hresul3 = conn.hConn_gando.Exec("Select * from secado")
+             If (hresul3.Available = True) Then
+               hresul3.MoveLast
+               id = hresul3["id"] + 1
+             Else
+               id = 0
+             End If
+             conn.hConn_gando.Exec("insert into secado values (&1,&2,&3,&4,&5)", id, datasecado, codigo, "", "")
+             
+             If conn.cb_gandoincidencias() Then Return
+             hResultincidencia = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+             If (hResultincidencia.Available = True) Then
+               hResultincidencia.MoveLast
+               codigoincidencia = hResultincidencia[0] + 1
+             Else
+               codigoincidencia = 0
+             End If
+             conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", codigoincidencia, codigo, datasecado, "SECADO", id)
+             
+             ' LACTACION (Dividir en 10 meses)
+             If conn.cb_gando() Then Return
+             hresul3 = conn.hConn_gando.Exec("Select * from lactacion")
+             If (hresul3.Available = True) Then
+               hresul3.MoveLast
+               id = hresul3["id"]
+             Else
+               id = 0
+             End If
+             
+             ano = Year(dataparto)
+             mes = Month(dataparto)
+             
+             For z = 0 To 9
+               Inc id
+               Inc mes
+               If (mes > 12) Then
+                  mes = 1
+                  Inc ano
+               End If
+               
+               kgeleite = Val(Replace(Tabla.Item[8], ",", "."))
+               kggrasa = Val(Replace(Tabla.Item[9], ",", "."))
+               kgprot = Val(Replace(Tabla.Item[10], ",", "."))
+               If kgeleite = 0 Then kgeleite = 1
+               
+               leite = kgeleite / 10 / 30
+               grasa = Round(((100 * kggrasa) / kgeleite), -2)
+               proteina = Round(((100 * kgprot) / kgeleite), -2)
+               
+               conn.hConn_gando.Exec("insert into lactacion values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16},&{17},&{18},&{19})", id + 1, hresult["rexistro"], "", "", "", ano, mes, "", leite, grasa, proteina, "", "", diasenlactacion, "", "", "", "", "")
+             Next
+           End If 
+        End If 
+      End If
+    Else
+       Inc non_atopados
+    End If
+    Tabla.MoveNext
+  Next
+  
+  If non_atopados > 0 Then
+     Message.Info("Nota: Non se atoparon " & non_atopados & " animais buscando polo campo REXISTRO.")
+  End If
+
+  finalizado2 = True
+  
+  ' Reactivamos o Timer manualmente para que salte ao paso 13 (Finalizado)
+  contadortempo = 12 
+  TMCENSO.Enabled = True
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+  borrar_ficheiros()
+  finalizado = False
+  Me.Center
+  Tabla.Columns.Count = 14
+  Tabla.Columns[0].Text = "id"
+  tabla.Columns[0].Width = 9
+  Tabla.Columns[1].Text = "collar"
+  Tabla.Columns[2].Text = "numero"
+  Tabla.Columns[3].Text = "nparto"
+  Tabla.Columns[4].Text = "anopar"
+  Tabla.Columns[5].Text = "mespar"
+  Tabla.Columns[6].Text = "fpar"
+  Tabla.Columns[7].Text = "dialan"
+  Tabla.Columns[8].Text = "kgrasn"
+  Tabla.Columns[9].Text = "kprotn"
+  Tabla.Columns[10].Text = "kgras3"
+  Tabla.Columns[11].Text = "kprot3"
+  Tabla.Columns[12].Text = "klechn"
+  Tabla.Columns[13].Text = "klech3"
+End
+
+Public Sub bttraspasardatos_Click()
+  TMCENSO2.Enabled = True
+  TMCENSO.Enabled = True
+  pnprogreso.Visible = True
+End
+
+Public Sub ToggleButton1_Click()
+  cargar_datos_censo()
+End
+
+Public Sub TMCENSO_Timer()
+  Inc contadoremerxencia
+  txtcontador.Text = contadortempo
+  Inc contadortempo
+  numerointentos = 0
+  txtsegundos.Text = contadortempo
+
+  If (contadortempo = 1) Then
+    descomprension()
+    lblprogreso.Text = "Copiando ficheiro..."
+  End If
+
+  If (contadortempo = 3)
+    If (Exist(System.User.Home &/ ".ainfovac/lactacion.csv")) Then
+      ' Ficheiro listo
+    Else
+      contadortempo = 1
+    End If
+  End If
+
+  If (contadortempo = 4) Then
+    sacarbasedatos()
+    lblprogreso.Text = "Preparando datos..."
+  End If
+
+  If (contadortempo = 6) Then
+    With Stat(System.User.Home &/ ".ainfovac/lactacion.csv", True)
+      tamanoficheiro = .Size
+    End With
+    If (tamanoficheiro < 1) Then
+      contadortempo = 4
+    End If
+  End If
+
+  If (contadortempo = 7) Then
+    ' 1. Cargamos o texto no Editor (Non bloquea)
+    cargar_datos_censo()
+    lblprogreso.Text = "Lendo datos..."
+  End If
+  
+  If (contadortempo = 8) Then
+    ' 2. Procesamos o texto á táboa (Pode tardar un pouco, pero é paso separado)
+    procesar_censo()
+    lblprogreso.Text = "Procesando datos..."
+  End If
+
+  If (contadortempo = 9) Then
+    If (finalizado = False) Then
+      contadortempo = 8
+      Inc numerointentos
+      If (numerointentos > 100) Then
+        contadortempo = 20
+      Endif 
+    End If
+  End If
+
+  If (contadortempo = 10) Then
+    lblprogreso.Text = "Gravando na Base de Datos..."
+    traspasarcenso()
+  End If
+
+  If (contadortempo = 12) Then
+    If (finalizado2 = False) Then
+      contadortempo = 11
+    End If
+  End If
+
+  If (contadortempo = 13) Then
+    TMCENSO.Enabled = False
+    TMCENSO2.Enabled = False
+    tbaceptar.Visible = True
+    lblprogreso.Text = "IMPORTACIÓN REALIZADA"
+    lblgravados.Text = "Lactacións Rexistradas: " & total_importaciones
+    lblactualizados.Text = "Total procesados: " & (total_rexistros + total_importaciones)
+    tbaceptar.Visible = True
+  End If
+
+  If (contadortempo = 20) Then
+    lblgravados.Text = "Erro: Non se puido realizar o proceso."
+    TMCENSO.Enabled = False
+    TMCENSO2.Enabled = False
+    tbaceptar.Visible = True
+  End If
+
+  If (contadortempo > 30) Then
+    lblgravados.Text = "Tempo esgotado."
+    TMCENSO.Enabled = False
+    TMCENSO2.Enabled = False
+    tbaceptar.Visible = True
+  End If
+
+  If (contadoremerxencia = 130) Then
+    lblgravados.Text = "Erro emerxencia."
+    TMCENSO.Enabled = False
+    TMCENSO2.Enabled = False
+    tbaceptar.Visible = True
+  End If
+End
+
+Private Function borrar_ficheiros() As Boolean
+  Try Kill System.User.Home &/ ".ainfovac/lactacion.mdb"
+  Try Kill System.User.Home &/ ".ainfovac/lactacion.csv"
+  Try Kill System.User.Home &/ ".ainfovac/lactacion.zip"
+  Try Kill System.User.Home &/ ".ainfovac/ziplactacion.zip"
+  Try Kill System.User.Home &/ ".ainfovac/" & nome_ficheiro
+End
+
+Public Sub TMCENSO2_Timer()
+  Inc p
+  lblprogreso2.Text = lblprogreso2.Text & "."
+  If (p = 15) Then
+    lblprogreso2.Text = ""
+    p = 0
+  End If
+End
+
+Public Sub fileview_MouseDown()
+  Button1.Enabled = True
+End
+
+Public Sub tbaceptar_Click()
+  Try conafepartosduplicados.partosconafe()
+  Try cambiosconafe.cambioconafe()
+  Me.Close
+End
+
+Public Sub TMCENSO1_Timer()
+End
+
+Public Sub pnprogreso_MouseDown()
+End

@@ -1,0 +1,735 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private hconn_antigo As Connection
+Private hConn_Empresas_configuracion As Connection
+Private host_antigo As String
+Private name_antigo As String
+Private hconn_nova As Connection
+Private host_nova As String
+Private name_nova As String
+Private hresult_antigo As Result
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+ Me.Center
+  If (Exist(System.User.Home &/ ".ainfovac/emp_001")) Then
+  Else
+   copiar_bases_datos()
+   
+       If (Exist(System.User.Home &/ ".ainfovac/bases")) Then
+       aviso.Text = "Vaise proceder a modificar as bases de datos a un novo formato, por favor NON interrumpa este proceso ata a sua completa finalización"
+       tm1.Enabled = True
+       Else
+       aviso.Text = "FICHEIROS DE CONFIGURACION CREADOS. AGORA VAISE CERRAR O PROGRAMA, POR FAVOR VOLVA A EXECUTAR O PROGRAMA PARA FINALIZAR O TRASPASO"
+       btaceptar.Visible = True
+       pb1.Visible = False
+       End If
+  End If
+ 
+ 
+ 
+ '    aviso.Text = "Vaise proceder a modificar as bases de datos a un novo formato, por favor NON interrumpa este proceso ata a sua completa finalización"
+ '    tm1.Enabled = TRUE
+ '    'regresar=1
+ '   copiar_bases_datos()
+ ' frminicial.Show
+  
+ 
+ 
+ 
+End
+
+
+Private Function copiar_bases_datos() As Boolean
+
+Try Mkdir System.User.Home &/ ".ainfovac"
+Try Mkdir System.User.Home &/ ".ainfovac/informes"
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias"
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias/lateral"
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias/frontal"
+Try Mkdir System.User.Home &/ ".ainfovac/seg"
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias/emp_001"
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias/emp_001/frontal"
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias/emp_001/lateral"
+'copiamos as bases de datos para a empresa por defecto
+    Mkdir System.User.Home &/ ".ainfovac/" & "emp_001"
+    Copy "/usr/share/ainfovac/bases/kfactura" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "kfactura"
+    Copy "/usr/share/ainfovac/bases/coeficientes" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "coeficientes"
+    Copy "/usr/share/ainfovac/bases/cultivos" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "cultivos"
+    Copy "/usr/share/ainfovac/bases/cultivos2" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "cultivos2"
+    Copy "/usr/share/ainfovac/bases/gando" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "gando"
+    Copy "/usr/share/ainfovac/bases/gf" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "gf"
+    Copy "/usr/share/ainfovac/bases/kabono" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "kabono"
+    Copy "/usr/share/ainfovac/bases/xenes" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "xenes"
+    Copy "/usr/share/ainfovac/bases/lotes" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "lotes"
+    Copy "/usr/share/ainfovac/bases/tratamentos" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "tratamentos"
+    Copy "/usr/share/ainfovac/empk" To System.User.Home &/ ".ainfovac/empk"
+    Copy "/usr/share/ainfovac/rex" To System.User.Home &/ ".ainfovac/rex"
+    Copy "/usr/share/ainfovac/ainfovacubica" To System.User.Home &/ ".ainfovac/ainfovacubica"
+    Copy "/usr/share/ainfovac/Android" To System.User.Home &/ ".ainfovac/Android"
+   
+  connempresa.cb_Empresas()
+  connempresa.hConn_Empresas.Exec("insert into data values (&1,&2)", "001", Date(Now))
+ 
+ 
+ Try Copy "/usr/share/ainfovac/ainfogra_local.html" To System.User.Home &/ ".ainfovac/ainfogra_local.html"
+ Try Copy "/usr/share/ainfovac/informes/config.css" To System.User.Home &/ ".ainfovac/informes/config.css"
+  
+
+
+'ME.Close
+
+   
+End
+
+Public Sub Button1_Click()
+
+  copiar_bases_datos()
+
+End
+
+Public Sub Button2_Click()
+
+Me.Close
+FMain.Close
+
+End
+
+
+
+Public Function conectar_empresa_antiga() As Boolean
+  
+  If hconn_antigo <> Null Then Return False
+  hconn_antigo = New Connection
+  hconn_antigo.Host = host_antigo
+  hconn_antigo.Name = name_antigo
+  hconn_antigo.Type = "sqlite3"
+  
+  Try hconn_antigo.Open()
+  If Error Then
+    hconn_antigo = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "T-001-EMPA"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Cerra_Empresa_antiga()
+  If hconn_antigo = Null Then Return
+  hconn_antigo.Close()
+  hconn_antigo = Null
+End
+
+Public Function conectar_empresa_nova() As Boolean
+  
+  If hconn_nova <> Null Then Return False
+  hconn_nova = New Connection
+  hconn_nova.Host = host_nova
+  hconn_nova.Name = name_nova
+  hconn_nova.Type = "sqlite3"
+  
+  Try hconn_nova.Open()
+  If Error Then
+    hconn_nova = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "T-002"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Cerra_Empresa_nova()
+  If hconn_nova = Null Then Return
+  hconn_nova.Close()
+  hconn_nova = Null
+End
+
+Public Function conectar_empresa_configuracion() As Boolean
+  
+   If hConn_Empresas_configuracion <> Null Then Return False
+  hConn_Empresas_configuracion = New Connection
+  hConn_Empresas_configuracion.Host = System.User.Home & "/.ainfovac"
+  hConn_Empresas_configuracion.Name = "empk"
+  hConn_Empresas_configuracion.Type = "sqlite3"
+  
+  Try hConn_Empresas_configuracion.Open()
+  If Error Then
+    hConn_Empresas_configuracion = Null
+     frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-001-56"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Cerra_Empresa_configuraciona()
+  If hConn_Empresas_configuracion = Null Then Return
+  hConn_Empresas_configuracion.Close()
+  hConn_Empresas_configuracion = Null
+End
+
+
+Private Function traspasar_datos_antigos() As Boolean
+Dim busca As String
+Dim estado_pedido As Boolean
+
+
+host_antigo = System.User.Home &/ ".ainfovac" &/ "bases"
+host_nova = System.User.Home &/ ".ainfovac" &/ "emp_001"
+
+'- - - - - - - - - - - - - - - - - - - - - BASE DE DATOS CULTIVOS
+name_antigo = "cultivos"
+name_nova = "cultivos"
+
+'CULTIVOS
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from costecultivos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into costecultivos values (&1,&2,&3,&4,&5,&6,&7)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN CULTIVOS
+ 
+'CULTIVOS
+name_antigo = "cultivos"
+name_nova = "cultivos"
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from cultivos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into costecultivos values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN CULTIVOS 
+Cerra_Empresa_antiga()
+Cerra_Empresa_nova()
+
+'------------------ BASE DE DATOS GANDO
+name_antigo = "gando"
+name_nova = "gando"
+
+'ABORTOS
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from aborto")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into aborto values (&1,&2,&3,&4,&5,&6)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN ABORTOSS 
+
+'BAIXAS
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from baixas")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into baixas values (&1,&2,&3,&4,&5,&6,&7)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN BAIXAS 
+ pb1.Value = 0.1
+
+ 'CELO
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from celo")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into celo values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN CELO
+ 
+ 'DIAGNOSTICO
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from diagnostico")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into diagnostico values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN DIAGNOSTICO
+
+'EMBRIÓNS 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from embrions")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into embrions values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN EMBRIONS 
+ 
+ 'GANDO 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from gando")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into gando values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14,&15,&16,&17,&18,&19)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"], hresult_antigo["14"], hresult_antigo["15"], hresult_antigo["16"], "", "")
+  hresult_antigo.MoveNext
+  Loop
+'FIN GANDO 
+ 
+ 'INSEMINACION 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from inseminacion")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into inseminacion values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN EMBRIONS 
+
+ 'LACTACION 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from lactacion")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into lactacion values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14,&15,&16,&17,&18,&19)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"], hresult_antigo["14"], hresult_antigo["15"], hresult_antigo["16"], hresult_antigo["17"], hresult_antigo["18"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN LACTACION 
+ 
+  'PARTO 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from parto")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into parto values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN PARTO 
+ 
+'RACIONAMENTO 
+If conectar_empresa_antiga() Then Return
+hresult_antigo = hconn_antigo.Exec("select * from racionamento")
+Do While hresult_antigo.Available
+If conectar_empresa_nova() Then Return
+hconn_nova.Exec("insert into racionamento values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"])
+hresult_antigo.MoveNext
+Loop
+'FIN PARTO 
+ 
+'SECADO
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from secado")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into secado values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN SECADO
+ 
+'tratamento
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from tratamento")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into tratamento values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN tratamento
+
+Cerra_Empresa_antiga()
+Cerra_Empresa_nova()
+ pb1.Value = 0.2
+ '------------------ BASE DE DATOS GASTOS FIXOS
+name_antigo = "gf"
+name_nova = "gf"
+ 
+ 'ARRENDAMENTOS 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from arrendamentos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into arrendamentos values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN ARRENDAMENTOS 
+ 
+'gastosfinanceiros
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from gastosfinanceiros")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into gastosfinanceiros values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN gastosfinanceiros
+
+ 'instalacions 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from instalacions")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into instalacions values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN instalacions 
+
+  'maquinaria 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from maquinaria")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14,&15,&16,&17,&18,&19,&20)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"], hresult_antigo["14"], hresult_antigo["15"], hresult_antigo["16"], hresult_antigo["17"], hresult_antigo["18"], hresult_antigo["19"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN maquinaria 
+ pb1.Value = 0.3
+  
+ 'nominas 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from nominas")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into nominas values (&1,&2,&3,&4,&5,&6,&7)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN nominas 
+
+  'persoal 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from persoal")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+Try hconn_nova.Exec("insert into persoal values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN persoal  
+ 
+ 'seguros
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from seguros")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into seguros values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN seguros
+  'tributos
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from tributos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into tributos values (&1,&2,&3,&4,&5,&6)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN tributos
+pb1.Value = 0.4
+Cerra_Empresa_antiga()
+Cerra_Empresa_nova()
+
+  '------------------ BASE DE DATOS KABONO
+name_antigo = "kabono"
+name_nova = "kabono"
+ 
+ 'parcelas 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from parcelas")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into parcelas values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN parcelas  
+
+Cerra_Empresa_antiga()
+Cerra_Empresa_nova()
+ 
+  '------------------ BASE DE DATOS KFACTURA
+name_antigo = "kfactura"
+name_nova = "kfactura"
+
+ 'cliente 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from cliente")
+  Do While hresult_antigo.Available
+  If (hresult_antigo["0"] = "CX") Then
+  Else
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into cliente values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"])
+  End If
+  hresult_antigo.MoveNext
+  Loop
+'FIN cliente  
+
+  'cobros
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from cobros")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into cobros values (&1,&2,&3,&4,&5,&6)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN cobros
+pb1.Value = 0.5
+'CONFIGURACION - traspaso de localizacion 
+'Borro o rexistro base 
+If conectar_empresa_configuracion() Then Return
+    hConn_Empresas_configuracion.Exec("delete from configuracion where id=&1", "001")
+'fin do borrado
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from configuracion")
+  Do While hresult_antigo.Available
+    If conectar_empresa_configuracion() Then Return
+    hConn_Empresas_configuracion.Exec("insert into configuracion values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14,&15,&16)", "001", hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"], hresult_antigo["14"], hresult_antigo["15"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN cliente  
+  
+  
+'cuentas
+'borramos todas as contas
+If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("delete from cuentas")
+'fin borrado
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from cuentas")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into cuentas values (&1,&2,&3)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN cuentas
+Cerra_Empresa_antiga()
+Cerra_Empresa_nova()
+
+pb1.Value = 0.6
+
+'facturas
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from facturas")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into facturas values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], "0")
+  hresult_antigo.MoveNext
+  Loop
+'FIN facturas
+
+pb1.Value = 0.7
+
+'lineafactura 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from lineafactura")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into lineafactura values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN lineafactura 
+
+'lineapedido 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from lineapedido")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into lineapedido values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN lineapedido
+pb1.Value = 0.8
+'lineaventas 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from lineaventas")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into lineaventas values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN lineaventas
+
+ 'outrosingresos
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from outrosingresos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into outrosingresos values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN outrosingresos
+
+ 'pagos
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from pagos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into pagos values (&1,&2,&3,&4,&5,&6)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN pagos
+
+'pedidos 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from pedidos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+     If (hresult_antigo["7"] = "") Then
+     estado_pedido = 0
+     Else
+     estado_pedido = 1
+     End If
+    hconn_nova.Exec("insert into pedidos values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], estado_pedido, "0")
+  hresult_antigo.MoveNext
+  Loop
+'FIN pedidos
+
+'productos 
+  'borramos os datos dos productos
+  busca = "%"
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("delete from productos where id like &1", busca)
+  
+  'fin borrado
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from productos")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"])
+  hresult_antigo.MoveNext
+  
+  Loop
+'FIN productos
+
+ 'proovedor 
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from proovedor")
+  Do While hresult_antigo.Available
+  If (hresult_antigo["0"] = "PX") Then
+  Else
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into proovedor values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], hresult_antigo["7"], hresult_antigo["8"], hresult_antigo["9"], hresult_antigo["10"], hresult_antigo["11"], hresult_antigo["12"], hresult_antigo["13"])
+  End If
+  hresult_antigo.MoveNext
+  Loop
+'FIN proovedores  
+
+
+ 'subvencions
+ If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from subvencions")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into subvencions values (&1,&2,&3,&4,&5)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN subvencions
+
+'ventas
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from ventas")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into ventas values (&1,&2,&3,&4,&5,&6,&7,&8)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], hresult_antigo["4"], hresult_antigo["5"], hresult_antigo["6"], "0")
+  hresult_antigo.MoveNext
+  Loop
+'FIN ventas
+
+Cerra_Empresa_antiga()
+Cerra_Empresa_nova()
+pb1.Value = 0.9
+
+  '------------------ BASE DE DATOS OUTROS
+'comprobamos se existe a base de datos outros, senon non traspasamos nada. probl. coa version anterior
+If (Exist(System.User.Home &/ ".ainfovac/bases/outros")) Then
+
+name_antigo = "outros"
+name_nova = "gando"
+'amortizaanimais - traspaso de sitio
+  If conectar_empresa_antiga() Then Return
+  hresult_antigo = hconn_antigo.Exec("select * from amortizaanimais")
+  Do While hresult_antigo.Available
+    If conectar_empresa_nova() Then Return
+    hconn_nova.Exec("insert into amortizaanimais values (&1,&2,&3,&4)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"])
+  hresult_antigo.MoveNext
+  Loop
+'FIN amortizaanimais
+
+'supresion - traspaso de sitio
+' '''IF conectar_empresa_antiga() THEN RETURN 
+'  hresult_antigo = hconn_antigo.Exec("select * from supresion")
+'  DO WHILE hresult_antigo.Available
+'    hconn_nova.Exec("insert into supresion (&1,&2,&3,&4)", hresult_antigo["0"], hresult_antigo["1"], hresult_antigo["2"], hresult_antigo["3"], "")
+'  hresult_antigo.MoveNext
+'  LOOP 
+'FIN supresion
+End If
+
+
+'modificamos o nome de base
+ Mkdir System.User.Home &/ ".ainfovac/seg/backup_v1"
+ Move System.User.Home &/ ".ainfovac/bases/coeficientes" To System.User.Home &/ ".ainfovac/seg/backup_v1/coeficientes"
+ Move System.User.Home &/ ".ainfovac/bases/cultivos" To System.User.Home &/ ".ainfovac/seg/backup_v1/cultivos"
+ Move System.User.Home &/ ".ainfovac/bases/gando" To System.User.Home &/ ".ainfovac/seg/backup_v1/gando"
+ Move System.User.Home &/ ".ainfovac/bases/gf" To System.User.Home &/ ".ainfovac/seg/backup_v1/gf"
+ Move System.User.Home &/ ".ainfovac/bases/kabono" To System.User.Home &/ ".ainfovac/seg/backup_v1/kabono"
+ Move System.User.Home &/ ".ainfovac/bases/kfactura" To System.User.Home &/ ".ainfovac/seg/backup_v1/kfactura"
+' MOVE System.User.Home &/ ".ainfovac/bases/outros" TO System.User.Home &/ ".ainfovac/seg/backup_v1/outros"
+
+'introducimos a nova base de datos xenes
+
+Copy "/usr/share/ainfovac/bases/xenes" To System.User.Home &/ ".ainfovac/" & "emp_001" &/ "xenes"
+
+pb1.Value = 1
+
+'ME.Close
+aviso.Text = "TRASPASO REALIZADO. AGORA VAISE CERRAR O PROGRAMA, POR FAVOR VOLVA A EXECUTAR O PROGRAMA PARA FINALIZAR O TRASPASO"
+btaceptar.Visible = True
+pb1.Visible = False
+Try Rmdir System.User.Home &/ ".ainfovac/bases"
+If Error Then
+ Message.Info("Produciuse un erro ao traspasar os datos. <p>. Por favor dríxase ao directorio .ainfovac situado no directorio persoal e cambie o nome ao directorio  bases  por bases_backup")
+  If Not Error Then Rmdir System.User.Home &/ ".ainfovac/bases"
+End If
+
+End
+
+
+
+Public Sub tm1_Timer()
+
+  ' traspasar_datos_antigos()
+   'frminicial.Show()
+   tm1.Enabled = False
+
+End
+
+Public Sub aviso_KeyPress()
+
+  
+
+End
+
+Public Sub btaceptar_Click()
+
+  FMain.Close
+Try Me.Close
+  
+
+End
+
+Public Sub Label2_MouseDown()
+
+  
+
+End
+
+Public Sub Label1_MouseDown()
+
+  
+
+End

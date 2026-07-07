@@ -1,0 +1,227 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public dato1 As Float
+Public dato2 As Float
+Public dato3 As Float
+Public dato4 As Float
+Public dato5 As Float
+Public dato6 As Float
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim total As Integer
+Me.Center
+  calculos()
+  
+  ' ISTO PARA A GRÁFICA
+   
+  total = 6
+  With frmtesoureria
+    .value = New Float[]
+    .total = total
+    .value.Resize(total + 1)
+    .value[1] = dato1
+    .value[2] = dato2
+    .value[3] = dato3
+    .value[4] = dato4
+    .value[5] = dato5
+    .value[6] = dato6
+    '.Show
+  End With
+
+ Me.Move((desktop.Width / 2) - (Me.Width / 2), (desktop.Height / 2) - (Me.Height / 2))
+  Draw_Chart
+End
+
+Private Function calculos()
+  Dim impagos As Float
+  Dim impagos10 As Float
+  Dim impagos20 As Float
+  Dim impagos30 As Float
+  Dim impagos60 As Float
+  Dim impagos120 As Float
+  Dim hResul As Result
+  Dim fecha_actual As Date
+  Dim fecha_nova As Date
+
+ fecha_actual = Date(Now)
+  
+  If conn.cb_kfactura() Then Return
+   
+  'comprobar impagos
+      hResul = conn.hConn_kfactura.Exec("select * from pagos where data_pago<&1 and pagado='0'", fecha_actual)
+      Do While hResul.Available
+      impagos = impagos + hResul["cantidad"]
+      hResul.MoveNext
+      Loop
+  'comprobar pagos a 10 días
+      fecha_nova = DateAdd(fecha_actual, 5, 10)
+      hResul = conn.hConn_kfactura.Exec("select * from pagos where data_pago<&1 and pagado='0'", fecha_nova)
+      Do While hResul.Available
+      Try impagos10 = impagos10 + hResul["cantidad"]
+      hResul.MoveNext
+      Loop
+      Try impagos10 = impagos10 - impagos
+      If (impagos10 < 0) Then
+      impagos10 = 0
+      End If
+  'comprobar pagos a 20 días
+      fecha_nova = DateAdd(fecha_actual, 5, 20)
+      hResul = conn.hConn_kfactura.Exec("select * from pagos where data_pago<&1 and pagado='0'", fecha_nova)
+      Do While hResul.Available
+        Try impagos20 = impagos20 + hResul["cantidad"]
+      hResul.MoveNext
+      Loop
+      Try impagos20 = impagos20 - impagos10 - impagos
+      If (impagos20 < 0) Then
+      impagos20 = 0
+      End If
+  'comprobar pagos a 30 dias
+      fecha_nova = DateAdd(fecha_actual, 5, 30)
+      hResul = conn.hConn_kfactura.Exec("select * from pagos where data_pago<&1 and pagado='0'", fecha_nova)
+      Do While hResul.Available
+      impagos30 = impagos30 + hResul["cantidad"]
+      hResul.MoveNext
+      Loop
+      Try impagos30 = impagos30 - impagos20 - impagos10 - impagos
+      If (impagos30 < 0) Then
+      impagos30 = 0
+      End If
+  'comprobar pagos a 60 días
+      fecha_nova = DateAdd(fecha_actual, 5, 60)
+      hResul = conn.hConn_kfactura.Exec("select * from pagos where data_pago<&1 and pagado='0'", fecha_nova)
+      Do While hResul.Available
+      impagos60 = impagos60 + hResul["cantidad"]
+      hResul.MoveNext
+      Loop
+      Try impagos60 = impagos60 - impagos30 - impagos20 - impagos10 - impagos
+      If (impagos60 < 0) Then
+      impagos60 = 0
+      End If
+  'comprobar pagos a 120 días
+      fecha_nova = DateAdd(fecha_actual, 5, 120)
+      hResul = conn.hConn_kfactura.Exec("select * from pagos where data_pago<&1 and pagado='0'", fecha_nova)
+      Do While hResul.Available
+      impagos120 = impagos120 + hResul["cantidad"]
+      hResul.MoveNext
+      Loop
+       Try impagos120 = impagos120 - impagos60 - impagos30 - impagos20 - impagos10 - impagos
+      If (impagos120 < 0) Then
+      impagos120 = 0
+      End If
+  
+  
+  tbpagos1.Text = Format$(impagos, "#.###")
+  dato1 = impagos
+  tbpagos2.Text = Format$(impagos10, "#.###")
+  dato2 = impagos10
+  tbpagos3.Text = Format$(impagos20, "#.###")
+  dato3 = impagos20
+  tbpagos4.Text = Format$(impagos30, "#.###")
+  dato4 = impagos30
+  tbpagos5.Text = Format$(impagos60, "#.###")
+  dato5 = impagos60
+  tbpagos6.Text = Format$(impagos120, "#.###")
+  dato6 = impagos120
+ 
+ 
+conn.CerrarC_kfactura()
+            
+End
+
+
+'A PARTIRES DE EIQUÍ GRÁFICA
+' ======================================
+' This example is to make a bar chart
+' using DrawingArea
+' may be it can help you to make a chart
+'   yudi@kecoak.or.id
+' Thank You
+
+
+Public total As Integer
+Public value As Float[]
+
+Public Sub btnClose_Click()
+
+  Me.Close
+
+End
+
+
+Public Sub Draw_Chart()
+
+  Dim i As Integer
+
+  Dim skala_1 As Integer
+  Dim skala_2 As Integer
+
+  Dim distance_x As Float
+  Dim distance_y As Float
+
+  Dim width_draw As Integer
+  Dim tot As Integer
+  Dim colors As Integer[]
+  Dim bottom As Integer
+  Dim sumdata As Integer
+
+  colors = New Integer[]
+  colors.Resize(total + 1)
+
+  For i = 1 To total
+    sumdata = sumdata + value[i]
+  Next
+
+  If sumdata = 0 Then sumdata = 1
+
+  For i = 1 To total
+    value[i] = (value[i] / sumdata) * 10
+  Next
+
+  drwchart.Clear
+
+  draw.Begin(drwchart)
+
+  skala_1 = drwchart.ClientH / 11
+  distance_y = drwchart.ClientH - skala_1
+  bottom = distance_y + 8
+
+  For i = 0 To 100 Step 10
+    'draw.ForeColor = color.black
+    draw.Text(i, 0, distance_y)
+    draw.Line(25, distance_y + 8, drwchart.clientw, distance_y + 8)
+    distance_y = distance_y - skala_1
+  Next
+
+  draw.Line(30, 0, 30, drwchart.ClientH)
+
+  skala_2 = (drwchart.ClientW - 30) \ 7
+  distance_x = skala_2 + 30
+  width_draw = skala_2 / 2
+
+  For i = 1 To Total
+       draw.LineWidth = 1
+     '  draw.ForeColor = color.Black
+       draw.Text(i, distance_x - (width_draw / 2) - 4, drwchart.ClientH - 20)
+       draw.Line(distance_x - (width_draw / 2), 0, distance_x - (width_draw / 2), drwchart.ClientH - skala_1 + 8)
+       draw.LineWidth = width_draw
+      ' draw.ForeColor = color.RGB(i * 100, i * 10, i * 50)
+'       colors[i] = draw.ForeColor
+       tot = skala_1 * value[i] + skala_1 - 8
+       draw.Line(distance_x - (width_draw / 2), bottom, distance_x - (width_draw / 2), drwchart.ClientH - tot)
+       distance_x = distance_x + skala_2
+  Next
+
+  DRAW.End
+
+End
+
+

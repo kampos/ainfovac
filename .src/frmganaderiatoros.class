@@ -1,0 +1,1120 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+Private hProc As Process
+Private filtroabuscar As String
+Private modificar_nai As Boolean
+Private modificar_pai As Boolean
+Public lineCtr As Integer
+Private TEXTO2 As String[]
+Private contador As Integer
+Private cambio As Integer
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+If (frmganaderiacentrocontrolincidencias.consultatoro <> "") Then
+rbtodos.Value = True
+rbactivos.Value = False
+filtroabuscar = "%" & frmganaderiacentrocontrolincidencias.consultatoro & "%"
+
+Else
+filtroabuscar = "%"
+End If
+Try completar_tabla()
+cambio = 0
+
+
+  Tabla3.Columns.Count = 2
+  Tabla3.Columns[0].Text = "COD"
+  Tabla3.Columns[0].Width = 90
+  Tabla3.Columns[1].Text = "Razón Social"
+  
+End
+
+
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  Dim hResult2 As Result
+  Dim nome_toro As String
+  
+  Tabla.Clear()
+  tabla2.Clear()
+  If conn.cb_gando() Then Return
+  Tabla.Columns.Count = 22
+  Tabla.Columns[0].Text = "codigo"
+  Tabla.Columns[0].Width = "140"
+  Tabla.Columns[1].Text = "Nome"
+  Tabla.Columns[1].Width = "250"
+  Tabla.Columns[2].Text = "Desc."
+  Tabla.Columns[3].Text = "Nº Fillas"
+  Tabla.Columns[4].Text = "Nº Fillos"
+  Tabla.Columns[5].Text = "L.P.I."
+  Tabla.Columns[6].Text = "Leite"
+  Tabla.Columns[7].Text = "Grasa"
+  Tabla.Columns[8].Text = "Prot."
+  Tabla.Columns[9].Text = "Fac. Parto"
+  Tabla.Columns[10].Text = "Vel. Ordeño"
+  Tabla.Columns[11].Text = "Fertilidade"
+  Tabla.Columns[12].Text = "Cel. Somáticas"
+  Tabla.Columns[13].Text = "Vida no Rebaño"
+  Tabla.Columns[14].Text = "Conformación"
+  Tabla.Columns[15].Text = "Fort. leiteira"
+  Tabla.Columns[16].Text = "Sist. Mamario"
+  Tabla.Columns[17].Text = "Membros e Aplomos"
+  Tabla.Columns[18].Text = "Grupa"
+  Tabla.Columns[19].Text = "Estatura"
+  Tabla.Columns[20].Text = "Pai"
+  Tabla.Columns[21].Text = "Nai"
+  
+   Tabla2.Columns.Count = 22
+  Tabla2.Columns[0].Text = "codigo"
+  Tabla2.Columns[0].Width = "50"
+  Tabla2.Columns[1].Text = "Nome"
+  Tabla2.Columns[1].Width = "200"
+  Tabla2.Columns[2].Text = "Desc."
+  Tabla2.Columns[3].Text = "Nº Fillas"
+  Tabla2.Columns[4].Text = "Nº Fillos"
+  Tabla2.Columns[5].Text = "L.P.I."
+  Tabla2.Columns[6].Text = "Leite"
+  Tabla2.Columns[7].Text = "Grasa"
+  Tabla2.Columns[8].Text = "Prot."
+  Tabla2.Columns[9].Text = "Fac. Parto"
+  Tabla2.Columns[10].Text = "Vel. Ordeño"
+  Tabla2.Columns[11].Text = "Fertilidade"
+  Tabla2.Columns[12].Text = "Cel. Somáticas"
+  Tabla2.Columns[13].Text = "Vida no Rebaño"
+  Tabla2.Columns[14].Text = "Conformación"
+  Tabla2.Columns[15].Text = "Fort. leiteira"
+  Tabla2.Columns[16].Text = "Sist. Mamario"
+  Tabla2.Columns[17].Text = "Membros e Aplomos"
+  Tabla2.Columns[18].Text = "Grupa"
+  Tabla2.Columns[19].Text = "Estatura"
+  Tabla2.Columns[20].Text = "Pai"
+  Tabla2.Columns[21].Text = "Nai"
+  
+  Try conn.CerrarC_xenes()
+  
+  If conn.cb_xenes() Then Return
+  If (rbtodos.Value = True) Then
+  hResult = conn.hConn_xenes.Exec("select * from toros where codigo LIKE &1 or nome LIKE &2 or descripcion LIKE &3", filtroabuscar, filtroabuscar, filtroabuscar)
+  End If
+  If (rbactivos.Value = True) Then
+  hResult = conn.hConn_xenes.Exec("select * from toros where (codigo LIKE &1 or nome LIKE &2 or descripcion LIKE &3) and conformacion<>&4", filtroabuscar, filtroabuscar, filtroabuscar, "")
+  End If
+  
+  
+  Do While hResult.Available
+  Clave = hResult["0"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult[1]
+  Tabla[Clave][2] = hResult[2]
+  Tabla[Clave][3] = hResult[3]
+  Tabla[Clave][4] = hResult[4]
+  Tabla[Clave][5] = hResult[5]
+  Tabla[Clave][6] = hResult[6]
+  Tabla[Clave][7] = hResult[7]
+  Tabla[Clave][8] = hResult[8]
+  Tabla[Clave][9] = hResult[9]
+  Tabla[Clave][10] = hResult[10]
+  Tabla[Clave][11] = hResult[11]
+  Tabla[Clave][12] = hResult[12]
+  Tabla[Clave][13] = hResult[13]
+  Tabla[Clave][14] = hResult[14]
+  Tabla[Clave][15] = hResult[15]
+  Tabla[Clave][16] = hResult[16]
+  Tabla[Clave][17] = hResult[17]
+  Tabla[Clave][18] = hResult[18]
+  Tabla[Clave][19] = hResult[19]
+      conn.cb_xenes()
+        hResult2 = conn.hConn_xenes.Exec("select * from toros where codigo =&1", hResult[20])
+        If (hResult2.Available = True) Then nome_toro = hResult2["nome"]
+  Try Tabla[Clave][20] = hResult[20] & "(" & hResult2["nome"] & ")"
+  Try Tabla[Clave][21] = hResult[21]
+       
+ Tabla2.Add(Clave, Clave)
+  Tabla2[Clave][1] = hResult[1]
+  Tabla2[Clave][2] = hResult[2]
+  Tabla2[Clave][3] = hResult[3]
+  Tabla2[Clave][4] = hResult[4]
+  Tabla2[Clave][5] = hResult[5]
+  Tabla2[Clave][6] = hResult[6]
+  Tabla2[Clave][7] = hResult[7]
+  Tabla2[Clave][8] = hResult[8]
+  Tabla2[Clave][9] = hResult[9]
+  Tabla2[Clave][10] = hResult[10]
+  Tabla2[Clave][11] = hResult[11]
+  Tabla2[Clave][12] = hResult[12]
+  Tabla2[Clave][13] = hResult[13]
+  Tabla2[Clave][14] = hResult[14]
+  Tabla2[Clave][15] = hResult[15]
+  Tabla2[Clave][16] = hResult[16]
+  Tabla2[Clave][17] = hResult[17]
+  Tabla2[Clave][18] = hResult[18]
+  Tabla2[Clave][19] = hResult[19]
+Try Tabla2[Clave][20] = hResult[20]
+Try Tabla2[Clave][21] = hResult[21]
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+  
+End
+
+Public Sub Button1_Click()
+
+ Dim hdel As Integer
+ If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+
+
+End
+
+
+
+Private Function borrar_registro() As Boolean
+  
+
+If conn.cb_xenes() Then Return
+Try conn.hConn_xenes.Exec("delete from toros where codigo=&1", tabla.Current[0])
+    If Error Then
+    message.Error("Imposible borrar o rexistro")
+    Else
+    ' borramos o producto asociado
+        If conn.cb_kfactura() Then Return
+        Try conn.hConn_kfactura.Exec("delete from productos where nome=&1", tabla.Current[1])
+   ' fin borrar prodcucto asociado
+    tabla.Current.Delete()
+
+    End If
+  conn.CerrarC_xenes()
+  
+End
+
+Public Sub txtbuscar_KeyRelease()
+
+    If key.code = key.Return Then
+  filtroabuscar = "%" & txtbuscar.Text & "%"
+  frabuscar.SetFocus
+  completar_tabla()
+  frabuscar.Visible = False
+  End If
+
+
+End
+
+Public Sub tbinserir_Click()
+If (txtcodigo.Text <> "") Then
+
+  inserir_rexistro()
+  tblimpar.Visible = False
+End If
+
+End
+
+Private Function inserir_rexistro() As Boolean
+Dim hResult As Result
+Dim codigo As Integer
+completar_con_Ceros()
+
+codigo = 1
+If conn.cb_xenes() Then Return
+hResult = conn.hConn_xenes.Exec("select * from toros where codigo=&1", txtcodigo.Text)
+If (hResult.Available = True) Then
+message.Info("Xa existe ese código")
+Else
+
+Try conn.hConn_xenes.Exec("insert into toros values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16},&{17},&{18},&{19},&{20},&{21},&{22},&{23},&{24})", txtcodigo.Text, txtnome.Text, txtdescripcion.Text, txtnumerofillas.Text, txtnumerofillos.Text, txtlpi.Text, txtleite.Text, txtgrasa.Text, txtproteina.Text, txtfacilidadparto.text, txtvelocidadordeno.Text, txtfertilidade.Text, txtcelulassomaticas.text, txtvidanorebano.Text, txtconformacion.Text, txtfortalezaleiteira.text, txtsistemamamario.Text, txtmembros.Text, txtgrupa.Text, txtestatura.Text, txtpai.text, txtnai.text, "", "")
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  introducir_toros_productos()
+  completar_tabla()
+  limpar()
+  End If
+
+End If
+conn.CerrarC_xenes()
+End
+
+Public Sub Tabla_Click()
+
+tblimpar.Visible = True
+completar_txt()
+tbmodificar.Visible = True
+
+
+End
+
+Private Function completar_txt() As Boolean
+Dim hResult As Result
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from productos where nome=&1", tabla.Current[1])
+If (hResult.Available = True) Then lblstock.Text = hResult["stock"]
+ txtcodigo.Text = tabla.Current[0]
+ txtnome.Text = tabla.Current[1]
+ txtdescripcion.Text = tabla.Current[2]
+ txtnumerofillas.Text = tabla.Current[3]
+ txtnumerofillos.Text = tabla.Current[4]
+ txtlpi.Text = tabla.Current[5]
+ txtleite.Text = tabla.Current[6]
+ txtgrasa.Text = tabla.Current[7]
+ txtproteina.Text = tabla.Current[8]
+ txtfacilidadparto.text = tabla.Current[9]
+ txtvelocidadordeno.Text = tabla.Current[10]
+ txtfertilidade.Text = tabla.Current[11]
+ txtcelulassomaticas.text = tabla.Current[12]
+ txtvidanorebano.Text = tabla.Current[13]
+ txtconformacion.Text = tabla.Current[14]
+ txtfortalezaleiteira.text = tabla.Current[15]
+ txtsistemamamario.Text = tabla.Current[16]
+ txtmembros.Text = tabla.Current[17]
+ txtgrupa.Text = tabla.Current[18]
+ txtestatura.Text = tabla.Current[19]
+ txtpai.Text = tabla.Current[20]
+ txtnai.Text = tabla.Current[21]
+End
+
+Public Sub tbbuscar_Click()
+
+  frabuscar.Visible = True
+txtbuscar.SetFocus
+End
+
+Public Sub Panel2_MouseDown()
+
+  
+
+End
+Private Function limpar() As Boolean
+  txtcodigo.Text = ""
+   txtnome.Text = ""
+ txtdescripcion.Text = ""
+ txtnumerofillas.Text = ""
+ txtnumerofillos.Text = ""
+ txtlpi.Text = ""
+ txtleite.Text = ""
+ txtgrasa.Text = ""
+ txtproteina.Text = ""
+ txtfacilidadparto.text = ""
+ txtvelocidadordeno.Text = ""
+ txtfertilidade.Text = ""
+ txtcelulassomaticas.text = ""
+ txtvidanorebano.Text = ""
+ txtconformacion.Text = ""
+ txtfortalezaleiteira.text = ""
+ txtsistemamamario.Text = ""
+ txtmembros.Text = ""
+ txtgrupa.Text = ""
+ txtestatura.Text = ""
+ txtpai.Text = ""
+ txtnai.Text = ""
+End
+
+Public Sub Tabla_LostFocus()
+
+ 
+
+End
+
+Private Function introducir_toros_productos() As Boolean
+ ' introducir o toro coma producto
+ Dim descripcion As String
+ Dim hResult As Result
+ Dim hResultv As Result
+ Dim codigo_producto_traba As Integer
+'comprobamos se ten nome, que non fose borrado
+If (txtnome.Text <> "") Then
+'comprobamos se xa esiste
+ If conn.cb_kfactura() Then Return
+ hResultv = conn.hConn_kfactura.Exec("select * from productos where nome=&1", txtnome.Text)
+ If (hResultv.Available = True) Then
+ Else
+    
+    If conn.cb_kfactura() Then Return
+    hResult = conn.hConn_kfactura.Exec("select * from productos where id>&1 and id<&2", 200999, 202000)
+    hResult.MoveLast
+    If (hResult.Available = False) Then
+    codigo_producto_traba = 201001
+    Else
+    codigo_producto_traba = CInt(hResult["id"]) + 1
+    End If
+ 
+    descripcion = txtnome.Text
+ 
+    If conn.cb_kfactura() Then Return
+    conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", codigo_producto_traba, descripcion, "0", "0", "0", "201", "", "")
+    ' fin introducir toros coma producto
+    conn.CerrarC_kfactura()
+End If
+End If
+
+End
+
+Public Sub Tabla_KeyRelease()
+
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  Button1_Click()
+  End If
+
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_xenes()
+  sCriteria = "codigo=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_xenes.Begin
+  hResult = conn.hConn_xenes.Edit("toros", sCriteria, parametro)
+ Try hResult["nome"] = txtnome.Text
+ Try hResult["descripcion"] = txtdescripcion.Text
+ Try hResult["numero_fillas"] = txtnumerofillas.Text
+ Try hResult["numero_fillos"] = txtnumerofillos.Text
+ Try hResult["lpi"] = txtlpi.Text
+ Try hResult["leite"] = txtleite.Text
+ Try hResult["grasa"] = txtgrasa.Text
+ Try hResult["proteina"] = txtproteina.Text
+ Try hResult["facilidade_parto"] = txtfacilidadparto.Text
+ Try hResult["velocidade_ordeno"] = txtvelocidadordeno.Text
+ Try hResult["fertilidade"] = txtfertilidade.Text
+ Try hResult["celulas_somaticas"] = txtcelulassomaticas.text
+ Try hResult["vida_no_rebano"] = txtvidanorebano.Text
+ Try hResult["conformacion"] = txtconformacion.Text
+ Try hResult["fortaleza_leiteira"] = txtfortalezaleiteira.Text
+ Try hResult["sistema_mamario"] = txtsistemamamario.Text
+ Try hResult["membros_aplomos"] = txtmembros.Text
+ Try hResult["grupa"] = txtgrupa.Text
+ Try hResult["estatura"] = txtestatura.Text
+ Try hResult["pai"] = txtpai.Text
+ Try hResult["nai"] = txtnai.Text
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_xenes.Commit
+ 
+   completar_tabla()
+  
+  If Error Then
+    frmerro.textoerro = "Non foi posible conectar coa base de datos"
+    frmerro.codigoerro = "1092"
+    frmerro.Show
+  End If
+
+conn.CerrarC_xenes()
+End
+
+Public Sub tbmodificar_Click()
+Dim posicion As String
+Dim i As Integer
+posicion = tabla.Current.key
+
+Try editar_datos()
+If (txtconformacion.Text <> "0") Then
+introducir_toros_productos()
+End If
+
+limpar()
+tbmodificar.Visible = False
+
+tabla.MoveFirst
+For i = 0 To Tabla.Count
+If (tabla.item.Key = posicion) Then
+tabla.item.Picture = png.Picture
+tabla.item.Selected = True
+Break
+Else
+tabla.MoveNext
+End If
+Next
+
+tbmodificar.Visible = False
+tblimpar.Visible = False
+End
+
+Public Sub tblimpar_Click()
+
+limpar()
+tblimpar.Visible = False
+tbmodificar.Visible = False
+End
+
+Public Sub txtpai_GotFocus()
+tabla.Visible = False
+modificar_pai = True
+Tabla2.Visible = True
+
+End
+
+Public Sub txtnai_GotFocus()
+tabla.Visible = False
+Tabla2.Visible = True
+modificar_nai = True
+End
+
+Public Sub txtpai_Change()
+
+  
+
+End
+
+Public Sub txtpai_Leave()
+
+
+
+End
+
+Public Sub Tabla2_Leave()
+
+  
+
+End
+
+Public Sub Tabla2_Click()
+
+   
+  If (modificar_pai = True) Then
+  txtpai.Text = tabla2.Current[0]
+  modificar_pai = False
+  tabla2.Visible = False
+  tabla.Visible = True
+  End If
+  If (modificar_nai = True) Then
+  txtnai.Text = tabla2.Current[0]
+  modificar_nai = False
+    tabla2.Visible = False
+  tabla.Visible = True
+  End If
+
+End
+
+Public Sub txtconformacion_GotFocus()
+
+  tabla2.Visible = False
+
+End
+
+Public Sub txtfacilidadparto_GotFocus()
+
+  tabla2.Visible = False
+
+End
+
+Public Sub txtlpi_GotFocus()
+
+  tabla2.Visible = False
+
+End
+
+Public Sub Tabla_Select()
+
+  Tabla_Click()
+
+End
+
+Private Function completar_con_Ceros() As Boolean
+  
+If (txtnumerofillas.Text = "") Then
+txtnumerofillas.Text = "0"
+End If
+
+If (txtnumerofillos.Text = "") Then
+txtnumerofillos.Text = "0"
+End If
+ 
+If (txtlpi.Text = "") Then
+txtlpi.Text = "0"
+End If
+ 
+If (txtleite.Text = "") Then
+txtleite.Text = "0"
+End If
+ 
+If (txtgrasa.Text = "") Then
+txtgrasa.Text = "0"
+End If
+ 
+If (txtproteina.Text = "") Then
+txtproteina.Text = "0"
+End If
+ 
+If (txtfacilidadparto.text = "") Then
+txtfacilidadparto.Text = "0"
+End If
+ 
+If (txtvelocidadordeno.Text = "") Then
+txtvelocidadordeno.Text = "0"
+End If
+ 
+If (txtfertilidade.Text = "") Then
+txtfertilidade.Text = "0"
+End If
+ 
+If (txtcelulassomaticas.text = "") Then
+txtcelulassomaticas.Text = "0"
+End If
+ 
+ 
+If (txtvidanorebano.Text = "") Then
+txtvidanorebano.Text = "0"
+End If
+ 
+If (txtconformacion.Text = "") Then
+txtconformacion.Text = "0"
+End If
+ 
+If (txtfortalezaleiteira.text = "") Then
+txtfortalezaleiteira.Text = "0"
+End If
+ 
+If (txtsistemamamario.Text = "") Then
+txtsistemamamario.Text = "0"
+End If
+ 
+ 
+If (txtmembros.Text = "") Then
+txtmembros.Text = "0"
+End If
+
+If (txtgrupa.Text = "") Then
+txtgrupa.Text = "0"
+End If
+ 
+If (txtestatura.Text = "") Then
+txtestatura.Text = "0"
+End If
+  
+End
+
+Public Sub VPanel2_MouseDown()
+
+  
+
+End
+
+Public Sub ToggleButton1_Click()
+
+End
+
+Private Function descargar() As Boolean
+  
+Dim sURL As String
+
+'sURL = "http://www.conafe.com/evaluacion/toros_det.asp?ng=" & txtcodigo.Text
+sURL = "http://213.0.29.171/IndicesGen/IndiceToroDet.aspx?numero=" & txtcodigo.Text
+hProc = Exec ["curl", sURL, "-o", System.User.Home & "/.ainfovac/" & txtcodigo.Text & ".txt"]
+  
+  Do While hProc.State = Process.Running
+
+    Wait 0.1
+  Loop
+
+If hProc.State = Process.Stopped Then
+      Try hproc.Kill
+     Try cargar_datos()
+End If
+
+End
+
+Private Function cargar_datos() As Boolean
+
+ Dim hFile As File
+ Dim sInputLine As String
+ Dim pos1 As Integer
+Dim pos2 As Integer
+Dim texto As String
+Dim x As Integer
+Dim texto2 As String
+
+
+If (Tabla3.Count > 0) Then
+  Tabla3.Current.Delete
+  Tabla3.Refresh
+  End If
+
+Editor1.Clear
+Editor2.Clear
+Editor3.Clear
+
+Tabla3.Clear
+pos1 = 0
+pos2 = 0
+x = 0
+texto2 = ""
+
+  Try hFile = Open System.User.Home & "/.ainfovac/" & txtcodigo.Text & ".txt" For Read
+  While Not Eof(hFile)
+  Line Input #hFile, sInputLine
+  If lineCtr > 0 Then
+  Editor1.Text = Editor1.Text & sInputLine & "\n"
+  ' Editor1.Text = Editor1.Text & sInputLine & "\n"
+  End If
+   
+  Inc lineCtr
+  Wend
+  Close #hFile
+  'antes de procesalo comprobamos que non sexa un html sen nada
+  'fin comprobacion
+
+
+texto = Editor1.Text
+
+If (txtnome.Text = "Importado Conafe" Or txtnome.Text = "") Then
+pos1 = InStr(texto, "de Sementales")
+pos2 = InStr(texto, "</title>")
+
+txtnome.Text = Mid$(texto, pos1 + 14, pos2 - 289)
+
+
+End If
+
+
+
+
+Try procesado()
+Try cargartxt()
+   If lineCtr < 0 Then
+   Message.Info("Non se atoparon datos")
+   End If
+ Try Kill System.User.Home & "/.ainfovac/" & tabla.Current[0] & ".txt"
+ 
+End
+
+Public Function procesado() As Boolean
+Dim texto As String
+  Dim i As Integer
+Dim clave As String
+Dim x As Integer
+Dim posicioncoma As Integer
+Dim posiciongravar As Integer
+Dim valor1 As String
+Dim texto_final As String
+x = 0
+
+texto = ""
+i = 0
+clave = ""
+x = 0
+posicioncoma = 0
+posiciongravar = 0
+valor1 = ""
+texto_final = ""
+
+texto = Editor1.Text
+
+posicioncoma = 0
+texto_final = "merda"
+'texto = Replace(texto, ",", ".")
+
+For x = 0 To 58
+posicioncoma = InStr(texto, "</b></td>", posicioncoma + 1)
+posiciongravar = posicioncoma - 5
+valor1 = Mid$(texto, posiciongravar, 5)
+Editor2.Text = Editor2.Text & " " & valor1
+Next
+
+texto_final = Editor2.Text
+texto_final = Replace(texto_final, ">", "")
+texto_final = Replace(texto_final, "<", "")
+texto_final = Replace(texto_final, "ombre", "")
+texto_final = Replace(texto_final, "bICO", "")
+texto_final = Replace(texto_final, "font", "")
+texto_final = Replace(texto_final, "CCION", "")
+
+texto_final = Replace(texto_final, "TIPO", "")
+texto_final = Replace(texto_final, "bIGT", "")
+texto_final = Replace(texto_final, "cidad", "")
+texto_final = Replace(texto_final, "Grupa", "")
+texto_final = Replace(texto_final, "Pies", "")
+texto_final = Replace(texto_final, "mario", "")
+texto_final = Replace(texto_final, "chera", "")
+texto_final = Replace(texto_final, "bIPP", "")
+texto_final = Replace(texto_final, "lidad", "")
+texto_final = Replace(texto_final, "b", "")
+texto_final = Replace(texto_final, "ICU", "")
+
+texto_final = Replace(texto_final, "     ", " ")
+texto_final = Replace(texto_final, "    ", " ")
+texto_final = Replace(texto_final, "   ", " ")
+texto_final = Replace(texto_final, "  ", " ")
+
+texto_final = Replace(texto_final, ",", ".")
+
+'texto_final = Replace(texto_final, " ", "\n")
+Editor2.Clear
+Editor2.Text = texto_final
+
+
+TEXTO2 = Split(texto_final, " ", "n", 1)
+
+'lineas = 0
+i = 0
+Tabla3.Clear()
+Tabla3.Columns.Count = 37
+For x = 1 To 100000
+
+ 
+If i = texto2.Count Then
+Break
+End If
+'comprobamos que non sexa un rexitro vacio, do contrario paramos
+If (Len(TEXTO2[i]) = 0) Then
+Break
+End If
+ Clave = x
+'fi comprobacion
+  
+        Tabla3.Add(Clave, Clave)
+       
+        Tabla3[Clave][1] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][2] = TEXTO2[i]
+         i = i + 1
+  
+         Tabla3[Clave][3] = TEXTO2[i]
+           i = i + 1
+                Tabla3[Clave][4] = TEXTO2[i]
+         i = i + 1
+
+         Tabla3[Clave][5] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][6] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][7] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][8] = TEXTO2[i]
+         i = i + 1
+ 
+         Tabla3[Clave][9] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][10] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][11] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][12] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][13] = TEXTO2[i]
+         i = i + 1
+
+
+
+        Tabla3[Clave][14] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][15] = TEXTO2[i]
+         i = i + 1
+  
+         Tabla3[Clave][16] = TEXTO2[i]
+           i = i + 1
+         
+         Tabla3[Clave][17] = TEXTO2[i]
+         i = i + 1
+
+         Tabla3[Clave][18] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][19] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][20] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][21] = TEXTO2[i]
+         i = i + 1
+ 
+         Tabla3[Clave][22] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][23] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][24] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][25] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][26] = TEXTO2[i]
+         i = i + 1
+         
+         
+         
+         
+         
+         Tabla3[Clave][27] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][28] = TEXTO2[i]
+         i = i + 1
+  
+         Tabla3[Clave][29] = TEXTO2[i]
+           i = i + 1
+         
+         Tabla3[Clave][30] = TEXTO2[i]
+         i = i + 1
+
+         Tabla3[Clave][31] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][32] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][33] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][34] = TEXTO2[i]
+         i = i + 1
+ 
+         Tabla3[Clave][35] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][36] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][37] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][38] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][39] = TEXTO2[i]
+         i = i + 1
+         
+         
+         
+         
+         Tabla3[Clave][40] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][41] = TEXTO2[i]
+         i = i + 1
+  
+         Tabla3[Clave][42] = TEXTO2[i]
+           i = i + 1
+         
+         Tabla3[Clave][43] = TEXTO2[i]
+         i = i + 1
+
+         Tabla3[Clave][44] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][45] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][46] = TEXTO2[i]
+         i = i + 1
+         Tabla3[Clave][47] = TEXTO2[i]
+         i = i + 1
+ 
+         
+         
+         
+         Inc i
+
+      
+ 
+ 
+
+Next
+
+
+Catch
+  
+End
+
+Private Function cargartxt() As Boolean
+  
+  
+  
+   Try Tabla3.Refresh
+   
+   Try Tabla3.Current.Selected = True
+  
+  txtconformacion.Text = Tabla3.Current[25]
+  txtfortalezaleiteira.Text = Tabla3.Current[30]
+  txtsistemamamario.Text = Tabla3.Current[34]
+  txtmembros.Text = Tabla3.Current[28]
+  txtgrupa.Text = (Tabla3.Current[15] + Tabla3.Current[19]) / 2
+  txtestatura.Text = Tabla3.Current[14]
+  
+  
+End
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Public Sub Timer1_Timer()
+Inc contador
+
+ If (cambio = 1) Then
+ Timer1.Enabled = False
+ panelaviso.Visible = False
+ cambio = 0
+ End If
+
+If (contador = 15) Then
+ Timer1.Enabled = False
+ contador = 0
+ panelaviso.Visible = False
+ message.Info("Non se atoparon datos")
+ cambio = 0
+ End If
+End
+
+Public Sub txtconformacion_Change()
+
+  cambio = 1
+
+End
+
+Public Sub Button2_Click()
+panelaviso.Visible = True
+
+Try Kill System.User.Home & "/.ainfovac/" & txtcodigo.Text & ".txt"
+baixartoroconafe()
+
+End
+
+
+Public Sub rbactivos_Click()
+
+rbtodos.Value = False
+rbactivos.Value = True
+completar_tabla()
+
+End
+
+Public Sub rbtodos_Click()
+
+  rbactivos.Value = False
+  rbtodos.Value = True
+completar_tabla()
+
+End
+
+Public Sub Button3_Click()
+
+Inc Application.Busy
+frmganaderiatoroscomparativa.codigo = txtcodigo.Text
+frmganaderiatoroscomparativa.ShowDialog
+Dec Application.Busy
+End
+
+' Gambas class file
+
+' Función para descargar o ficheiro usando CURL con cabezais de navegador real
+Private Function baixartoroconafe() As Boolean
+  Dim sURL As String
+  Dim sRuta As String = System.User.Home & "/.ainfovac/" & txtcodigo.Text & ".txt"
+  Dim sComando As String[]
+
+  ' Crear cartafol se non existe
+  If Not Exist(System.User.Home & "/.ainfovac") Then Mkdir System.User.Home & "/.ainfovac"
+
+  sURL = "https://sinbad.conafe.com/IndicesGen/IndiceToroDet.aspx?numero=" & txtcodigo.Text
+  
+  sComando = ["curl", "-L", "-k", "--compressed", 
+    "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0", 
+    sURL, "-o", sRuta]
+  
+  hProc = Exec sComando
+  
+  Do While hProc.State = Process.Running
+    Wait 0.1
+  Loop
+
+  If Exist(sRuta) And If Stat(sRuta).Size > 1000 Then
+     Return baixardatosconafe2()
+  Else
+     Message.Error("O ficheiro non se descargou. Revisa a conexión ou o código: " & txtcodigo.Text)
+     Return False
+  Endif
+End
+
+
+
+
+
+
+
+
+Private Function ExtraerDato(Bruto As String, ID_Etiqueta As String) As String
+  Dim posID, posIni, posFin As Integer
+  Dim Resultado As String
+  
+  posID = InStr(Bruto, "id=" & Chr(34) & ID_Etiqueta & Chr(34))
+  
+  If posID = 0 Then Return "" 
+
+  posIni = InStr(Bruto, ">", posID)
+  posFin = InStr(Bruto, "</span>", posIni)
+
+  If posFin > posIni Then
+    Resultado = Mid(Bruto, posIni + 1, posFin - posIni - 1)
+    
+    Do While InStr(Resultado, "<") > 0
+      Resultado = Replace(Resultado, Mid(Resultado, InStr(Resultado, "<"), InStr(Resultado, ">") - InStr(Resultado, "<") + 1), "")
+    Loop
+    
+    Resultado = Replace(Resultado, "&nbsp;", "")
+    Resultado = Replace(Resultado, ",", ".")
+    Return Trim(Resultado)
+  Endif
+
+  Return ""
+End
+
+
+Private Function baixardatosconafe2() As Boolean
+  Dim texto As String
+  Dim sRuta As String = System.User.Home & "/.ainfovac/" & txtcodigo.Text & ".txt"
+  Dim sAnc, sAng As String
+
+  If Not Exist(sRuta) Then Return False
+  texto = File.Load(sRuta)
+
+  txtnome.Text = ExtraerDato(texto, "nombre")
+  txtlpi.Text = ExtraerDato(texto, "ICO")
+  txtleite.Text = ExtraerDato(texto, "kl")
+  txtgrasa.Text = ExtraerDato(texto, "kg")
+  txtproteina.Text = ExtraerDato(texto, "kp")
+  
+  txtfacilidadparto.Text = ExtraerDato(texto, "lon_com")
+  txtvelocidadordeno.Text = ExtraerDato(texto, "RCS")
+  txtfertilidade.Text = ExtraerDato(texto, "DA")
+  txtcelulassomaticas.Text = ExtraerDato(texto, "VOR")
+  
+  txtconformacion.Text = ExtraerDato(texto, "IGT")
+  txtfortalezaleiteira.Text = ExtraerDato(texto, "ICAP")
+  txtsistemamamario.Text = ExtraerDato(texto, "ICU")
+  txtmembros.Text = ExtraerDato(texto, "IPP")
+  txtestatura.Text = ExtraerDato(texto, "est")
+
+sAnc = ExtraerDato(texto, "anc")
+sAng = ExtraerDato(texto, "angg")
+
+If sAnc <> "" And sAng <> "" Then
+  txtgrupa.Text = Str((sAnc + sAng) / 2)
+  txtgrupa.Text = Replace(txtgrupa.Text, ",", ".")
+Else
+  txtgrupa.Text = "0"
+Endif
+
+
+  
+  If Object.IsValid(panelaviso) Then panelaviso.Visible = False
+  Return True
+
+End

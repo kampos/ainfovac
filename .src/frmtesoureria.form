@@ -1,0 +1,88 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,94,34)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Informe de Tesourería")
+  Icon = Picture["icons/11-tesoreria.png"]
+  { Panel1 Panel
+    MoveScaled(0,0,42,34)
+    Font = Font["Helvetica Condensed"]
+  }
+  { tbpagos1 TextBox
+    MoveScaled(17,4,23,3.7778)
+    Font = Font["Helvetica,+1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { tbpagos2 TextBox
+    MoveScaled(17,9,23,3.7778)
+    Font = Font["Helvetica,+1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { tbpagos3 TextBox
+    MoveScaled(17,14,23,3.7778)
+    Font = Font["Helvetica,+1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { tbpagos4 TextBox
+    MoveScaled(17,19,23,3.7778)
+    Font = Font["Helvetica,+1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { tbpagos5 TextBox
+    MoveScaled(17,24,23,3.7778)
+    Font = Font["Helvetica,+1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { tbpagos6 TextBox
+    MoveScaled(17,29,23,3.7778)
+    Font = Font["Helvetica,+1"]
+    Alignment = Align.Right
+    Border = False
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(1,4,16,3.7778)
+    Font = Font["Helvetica,+1"]
+    Text = ("Impagos")
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(1,9,16,3.7778)
+    Font = Font["Helvetica,+1"]
+    Text = ("Pagos a 10 días")
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(1,14,16,3.7778)
+    Font = Font["Helvetica,+1"]
+    Text = ("Pagos a 20 días")
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(1,19,16,3.7778)
+    Font = Font["Helvetica,+1"]
+    Text = ("Pagos a 30 días")
+  }
+  { TextLabel5 TextLabel
+    MoveScaled(1,24,16,3.7778)
+    Font = Font["Helvetica,+1"]
+    Text = ("Pagos a 60 días")
+  }
+  { TextLabel6 TextLabel
+    MoveScaled(1,29,16,3.7778)
+    Font = Font["Helvetica,+1"]
+    Text = ("Pagos a 120 días")
+  }
+  { bg PictureBox
+    MoveScaled(42,0,52,34)
+    Font = Font["Ubuntu,+1"]
+    Border = Border.Plain
+  }
+  { drwChart DrawingArea
+    MoveScaled(42,0,52,34)
+    Font = Font["Ubuntu Condensed,-1"]
+    Cached = True
+  }
+}

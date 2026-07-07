@@ -1,0 +1,380 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,169,124)
+  Text = ("Alta Crotal")
+  Icon = Picture["icons/20-gandeiria.png"]
+  Arrangement = Arrange.Vertical
+  { HBox2 HBox
+    MoveScaled(0,0,134,4)
+    { Label1 Label
+      MoveScaled(0,1,61,2)
+    }
+    { Panel2 Panel
+      MoveScaled(61,0,73,4)
+      Expand = True
+      { cblote2 ComboBox
+        MoveScaled(3,0,15,3)
+        Font = Font["Ubuntu,-1"]
+      }
+      { txtbnome TextBox
+        MoveScaled(22,0,9,3)
+      }
+      { txtbcodigo TextBox
+        MoveScaled(35,0,7,3)
+        ToolTip = ("Data de Emisión")
+      }
+      { txtbrexistro TextBox
+        MoveScaled(46,0,7,3)
+        ToolTip = ("Data de Pago")
+      }
+      { Pedido Label
+        MoveScaled(18,0,4,3)
+        Text = ("Nom")
+      }
+      { Pedido2 Label
+        MoveScaled(32,0,4,3)
+        ToolTip = ("Código")
+        Text = ("Cod")
+      }
+      { Pedido5 Label
+        MoveScaled(43,0,3,3)
+        ToolTip = ("Rexistro Control Leiteiro")
+        Text = ("Cro")
+      }
+      { Pedido3 Label
+        MoveScaled(53,0,4,3)
+        ToolTip = ("Data de Nacemento")
+        Text = ("D. N.")
+      }
+      { txtbdatanacemento TextBox
+        MoveScaled(57,0,5,3)
+      }
+      { rbtodas RadioButton
+        MoveScaled(63,0,4,3)
+        ToolTip = ("Ver todos os crotais")
+        Text = ("T")
+      }
+      { rbactivas RadioButton
+        MoveScaled(68,0,5,3)
+        ToolTip = ("Ver so os crotais activos")
+        Text = ("A")
+        Value = True
+      }
+      { Pedido4 Label
+        MoveScaled(0,0,4,3)
+        Text = ("Lo")
+      }
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(0,4,134,85)
+    Expand = True
+    { Panel1 Panel
+      MoveScaled(0,0,69,85)
+      { Frame5 Frame
+        MoveScaled(2,16,59,22)
+        Text = ("Identificación")
+        { tb1 TextBox
+          MoveScaled(18,3,10,3)
+        }
+        { tb3 TextBox
+          MoveScaled(36,3,17,3)
+          Alignment = Align.Center
+        }
+        { tb2 TextBox
+          MoveScaled(18,6,34,3)
+        }
+        { !tb4 DateBox
+          MoveScaled(18,9,22,3)
+          #Public = True
+        }
+        { tb5 TextBox
+          MoveScaled(18,12,22,3)
+        }
+        { tb6 TextBox
+          MoveScaled(18,15,22,3)
+          ReadOnly = True
+        }
+        { tb7 TextBox
+          MoveScaled(18,18,22,3)
+        }
+        { TextLabel1 TextLabel
+          MoveScaled(1,3,14,3)
+          Text = ("Código")
+          Alignment = Align.Left
+        }
+        { TextLabel2 TextLabel
+          MoveScaled(1,6,14,3)
+          Text = ("Nome")
+          Alignment = Align.Left
+        }
+        { TextLabel4 TextLabel
+          MoveScaled(1,9,16,3)
+          Text = ("Data Nacemento")
+          Alignment = Align.Left
+        }
+        { TextLabel5 TextLabel
+          MoveScaled(1,12,14,3)
+          Text = ("Comentarios")
+          Alignment = Align.Left
+        }
+        { TextLabel6 TextLabel
+          MoveScaled(1,15,14,3)
+          Text = ("Morfoloxía")
+          Alignment = Align.Left
+        }
+        { TextLabel7 TextLabel
+          MoveScaled(1,18,17,3)
+          Text = ("Número de Partos")
+          Alignment = Align.Left
+        }
+        { TextLabel3 TextLabel
+          MoveScaled(29,3,7,3)
+          ToolTip = ("Nº de Rexistro do Control Leiteiro")
+          Text = ("Crotal")
+          Alignment = Align.Left
+        }
+        { tb4_1 TextBox
+          MoveScaled(40,17,12,4)
+          Visible = False
+          Font = Font["Arial"]
+        }
+      }
+      { Frame1 Frame
+        MoveScaled(2,38,59,23)
+        Text = ("Xenealoxía")
+        { txtnai TextBox
+          MoveScaled(6,3,51,2.875)
+          Alignment = Align.Left
+        }
+        { txtnaiabo TextBox
+          MoveScaled(8,6,49,2.875)
+          Alignment = Align.Left
+        }
+        { txtnaiaboa TextBox
+          MoveScaled(8,9,49,2.875)
+          Alignment = Align.Left
+        }
+        { txtpai TextBox
+          MoveScaled(6,12,51,3)
+          Alignment = Align.Left
+        }
+        { txtpaiabo TextBox
+          MoveScaled(8,15,49,2.875)
+          Alignment = Align.Left
+        }
+        { txtpaiaboa TextBox
+          MoveScaled(8,18,49,2.875)
+          Alignment = Align.Left
+        }
+        { TextLabel17 TextLabel
+          MoveScaled(1,3,4,2.875)
+          Text = ("Nai")
+          Alignment = Align.Left
+        }
+        { TextLabel18 TextLabel
+          MoveScaled(3,6,4,2.875)
+          Text = ("Avó")
+          Alignment = Align.Left
+        }
+        { TextLabel19 TextLabel
+          MoveScaled(3,9,5,2.875)
+          Text = ("Avoa")
+          Alignment = Align.Left
+        }
+        { TextLabel16 TextLabel
+          MoveScaled(1,12,4,2.875)
+          Text = ("Pai")
+          Alignment = Align.Left
+        }
+        { TextLabel20 TextLabel
+          MoveScaled(3,15,4,2.875)
+          Text = ("Avó")
+          Alignment = Align.Left
+        }
+        { TextLabel21 TextLabel
+          MoveScaled(3,18,5,2.875)
+          Text = ("Avoa")
+          Alignment = Align.Left
+        }
+      }
+      { Frame2 Frame
+        MoveScaled(2,61,59,6)
+        Text = ("Lote")
+        { txtlote TextBox
+          MoveScaled(4,2,28,3.125)
+          Alignment = Align.Left
+        }
+        { cblote ComboBox
+          MoveScaled(33,2,24,3)
+          Visible = False
+          Border = False
+        }
+      }
+      { Frame3 Frame
+        MoveScaled(2,67,30,12)
+        Text = ("Amortización")
+        { txtvaloreconomico TextBox
+          MoveScaled(17,2,10,3)
+          Text = ("0")
+          Alignment = Align.Right
+        }
+        { txtanosamortiza TextBox
+          MoveScaled(22,5,5,3)
+          Text = ("0")
+          Alignment = Align.Center
+        }
+        { TextLabel10 TextLabel
+          MoveScaled(0,2,16,3)
+          Text = ("Valor Económico")
+          Alignment = Align.Center
+        }
+        { txtamortizado TextBox
+          MoveScaled(17,8,10,3)
+          Text = ("0")
+          Alignment = Align.Right
+          ReadOnly = True
+        }
+        { TextLabel12 TextLabel
+          MoveScaled(-1,5,20,3)
+          Text = ("Anos Amortización")
+          Alignment = Align.Center
+        }
+        { TextLabel13 TextLabel
+          MoveScaled(0,8,13,3)
+          Text = ("Amortizado")
+          Alignment = Align.Center
+        }
+        { Button1 ToolButton
+          MoveScaled(27,8,3,3)
+          ToolTip = ("Aplicar valor a todas os crotais")
+          Picture = Picture["icons/cargardisco.png"]
+        }
+      }
+      { frmbaixa Frame
+        MoveScaled(32,67,29,10)
+        Visible = False
+        Text = ("Baixa")
+        { tb9 TextBox
+          MoveScaled(15,3,14,3)
+          Visible = False
+          Alignment = Align.Left
+        }
+        { tlcausa TextLabel
+          MoveScaled(0,3,15,3)
+          Visible = False
+          Text = ("Causa de Baixa")
+          Alignment = Align.Left
+        }
+        { tlbaixa TextLabel
+          MoveScaled(0,6,13,3)
+          Visible = False
+          Text = ("Data de Baixa")
+          Alignment = Align.Left
+        }
+        { tb8 DateBox
+          MoveScaled(15,6,14,3)
+        }
+      }
+      { btdatos Button
+        MoveScaled(55,4,6,6)
+        Visible = False
+        Picture = Picture["icons/fotovaca.png"]
+      }
+      { tbinserir ToolButton
+        MoveScaled(54,78,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Gardar ")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { pbfoto2 PictureBox
+        MoveScaled(22,0,18,15)
+        Font = Font["Arial"]
+        Drop = True
+        Expand = True
+        Ignore = True
+        Stretch = True
+        Border = Border.Etched
+      }
+      { TextLabel14 TextLabel
+        MoveScaled(22,0,19,2)
+        Font = Font["-1"]
+        Text = ("Fotografía Lateral")
+      }
+      { tbcancelar ToolButton
+        MoveScaled(54,78,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Cancelar os Cambios")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+      { TextLabel11 TextLabel
+        MoveScaled(2,0,19,2)
+        Font = Font["-1"]
+        Text = ("Fotografía Frontal")
+      }
+      { pbfoto PictureBox
+        MoveScaled(2,0,19,15)
+        Font = Font["Arial"]
+        Drop = True
+        Expand = True
+        Ignore = True
+        Stretch = True
+        Border = Border.Etched
+      }
+      { tbverfotos ToggleButton
+        MoveScaled(0,15,2,3)
+        Font = Font["Arial"]
+        Text = ("i")
+      }
+      { tb8_1 TextBox
+        MoveScaled(3,80,14,4)
+        Visible = False
+        Font = Font["Arial"]
+      }
+      { dvfoto DirView
+        MoveScaled(35,1,26,19)
+        Visible = False
+      }
+      { fvfoto FileView
+        MoveScaled(35,20,26,18)
+        Visible = False
+      }
+      { btmodificar ToolButton
+        MoveScaled(47,78,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Actualizar Datos")
+        Picture = Picture["icons/modificar.png"]
+      }
+    }
+    { tabla3 ColumnView
+      MoveScaled(72,1,43,60)
+      Visible = False
+      Expand = True
+      Sorted = True
+      Resizable = True
+      ScrollBar = Scroll.Vertical
+    }
+    { Tabla ColumnView
+      MoveScaled(77,7,67,74)
+      Expand = True
+      Sorted = True
+      Resizable = True
+    }
+    { tabla2 ColumnView
+      MoveScaled(82,13,65,79)
+      Visible = False
+      Expand = True
+      Sorted = True
+      Resizable = True
+      ScrollBar = Scroll.Vertical
+    }
+  }
+  { png PictureBox
+    MoveScaled(17,84,3,3)
+    Visible = False
+    Picture = Picture.Load("icons/ok-gando.png")
+  }
+}

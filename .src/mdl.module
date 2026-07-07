@@ -1,0 +1,25 @@
+' Gambas module file
+
+
+Public Function datos_xerais() As Boolean
+ Dim hResult As Result
+  
+ If connempresa.cb_Empresas() Then Return
+   hResult = connempresa.hConn_Empresas.Exec("select * from configuracion")
+     
+Try frminicial.XERAL_NOME = hResult["nome"]
+Try frminicial.XERAL_RUA = hResult["rua"]
+Try frminicial.XERAL_NUMERO = hResult["numero"]
+Try frminicial.XERAL_CP = hResult["cp"]
+Try frminicial.XERAL_POBOACION = hResult["poboacion"]
+Try frminicial.XERAL_PROVINCIA = hResult["provincia"]
+Try frminicial.XERAL_RESPONSABLE = hResult["responsable"]
+Try frminicial.XERAL_CEA = hResult["cea"]
+Try frminicial.XERAL_MAIL = hResult["mail"]
+Try frminicial.XERAL_WEB = hResult["web"]
+Try frminicial.XERAL_CONTROLLEITEIRO = hResult["controlleiteiro"]
+Try frminicial.SAU = hResult["sau"]
+Try frminicial.XERAL_DIRECTORIO_INSTALACION = hResult["directorioinstalacion"]
+Try frminicial.Caption = "AINFOGRA.COM" & "-" & frminicial.XERAL_NOME
+connempresa.Cerra_Empresas()
+End

@@ -1,0 +1,605 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public editando_pedido As Boolean
+Public codigoaeditar As String
+Public actualizar_stock As String
+Public stock As Integer
+Public forma_pago As String
+Public forma_cobro As String
+Private hResul As Result
+Private hResul_proovedor As Result
+Private data_pago As Date
+Public codigo_pedido_ver As String
+Private actualizar_prezo As String
+Private novo_prezo As Float
+Private bpedido As String
+Private bdata As String
+Private bproovedor As String
+Private btotal As String
+Private bfacturado As String
+Private bpedidoproovedor As String
+Private posicion As String
+
+Public Function completar_tabla() As Boolean
+  Dim fecha As Date
+  Dim Clave As String
+  Dim codigo_proovedor As String
+  Dim i As Integer
+  Dim totalive As Float
+  Dim totalsubtotal As Float
+  Dim totaltotal As Float
+  Dim sql As String
+  
+  
+  cvpedidos.Clear()
+  totalive = 0
+  totalsubtotal = 0
+  totaltotal = 0
+  
+  If conn.cb_kfactura() Then Return
+  cvpedidos.Columns.Count = 8
+  cvpedidos.Columns[0].Text = "Pedido"
+  cvpedidos.Columns[0].Width = 80
+  cvpedidos.Columns[1].Text = "Pedido Proovedor"
+  cvpedidos.Columns[1].Width = 80
+  cvpedidos.Columns[2].Text = "Data"
+  cvpedidos.Columns[2].Width = 80
+  cvpedidos.Columns[3].Text = "Proovedor"
+  cvpedidos.Columns[3].Width = 300
+
+  cvpedidos.Columns[4].Text = "IVE"
+  cvpedidos.Columns[4].Width = 70
+  cvpedidos.Columns[4].Alignment = 2
+  cvpedidos.Columns[5].Text = "Subtotal"
+  cvpedidos.Columns[5].Width = 90
+  cvpedidos.Columns[5].Alignment = 2
+  cvpedidos.Columns[6].Text = "Total"
+  cvpedidos.Columns[6].Width = 110
+  cvpedidos.Columns[6].Alignment = 2
+
+  cvpedidos.Columns[7].Text = "Facturado"
+  cvpedidos.Columns[7].Width = 50
+  cvpedidos.Columns[7].Alignment = 3
+  'hResul = conn.hConn_kfactura.Exec("select * from pedidos")
+  'hResul = conn.hConn_kfactura.Exec("select * from pedidos where pedido LIKE &1 or pedido_proovedor LIKE &1 and data LIKE &2 and proovedor LIKE &3 and total LIKE &4 and facturado LIKE &5 ORDER BY pedido DESC", bpedido, bdata, bproovedor, btotal, bfacturado)
+  'hResul = conn.hConn_kfactura.Exec("select * from pedidos where pedido LIKE &1 AND pedido_proovedor LIKE &2 AND data LIKE &3 AND proovedor LIKE &4 AND facturado LIKE &5  ORDER BY pedido DESC", bpedido, bpedidoproovedor, bdata, bproovedor, bfacturado)
+  'hResul = conn.hConn_kfactura.Exec("select * from pedidos where pedido LIKE &1 and data LIKE &2 and proovedor LIKE &3 and total LIKE &4 and pedido_proovedor like &5 ORDER BY pedido DESC", bpedido, bdata, bproovedor, btotal, bpedidoproovedor)
+  sql = "select * from pedidos where pedido Like '" & bpedido & "' AND pedido_proovedor LIKE '%" & bpedidoproovedor & "%' and data Like '" & bdata & "' And proovedor Like '" & bproovedor & "' And facturado Like '" & bfacturado & "' ORDER BY pedido DESC"
+ ' sql = "select * from pedidos where pedido Like '" & bpedido & "' and data Like '" & bdata & "' And proovedor Like '" & bproovedor & "' And facturado Like '" & bfacturado & "' ORDER BY pedido DESC"
+  hResul = conn.hConn_kfactura.Exec(sql)
+  Do While hResul.Available
+  Clave = hResul["pedido"]
+  cvpedidos.Add(Clave, Clave)
+  cvpedidos[Clave][1] = hResul["pedido_proovedor"]
+  fecha = hResul["data"]
+  'cvpedidos[Clave][2] = Day(fecha) & "/" & Month(fecha) & "/" & Year(fecha)
+  
+  
+  System.Language = "es_ES"
+  cvpedidos[Clave][2] = Format(Date(fecha), "dd/mm/yyyy")
+  codigo_proovedor = hResul["proovedor"]
+  
+  If conn.cb_kfactura() Then Return
+  hResul_proovedor = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1", codigo_proovedor)
+  If (hResul_proovedor.Available = True) Then cvpedidos[Clave][3] = hResul_proovedor["razon_social"]
+  cvpedidos[Clave][4] = hResul["ive"]
+  totalive = totalive + hResul["ive"]
+  cvpedidos[Clave][5] = hResul["subtotal"]
+  totalsubtotal = totalsubtotal + hResul["subtotal"]
+  cvpedidos[Clave][6] = hResul["total"]
+  totaltotal = totaltotal + hResul["total"]
+  cvpedidos[Clave][7] = hResul["facturado"]
+  hResul.MoveNext
+  Loop
+
+Clave = "TOTAL"
+cvpedidos.Add(Clave, Clave)
+cvpedidos[Clave][1] = ""
+cvpedidos[Clave][2] = ""
+cvpedidos[Clave][3] = ""
+cvpedidos[Clave][4] = totalive
+cvpedidos[Clave][5] = totalsubtotal
+cvpedidos[Clave][6] = totaltotal
+cvpedidos[Clave][7] = ""
+  
+
+conn.CerrarC_kfactura()
+'volver a posicion
+If (posicion <> "") Then
+  cvpedidos.MoveFirst
+
+For i = 0 To cvpedidos.Count
+If (cvpedidos.item.Key = posicion) Then
+'cvpedidos.item.EnsureVisible
+cvpedidos.item.Picture = png.Picture
+cvpedidos.Item.Selected = True
+Break
+Else
+cvpedidos.MoveNext
+End If
+Next
+End If
+
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+
+
+
+bpedido = "%"
+bdata = "%"
+bproovedor = "%"
+btotal = "%"
+bfacturado = "%"
+bpedidoproovedor = "%"
+txtbpedido.Text = Year(Now)
+Try completar_tabla()
+ 
+
+End
+
+
+Public Sub tbfacturar_Click()
+'preguntar tipo pago
+posicion = cvpedidos.Current.key
+If (cvpedidos.Current[7] = True) Then
+  Message.Warning("Pedido XA Facturado, Imposible Volver Facturar")
+  Else
+    frmlistarpedidos.forma_pago = "contado"
+  frmtipopago.texto_tipo_pago = "Seleccione Forma de Pago"
+    frmtipopago.ShowModal
+    editar_datos()
+    
+End If
+
+
+ Catch
+
+
+End
+
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_kfactura()
+
+If (cvpedidos.Current[4] = True) Then
+  Message.Warning("Pedido XA Facturado, imposible volver facturar")
+  Else
+  sCriteria = "pedido=&1"
+  parametro = cvpedidos.Current[0]
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("pedidos", sCriteria, parametro)
+  hResult["facturado"] = True
+  'Update the value
+   hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+  conn.CerrarC_kfactura()
+  If Error Then
+    Message.Error("Produciuse un Erro, volva intentalo")
+    Else
+      insertar_factura()
+    End If
+End If
+
+End
+
+
+Public Function eliminar_factura() As Boolean
+Dim sCriteria As String
+Dim parametro As String
+Dim hResult As Result
+Dim hResul3 As Result
+Dim num_registros As Integer
+
+'actualizar a taboa de pedidos
+ If conn.cb_kfactura() Then Return
+ 
+sCriteria = "pedido=&1"
+parametro = cvpedidos.Current[0]
+conn.hConn_kfactura.Begin
+hResult = conn.hConn_kfactura.Edit("pedidos", sCriteria, parametro)
+hResult["facturado"] = False
+Try hResult.Update
+Try conn.hConn_kfactura.Commit
+
+' temos que desactualizar o stock antes de eliminar as liñas do pedido
+
+ If conn.cb_kfactura() Then Return
+hResul3 = conn.hConn_kfactura.Exec("select * from lineafactura where pedido=&1", cvpedidos.Current[0])
+num_registros = hResul3.Count
+
+If (num_registros = 1) Then
+  actualizar_stock = hResul3["codigo"]
+  Try stock = hResul3["uds"]
+  Try desactualizar_stock()
+Else
+Do While hResul3.Available
+  actualizar_stock = hResul3["codigo"]
+  Try stock = hResul3["uds"]
+  Try desactualizar_stock()
+ hResul3.MoveNext
+Loop
+End If
+
+ 
+'Eliminar factura  correspondente o pedido
+ If conn.cb_kfactura() Then Return
+conn.hConn_kfactura.Exec("delete from facturas where pedido=&1", cvpedidos.Current[0])  ' eliminamos a factura creada
+conn.hConn_kfactura.Exec("delete from lineafactura where pedido=&1", cvpedidos.Current[0]) ' eliminamos as liñas da factura
+conn.hConn_kfactura.Exec("delete from pagos where cod_factura=&1", cvpedidos.Current[0]) ' eliminamos o pago ¡sen pagar¡
+
+If Error Then
+ frmerro.textoerro = "Non se puido eliminar a factura correspondente o pedido, por favor elimine a factura manualmente"
+    frmerro.codigoerro = "0126"
+    frmerro.Show
+
+End If
+cvpedidos.Clear()
+completar_tabla()
+conn.CerrarC_kfactura()
+
+End
+
+Public Function desactualizar_stock() As Boolean
+Dim sCriteria As String
+Dim parametro As String
+Dim stock_inicial As Integer
+Dim hResul4 As Result
+
+'actualizar a taboa de pedidos
+ If conn.cb_kfactura() Then Return
+ hResul4 = conn.hConn_kfactura.Exec("select * from productos where id=&1", actualizar_stock)
+ Try stock_inicial = CInt(hResul4["stock"])
+ 
+sCriteria = "id=&1"
+parametro = actualizar_stock
+conn.hConn_kfactura.Begin
+hResul4 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+hResul4["stock"] = stock_inicial - stock
+Try hResul4.Update
+Try conn.hConn_kfactura.Commit
+
+
+End
+
+Public Function insertar_factura() As Boolean
+Dim hResul2 As Result
+Dim hResul3 As Result
+Dim fecha As Date
+
+'Inserir factura  
+'buscamos a data do pedido
+If conn.cb_kfactura() Then Return
+hResul3 = conn.hConn_kfactura.Exec("select * from pedidos where pedido=&1", cvpedidos.Current[0])
+fecha = hResul3["data"]
+
+Select Case forma_pago
+Case "contado"
+data_pago = fecha
+Case "10 dias"
+data_pago = DateAdd(fecha, 5, 10)
+Case "30 dias"
+data_pago = DateAdd(fecha, 5, 30)
+Case "45 dias"
+data_pago = DateAdd(fecha, 5, 45)
+Case "60 dias"
+data_pago = DateAdd(fecha, 5, 60)
+Case "90 dias"
+data_pago = DateAdd(fecha, 5, 90)
+Case "120 dias"
+data_pago = DateAdd(fecha, 5, 120)
+End Select
+
+conn.hConn_kfactura.Exec("insert into pagos values (&1,&2,&3,&4,&5,&6)", cvpedidos.Current[0], fecha, data_pago, "0", "", cvpedidos.Current[6])
+' fin completar lineas pagos
+conn.hConn_kfactura.Exec("insert into facturas values (&1,&2,&3,&4,&5,&6,&7,&8)", cvpedidos.Current[0], cvpedidos.Current[1], fecha, cvpedidos.Current[3], cvpedidos.Current[4], cvpedidos.Current[5], cvpedidos.Current[6], "0")
+ ' vexamos como ler as liñas do pedido e como poder insertalas en liñas de factura
+hResul2 = conn.hConn_kfactura.Exec("select * from lineapedido where pedido=&1", cvpedidos.Current[0])
+  
+    Do While hResul2.Available
+    conn.hConn_kfactura.Exec("insert into lineafactura values (&1,&2,&3,&4,&5,&6,&7,&8)", hResul2["id"], hResul2["pedido"], hResul2["codigo"], hResul2["descripcion"], hResul2["uds"], hResul2["prezo"], hResul2["total"], hResul2["conta"])
+    'control de stocks, teño que actualizar os stocks de cada productos
+           actualizar_stock = hResul2["codigo"]
+           stock = hResul2["uds"]
+           actualizar_prezo = hResul2["codigo"]
+           novo_prezo = hResul2["prezo"]
+           control_stocks()
+           control_prezo_total()
+    hResul2.MoveNext
+    Loop
+             
+    If Error Then
+    message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+    End If
+
+conn.CerrarC_kfactura()
+
+completar_tabla()
+
+ End
+ 
+Public Function control_stocks() As Boolean
+Dim sCriteria As String
+Dim parametro As String
+Dim stock_inicial As Integer
+Dim hResul4 As Result
+
+'actualizar a taboa de pedidos
+ If conn.cb_kfactura() Then Return
+ hResul4 = conn.hConn_kfactura.Exec("select * from productos where id=&1", actualizar_stock)
+ stock_inicial = CFloat(hResul4["stock"])
+ 
+sCriteria = "id=&1"
+parametro = actualizar_stock
+conn.hConn_kfactura.Begin
+hResul4 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+hResul4["stock"] = CFloat(stock_inicial) + CFloat(stock)
+Try hResul4.Update
+Try conn.hConn_kfactura.Commit
+  
+End
+
+Public Function control_prezo() As Boolean
+Dim sCriteria As String
+Dim parametro As String
+Dim prezo_inicial As Integer
+Dim hResul5 As Result
+
+'actualizar a taboa de pedidos
+ If conn.cb_kfactura() Then Return
+ hResul5 = conn.hConn_kfactura.Exec("select * from productos where id=&1", actualizar_prezo)
+ prezo_inicial = CFloat(hResul5["prezo"])
+ 
+sCriteria = "id=&1"
+parametro = actualizar_prezo
+conn.hConn_kfactura.Begin
+hResul5 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+If (hResul5["prezo"] > 0) Then
+hResul5["prezo"] = (prezo_inicial + novo_prezo) / 2
+Else
+hResul5["prezo"] = novo_prezo
+End If
+
+Try hResul5.Update
+Try conn.hConn_kfactura.Commit
+  
+  
+End
+
+Public Function control_prezo_total() As Boolean
+Dim sCriteria As String
+Dim parametro As String
+Dim hResul8 As Result
+
+If conn.cb_kfactura() Then Return
+sCriteria = "id=&1"
+parametro = actualizar_prezo
+conn.hConn_kfactura.Begin
+hResul8 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+hResul8["prezo"] = novo_prezo
+Try hResul8.Update
+Try conn.hConn_kfactura.Commit
+      
+End
+
+
+Public Sub tbdesfacturar_Click()
+Dim HRES As Integer
+Dim hResul5 As Result
+
+posicion = cvpedidos.Current.key
+If (cvpedidos.Current[7] = False) Then
+  Message.Warning("Pedido NON Facturado, Imposible Eliminar a Factura Asociada")
+  Else
+    ' comprobamos se non hai pagos xa vencidos-pagados
+     If conn.cb_kfactura() Then Return
+    hResul5 = conn.hConn_kfactura.Exec("select * from pagos where cod_factura=&1", cvpedidos.Current[0])
+    If hResul5["pagado"] = True Then
+    Message.Info("Non se pode eliminar a factura asociada xa que está Pagada.<P> Elimine o pago se desexa eliminar a Factura")
+    Else
+    ' fin comprobacion
+          If cvpedidos.Current = Null Then Return
+              HRES = Message.Warning("! ATENCIÓN ¡, Eliminarase automáticamente a Factura correspondente o Pedido. ¿Desexa Continuar?", " NON ", " SI ")
+                If HRES = 2 Then eliminar_factura()
+          End If
+End If
+
+ 
+End
+
+
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+  
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+Public Sub cvpedidos_DblClick()
+Dim fecha As String
+Dim hResul As Result
+
+
+posicion = cvpedidos.Current.key
+
+
+If (cvpedidos.Current[7] = "T") Then
+ Try codigo_pedido_ver = cvpedidos.Current[0]
+ Try frmverpedido.ShowModal
+Else
+If (cvpedidos.Current[0] <> "TOTAL") Then
+'buscamos fecha por base de datos
+  If conn.cb_kfactura() Then Return
+  hResul = conn.hConn_kfactura.Exec("select * from pedidos where pedido=&1", cvpedidos.Current[0])
+  If (hResul.Available = True) Then
+  fecha = hResul["data"]
+  End If
+  
+  
+frmpedidomodificar.pedido = cvpedidos.Current[0]
+frmpedidomodificar.pedproovedor = cvpedidos.Current[1]
+frmpedidomodificar.data = cvpedidos.Current[2]
+frmpedidomodificar.proovedor = cvpedidos.Current[3]
+Try frmpedidomodificar.factura_ive = (((cvpedidos.Current[4] / cvpedidos.Current[5]) * 100))
+frmpedidomodificar.ShowModal
+End If
+End If
+
+End
+
+
+Public Sub txtbpedido_Change()
+Inc Application.Busy
+  bpedido = "%" & txtbpedido.Text & "%"
+  If (txtbpedido.Text = "") Then
+  bpedido = "%"
+  End If
+  Try completar_tabla()
+Dec Application.Busy  
+
+End
+
+Public Sub txtbdata_Change()
+Dim dataintermedia As String[]
+
+Inc Application.Busy
+ ' bdata = "%" & txtbdata.Text & "%"
+ 
+  
+     dataintermedia = Split(txtbdata.Text, "/", "", 0)
+     
+     If (dataintermedia.Count = 0) Then 
+       bdata = "%"
+     End If
+     If (dataintermedia.Count = 1) Then 
+       bdata = "%-" & dataintermedia[0] & "%"
+     End If
+      If (dataintermedia.Count = 2) Then 
+       bdata = "%-" & dataintermedia[1] & "%-" & dataintermedia[0] & "%"
+     End If
+     If (dataintermedia.Count = 3) Then 
+       bdata = "%" & dataintermedia[2] & "%-" & dataintermedia[1] & "-" & dataintermedia[0] & "%"
+     End If
+      
+     'Endif
+     'bdata = dataintermedia[2] & "-" & dataintermedia[1] & "-" & dataintermedia[0]
+     'bdata = "%" & bdata & "%"
+     
+   'Endif
+   
+  
+  If (txtbdata.Text = "") Then
+  bdata = "%"
+  End If
+  
+  Try completar_tabla()
+Dec Application.Busy
+End
+
+Public Sub txtbproovedor_Change()
+  bproovedor = "%" & txtbproovedor.Text & "%"
+   
+  If conn.cb_kfactura() Then Return
+  hResul_proovedor = conn.hConn_kfactura.Exec("select * from proovedor where razon_social LIKE &1", bproovedor)
+  If (hResul_proovedor.Available = True) Then bproovedor = "%" & hResul_proovedor["dni"] & "%"
+  
+  If (txtbproovedor.Text = "") Then
+  bproovedor = "%"
+  End If
+  Try completar_tabla()
+End
+
+
+
+Public Sub txtbfacturado_Change()
+  If (txtbfacturado.Text = "Todos") Then bfacturado = "%"
+  If (txtbfacturado.Text = "Facturado") Then bfacturado = "1"
+  If (txtbfacturado.Text = "Non Facturado") Then bfacturado = "0"
+ 
+ Try completar_tabla()
+ 
+ If (txtbfacturado.Text = "Non Facturado") Then
+ tbfacturartodo.Visible = True
+ Else
+ tbfacturartodo.Visible = False
+ End If
+
+End
+
+Public Sub txtbpedidoproovedor_Change()
+
+   bpedidoproovedor = "%" & txtbpedidoproovedor.Text & "%"
+  If (txtbpedidoproovedor.Text = "") Then
+  bpedidoproovedor = "%"
+  End If
+  Try completar_tabla()
+
+End
+
+Public Sub tbfacturartodo_Click()
+Dim total_rexistros As Integer
+Dim i As Integer
+i = 1
+
+Try total_rexistros = cvpedidos.Count
+ 
+ For i = 1 To total_rexistros
+     cvpedidos.MoveFirst
+     cvpedidos.item.Selected = True
+     tbfacturar_Click()
+     Try completar_tabla()
+    ' cvpedidos.Current.Delete
+ Next
+ 
+ Try completar_tabla()
+ Catch
+End
+
+
+
+
+
+
+
+Public Sub HBox2_MouseDown()
+
+  
+
+End
+
+Public Sub HBox1_MouseDown()
+
+  
+
+End
+
+Public Sub cvpedidos_Click()
+
+  
+
+End

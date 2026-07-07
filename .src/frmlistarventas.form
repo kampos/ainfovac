@@ -1,0 +1,92 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,129,57)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Listado de Vendas")
+  Icon = Picture["icons/14-listarfacturas.png"]
+  Arrangement = Arrange.Column
+  { Panel2 Panel
+    MoveScaled(0,0,8,58)
+    Expand = True
+    { png PictureBox
+      MoveScaled(3,54,3,3)
+      Visible = False
+      Picture = Picture.Load("icons/ok-vendas.png")
+    }
+    { tbfacturar ToolButton
+      MoveScaled(1,5,6,6)
+      ToolTip = ("Marcar como Cobrado")
+      Picture = Picture["icons/listadocobros.png"]
+    }
+    { tbdesfacturar ToolButton
+      MoveScaled(1,14,6,6)
+      ToolTip = ("Marcar coma NON Cobrado")
+      Picture = Picture["icons/eliminarcobros.png"]
+    }
+  }
+  { Panel1 Panel
+    MoveScaled(8,0,121,61)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox2 HBox
+      MoveScaled(0,0,121,5)
+      AutoResize = True
+      Margin = True
+      { Pedido Label
+        MoveScaled(2,0,9,4)
+        Font = Font["Helvetica Condensed"]
+        Alignment = Align.Right
+        Text = ("Factura")
+      }
+      { txtbfactura TextBox
+        MoveScaled(12,0,10,4)
+      }
+      { Pedido2 Label
+        MoveScaled(23,0,6,4)
+        Alignment = Align.Right
+        Text = ("Data")
+      }
+      { txtbdata TextBox
+        MoveScaled(30,0,9,4)
+      }
+      { Pedido5 Label
+        MoveScaled(40,0,7,4)
+        Alignment = Align.Right
+        Text = ("Cliente")
+      }
+      { txtbcliente TextBox
+        MoveScaled(48,0,15,4)
+      }
+      { Pedido3 Label
+        MoveScaled(64,0,6,4)
+        Alignment = Align.Right
+        Text = ("Total")
+      }
+      { txtbtotal TextBox
+        MoveScaled(71,0,8,4)
+      }
+      { Pedido4 Label
+        MoveScaled(81,0,8,4)
+        Alignment = Align.Right
+        Text = ("Cobros")
+      }
+      { txtbcobros ComboBox
+        MoveScaled(90,0,15,4)
+        List = [("Todos"), ("Cobrados"), ("Non Cobrados")]
+        Text = ("Todos")
+      }
+    }
+    { HBox1 HBox
+      MoveScaled(0,5,121,51)
+      Expand = True
+      { cvpedidos ColumnView
+        MoveScaled(0,0,100,37)
+        Expand = True
+        Sorted = True
+        Resizable = True
+      }
+    }
+  }
+}

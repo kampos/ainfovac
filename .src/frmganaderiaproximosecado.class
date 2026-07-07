@@ -1,0 +1,212 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+' Actualizado para Ubuntu 25.10 + WeasyPrint
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+
+Public Sub header()
+  Dim titulo As String
+  Dim sRutaCSS As String
+  Dim sRutaLogo As String
+
+  titulo = "Proximos Secados   " & Format(Date(Now), "dd/mm/yyyy")
+  
+  ' Rutas seguras
+  sRutaCSS = System.User.Home &/ ".ainfovac/informes/config.css"
+  sRutaLogo = System.User.Home &/ ".ainfovac/informes/logo.png"
+
+  Print #hFile, "<head> "
+  Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+  Print #hFile, "<title>INFORMES</title> "
+  
+  ' Protección CSS
+  If Exist(sRutaCSS) Then
+    Print #hFile, "<link href='file://" & sRutaCSS & "' rel='stylesheet' type='text/css'/> "
+  End If
+  
+  Print #hFile, "</head> "
+  Print #hFile, "<body> "
+  Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+  Print #hFile, "  <tr> "
+  Print #hFile, "    <td colspan='6' class='header'>" & titulo & "</td>"
+  
+  ' Protección Logo
+  If Exist(sRutaLogo) Then
+    Print #hFile, "    <td colspan='3' class='header'> <img src='file://" & sRutaLogo & "'></td>"
+  Else
+    Print #hFile, "    <td colspan='3' class='header'></td>"
+  End If
+  
+  Print #hFile, "  </tr> "
+  Print #hFile, "  <tr> "
+  Print #hFile, "    <td class='cuadros2'> CODIGO </td>"
+  Print #hFile, "    <td class='cuadros2'> NOME</td>"
+  Print #hFile, "    <td class='cuadros2'> NACEMENTO </td>"
+  Print #hFile, "    <td class='cuadros2'> INSEMINACION </td>"
+  Print #hFile, "    <td class='cuadros2'> PARTO </td>"
+  Print #hFile, "    <td class='cuadros2'> TORO </td>"
+  Print #hFile, "    <td class='cuadros2'> D.L. </td>"
+  Print #hFile, "    <td class='cuadros2'> FALTAN </td>"
+  Print #hFile, "    <td class='cuadros2'> SECADO </td>"
+  Print #hFile, "  </tr> "
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String, p7 As String, p8 As String, p9 As String)
+  
+  Print #hFile, "  <tr " & cor_fila & "> "
+  
+  ' Textos (Alineados a la izquierda)
+  Print #hFile, "    <td class='cuadros'>" & p1 & "</td>" ' Codigo
+  Print #hFile, "    <td class='cuadros'>" & p2 & "</td>" ' Nome
+  
+  ' Fechas y Números (Alineados a la DERECHA con estilo CSS)
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p3 & "</td>" ' Nacemento
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p4 & "</td>" ' Inseminacion
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p5 & "</td>" ' Parto
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p6 & "</td>" ' Toro
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p7 & "</td>" ' D.L.
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p8 & "</td>" ' Faltan
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p9 & "</td>" ' Secado
+  
+  Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+  Dim numcolor As Integer
+  Dim data_actual As Date
+  Dim data_finalizacion As Date
+  Dim dias_gestacion As Integer
+  Dim hResult_vaca As Result
+  Dim hoxe As Date
+  Dim dias As Integer
+  Dim hResult_aborto As Result
+  Dim hResult_diag As Result
+  Dim data_inseminacion_vaca As Date
+  Dim hResult_ver_vacas As Result
+  Dim hResult_ver_vacas_inseminacion As Result
+  Dim data_secado As Date
+  Dim hResult_PARTO_POSTERIOR As Result
+  Dim data_parto As Date
+  Dim hResult_secado As Result
+  Dim hResultpartos As Result
+
+  numcolor = 0
+  If Exist(flname) Then Kill flname
+  
+  hFile = Open flname For Write Create
+  header()
+      
+  data_actual = Date(Now)
+  data_finalizacion = DateAdd(data_actual, 5, 30)
+  
+  If conn.cb_gando() Then Return
+
+  hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+  
+  Do While hResult_ver_vacas.Available
+       hResult_ver_vacas_inseminacion = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo=&1", hResult_ver_vacas["codigo"])
+       hResult_ver_vacas_inseminacion.MoveLast
+       
+       If (hResult_ver_vacas_inseminacion.Available = True) Then
+          data_inseminacion_vaca = hResult_ver_vacas_inseminacion["data"]
+          hResult_diag = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+          hResult_diag.MoveLast
+          
+          If (hResult_diag.Available = True) Then
+              hResult_aborto = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  
+              If (hResult_aborto.Available = False) Then
+                  hResult_PARTO_POSTERIOR = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                  
+                  If (hResult_PARTO_POSTERIOR.Available = False) Then
+                    hResult_secado = conn.hConn_gando.Exec("select * from secado where codigo=&1 and data>=&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+                    
+                    If (hResult_secado.Available = False) Then
+                        hoxe = Date(Now)
+                        data_parto = DateAdd(data_inseminacion_vaca, 8, 9)
+                        data_secado = DateAdd(data_inseminacion_vaca, 8, 7)
+                        dias_gestacion = DateDiff(hResult_ver_vacas_inseminacion["data"], hoxe, 5)
+                        dias = DateDiff(hoxe, data_secado, 5)
+                        
+                        If (data_secado <= data_finalizacion) Then
+                          'comprobamos que non sexa o primeiro parto
+                          hResultpartos = conn.hConn_gando.Exec("select * from parto where codigo=&1", hResult_ver_vacas_inseminacion["codigo"])
+                          If (hResultpartos.Count > 0) Then
+                                Inc pb1.Value
+                                If pb1.Value = 100 Then pb1.Value = 0
+                                
+                                colorear = "bgcolor='#FFFFFF'"
+                                If numcolor = 1 Then
+                                    colorear = "bgcolor='#EDEDED'"
+                                    numcolor = -1
+                                End If
+                                
+                                hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+                                
+                                content(CStr(colorear), hResult_ver_vacas["codigo"], Conv$(hResult_vaca["nome"], System.Charset, "ISO-8859-1"), Format(hResult_vaca["data_nacemento"], "dd/mm/yyyy"), Format(hResult_ver_vacas_inseminacion["data"], "dd/mm/yyyy"), Format(data_parto, "dd/mm/yyyy"), hResult_ver_vacas_inseminacion["toro"], dias_gestacion, dias, Format(data_secado, "dd/mm/yyyy"))
+                                Inc numcolor
+                          End If
+                        End If
+                    End If
+                  End If
+              End If
+          End If
+       End If
+       hResult_ver_vacas.MoveNext
+  Loop
+
+  conn.CerrarC_gando()
+
+  footer()
+  Close #hFile
+   
+  ' --- CAMBIO CRÍTICO: SUSTITUCIÓN DE WKHTMLTOPDF POR WEASYPRINT ---
+  
+  Dim sEntrada As String
+  Dim sSalida As String
+  
+  sEntrada = flname
+  sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+  
+  ' Borramos anterior
+  Try Kill sSalida
+  
+  ' Convertimos
+  Exec ["weasyprint", sEntrada, sSalida] Wait
+  
+  ' Abrimos
+  If Exist(sSalida) Then
+     Wait 0.5
+     Exec ["xdg-open", sSalida]
+  Else
+     Message.Error("No se pudo generar el PDF de Secados.")
+  End If
+  
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+  Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Partos.html"
+  Me.center
+  Try printit(False)
+End
+
+Public Sub Label1_MouseDown()
+End
+
+Public Sub pb1_MouseDown()
+End

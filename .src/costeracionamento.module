@@ -1,0 +1,103 @@
+' Gambas module file
+
+
+Public Function racionamento_latacion_kg() As Float
+Dim hResult As Result
+Dim total_kg As Float
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "produccion")
+   Do While hResult.Available
+   total_kg = total_kg + hResult["kgmatseca"]
+   hResult.MoveNext
+   Loop
+   Return total_kg
+ conn.CerrarC_gando()
+End
+
+Public Function racionamento_concentrado() As Float
+' empregaremolo para o indice de conversión (racionamento) xa que temos que quitar os forraxes
+Dim hResult As Result
+Dim total_kg As Float
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "produccion")
+   Do While hResult.Available
+   If (hResult["codigo"] > 100999 And hResult["codigo"] < 103000) Then
+   total_kg = total_kg + hResult["kgmatseca"]
+   End If
+   hResult.MoveNext
+   Loop
+   Return total_kg
+ conn.CerrarC_gando()
+End
+
+Public Function racionamento_latacion_coste() As Float
+Dim hResult As Result
+Dim total_coste As Float
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "produccion")
+   Do While hResult.Available
+   total_coste = total_coste + hResult["coste"]
+   hResult.MoveNext
+   Loop
+   Return total_coste
+conn.CerrarC_gando()
+End
+
+Public Function racionamento_secas_kg() As Float
+Dim hResult As Result
+Dim total_kg As Float
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "secas")
+   Do While hResult.Available
+   total_kg = total_kg + hResult["kgmatseca"]
+   hResult.MoveNext
+   Loop
+   Return total_kg
+ conn.CerrarC_gando()
+End
+
+Public Function racionamento_secas_coste() As Float
+Dim hResult As Result
+Dim total_coste As Float
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "secas")
+   Do While hResult.Available
+   total_coste = total_coste + hResult["coste"]
+   hResult.MoveNext
+   Loop
+   Return total_coste
+conn.CerrarC_gando()
+End
+
+Public Function racionamento_novillas_kg() As Float
+Dim hResult As Result
+Dim total_kg As Float
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "novillas")
+   Do While hResult.Available
+   total_kg = total_kg + hResult["kgmatseca"]
+   hResult.MoveNext
+   Loop
+   
+   Return total_kg
+ conn.CerrarC_gando()
+End
+Public Function racionamento_novillas_coste() As Float
+Dim hResult As Result
+Dim total_coste As Float
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "novillas")
+   Do While hResult.Available
+   total_coste = total_coste + hResult["coste"]
+   hResult.MoveNext
+   Loop
+   Return total_coste
+conn.CerrarC_gando()
+End

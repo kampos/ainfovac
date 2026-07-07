@@ -1,0 +1,146 @@
+' Gambas class file
+
+Public codigo As String
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Wait 0.1
+Try acoplamento()
+  
+
+End
+
+
+
+Private Function acoplamento() As Boolean
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim hResult_vaca As Result
+Dim hResult_vac As Result
+Dim datos As New String[5]
+Dim clave As Integer
+Dim id As Integer
+Dim sentencia As String
+Dim continuar As Boolean
+Dim pos1 As Integer
+Dim pos2 As Integer
+Dim pos3 As Integer
+Dim pos4 As Integer
+Dim pos5 As Integer
+Dim pos6 As Integer
+Dim pos7 As Integer
+Dim pos8 As Integer
+Dim pos9 As Integer
+Dim pos10 As Integer
+Dim total As Integer
+
+  
+id = 0
+Tabla.Clear
+ Tabla.Columns.Count = 3
+  Tabla.Columns[0].Text = "id"
+  Tabla.Columns[0].Width = 0
+  Tabla.Columns[1].Text = "codigo"
+  Tabla.Columns[2].Text = "toro"
+
+
+If conn.cb_xenes() Then Return
+hResult_vac = conn.hConn_xenes.Exec("select * from crotais WHERE calificacionfinal>&1", "1")
+
+Do While hResult_vac.Available
+  If conn.cb_xenes() Then Return
+  Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "conformacion")
+  Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "grupa")
+  Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "fortaleza_leiteira")
+  Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "sistema_mamario")
+  Try conn.hConn_xenes.Exec("delete from paso where texto=&1", "membros_aplomos")
+
+   Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "conformacion", hResult_vac["estructura"])
+   Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "grupa", hResult_vac["grupa"])
+   Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "fortaleza_leiteira", hResult_vac["estructuraleiteira"])
+   Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "sistema_mamario", hResult_vac["sistemamamario"])
+   Try conn.hConn_xenes.Exec("insert into paso values (&1,&2)", "membros_aplomos", hResult_vac["patapes"])
+
+   hResult2 = conn.hConn_xenes.Exec("select * from paso ORDER BY dato DESC")
+   If (hResult2.Available = True) Then
+    datos[0] = hResult2["texto"]
+    hResult2.MoveNext
+    datos[1] = hResult2["texto"]
+    hResult2.MoveNext
+    datos[2] = hResult2["texto"]
+    hResult2.MoveNext
+    datos[3] = hResult2["texto"]
+    hResult2.MoveNext
+    datos[4] = hResult2["texto"]
+    hResult2.MoveNext
+    End If
+
+    sentencia = "select * from toros ORDER BY " & datos[0] & " DESC , " & datos[1] & " DESC, " & datos[2] & " DESC, " & datos[3] & " DESC, " & datos[4] & " DESC"
+    hResult3 = conn.hConn_xenes.Exec(sentencia)
+    Tabla.Clear
+    hResult3.MoveFirst
+    Do While hResult3.Available
+    If (hResult3["conformacion"] <> "0" And hResult3["fortaleza_leiteira"] <> "0" And hResult3["sistema_mamario"] <> "0") Then
+    'examinar consaguinidade
+    If conn.cb_gando() Then Return
+    hResult_vaca = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult_vac["codigo"])
+    continuar = True
+     If (hResult_vaca["pai"] = hResult3["codigo"]) Then continuar = False
+     If (hResult_vaca["paiabo"] = hResult3["codigo"]) Then continuar = False
+     If (hResult_vaca["paiaboa"] = hResult3["codigo"]) Then continuar = False
+     If (continuar = True) Then
+     
+      Inc id
+      Clave = id
+      Tabla.Add(Clave, Clave)
+      Tabla[Clave][1] = hResult3["codigo"]
+      Tabla[Clave][2] = hResult3["nome"]
+        If (hResult3["codigo"] = codigo) Then
+          If (id = 1) Then Inc pos1
+          If (id = 2) Then Inc pos2
+          If (id = 3) Then Inc pos3
+          If (id = 4) Then Inc pos4
+          If (id = 5) Then Inc pos5
+          If (id = 6) Then Inc pos6
+          If (id = 7) Then Inc pos7
+          If (id = 8) Then Inc pos8
+          If (id = 9) Then Inc pos9
+          If (id = 10) Then Inc pos10
+        End If
+      End If
+    End If
+    hResult3.MoveNext
+    Loop
+
+id = 0
+Tabla.Clear
+hResult_vac.MoveNext
+Loop
+
+total = pos1 + pos2 + pos3 + pos4 + pos5 + pos6 + pos7 + pos8 + pos9 + pos10
+
+txtpos1.Text = Round((pos1 / total) * 100, 0) & "%"
+txtpos2.Text = Round((pos2 / total) * 100, 0) & "%"
+txtpos3.Text = Round((pos3 / total) * 100, 0) & "%"
+txtpos4.Text = Round((pos4 / total) * 100, 0) & "%"
+txtpos5.Text = Round((pos5 / total) * 100, 0) & "%"
+txtpos6.Text = Round((pos6 / total) * 100, 0) & "%"
+txtpos7.Text = Round((pos7 / total) * 100, 0) & "%"
+txtpos8.Text = Round((pos8 / total) * 100, 0) & "%"
+txtpos9.Text = Round((pos9 / total) * 100, 0) & "%"
+txtpos10.Text = Round((pos10 / total) * 100, 0) & "%"
+
+Dec Application.Busy
+End
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,333 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Public Sub tbinserir_Click()
+If (txtdni.Text = "" Or txtano.Text = "" Or txtmes.Text = "" Or txttotal.Text = "") Then
+message.Info("Faltan Datos")
+Else
+comprobar_nominas_gardadas()
+
+End If
+
+
+End
+Private Function inserir_rexistro() As Boolean
+
+Dim hresult As Result
+Dim id As Integer
+id = 0
+
+If conn.cb_gf() Then Return
+Try hresult = conn.hConn_gf.Exec("select * from nominas")
+Try hresult.MoveLast
+Try id = hresult["id"]
+Inc id
+
+If conn.cb_gf() Then Return
+ Try conn.hConn_gf.Exec("insert into nominas values (&1,&2,&3,&4,&5,&6,&7)", id, txtdni.Text, txtano.Text, txtmes.Text, txtbase.Text, txtss.Text, txttotal.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  completar_tabla()
+  End If
+conn.CerrarC_gf()
+End
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  Dim buscar As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_gf() Then Return
+  Tabla.Columns.Count = 7
+  Tabla.Columns[0].Text = ""
+  Tabla.Columns[0].Width = "0"
+  Tabla.Columns[1].Text = "DNI"
+  Tabla.Columns[1].Width = "100"
+  Tabla.Columns[2].Text = "ANO"
+  Tabla.Columns[3].Text = "MES"
+  Tabla.Columns[4].Text = "BASE IMPOÑIBLE"
+  Tabla.Columns[4].Alignment = 2
+  Tabla.Columns[5].Text = "SEG.SOCIAL"
+  Tabla.Columns[5].Alignment = 2
+  Tabla.Columns[6].Text = "TOTAL"
+  Tabla.Columns[6].Alignment = 2
+ 
+  buscar = "%" & txtfano.Text & "%"
+  hResult = conn.hConn_gf.Exec("select * from nominas where ano like &1", buscar)
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["dni"]
+  Tabla[Clave][2] = hResult["ano"]
+  Tabla[Clave][3] = hResult["mes"]
+  Tabla[Clave][4] = hResult["base"]
+  Tabla[Clave][5] = hResult["ss"]
+  Tabla[Clave][6] = hResult["total"]
+   
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+  
+End
+
+
+Private Function completar_tabla_traballadores() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_gf() Then Return
+  tbtraballadores.Columns.Count = 6
+  tbtraballadores.Columns[0].Text = "DNI"
+  Tabla.Columns[0].Width = 90
+  tbtraballadores.Columns[1].Text = "NOME"
+  tbtraballadores.Columns[1].Width = 90
+  tbtraballadores.Columns[2].Text = "APELIDOS"
+  tbtraballadores.Columns[2].Width = 180
+  tbtraballadores.Columns[3].Text = "B.I"
+  tbtraballadores.Columns[3].Alignment = 2
+  tbtraballadores.Columns[4].Text = "S.S"
+  tbtraballadores.Columns[4].Alignment = 2
+  tbtraballadores.Columns[5].Text = "TOT"
+  tbtraballadores.Columns[5].Alignment = 2
+   hResult = conn.hConn_gf.Exec("select * from persoal")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  tbtraballadores.Add(Clave, Clave)
+  tbtraballadores[Clave][1] = hResult["nome"]
+  tbtraballadores[Clave][2] = hResult["apelidos"]
+  tbtraballadores[Clave][3] = hResult["salario"]
+  tbtraballadores[Clave][4] = hResult["ss"]
+  tbtraballadores[Clave][5] = hResult["total"]
+   
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+ completar_tabla()
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim data As Date
+Dim mes As Integer
+txtfano.Text = Year(Now)
+Me.Center
+
+
+Try completar_tabla_traballadores()
+
+data = Date(Now)
+txtmes.Text = Month(data)
+txtano.Text = Year(data)
+mes = Month(data)
+
+Select Case mes
+Case "1"
+cbmeses.Text = "Xaneiro"
+Case "2"
+cbmeses.Text = "Febreiro"
+Case "3"
+cbmeses.Text = "Marzo"
+Case "4"
+cbmeses.Text = "Abril"
+Case "5"
+cbmeses.Text = "Maio"
+Case "6"
+cbmeses.Text = "Xuño"
+Case "7"
+cbmeses.Text = "Xullo"
+Case "8"
+cbmeses.Text = "Agosto"
+Case "9"
+cbmeses.Text = "Setembro"
+Case "10"
+cbmeses.Text = "Outubro"
+Case "11"
+cbmeses.Text = "Novembro"
+Case "12"
+cbmeses.Text = "Decembro"
+End Select
+
+
+End
+
+Private Function borrar_rexistro() As Boolean
+
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("delete from nominas where id=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla.Current.Delete()
+  End If
+End
+
+Public Sub Tabla_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  
+   
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+  End If
+    
+
+End
+
+Public Sub tbtraballadores_Click()
+
+txtdni.Text = tbtraballadores.Current[0]
+txtbase.Text = tbtraballadores.Current[3]
+txtss.Text = tbtraballadores.Current[4]
+txttotal.Text = tbtraballadores.Current[5]
+
+End
+
+Public Sub cbmeses_Change()
+
+Select Case cbmeses.Text
+
+Case "Xaneiro"
+txtmes.Text = "1"
+Case "Febreiro"
+txtmes.Text = "2"
+Case "Marzo"
+txtmes.Text = "3"
+Case "Abril"
+txtmes.Text = "4"
+Case "Maio"
+txtmes.Text = "5"
+Case "Xuño"
+txtmes.Text = "6"
+Case "Xullo"
+txtmes.Text = "7"
+Case "Agosto"
+txtmes.Text = "8"
+Case "Setembro"
+txtmes.Text = "9"
+Case "Outubro"
+txtmes.Text = "10"
+Case "Novembro"
+txtmes.Text = "11"
+Case "Decembro"
+txtmes.Text = "12"
+End Select
+
+End
+
+Public Sub txtbase_KeyPress()
+
+   If (Key.Code = "44") Then
+txtbase.Text = "0"
+End If
+
+End
+
+Public Sub txtss_KeyPress()
+
+   If (Key.Code = "44") Then
+txtss.Text = "0"
+End If
+
+End
+
+Public Sub txttotal_KeyPress()
+
+   If (Key.Code = "44") Then
+txttotal.Text = "0"
+End If
+
+End
+
+Public Sub txtbase_KeyRelease()
+
+  Dim texto_anterior As String
+texto_anterior = txtbase.Text
+If (Key.Code = "44") Then
+txtbase.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub txtss_KeyRelease()
+  Dim texto_anterior As String
+texto_anterior = txtss.Text
+If (Key.Code = "44") Then
+txtss.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+Private Function comprobar_nominas_gardadas() As Boolean
+Dim hResult As Result
+
+conn.cb_gf()
+hResult = conn.hConn_gf.Exec("select * from nominas where dni=&1 AND ano=&2 AND mes=&3", txtdni.Text, txtano.Text, txtmes.Text)
+If (hresult.Available = True) Then
+message.Info("Xa está rexistrada esa nómina")
+Else
+Try inserir_rexistro()
+End If
+
+End
+
+Private Function calcular_total() As Boolean
+  
+  Try txttotal.Text = txtss.Text + txtbase.Text
+  
+End
+
+Public Sub txtbase_Change()
+
+  Try calcular_total()
+
+End
+
+Public Sub txtss_Change()
+
+  Try calcular_total()
+
+End
+
+Public Sub Button1_Click()
+
+  Dim hdel As Integer
+
+  
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+
+
+End
+
+Public Sub txtfano_Change()
+
+  Try completar_tabla()
+
+End

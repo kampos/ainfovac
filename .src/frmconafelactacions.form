@@ -1,0 +1,114 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,91,50)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Importar Lactacións Conafe")
+  Resizable = False
+  { fileview FileView
+    MoveScaled(53,0,37,48)
+  }
+  { dirchoose DirChooser
+    MoveScaled(9,0,44,48)
+  }
+  { arquivo TextBox
+    MoveScaled(8,58,77,4)
+    Visible = False
+  }
+  { btexportaracsv Button
+    MoveScaled(2,58,22,3)
+    Visible = False
+    Text = ("exportar a csv")
+  }
+  { txtcontador TextBox
+    MoveScaled(94,33,5,4)
+    Visible = False
+    Text = ("TextBox1")
+  }
+  { ToggleButton1 ToggleButton
+    MoveScaled(71,59,28,3)
+    Visible = False
+    Text = ("CARGAR DATOS CESO")
+  }
+  { datatxt TextBox
+    MoveScaled(90,15,20,4)
+    Visible = False
+    Text = ("TextBox1")
+  }
+  { txtsegundos TextBox
+    MoveScaled(97,-1,14,4)
+    Visible = False
+    Border = False
+  }
+  { Tabla ColumnView
+    MoveScaled(2,67,108,66)
+    Visible = False
+    Font = Font["Arial"]
+    Expand = True
+    Editable = True
+    Header = False
+  }
+  { Panel1 Panel
+    MoveScaled(0,0,9,50)
+    { button1 Button
+      MoveScaled(1,1,7,7)
+      Enabled = False
+      ToolTip = ("Importar")
+      Picture = Picture["icons/avanzar.png"]
+      Border = False
+    }
+  }
+  { pnprogreso Panel
+    MoveScaled(0,0,91,50)
+    Visible = False
+    { lblprogreso Label
+      MoveScaled(16,1,61,11)
+      Alignment = Align.Center
+      Text = ("Comprobando Datos")
+    }
+    { lblprogreso2 Label
+      MoveScaled(29,10,41,11)
+      Font = Font["Bold,+16"]
+      Alignment = Align.Left
+      Text = (".")
+    }
+    { TMCENSO2 #Timer
+      #MoveScaled(14,2)
+      Delay = 300
+    }
+    { lblgravados Label
+      MoveScaled(12,22,65,5)
+      Font = Font["Ubuntu Condensed"]
+      Alignment = Align.Center
+    }
+    { lblactualizados Label
+      MoveScaled(12,27,65,5)
+      Alignment = Align.Center
+    }
+    { lblesperar Label
+      MoveScaled(25,42,55,4)
+      Text = ("Por favor, espere ata que remate completamente o proceso")
+    }
+    { tbaceptar ToolButton
+      MoveScaled(79,39,7,7)
+      Visible = False
+      ToolTip = ("Aceptar")
+      Picture = Picture["icons/aceptar.png"]
+    }
+  }
+  { TMCENSO #Timer
+    #MoveScaled(73,0)
+  }
+  { TMCENSO1 #Timer
+    #MoveScaled(63,0)
+    Delay = 300
+  }
+  { Editor1 TextEdit
+    MoveScaled(94,4,70,30)
+    Visible = False
+  }
+  { Editor2 TextEdit
+    MoveScaled(114,52,73,40)
+    Visible = False
+  }
+}

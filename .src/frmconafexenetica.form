@@ -1,0 +1,99 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,90,46)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Importar Xenética de Conafe")
+  Resizable = False
+  { fileview FileView
+    MoveScaled(53,0,37,46)
+  }
+  { dirchoose DirChooser
+    MoveScaled(9,0,44,46)
+  }
+  { arquivo TextBox
+    MoveScaled(10,69,77,4)
+  }
+  { btexportaracsv Button
+    MoveScaled(-2,65,22,3)
+    Text = ("exportar a csv")
+  }
+  { txtcontador TextBox
+    MoveScaled(64,29,5,4)
+    Visible = False
+    Text = ("TextBox1")
+  }
+  { ToggleButton1 ToggleButton
+    MoveScaled(27,56,28,3)
+    Text = ("CARGAR DATOS CESO")
+  }
+  { datatxt TextBox
+    MoveScaled(103,24,20,4)
+    Text = ("TextBox1")
+  }
+  { TMCENSO #Timer
+    #MoveScaled(95,0)
+  }
+  { TMCENSO2 #Timer
+    #MoveScaled(101,0)
+    Delay = 300
+  }
+  { texto TextBox
+    MoveScaled(106,38,15,4)
+    Text = ("TextBox1")
+  }
+  { Tabla ColumnView
+    MoveScaled(6,62,104,26)
+    Font = Font["Ubuntu,+1"]
+    Drop = True
+    Expand = True
+    Resizable = True
+    AutoResize = False
+  }
+  { Panel1 Panel
+    MoveScaled(0,0,9,46)
+    { button1 Button
+      MoveScaled(1,1,7,7)
+      Enabled = False
+      ToolTip = ("Importar")
+      Picture = Picture["icons/avanzar.png"]
+      Border = False
+    }
+  }
+  { pnprogreso Panel
+    MoveScaled(0,0,90,46)
+    Visible = False
+    { lblprogreso Label
+      MoveScaled(20,3,50,11)
+      Alignment = Align.Center
+      Text = ("Comprobando Datos")
+    }
+    { lblprogreso2 Label
+      MoveScaled(26,13,35,11)
+      Font = Font["Bold,+16"]
+      Alignment = Align.Left
+      Text = (".")
+    }
+    { lblesperar Label
+      MoveScaled(24,39,55,4)
+      Text = ("Por favor, espere ata que remate completamente o proceso")
+    }
+    { lblgravados Label
+      MoveScaled(13,26,65,5)
+      Alignment = Align.Center
+    }
+    { tbaceptar ToolButton
+      MoveScaled(79,37,7,7)
+      Visible = False
+      Font = Font["Ubuntu Condensed"]
+      ToolTip = ("Aceptar")
+      Picture = Picture["icons/aceptar.png"]
+    }
+  }
+  { Editor1 TextEdit
+    MoveScaled(3,79,70,7)
+  }
+  { Editor2 TextEdit
+    MoveScaled(40,77,73,7)
+  }
+}

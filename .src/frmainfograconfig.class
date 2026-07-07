@@ -1,0 +1,884 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private edicion As Boolean
+Public empresa_seleccionada As String
+Private Ruta As String
+Private contido As String
+Public hConn_ubica As Connection
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+'completar_txt()
+completar_tabla()
+edicion = False
+
+
+End
+
+Public Sub pbgardar_MouseDown()
+
+editar_datos()
+
+End
+
+
+
+Private Function completar_txt() As Boolean
+ Dim hResult As Result
+ 
+ If connempresa.cb_Empresas() Then Return
+   hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Tabla.Current[0])
+
+ txtcodigo.Text = hResult["id"]
+ txtnome.Text = hResult["nome"]
+ txtrua.Text = hResult["rua"]
+ txtnumero.Text = hResult["numero"]
+ txtcp.Text = hResult["cp"]
+ txtpoboacion.Text = hResult["poboacion"]
+ txtprovincia.Text = hResult["provincia"]
+ txtresponsable.Text = hResult["responsable"]
+ txtcea.text = hResult["cea"]
+ txtmail.text = hResult["mail"]
+ txtweb.text = hResult["web"]
+ txtobservacions.Text = hResult["observacions"]
+ txtclave.Text = hResult["controlleiteiro"]
+ txtsau.Text = hResult["sau"]
+ txtcuota.Text = hResult["cuota"]
+ txtdirectorioinstalacion.Text = hResult["directorioinstalacion"]
+connempresa.Cerra_Empresas()
+End
+
+
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim f As File
+
+'comprobar se existe o rexistro
+
+If (edicion = True) Then
+ connempresa.cb_Empresas()
+ sCriteria = "id=&1"
+ parametro = txtcodigo.Text
+ connempresa.hConn_Empresas.Begin
+ hResult = connempresa.hConn_Empresas.Edit("configuracion", sCriteria, parametro)
+ hResult["nome"] = txtnome.Text
+ hResult["rua"] = txtrua.Text
+ hresult["numero"] = txtnumero.Text
+ hResult["cp"] = txtcp.Text
+ hResult["poboacion"] = txtpoboacion.Text
+ hResult["provincia"] = txtprovincia.Text
+ hResult["responsable"] = txtresponsable.Text
+ hResult["cea"] = txtcea.Text
+ hResult["mail"] = txtmail.Text
+ hResult["web"] = txtweb.Text
+ hResult["observacions"] = txtobservacions.Text
+ Try hResult["controlleiteiro"] = txtclave.Text
+ Try hResult["sau"] = txtsau.Text
+ Try hResult["cuota"] = txtcuota.Text
+
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try connempresa.hConn_Empresas.Commit
+  completar_txt()
+
+Else
+If connempresa.cb_Empresas() Then Return
+If (txtcodigo.Text <> "") Then
+hResult = connempresa.hConn_Empresas.EXEC("select * from configuracion where id=&1", txtcodigo.Text)
+  If (hResult.Available = True) Then
+  Message.Info("Código Duplicado")
+  tbnovaempresa.Visible = True
+  Else
+Try Mkdir System.User.Home &/ ".ainfovac" &/ "emp_" & txtcodigo.Text
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias" &/ "emp_" & txtcodigo.Text
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias" &/ "emp_" & txtcodigo.Text &/ "frontal"
+Try Mkdir System.User.Home &/ ".ainfovac/fotografias" &/ "emp_" & txtcodigo.Text &/ "lateral"
+Try Copy "/usr/share/ainfovac/bases/kfactura" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "kfactura"
+Try Copy "/usr/share/ainfovac/bases/coeficientes" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "coeficientes"
+Try Copy "/usr/share/ainfovac/bases/cultivos" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "cultivos"
+Try Copy "/usr/share/ainfovac/bases/cultivos2" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "cultivos2"
+Try Copy "/usr/share/ainfovac/bases/gando" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "gando"
+Try Copy "/usr/share/ainfovac/bases/gf" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "gf"
+Try Copy "/usr/share/ainfovac/bases/kabono" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "kabono"
+Try Copy "/usr/share/ainfovac/bases/xenes" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "xenes"
+Try Copy "/usr/share/ainfovac/bases/tratamentos" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "tratamentos"
+Try Copy "/usr/share/ainfovac/bases/lotes" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "lotes"
+Try Copy "/usr/share/ainfovac/bases/incidencias" To System.User.Home &/ ".ainfovac/" & "emp_" & txtcodigo.Text &/ "incidencias"
+
+If connempresa.cb_Empresas() Then Return
+   connempresa.hConn_Empresas.Exec("insert into configuracion values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16})", txtcodigo.Text, txtnome.Text, txtrua.Text, txtnumero.Text, txtcp.Text, txtpoboacion.Text, txtprovincia.Text, txtresponsable.Text, txtcea.Text, txtmail.Text, txtweb.Text, txtobservacions.Text, txtclave.Text, txtsau.Text, txtcuota.Text, txtcodigo.text)
+   
+'comprobamos que non existan datos en configuracion-data
+If connempresa.cb_Empresas() Then Return
+Try connempresa.hConn_Empresas.Exec("delete from data where codigo_empresa=&1", txtcodigo.Text)
+'fin comprobacion
+     connempresa.hConn_Empresas.Exec("insert into data values (&1,&2)", txtcodigo.Text, Date(Now))
+    Try completar_tabla()
+    connempresa.Cerra_Empresas()
+ 
+    
+    tbnovaempresa.Visible = True
+  End If
+End If
+
+'avisamos de que incidencias xa é actual
+f = Open System.User.Home &/ ".ainfovac/emp_" & txtcodigo.Text &/ "inci" For Create 
+f.EndOfLine = gb.unix
+Print #f, "1"
+f.Close
+'fin aviso xa é actual
+
+mdl.datos_xerais()
+connempresa.Cerra_Empresas()
+
+End If
+
+End
+
+Public Sub btgardar_Click()
+
+Try editar_datos()
+frminicial.datos_xerais()
+  completar_tabla()
+  txtcodigo.ReadOnly = False
+bteliminar.Visible = True
+btgardar.Visible = False
+btgardar2.Visible = False
+limpar()
+
+'modificamos 
+End
+
+
+Public Sub txtcuota_KeyPress()
+
+   If (Key.Code = "44") Then
+ txtcuota.Text = ""
+ End If
+
+End
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If connempresa.cb_Empresas() Then Return
+  Tabla.Columns.Count = 15
+  Tabla.Columns[0].Text = "ID"
+  Tabla.Columns[0].Width = 30
+  Tabla.Columns[1].Text = "NOME"  
+  Tabla.Columns[1].Width = 300
+  Tabla.Columns[2].Text = "RÚA"
+  Tabla.Columns[3].Text = "NÚMERO"
+  Tabla.Columns[4].Text = "CP"
+  Tabla.Columns[5].Text = "POBOACIÓN"
+  Tabla.Columns[6].Text = "PROVINCIA"
+  Tabla.Columns[7].Text = "RESPONSABLE"
+  Tabla.Columns[8].Text = "CEA"
+  Tabla.Columns[9].Text = "MAIL"
+  Tabla.Columns[10].Text = "WEB"
+  Tabla.Columns[11].Text = "OBSERVACIÓNS"
+  Tabla.Columns[12].Text = "CONTROL LEITEIRO"
+  Tabla.Columns[13].Text = "SAU"
+  Tabla.Columns[14].Text = "CUOTA"
+  
+  hResult = connempresa.hConn_Empresas.Exec("select * from configuracion")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["nome"]
+  Tabla[Clave][2] = hResult["rua"]
+  Tabla[Clave][3] = hResult["numero"]
+  Tabla[Clave][4] = hResult["cp"]
+  Tabla[Clave][5] = hResult["poboacion"]
+  Tabla[Clave][6] = hResult["provincia"]
+  Tabla[Clave][7] = hResult["responsable"]
+  Tabla[Clave][8] = hResult["cea"]
+  Tabla[Clave][9] = hResult["mail"]
+  Tabla[Clave][10] = hResult["web"]
+  Tabla[Clave][11] = hResult["observacions"]
+  Tabla[Clave][12] = hResult["controlleiteiro"]
+  Tabla[Clave][13] = hResult["sau"]
+  Tabla[Clave][14] = hResult["cuota"]
+  
+hResult.MoveNext
+Loop
+connempresa.Cerra_Empresas()
+  
+End
+
+Public Sub tbnovaempresa_Click()
+limpar()
+tbnovaempresa.Visible = False
+btgardar2.Visible = True
+btgardar.Visible = True
+edicion = False
+txtcodigo.ReadOnly = False
+txtcodigo.Text = ""
+txtcodigo.SetFocus
+End
+
+Private Function limpar() As Boolean
+  
+  txtcodigo.Text = ""
+  txtcea.Text = ""
+  txtclave.Text = ""
+  txtcp.Text = ""
+  txtcuota.Text = ""
+  txtdirectorioinstalacion.Text = ""
+  txtmail.Text = ""
+  txtnome.Text = ""
+  txtnumero.Text = ""
+  txtobservacions.Text = ""
+  txtpoboacion.Text = ""
+  txtprovincia.Text = ""
+  txtresponsable.Text = ""
+  txtrua.Text = ""
+  txtsau.Text = ""
+  txtweb.Text = ""
+  
+End
+
+Public Sub Tabla_Click()
+'ao seleccionala imos traspasar as bases sqlite2 a sqlite3
+Dim base As String
+Dim baseintermedia As String
+Dim emp As String 
+Dim hResultdatos As Result
+
+'base de datos kafactura
+base = System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "kfactura"
+baseintermedia = System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "kfactura_old"
+'sqlite baseDatos2.db .dump | sqlite3 baseDatos3.db
+Shell "sqlite " & base & " .dump | sqlite3 " & baseintermedia Wait
+If Exist(baseintermedia) Then
+Kill base
+Move baseintermedia To base
+End If
+
+'base de datos kabono
+base = System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "kabono"
+baseintermedia = System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "kabono_old"
+'sqlite baseDatos2.db .dump | sqlite3 baseDatos3.db
+Shell "sqlite " & base & " .dump | sqlite3 " & baseintermedia Wait
+If Exist(baseintermedia) Then
+Kill base
+Move baseintermedia To base
+End If
+
+'fin do proceso
+
+  edicion = True
+  txtcodigo.ReadOnly = True
+  completar_txt()
+  btgardar.Visible = True
+  btgardar2.Visible = True
+  txtcodigo.ReadOnly = True
+  frmlocal.Enabled = True
+  frmmysql.Enabled = True
+  
+  lblbasedatoslocal.Text = System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0]
+  
+  'Comprobamos tipo de base de datos usada para bloquear base local
+  If ConectarBasetipobase() Then Return
+emp = Tabla.Current[0]
+hResultdatos = hConn_ubica.Exec("Select * from ubicacion where empresa=&1", emp)
+
+If (hResultdatos.Available = True) Then
+frmlocal.Visible = False
+frmlocal2.Visible = True
+btcomprobarconexion.Visible = False
+Else
+  conn.tipobase = "sqlite"
+  frmlocal.Visible = True
+  frmlocal2.Visible = False
+  btcomprobarconexion.Visible = True
+End If
+End
+
+Public Sub btgardar2_Click()
+
+   txtcodigo.ReadOnly = True
+bteliminar.Visible = False
+btgardar.Visible = False
+btgardar2.Visible = False
+  tbnovaempresa.Visible = True
+  limpar()
+
+End
+Private Function ConectarBasetipobase() As Boolean
+  
+  If hConn_ubica <> Null Then Return False
+  hConn_ubica = New Connection
+  hConn_ubica.Host = System.User.Home &/ ".ainfovac"
+  hConn_ubica.Name = "ainfovacubica"
+  hConn_ubica.Type = "sqlite3"
+  
+  Try hConn_ubica.Open()
+  If Error Then
+    hConn_ubica = Null
+    Message.Error("Eror Nº: Ubica-001 ")
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Tabla_DblClick()
+Dim hResult As Result
+Dim hResultdatos As Result
+If tabla.Current = Null Then Return
+If Tabla.Current.Selected = Null Then Return
+editar_ultimo_aceso()
+conn.empresa_traballo = "emp_" & tabla.Current[0]
+'comprobar mysql ou sqlite
+'comprobar se empregamos sqlite ou mysql
+If ConectarBasetipobase() Then Return
+hResultdatos = hConn_ubica.Exec("Select * from ubicacion where empresa=&1", Right$(conn.empresa_traballo, -4))
+
+If (hResultdatos.Available = True) Then
+  hResultdatos.MoveFirst
+conn.tipobase = hResultdatos["tipo"]
+conn.host = hResultdatos["host"]
+conn.port = hResultdatos["porto"]
+conn.usuario = hResultdatos["usuario"]
+conn.password = hResultdatos["contrasinal"]
+conn.basedatos = hResultdatos["basedatos"]
+Else
+  conn.tipobase = "sqlite"
+End If
+'fin mysql ou sqlite
+
+Try frminicial.avisos()
+Try frminicial.datos_xerais()
+Try frminicial.calculos_cuota()
+
+Try frminicial.correxirbasetoros()
+'frminicial.datos_graficas()
+
+
+Try frminicial.actualizar_stocks()
+
+'cambiamos caption do formulario inicial
+If connempresa.cb_Empresas() Then Return
+hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Right$(conn.empresa_traballo, -4))
+frminicial.Text = "AinfoVac ->  " & hResult["nome"]
+connempresa.Cerra_Empresas()
+
+'engadimos o campo conafe a gando se non existe
+ conn.cb_gando()
+  Try hResult = conn.hConn_gando.Exec("select * from gando where conafe=''")
+  If Error Then
+Try conn.hConn_gando.Exec("ALTER TABLE gando ADD conafe String")
+  End If
+Try Me.Close
+
+
+End
+Private Function editar_ultimo_aceso() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+connempresa.cb_Empresas()
+  sCriteria = "codigo_empresa=&1"
+  parametro = conn.empresa_traballo
+  connempresa.hConn_Empresas.Begin
+  hResult = connempresa.hConn_Empresas.Edit("data", sCriteria, parametro)
+  Try hResult["data"] = Date(Now)
+  Try hResult.Update
+  Try connempresa.hConn_Empresas.Commit
+  connempresa.Cerra_Empresas()
+  
+  If Error Then
+    frmerro.textoerro = ERROR.Text
+    frmerro.codigoerro = "00001"
+    frmerro.Show
+  End If
+
+End
+
+Public Sub bteliminar_Click()
+
+Dim hres As Integer
+
+hres = Message.Warning("ATENCIÓN: Vai eliminar todos os datos desta Empresa, ¿Desexa Continuar?", "Si", "Non")
+If hres = 1 Then borrar_empresa()
+txtcodigo.ReadOnly = False
+limpar()
+txtcodigo.ReadOnly = True
+btgardar.Visible = False
+btgardar2.Visible = False
+
+End
+
+Private Function borrar_empresa() As Boolean
+Dim empresa_activada As String
+
+If tabla.Current = Null Then Return
+If tabla.Current.Selected = False Then Return
+empresa_activada = Right$(conn.empresa_traballo, -4)
+ If (empresa_activada = tabla.Current[0]) Then
+ message.Info("Non pode borrar a empresa activa. Seleccione outra empresa e intenteo de novo")
+ Else
+  
+If connempresa.cb_Empresas() Then Return
+Try connempresa.hConn_Empresas.Exec("delete from configuracion where id=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  
+  'borramos todos os ficheiros relacionados coa empresa
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "coeficientes"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "kabono"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "kfactura"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "cultivos"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "gando"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "gf"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "xenes"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "tratamentos"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "lotes"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "cultivos2"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "inci"
+  Try Kill System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0] &/ "incidencias"
+  Try Rmdir System.User.Home &/ ".ainfovac/emp_" & tabla.Current[0]
+tabla.Current.Delete()
+Try limpar()
+
+  End If
+
+  conn.CerrarC_kfactura()
+  End If
+  
+  completar_tabla()
+  
+End
+
+  
+  
+
+
+Public Sub Tabla_Select()
+
+  Tabla_Click()
+
+End
+
+Public Sub HBox2_MouseDown()
+
+  
+
+End
+
+Public Sub txtcodigo_KeyPress()
+
+  btgardar.Visible = True
+  btgardar2.Visible = True
+  tbnovaempresa.Visible = False
+  bteliminar.Visible = False
+
+End
+
+
+
+
+
+
+
+
+
+Public Sub btnConnect_Click()
+ Dim hConn As New Connection
+ Dim sName As String
+ 
+ frmtraspasando.Visible = True
+ ' Borramos todos os dump sql
+Try Kill System.User.Home &/ ".ainfovac/operacions/kfactura.sql"
+Try Kill System.User.Home &/ ".ainfovac/operacions/coeficientes.sql"
+  Try Kill System.User.Home &/ ".ainfovac/operacions/cultivos2.sql"
+   Try Kill System.User.Home &/ ".ainfovac/operacions/gando.sql"
+   Try Kill System.User.Home &/ ".ainfovac/operacions/gf.sql"
+   Try Kill System.User.Home &/ ".ainfovac/operacions/kabono.sql"
+   Try Kill System.User.Home &/ ".ainfovac/operacions/lotes.sql"
+   Try Kill System.User.Home &/ ".ainfovac/operacions/tratamentos.sql"
+   Try Kill System.User.Home &/ ".ainfovac/operacions/xenes.sql"
+ 'fin borrado
+  sName = "AinfoVacemp_" & tabla.Current[0]
+  Try hConn.Close
+  '$hConn = NEW Connection
+' temos duas bases en sqlite2, temos que pasalas a sqlite3 antes de pasar a mysql
+ Shell "sqlite " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura .dump | sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura3"
+ Shell "sqlite " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono .dump | sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono3"
+ Wait 10.0
+' Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura"
+' Kill System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono"
+ 'Move System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura3" To System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura"
+ 'Move System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono3" To System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono"
+ Wait 10.0
+' fin do proceso
+
+
+  With hConn
+    .Type = cmbType.Text
+    .Host = txtHost.Text
+    .Port = txtPort.Text
+    .Login = txtUser.Text
+    .Password = txtPassword.Text
+    .Name = ""
+  End With
+
+
+    hConn.Open
+    If Not hConn.Databases.Exist(sName) Then
+      hConn.Databases.Add(sName)
+    Endif
+    hConn.Close
+
+
+
+  hConn.Name = sName
+  Try hConn.Open
+  If Error Then
+    message.Info(Error.Text)
+  Else
+  
+  'todo o proceso de creación das taboas
+   Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & System.User.Home &/ ".ainfovac/sql.sql" Wait 
+
+  'traspaso de datos
+   'traspasar datos primeira taboa
+   'creamos directorio de traballo
+    If (Exist(System.User.Home &/ ".ainfovac/operacions")) Then
+    Else
+       Mkdir System.User.Home &/ ".ainfovac/operacions"
+   Endif
+  
+   'Dumpeamos as bases de datos kfactura
+   lblaviso.Text = "1-kfactura"
+   pbar.Value = pbar.Value + 0.1
+   'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+     Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kfactura .dump >" & System.User.Home &/ ".ainfovac/operacions/kfactura.sql" Wait
+   'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/kfactura.sql"
+     leer_fichero()
+     Wait 200.0
+   'restauramos o dumpeado en sqlite
+    Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+  
+   'Dumpeamos as bases de datos coeficientes
+   lblaviso.Text = "2-coeficientes"
+   pbar.Value = pbar.Value + 0.1
+   'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+     Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "coeficientes .dump >" & System.User.Home &/ ".ainfovac/operacions/coeficientes.sql" Wait
+   'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/coeficientes.sql"
+     leer_fichero()
+     Wait 30.0
+   'restauramos o dumpeado en sqlite
+    Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+    
+     'Dumpeamos as bases de datos cultivos2
+   lblaviso.Text = "3-cultivos"
+   pbar.Value = pbar.Value + 0.1
+   'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+     Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "cultivos2 .dump >" & System.User.Home &/ ".ainfovac/operacions/cultivos2.sql" Wait
+   'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/cultivos2.sql"
+     leer_fichero()
+     Wait 30.0
+   'restauramos o dumpeado en sqlite
+    Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+    '
+    ' 'Dumpeamos as bases de datos gando
+   lblaviso.Text = "4-gando"
+   pbar.Value = pbar.Value + 0.1
+   'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+     Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "gando .dump >" & System.User.Home &/ ".ainfovac/operacions/gando.sql" Wait
+   'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/gando.sql"
+     leer_fichero()
+     Wait 30.0
+    'restauramos o dumpeado en sqlite
+     Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+  
+  
+    'Dumpeamos as bases de datos gastos fixos gf
+     lblaviso.Text = "5-gastos fixos"
+     pbar.Value = pbar.Value + 0.1
+    'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+     Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "gf .dump >" & System.User.Home &/ ".ainfovac/operacions/gf.sql" Wait
+    'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/gf.sql"
+     leer_fichero()
+     Wait 30.0
+    'restauramos o dumpeado en sqlite
+     Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+  
+    'Dumpeamos as bases de datos kabono
+    lblaviso.Text = "6-kabono"
+    pbar.Value = pbar.Value + 0.1
+    'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+    Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "kabono .dump >" & System.User.Home &/ ".ainfovac/operacions/kabono.sql" Wait
+    'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/kabono.sql"
+     leer_fichero()
+     Wait 30.0
+    'restauramos o dumpeado en sqlite
+     Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+    '
+    'Dumpeamos as bases de datos lotes
+    lblaviso.Text = "7-lotes"
+    pbar.Value = pbar.Value + 0.1
+    'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+    Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "lotes .dump >" & System.User.Home &/ ".ainfovac/operacions/lotes.sql" Wait
+    'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/lotes.sql"
+     leer_fichero()
+     Wait 30.0
+    'restauramos o dumpeado en sqlite
+     Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+    
+    'Dumpeamos as bases de datos tratamentos
+    lblaviso.Text = "8-tratamentos"
+    pbar.Value = pbar.Value + 0.1
+    'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+    Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "tratamentos .dump >" & System.User.Home &/ ".ainfovac/operacions/tratamentos.sql" Wait
+    'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/tratamentos.sql"
+     leer_fichero()
+     Wait 30.0
+    'restauramos o dumpeado en sqlite
+     Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+    
+     'Dumpeamos as bases de datos xenes
+    lblaviso.Text = "9-xenes"
+    pbar.Value = pbar.Value + 0.1
+    'sqlite3 BasedeDatosaExportar .dump .quit >fichero-dump.sql
+    Shell "sqlite3 " & System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "xenes .dump >" & System.User.Home &/ ".ainfovac/operacions/xenes.sql" Wait
+    'modificamos a sintaxe de mysql
+     ruta = System.User.Home &/ ".ainfovac/operacions/xenes.sql"
+     leer_fichero()
+     Wait 30.0
+    'restauramos o dumpeado en sqlite
+     Shell "mysql -u root -p" & txtPassword.Text & " " & sName & " " & "<" & " " & ruta Wait 
+    'fin dumpear base kfactura
+  
+  'almacenamento en local dos datos de conexion para hconn
+ 
+ConectarBase()
+
+  hConn_ubica.Exec("insert into ubicacion values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", tabla.Current[0], cmbType.Text, txtHost.Text, txtPort.Text, txtUser.Text, txtPassword.Text, sName, "", "")
+  If Error Then
+  message.Error("Erro no proceso, por favor volva intentalo ou póñase en contacto so servizo técnico")
+  End If
+ hConn_ubica.Close()
+  hConn_ubica = Null
+  
+  
+  'fin almacenamento local dos datos de conexión para hconn
+  'mostramos avisos fin
+  pbar.Value = pbar.Value + 0.1
+  txtfinal.Visible = True
+  btaceptar.Visible = True
+  'fin mostrar avisos
+  Endif
+
+'Catch
+
+
+End
+
+Private Function ConectarBase() As Boolean
+  
+  If hConn_ubica <> Null Then Return False
+  hConn_ubica = New Connection
+  hConn_ubica.Host = System.User.Home &/ ".ainfovac"
+  hConn_ubica.Name = "ainfovacubica"
+  hConn_ubica.Type = "sqlite3"
+  
+  Try hConn_ubica.Open()
+  If Error Then
+    hConn_ubica = Null
+    Message.Error("Erro Nº: Ubica-002")
+    Return True
+  End If
+  Return False
+End
+
+Private Function leer_fichero()
+  
+Dim hFile As File
+Dim lineCtr As Integer
+Dim Linea As String
+Dim i As Integer
+
+'cargamos datos
+  hFile = Open ruta For Read
+  While Not Eof(hFile)
+  Line Input #hFile, Linea
+  If lineCtr > 0 Then
+    contido = contido & Linea & "\n"
+    ' Editor1.Text = Editor1.Text & sInputLine & "\n"
+    End If
+  Inc lineCtr
+  Wend
+  Close #hFile
+
+  'modificacións da sintaxe
+  contido = Replace$(contido, "\"", "")
+  contido = Replace$(contido, " PRAGMA foreign_keys = OFF;", "")
+  contido = Replace$(contido, "BEGIN TRANSACTION", "")
+  contido = Replace$(contido, "COMMIT", "")
+  contido = Replace$(contido, "autoincrement", "auto_increment")
+  contido = Replace$(contido, "INTO '", "INTO  ")
+  contido = Replace$(contido, "' VALUES", " VALUES")
+  contido = Replace$(contido, "TABLE '", "TABLE  ")
+  contido = Replace$(contido, "' (", "  (")
+  contido = Replace$(contido, "CREATE", "#CREATE")
+   For i = 0 To 100
+   contido = Replace$(contido, "\n\n", "\n")
+   Next
+ 'so para cambios nas taboas que cambian de nome, 
+ 
+ If (ruta = System.User.Home &/ ".ainfovac/operacions/gf.sql") Then
+ ' contido = Replace$(contido, "INSERT INTO maquinaria VALUES", "INSERT INTO maquinariacultivos VALUES")
+ Endif
+ If (ruta = System.User.Home &/ ".ainfovac/operacions/coeficientes.sql") Then
+     contido = Replace$(contido, "INSERT INTO maquinaria VALUES", "INSERT INTO maquinariacoeficientes VALUES")
+ Endif
+
+'contido = Replace$(contido, "INSERT INTO maquinaria VALUES", "INSERT INTO maquinariacoeficientes VALUES")
+' contido = Replace$(contido, "INSERT INTO maquinaria VALUES", "INSERT INTO maquinariacultivos VALUES")
+  TextArea1.Text = contido
+  Kill ruta
+  File.Save(ruta, contido)
+  contido = ""
+End
+
+Public Sub btcomprobarconexion_Click()
+
+   Dim hConn As New Connection
+ Dim sName As String
+ 
+  sName = "AinfoVacemp_" & tabla.Current[0] 
+  Try hConn.Close
+  '$hConn = NEW Connection
+
+
+
+  With hConn
+    .Type = cmbType.Text
+    .Host = txtHost.Text
+    .Port = txtPort.Text
+    .Login = txtUser.Text
+    .Password = txtPassword.Text
+    .Name = ""
+  End With
+
+
+Try hConn.Open
+If Error Then
+  message.Info("No se ha encontrado MySql")
+Else  
+    If Not hConn.Databases.Exist(sName) Then
+      hConn.Databases.Add(sName)
+    Endif
+    hConn.Close
+End If
+
+
+  hConn.Name = sName
+  Try hConn.Open
+  If Error Then
+    message.Info(Error.Text)
+  Else
+    message.Info("Conexion realizada correctamente")
+    btnConnect.Enabled = True
+  End If
+
+End
+
+Public Sub btaceptar_Click()
+
+  frmtraspasando.Visible = False
+
+End
+
+Public Sub TabStrip1_Click()
+
+  
+
+End
+
+Public Sub btrecuperarsqlite_Click()
+frmlocal2.Height = 368
+  txtcontinuar.Visible = True
+  btcontinuar.Visible = True
+  btcancelar.Visible = True
+
+End
+
+Public Sub txtcontinuar_MouseDown()
+frmlocal2.Height = 88
+  
+
+End
+
+Public Sub btcancelar_Click()
+
+  frmlocal2.Visible = False
+
+End
+
+Public Sub btcontinuar_Click()
+
+
+ConectarBase()
+
+ Try hConn_ubica.Exec("delete from ubicacion where empresa=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Erro no proceso, por favor volva intentalo ou póñase en contacto so servizo técnico")
+  Else
+    Tabla_Click()
+  End If
+  hConn_ubica.Close()
+  hConn_ubica = Null
+  
+End
+
+Public Sub frmtraspasando_MouseDown()
+
+  
+
+End
+
+Public Sub Button1_Click()
+
+  frmaviso.Visible = False
+
+End

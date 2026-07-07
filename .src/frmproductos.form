@@ -1,0 +1,188 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,124,78)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Produtos")
+  Icon = Picture["icons/3-productos.png"]
+  Arrangement = Arrange.Column
+  { VBox1 VPanel
+    MoveScaled(0,0,8,53)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,48)
+      { tbbuscar ToolButton
+        MoveScaled(1,13,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Buscar")
+        Picture = Picture["icons/iconfinbt_buscar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(2,4,4,4)
+        ToolTip = ("Eliminar")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      { tbcancelar ToolButton
+        MoveScaled(1,26,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Cancelar")
+        Drop = True
+        Expand = True
+        Ignore = True
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+      { btmodificar ToolButton
+        MoveScaled(1,26,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar os Cambios")
+        Picture = Picture["icons/modificar.png"]
+      }
+      { tbcargarconta ToolButton
+        MoveScaled(1,35,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Novo Producto")
+        Drop = True
+        Expand = True
+        Ignore = True
+        Picture = Picture["icons/engadir.png"]
+      }
+      { tbinserir ToolButton
+        MoveScaled(1,35,6,6)
+        Visible = False
+        ToolTip = ("Gardar")
+        Picture = Picture["icons/guardar.png"]
+      }
+    }
+  }
+  { Panel1 Panel
+    MoveScaled(8,0,116,78)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox1 VBox
+      MoveScaled(0,0,116,43)
+      Expand = True
+      { Tabla ColumnView
+        MoveScaled(0,1,114,30)
+        Expand = True
+        Sorted = True
+      }
+      { frabuscar Frame
+        MoveScaled(0,12,30,7)
+        Visible = False
+        Font = Font["Ubuntu Condensed"]
+        Ignore = True
+        Text = ("Cadena a Buscar")
+        { txtbuscar TextBox
+          MoveScaled(1,1,28,4)
+        }
+      }
+    }
+    { HBox2 HPanel
+      MoveScaled(0,43,116,33)
+      { Panel3 Panel
+        MoveScaled(0,1,70,30)
+        { txtid TextBox
+          MoveScaled(15,2,14,4)
+          Enabled = False
+        }
+        { txtnome TextBox
+          MoveScaled(36,2,33,4)
+          Enabled = False
+        }
+        { txtprezo TextBox
+          MoveScaled(15,7,13,4)
+          Enabled = False
+          Text = ("0")
+          Alignment = Align.Right
+        }
+        { txtstock TextBox
+          MoveScaled(36.1111,7,12,4)
+          Enabled = False
+          Text = ("0")
+          Alignment = Align.Right
+        }
+        { txtstockminimo TextBox
+          MoveScaled(59,7,10,4)
+          Enabled = False
+          Text = ("0")
+          Alignment = Align.Right
+        }
+        { txtive TextBox
+          MoveScaled(15,12,8,4)
+          Enabled = False
+          Text = ("8")
+          Alignment = Align.Right
+        }
+        { txtconta TextBox
+          MoveScaled(62,12,7,4)
+          Visible = False
+          Enabled = False
+        }
+        { TextLabel7 TextLabel
+          MoveScaled(49,7,10,4)
+          Text = ("Stock Mín.")
+          Alignment = Align.Left
+        }
+        { TextLabel3 TextLabel
+          MoveScaled(55,13,6,3)
+          Visible = False
+          Text = ("Conta")
+          Alignment = Align.Left
+        }
+        { TextLabel4 TextLabel
+          MoveScaled(30,7,5,4)
+          Text = ("Stock")
+          Alignment = Align.Left
+        }
+        { TextLabel2 TextLabel
+          MoveScaled(30,2,6,4)
+          Text = ("Nome")
+          Alignment = Align.Left
+        }
+        { Id TextLabel
+          MoveScaled(2,2,11,4)
+          Text = ("Ref.")
+          Alignment = Align.Left
+        }
+        { TextLabel1 TextLabel
+          MoveScaled(2,7,11,4)
+          Text = ("Prezo")
+          Alignment = Align.Left
+        }
+        { TextLabel5 TextLabel
+          MoveScaled(2,12,11,4)
+          Text = ("IVE")
+          Alignment = Align.Left
+        }
+        { TextLabel6 TextLabel
+          MoveScaled(2,17,13,4)
+          Text = ("Observacións")
+          Alignment = Align.Left
+        }
+        { txtobservacions TextArea
+          MoveScaled(15,17,45,11)
+          Enabled = False
+        }
+      }
+      { fr_contas Frame
+        MoveScaled(71,1,41,31)
+        Visible = False
+        Text = ("Seleccione o Grupo correspondente")
+        { tvcontas TreeView
+          MoveScaled(1,3,38,27)
+          Drop = True
+          Expand = True
+          Sorted = True
+        }
+      }
+    }
+  }
+  { png PictureBox
+    MoveScaled(20,78,15,9)
+    Visible = False
+    Picture = Picture.Load("icons/ok-datos.png")
+  }
+}

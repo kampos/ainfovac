@@ -1,0 +1,54 @@
+' Gambas module file
+
+Public hConn_Empresas As Connection
+Public hConn_Traspasos As Connection
+
+Public Function cb_Empresas() As Boolean
+  
+  If hConn_Empresas <> Null Then Return False
+  hConn_Empresas = New Connection
+  hConn_Empresas.Host = System.User.Home & "/.ainfovac"
+  hConn_Empresas.Name = "empk"
+  hConn_Empresas.Type = "sqlite3"
+  
+ Try hConn_Empresas.Open()
+  If Error Then
+    hConn_Empresas = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "Empk-0298"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Cerra_Empresas()
+  If hConn_Empresas = Null Then Return
+  hConn_Empresas.Close()
+  hConn_Empresas = Null
+End
+
+Public Function cb_Traspasos() As Boolean
+  
+  If hConn_Traspasos <> Null Then Return False
+  hConn_Traspasos = New Connection
+  hConn_Traspasos.Host = System.User.Home & "/.ainfovac"
+  hConn_Traspasos.Name = "traspasos"
+  hConn_Traspasos.Type = "sqlite3"
+  
+  Try hConn_Traspasos.Open()
+  If Error Then
+    hConn_Traspasos = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-001-T"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+End
+
+Public Sub Cerra_Traspasos()
+  If hConn_Traspasos = Null Then Return
+  hConn_Traspasos.Close()
+  hConn_Traspasos = Null
+End

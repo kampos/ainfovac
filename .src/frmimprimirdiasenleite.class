@@ -1,0 +1,207 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+Public filtro As String
+
+
+Public Sub header()
+Dim titulo As String
+
+titulo = "D&iacute;as en Leite  " & Day(dbdata.Value) & "/" & Month(dbdata.Value) & "/" & Year(dbdata.Value)
+Print #hFile, "<head> "
+Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='3' class='header'>" & titulo & "</td>"
+Print #hFile, "    <td class='header'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png' height='28' width='90 align='right'" & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td class='footer'> C&oacute;digo </td>"
+Print #hFile, "    <td class='footer'> Nome</td>"
+Print #hFile, "    <td class='footer'> Rexistro </td>"
+Print #hFile, "    <td class='footer'> Data Parto </td>"
+Print #hFile, "    <td class='footer'> Data Secado </td>"
+Print #hFile, "    <td class='footer'> D&iacute;as en Leite </td>"
+Print #hFile, "  </tr> "
+ 
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String)
+Print #hFile, "  <tr " & cor_fila & "> "
+Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p3 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p4 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p5 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p6 & "</td>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim numcolor As Integer
+
+
+Dim hResult2 As Result
+Dim hResult4 As Result
+Dim datainicial As Date
+Dim fecha_investigacion As Date
+Dim sumatorio_vacas_lactando As Integer
+Dim total_crotais As Integer
+Dim diasenleite As Integer
+Dim mediadiasleite As Float
+Dim totalvacasmedia As Integer
+
+sumatorio_vacas_lactando = 0
+numcolor = 0
+total_crotais = 0
+
+'fecha1 = Day(Now) & "/" & Month(Now) & "/" & Year(Now)
+'
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+      header()
+   
+      'movemos o pb1
+    
+      
+fecha_investigacion = dbdata.Value
+datainicial = DateAdd(fecha_investigacion, 8, -200)
+totalvacasmedia = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from gando where causa_baixa='' or causa_baixa is null")
+  'movemos o pb1
+       Inc pb1.Value
+       If pb1.Value = 100 Then
+       pb1.Value = 0
+       End If
+       
+Do While hResult.Available
+
+    hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data >=&2 and data <=&3", hResult[0], datainicial, fecha_investigacion)
+    If (hResult2.Available = True) Then
+        hResult2.MoveLast
+        colorear = "bgcolor='#FFFFFF'"
+        If numcolor = 1 Then
+        colorear = "bgcolor='#EDEDED'"
+        numcolor = -1
+        End If
+          hResult4 = conn.hConn_gando.Exec("select * from secado where codigo=&1 and data>&2", hResult[0], hResult2["data"])
+            If (hResult4.Available = False) Then
+               diasenleite = DateDiff(hResult2["data"], fecha_investigacion, 5)
+               content(CStr(colorear), CStr(hResult["codigo"]), CStr(Conv$(hResult["nome"], System.Charset, "ISO-8859-1")), CStr(hResult["rexistro"]), Format(hResult2["data"], "dd/mm/yyy"), "", diasenleite)
+              ' mediadiasleite = mediadiasleite + diasenleite
+              Inc numcolor
+            Endif
+             If (hResult4.Available = True) Then
+               diasenleite = DateDiff(hResult2["data"], hResult4["data"], 5)
+               content(CStr(colorear), CStr(hResult["codigo"]), CStr(Conv$(hResult["nome"], System.Charset, "ISO-8859-1")), CStr(hResult["rexistro"]), Format(hResult2["data"], "dd/mm/yyy"), Format(hResult4["data"], "dd/mm/yyy"), diasenleite)
+               Inc totalvacasmedia
+               mediadiasleite = mediadiasleite + diasenleite
+              Inc numcolor
+           
+            Endif
+    End If
+hResult.MoveNext
+Loop
+
+'imprimimos as medias
+
+mediadiasleite = Format(mediadiasleite / totalvacasmedia, "###,#")
+
+Print #hFile, "    <td class='h2'>MEDIA DIAS EN LEITE: " & mediadiasleite & "</td>"
+
+      footer
+      Close #hFile
+      'show the report !
+      If (rbpdf.Value = True) Then
+       Dim sEntrada As String
+     Dim sSalida As String
+     
+     ' Definimos las rutas exactas
+     sEntrada = flname
+     sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+     
+     ' Borramos cualquier PDF previo por si acaso
+     Try Kill sSalida
+     
+     ' Ejecutamos la conversión. 
+     ' WeasyPrint no tiene problemas leyendo carpetas ocultas.
+     ' Sintaxis: weasyprint [entrada.html] [salida.pdf]
+     
+     Exec ["weasyprint", sEntrada, sSalida] Wait
+     
+     ' Verificación de seguridad
+     If Exist(sSalida) Then
+        ' Pequeña pausa para asegurar que el sistema de archivos terminó de escribir
+        Wait 0.5
+        Exec ["xdg-open", sSalida]
+     Else
+        Message.Error("Error crítico: WeasyPrint no generó el archivo." & gb.NewLine & "Asegúrate de haber instalado: sudo apt install weasyprint")
+     End If
+
+  Else If (rbcalc.Value = True) Then
+     ' Si es Calc, abrimos LibreOffice
+     Exec ["libreoffice", "-calc", flname]
+  End If
+  
+  ' Cerramos conexiones y formulario
+  conn.CerrarC_gf()
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.center
+dbdata.Value = Date(Now)
+End
+
+Public Sub btsoactivas_Click()
+Label1.Visible = True
+pb1.Visible = True
+filtro = " = '' or causa_baixa is null order by codigo"
+iniciar_informe()
+End
+
+Public Function iniciar_informe() As Boolean
+
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-leite.htm"
+ 
+ Try printit(False)
+End
+
+Public Sub bttodas_Click()
+
+
+
+End
+
+Public Sub ToggleButton1_Click()
+Label1.Visible = True
+pb1.Visible = True
+iniciar_informe()
+End

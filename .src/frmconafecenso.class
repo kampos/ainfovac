@@ -1,0 +1,274 @@
+' Gambas class file
+
+Private contadortempo As Integer
+Private crotal As String
+Private total_gravados As Integer
+Private total_actualizados As Integer
+Private finalizado As Boolean
+Private finalizado2 As Boolean
+
+Public Sub dirchoose_Change()
+  fileview.Dir = dirchoose.Value
+End
+
+Public Sub fileview_Select()
+  Dim hdel As String
+  ' Aceptamos CSV e TXT
+  If (LCase(File.Ext(fileview.Current)) = "csv") Or (LCase(File.Ext(fileview.Current)) = "txt") Then
+    Button1.Enabled = True
+    arquivo.Text = dirchoose.Value &/ fileview.Current
+  Else
+    hdel = Message.Warning(("O ficheiro non parece ser un CSV de Censo \n esta seguro de querer continuar"), "Continuar", "Cancelar")
+    If hdel = 1 Then Button1.Enabled = True
+  End If
+End
+
+Public Sub Button1_Click()
+  TMCENSO2.Enabled = True
+  TMCENSO.Enabled = True
+  pnprogreso.Visible = True
+  total_actualizados = 0
+  total_gravados = 0
+  Me.Border = 0
+End
+
+' --- FUNCIÓN AMAÑADA: Procesa datas correctamente ---
+Private Function ProcesarData(textoData As String) As Date
+  Dim partes As String[]
+  Dim dia, mes, ano As Integer
+  
+  Try partes = Split(textoData, "/")
+  If partes.Count >= 3 Then
+     dia = CInt(partes[0])
+     mes = CInt(partes[1])
+     ano = CInt(Left$(partes[2], 4))
+     Return Date(ano, mes, dia)
+  Endif
+  Return Date(1900, 1, 1) 
+End
+
+' --- Carga directa dende o CSV ---
+Private Function cargar_datos_censo() As Boolean
+  Dim hFile As File
+  Dim sInputLina As String
+  Dim lineCtr As Integer = 0
+  Dim datos As String[]
+  Dim Clave As String
+  
+  If Not Exist(arquivo.Text) Then Return False
+
+  Tabla.Clear()
+  hFile = Open arquivo.Text For Read
+  
+  While Not Eof(hFile)
+    Line Input #hFile, sInputLina
+    
+    If lineCtr > 0 And If Len(Trim(sInputLina)) > 5 Then
+      
+      ' Separador ;
+      datos = Split(sInputLina, ";")
+      
+      ' Asegurar columnas suficientes
+      If datos.Count >= 10 Then
+          Clave = CStr(lineCtr)
+          Tabla.Add(Clave, Clave)
+          
+          ' MAPEO (Axusta os números se as columnas do CSV son distintas)
+          ' Col 2: Crotal CONAFE (ESPH...) -> Vai a COMENTARIOS
+          ' Col 3: Numero Curto -> Vai a REXISTRO
+          
+          Try Tabla[Clave][1] = Trim(datos[1])  ' Nome (ou establo)
+          Try Tabla[Clave][2] = Trim(datos[2])  ' CROTAL CONAFE (A Comentarios)
+          Try Tabla[Clave][3] = Trim(datos[3])  ' Numero Curto (A Rexistro)
+          Try Tabla[Clave][4] = Trim(datos[4])  ' Nome Animal
+          Try Tabla[Clave][5] = Trim(datos[7])  ' Data Nacemento
+          Try Tabla[Clave][6] = Trim(datos[5])  ' Nome Pai
+          Try Tabla[Clave][7] = Trim(datos[8])  ' ID Pai
+          Try Tabla[Clave][9] = Trim(datos[9])  ' ID Nai
+          Try Tabla[Clave][10] = Trim(datos[11]) ' ID Avo Materno
+      End If
+    End If
+    Inc lineCtr
+  Wend
+  
+  Close #hFile
+  Return True
+End
+
+' --- FUNCIÓN DE TRASPASO CORRIXIDA ---
+Private Function traspasarcenso() As Boolean
+  Dim hresult As Result
+  Dim hresultz As Result
+  Dim codigo As Integer
+  Dim codigo_grabar As String
+  Dim datatxt As String
+  Dim datanacemento As Date
+  Dim sCriteria As String
+  Dim hResulteditar As Result
+  Dim parametro As String
+  
+  If conn.cb_gando() Then Return
+  
+  ' 1. Procurar o código máximo para novos rexistros
+  hresult = conn.hConn_gando.Exec("select max(cast(codigo as int)) as maximo from gando")
+  If hresult.Available And hresult["maximo"] Then
+      codigo = hresult["maximo"]
+  Else
+      codigo = 0
+  Endif
+
+  For Each Clave As String In Tabla.Keys
+    ' Tabla[Clave][2] é o Crotal Longo (ESPH...)
+    ' Tabla[Clave][3] é o Número Curto
+    crotal = Tabla[Clave][2] 
+    
+    ' VOLVEMOS Á LÓXICA ORIXINAL: O Crotal Longo está no campo "rexistro"
+    hresult = conn.hConn_gando.Exec("select * from gando where rexistro=&1", crotal)
+    
+    datatxt = Tabla[Clave][5]
+    datanacemento = ProcesarData(datatxt)
+
+    If (hresult.Available = True) Then
+      ' --- ACTUALIZAR ---
+      sCriteria = "rexistro=&1"
+      parametro = crotal
+      
+      conn.hConn_gando.Begin
+      hResulteditar = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+      
+      ' Mantemos a comprobación de campos baleiros do orixinal
+      If IsNull(hresult["nome"]) Or hresult["nome"] = "" Then hResulteditar["nome"] = Tabla[Clave][4]
+      If Year(datanacemento) > 1900 Then hResulteditar["data_nacemento"] = datanacemento
+      If IsNull(hresult["pai"]) Or hresult["pai"] = "" Then hResulteditar["pai"] = Tabla[Clave][7]
+      If IsNull(hresult["nai"]) Or hresult["nai"] = "" Then hResulteditar["nai"] = Tabla[Clave][9]
+      If IsNull(hresult["paiabo"]) Or hresult["paiabo"] = "" Then hResulteditar["paiabo"] = Tabla[Clave][10]
+      ' O número curto vai en comentarios no orixinal
+      If IsNull(hresult["comentarios"]) Or hresult["comentarios"] = "" Then hResulteditar["comentarios"] = Tabla[Clave][3]
+      
+      Try hResulteditar.Update
+      Try conn.hConn_gando.Commit
+      Inc total_actualizados
+    Else
+      ' --- INSERTAR NOVO ---
+      Inc codigo
+      codigo_grabar = Format(codigo, "00000")
+      
+      ' MAPEO ORIXINAL:
+      ' rexistro = Crotal Longo | comentarios = Numero Curto
+      conn.hConn_gando.Exec("insert into gando (codigo, nome, rexistro, data_nacemento, pai, nai, paiabo, comentarios) values (&1,&2,&3,&4,&5,&6,&7,&8)",
+        codigo_grabar, 
+        Tabla[Clave][4],  ' nome
+        crotal,           ' rexistro (ESPH...)
+        datanacemento,    ' data_nacemento
+        Tabla[Clave][7],  ' pai (ID)
+        Tabla[Clave][9],  ' nai (ID)
+        Tabla[Clave][10], ' paiabo (Avo Materno)
+        Tabla[Clave][3])  ' comentarios (Número Curto)
+      
+      ' Rexistrar TOROS (Pai e Avo Materno) como facía o antigo
+      conn.cb_xenes()
+      ' Inserir Pai
+      If Len(Tabla[Clave][7]) > 0 Then
+          hresultz = conn.hConn_xenes.Exec("select * from toros where codigo=&1", Tabla[Clave][7])
+          If Not hresultz.Available Then
+            Try conn.hConn_xenes.Exec("insert into toros (codigo, nome) values (&1, &2)", Tabla[Clave][7], Tabla[Clave][6])
+          Endif
+      Endif
+      ' Inserir Avo Materno
+      If Len(Tabla[Clave][10]) > 0 Then
+          hresultz = conn.hConn_xenes.Exec("select * from toros where codigo=&1", Tabla[Clave][10])
+          If Not hresultz.Available Then
+            Try conn.hConn_xenes.Exec("insert into toros (codigo, nome) values (&1, &2)", Tabla[Clave][10], "Importado Conafe")
+          Endif
+      Endif
+      
+      Inc total_gravados
+    End If
+  Next
+  finalizado2 = True
+End
+
+' --- VINCULACIÓN DE NAI CORRIXIDA ---
+Private Function modificar_nai_crotal() As Boolean
+  Dim hresult As Result
+  Dim hResult_nai As Result
+  Dim codigo_nai As String
+  Dim sCriteria As String
+  Dim parametro As String
+
+  If conn.cb_gando() Then Return
+  
+  ' Buscamos onde a nai está gardada como Crotal (texto longo)
+  hresult = conn.hConn_gando.Exec("select * from gando where length(nai) > 5") 
+  
+  Do While hresult.Available
+    ' Buscamos á nai polo seu rexistro (Crotal Longo)
+    hResult_nai = conn.hConn_gando.Exec("select * from gando where rexistro=&1", hresult["nai"])
+    
+    If (hResult_nai.Available = True) Then
+      codigo_nai = hResult_nai["codigo"]
+      
+      conn.cb_gando()
+      sCriteria = "codigo=&1"
+      parametro = hresult["codigo"]
+      
+      conn.hConn_gando.Begin
+      ' Usamos unha variable de resultado distinta para non pisar o bucle
+      Dim hResEdit As Result = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+      
+      hResEdit["nai"] = codigo_nai
+      ' O código antigo tamén actualizaba a xenealoxía de avoas se era posible
+      hResEdit["naiaboa"] = hResult_nai["nai"]
+      hResEdit["paiaboa"] = hResult_nai["pai"]
+      
+      Try hResEdit.Update
+      Try conn.hConn_gando.Commit
+    End If
+    hresult.MoveNext
+  Loop
+  finalizado = True
+End
+
+
+
+Public Sub TMCENSO_Timer()
+  Inc contadortempo
+  txtcontador.Text = contadortempo
+
+  Select Case contadortempo
+    Case 1
+      lblprogreso.Text = "Lendo ficheiro CSV..."
+    Case 3
+      If cargar_datos_censo() Then
+         lblprogreso.Text = "Traspasando datos..."
+      Else
+         lblprogreso.Text = "Erro ao ler CSV"
+         contadortempo = 20
+      End If
+    Case 6
+      traspasarcenso()
+    Case 9
+      lblprogreso.Text = "Vinculando xenealoxía..."
+      modificar_nai_crotal()
+    Case 12
+      lblprogreso.Text = "IMPORTACION FINALIZADA"
+      lblgravados.Text = "NOVOS ANIMAIS: " & total_gravados
+      lblactualizados.Text = "ANIMAIS ACTUALIZADOS: " & total_actualizados
+      TMCENSO.Enabled = False
+      TMCENSO2.Enabled = False
+      tbaceptar.Visible = True
+      lblesperar.Visible = False
+  End Select
+End
+
+Public Sub pnprogreso_MouseDown()
+
+ 
+
+End
+
+Public Sub tbaceptar_Click()
+
+ Me.close
+
+End

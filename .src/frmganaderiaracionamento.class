@@ -1,0 +1,922 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Private engadiu As Boolean
+Private tipo_racionamento As String
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+'produccion
+  tabla.Columns.Count = 7
+  tabla.Columns[0].Text = "Código"
+  tabla.Columns[0].Alignment = 1
+  tabla.Columns[1].Text = "Descripción"
+  tabla.Columns[1].Alignment = 1
+  tabla.Columns[1].Width = 220
+  tabla.Columns[2].Text = "Coste Unitario"
+  tabla.Columns[2].Alignment = 2
+  tabla.Columns[3].Text = "Materia Seca"
+  tabla.Columns[3].Alignment = 2
+  tabla.Columns[4].Text = "Kilogramos"
+  tabla.Columns[4].Alignment = 2
+  tabla.Columns[5].Text = "Kg materia seca"
+  tabla.Columns[5].Alignment = 2
+  tabla.Columns[6].Text = "Coste"
+  tabla.Columns[6].Alignment = 2
+ 
+'fin produccion
+'secas
+ tablas.Columns.Count = 7
+  tablas.Columns[0].Text = "Código"
+  tablas.Columns[0].Alignment = 1
+  tablas.Columns[1].Text = "Descripción"
+  tablas.Columns[1].Alignment = 1
+  tablas.Columns[1].Width = 220
+  tablas.Columns[2].Text = "Coste Unitario"
+  tablas.Columns[2].Alignment = 2
+  tablas.Columns[3].Text = "Materia Seca"
+  tablas.Columns[3].Alignment = 2
+  tablas.Columns[4].Text = "Kilogramos"
+  tablas.Columns[4].Alignment = 2
+  tablas.Columns[5].Text = "Kg materia seca"
+  tablas.Columns[5].Alignment = 2
+  tablas.Columns[6].Text = "Coste"
+  tablas.Columns[6].Alignment = 2
+  
+
+'fin secas
+'novillas
+ tablan.Columns.Count = 7
+  Tablan.Columns[0].Text = "Código"
+  tablan.Columns[0].Alignment = 1
+  Tablan.Columns[1].Text = "Descripción"
+  tablan.Columns[1].Alignment = 1
+  tablan.Columns[1].Width = 220
+  Tablan.Columns[2].Text = "Coste Unitario"
+  Tablan.Columns[2].Alignment = 2
+  Tablan.Columns[3].Text = "Materia Seca"
+  Tablan.Columns[3].Alignment = 2
+  Tablan.Columns[4].Text = "Kilogramos"
+  Tablan.Columns[4].Alignment = 2
+  Tablan.Columns[5].Text = "Kg materia seca"
+  Tablan.Columns[5].Alignment = 2
+  Tablan.Columns[6].Text = "Coste"
+  Tablan.Columns[6].Alignment = 2
+
+'fin novillas
+Try completartabla1()
+Try completar_tabla_productos()
+End
+
+Public Sub Button1_Click()
+If (tb1.Text = "" Or tb6.Text = "") Then
+message.Info("Faltan Datos")
+Else
+engadiu = 1
+introducir_datos_tabla()
+tb1.Text = ""
+tb2.Text = ""
+tb3.Text = "100"
+tb4.Text = ""
+tb5.Text = ""
+tb6.Text = ""
+tbcosteunitario.Text = ""
+End If
+
+End
+Private Function introducir_datos_tabla() As Boolean
+Dim clave As String
+  Clave = tb1.Text
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = tb2.Text
+  Tabla[Clave][2] = tbcosteunitario.Text
+  Tabla[Clave][3] = tb3.Text
+  Tabla[Clave][4] = tb4.Text
+  Tabla[Clave][5] = tb5.Text
+  Tabla[Clave][6] = tb6.Text
+  
+ calcular_total()
+
+Catch
+Message.info("Erro, revise os datos")
+End
+Private Function introducir_datos_tabla2() As Boolean
+Dim clave As String
+  Clave = tb1s.Text
+  Tablas.Add(Clave, Clave)
+  Tablas[Clave][1] = tb2s.Text
+  Tablas[Clave][2] = tb3s.Text
+  Tablas[Clave][3] = tb4s.Text
+  Tablas[Clave][4] = tb5s.Text
+  Tablas[Clave][5] = tb6s.Text
+  Tablas[Clave][6] = tb7s.Text
+  
+ calcular_total2()
+
+Catch
+Message.info("Erro, revise os datos")
+End
+Private Function introducir_datos_tabla3() As Boolean
+Dim clave As String
+  Clave = tb1n.Text
+  Tablan.Add(Clave, Clave)
+  Tablan[Clave][1] = tb2n.Text
+  Tablan[Clave][2] = tb3n.Text
+  Tablan[Clave][3] = tb4n.Text
+  Tablan[Clave][4] = tb5n.Text
+  Tablan[Clave][5] = tb6n.Text
+  Tablan[Clave][6] = tb7n.Text
+  
+ calcular_total3()
+
+Catch
+Message.info("Erro, revise os datos")
+End
+Private Function calcular_total() As Boolean
+  Dim asumar As Float
+  Dim sumado As Float
+  
+  sumado = txtotal.Text
+  asumar = tb6.Text
+  
+  txtotal.Text = sumado + asumar
+ 
+End
+Private Function calcular_total2() As Boolean
+  Dim asumar As Float
+  Dim sumado As Float
+  sumado = txtotals.Text
+  asumar = tb6s.Text
+  
+  txtotals.Text = sumado + asumar
+  
+  
+End
+Private Function calcular_total3() As Boolean
+  Dim asumar As Float
+  Dim sumado As Float
+  sumado = txtotaln.Text
+  asumar = tb7n.Text
+  
+  txtotaln.Text = sumado + asumar
+  
+  
+  
+End
+Private Function completar_tabla_productos() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla2.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  Tabla2.Columns.Count = 2
+  Tabla2.Columns[0].Text = "Ref"
+  Tabla2.Columns[0].Alignment = "2"
+  Tabla2.Columns[1].Text = "Nome"
+ 
+  hResult = conn.hConn_kfactura.Exec("select * from productos")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla2.Add(Clave, Clave)
+  Tabla2[Clave][1] = hResult["nome"]
+ 
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Tabla2_Click()
+Dim hResult As Result
+'produccion
+tb1.Text = tabla2.Current[0]
+tb2.Text = Tabla2.Current[1]
+'secado
+tb1s.Text = tabla2.Current[0]
+tb2s.Text = Tabla2.Current[1]
+'novillas
+tb1n.Text = tabla2.Current[0]
+tb2n.Text = tabla2.Current[1]
+
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", tb1.Text)
+tbcosteunitario.Text = hResult["prezo"]
+tb3s.Text = hResult["prezo"]
+tb3n.Text = hResult["prezo"]
+conn.CerrarC_kfactura()
+pnverproductos.Visible = False
+
+End
+
+Public Sub bt1_Click()
+
+pnverproductos.Visible = True
+
+End
+
+Public Sub tb4_Change()
+
+Try tb5.Text = (tb4.Text * tb3.Text) / 100
+
+End
+
+Public Sub tb5_Change()
+
+  Try tb6.Text = tb5.Text * tbcosteunitario.Text
+
+End
+
+Public Sub Tabla_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro()
+  Endif
+End
+Private Function borrar_rexistro() As Boolean
+  
+ If conn.cb_gando() Then Return
+ If tabla.Current.Selected = False Then Return
+ 
+ Try conn.hConn_gando.Exec("delete from racionamento where nomeracionamento=&1 and codigo=&2", "produccion", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  'tabla.Current.Delete()
+  completartabla1()
+  End If
+ 
+End
+Private Function borrar_rexistro2() As Boolean
+  
+ If conn.cb_gando() Then Return
+ If tablas.Current.Selected = False Then Return
+ 
+ Try conn.hConn_gando.Exec("delete from racionamento where nomeracionamento=&1 and codigo=&2", "secas", tablas.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+   completartabla1()
+  End If
+ 
+  
+End
+Private Function borrar_rexistro3() As Boolean
+If conn.cb_gando() Then Return
+ If tablan.Current.Selected = False Then Return
+ 
+ Try conn.hConn_gando.Exec("delete from racionamento where nomeracionamento=&1 and codigo=&2", "novillas", tablan.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+    completartabla1()
+  End If
+ 
+End
+Private Function inserir_rexistro() As Boolean
+Dim codigo As Integer
+Dim hResult As Result
+Dim i As Integer
+codigo = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from racionamento")
+hResult.MoveLast
+Try codigo = hResult["id"]
+If (codigo > 0) Then
+Inc codigo
+Else
+codigo = 1
+End If
+
+If conn.cb_gando() Then Return
+tabla.MoveFirst
+For i = 1 To tabla.Count
+ Try conn.hConn_gando.Exec("insert into racionamento values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", codigo, tipo_racionamento, tabla.item[0], tabla.item[1], tabla.item[2], tabla.item[3], tabla.item[4], tabla.item[5], tabla.item[6])
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  tabla.MoveNext
+  Inc codigo
+  End If
+Next
+conn.CerrarC_gando()
+End
+
+Private Function inserir_rexistro2() As Boolean
+Dim codigo As Integer
+Dim hResult As Result
+Dim i As Integer
+codigo = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from racionamento")
+If (hResult.Available = True) Then
+  hResult.MoveLast
+  codigo = hResult["id"]
+  Inc codigo
+Else
+  codigo = 0
+End If
+  
+If conn.cb_gando() Then Return
+tablas.MoveFirst
+For i = 1 To tablas.Count
+ conn.hConn_gando.Exec("insert into racionamento values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", codigo, tipo_racionamento, tablas.item[0], tablas.item[1], tablas.item[2], tablas.item[3], tablas.item[4], tablas.item[5], tablas.item[6])
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  tablas.MoveNext
+  Inc codigo
+  End If
+Next
+conn.CerrarC_gando()
+End
+
+Private Function inserir_rexistro3() As Boolean
+Dim codigo As Integer
+Dim hResult As Result
+Dim i As Integer
+codigo = 0
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from racionamento")
+If (hResult.Available = True) Then
+  hResult.MoveLast
+  codigo = hResult["id"]
+  Inc codigo
+Else
+  codigo = 0
+End If
+
+If conn.cb_gando() Then Return
+tablan.MoveFirst
+For i = 1 To tablan.Count
+ conn.hConn_gando.Exec("insert into racionamento values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", codigo, tipo_racionamento, tablan.item[0], tablan.item[1], tablan.item[2], tablan.item[3], tablan.item[4], tablan.item[5], tablan.item[6])
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  tablan.MoveNext
+  Inc codigo
+  End If
+Next
+conn.CerrarC_gando()
+End
+
+Public Sub tbinserir_Click()
+If (tabla.Count = 0) Then
+
+Else
+engadiu = 0
+borrar_rexistros_base_racionamento()
+tipo_racionamento = "produccion"
+inserir_rexistro()
+completartabla1()
+End If
+
+End
+Private Function borrar_rexistros_base_racionamento() As Boolean
+  If conn.cb_gando() Then Return
+  conn.hConn_gando.Exec("delete from racionamento where nomeracionamento=&1", "produccion")
+ 
+  
+End
+Private Function borrar_rexistros_base_racionamento2() As Boolean
+  If conn.cb_gando() Then Return
+   conn.hConn_gando.Exec("delete from racionamento where nomeracionamento=&1", "secas")
+ 
+  
+End
+Private Function borrar_rexistros_base_racionamento3() As Boolean
+  If conn.cb_gando() Then Return
+   conn.hConn_gando.Exec("delete from racionamento where nomeracionamento=&1", "novillas")
+ 
+  
+End
+
+Private Function completartabla1() As Boolean
+ Dim hResult As Result
+ Dim Clave As String
+ 
+'produccion
+txtotal.Text = 0
+  Tabla.Clear()
+  Tablas.Clear()
+  Tablan.Clear()
+    
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "produccion")
+  
+  Do While hResult.Available
+  Clave = hResult["codigo"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["descripcion"]
+  Tabla[Clave][2] = hResult["costeunitario"]
+  Tabla[Clave][3] = hResult["porcentaxe"]
+  Tabla[Clave][4] = hResult["kg"]
+  Tabla[Clave][5] = hResult["kgmatseca"]
+  Tabla[Clave][6] = hResult["coste"]
+ txtotal.Text = txtotal.Text + hResult["coste"]
+
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gando()
+'fin produccion
+'secado
+txtotals.Text = 0
+
+  
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "secas")
+  
+  Do While hResult.Available
+  Clave = hResult["codigo"]
+  Tablas.Add(Clave, Clave)
+  Tablas[Clave][1] = hResult["descripcion"]
+  Tablas[Clave][2] = hResult["costeunitario"]
+  Tablas[Clave][3] = hResult["porcentaxe"]
+  Tablas[Clave][4] = hResult["kg"]
+  Tablas[Clave][5] = hResult["kgmatseca"]
+  Tablas[Clave][6] = hResult["coste"]
+  txtotals.Text = txtotals.Text + hResult["coste"]
+  
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gando()
+'fin secado
+'novillas
+txtotaln.Text = 0
+  Tablan.Clear()
+  
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from racionamento where nomeracionamento=&1", "novillas")
+  
+  Do While hResult.Available
+  Clave = hResult["codigo"]
+  Tablan.Add(Clave, Clave)
+  Tablan[Clave][1] = hResult["descripcion"]
+  Tablan[Clave][2] = hResult["costeunitario"]
+  Tablan[Clave][3] = hResult["porcentaxe"]
+  Tablan[Clave][4] = hResult["kg"]
+  Tablan[Clave][5] = hResult["kgmatseca"]
+  Tablan[Clave][6] = hResult["coste"]
+ txtotaln.Text = txtotals.Text + hResult["coste"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gando()
+'fin novillas
+End
+
+Public Sub bt1s_Click()
+pnverproductos.Visible = True
+
+End
+
+Public Sub bt2s_Click()
+
+If (tb1s.Text = "" Or tb6s.Text = "") Then
+message.Info("Faltan Datos")
+Else
+engadiu = 1
+introducir_datos_tabla2()
+tb1s.Text = ""
+tb2s.Text = ""
+tb3s.Text = ""
+tb4s.Text = "100"
+tb5s.Text = ""
+tb6s.Text = ""
+tb7s.Text = ""
+End If
+
+End
+
+
+
+Public Sub tb5s_Change()
+Try tb6s.Text = (tb5s.Text * tb4s.Text) / 100
+
+End
+
+Public Sub tb6s_Change()
+
+  Try tb7s.Text = tb6s.Text * tb3s.Text
+
+End
+
+Public Sub tablas_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tablas.Current = Null Then Return
+  If tablas.Current.Selected = False Then Return
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro2()
+  Endif
+
+End
+
+Public Sub tbgardar2_Click()
+If (tablas.Count = 0) Then
+
+Else
+engadiu = 0
+tipo_racionamento = "secas"
+borrar_rexistros_base_racionamento2()
+inserir_rexistro2()
+completartabla1()
+End If
+
+End
+
+Public Sub tbp_Click()
+pnverproductos.Visible = True
+End
+
+Public Sub tbas_Click()
+If (tb1n.Text = "" Or tb6n.Text = "") Then
+message.Info("Faltan Datos")
+Else
+engadiu = 1
+introducir_datos_tabla3()
+tb1n.Text = ""
+tb2n.Text = ""
+tb3n.Text = ""
+tb4n.Text = "100"
+tb5n.Text = ""
+tb6n.Text = ""
+tb7n.Text = ""
+End If
+
+End
+
+
+Public Sub tbgardarn_Click()
+If (tablan.Count = 0) Then
+
+Else
+engadiu = 0
+tipo_racionamento = "novillas"
+borrar_rexistros_base_racionamento3()
+inserir_rexistro3()
+completartabla1()
+End If
+
+End
+
+Public Sub tb5n_Change()
+
+Try tb6n.Text = (tb5n.Text * tb4n.Text) / 100
+
+End
+
+Public Sub tb6n_Change()
+
+ Try tb7n.Text = tb6n.Text * tb3n.Text
+
+End
+
+Public Sub Tablan_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tablan.Current = Null Then Return
+  If tablan.Current.Selected = False Then Return
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_rexistro3()
+  Endif
+
+End
+
+Public Sub tbcosteunitario_KeyPress()
+If (Key.Code = "44") Then
+tbcosteunitario.Text = "0"
+End If
+
+End
+
+Public Sub tb3_KeyPress()
+If (Key.Code = "44") Then
+tb3.Text = "100"
+End If
+
+End
+
+Public Sub tb4_KeyPress()
+If (Key.Code = "44") Then
+tb4.Text = "0"
+End If
+
+End
+
+Public Sub tb5_KeyPress()
+
+  If (Key.Code = "44") Then
+tb5.Text = "0"
+End If
+
+End
+
+Public Sub tb6_KeyPress()
+
+  If (Key.Code = "44") Then
+tb6.Text = "0"
+End If
+
+End
+
+Public Sub tb3s_KeyPress()
+
+  If (Key.Code = "44") Then
+tb3s.Text = "0"
+End If
+
+End
+
+Public Sub tb4s_KeyPress()
+
+  If (Key.Code = "44") Then
+tb4s.Text = "100"
+End If
+
+End
+
+Public Sub tb5s_KeyPress()
+
+  If (Key.Code = "44") Then
+tb5s.Text = "0"
+End If
+
+End
+
+Public Sub tb6s_KeyPress()
+
+  If (Key.Code = "44") Then
+tb6s.Text = "0"
+End If
+
+End
+
+Public Sub tb7s_KeyPress()
+
+  If (Key.Code = "44") Then
+tb7s.Text = "0"
+End If
+
+End
+
+Public Sub tb3n_KeyPress()
+
+  If (Key.Code = "44") Then
+tb3n.Text = "0"
+End If
+
+End
+
+Public Sub tb4n_KeyPress()
+
+  If (Key.Code = "44") Then
+tb4n.Text = "100"
+End If
+
+End
+
+Public Sub tb5n_KeyPress()
+
+  If (Key.Code = "44") Then
+tb5n.Text = "0"
+End If
+
+End
+
+Public Sub tb6n_KeyPress()
+
+  If (Key.Code = "44") Then
+tb6n.Text = "0"
+End If
+
+End
+
+Public Sub tb7n_KeyPress()
+
+  If (Key.Code = "44") Then
+tb7n.Text = "0"
+End If
+
+End
+
+Public Sub Form_Close()
+Dim hdel As Integer
+
+  If (engadiu = True) Then
+  hdel = Message.Warning("Non gardou os datos, ¿Desexa gardar os datos Agora?", "Si", "Non")
+  If hdel = 1 Then
+  Try tbinserir_Click
+  Try tbgardar2_Click
+  Try tbgardarn_Click
+  End If
+  End If
+  
+
+End
+
+
+
+Public Sub tb1_KeyRelease()
+
+   completar_datos1()
+
+End
+
+Private Function completar_datos1() As Boolean
+Dim hResult As Result
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", tb1.Text)
+If (hResult.Available = True) Then
+ tb2.Text = hResult["nome"]
+ tbcosteunitario.Text = hResult["prezo"]
+ Else
+ tb2.Text = ""
+ tbcosteunitario.Text = ""
+ tb3n.Text = ""
+ End If
+conn.CerrarC_kfactura()
+End
+
+Private Function completar_datos2() As Boolean
+Dim hResult As Result
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", tb1s.Text)
+If (hResult.Available = True) Then
+ tb2s.Text = hResult["nome"]
+ tb3s.Text = hResult["prezo"]
+ Else
+ tb2s.Text = ""
+ tb3s.Text = ""
+ End If
+conn.CerrarC_kfactura()
+End
+
+Private Function completar_datos3() As Boolean
+Dim hResult As Result
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from productos where id=&1", tb1n.Text)
+If (hResult.Available = True) Then
+ tb2n.Text = hResult["nome"]
+ tb3n.Text = hResult["prezo"]
+ Else
+ tb2n.Text = ""
+ tb3n.Text = ""
+ End If
+conn.CerrarC_kfactura()
+End
+
+Public Sub tb1n_KeyRelease()
+
+  Try completar_datos3()
+
+End
+
+Public Sub tb1s_KeyRelease()
+
+  Try completar_datos2()
+
+End
+
+Public Sub tbcosteunitario_KeyRelease()
+
+  Dim texto_anterior As String
+texto_anterior = tbcosteunitario.Text
+  If (Key.Code = "44") Then
+tbcosteunitario.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub tb3_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = tb3.Text
+  If (Key.Code = "44") Then
+tb3.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub tb4_KeyRelease()
+
+  Dim texto_anterior As String
+texto_anterior = tb4.Text
+  If (Key.Code = "44") Then
+tb4.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub tb5_KeyRelease()
+
+   Dim texto_anterior As String
+texto_anterior = tb5.Text
+  If (Key.Code = "44") Then
+tb5.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub tb3s_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = tb3s.Text
+  If (Key.Code = "44") Then
+tb3s.Text = Replace(texto_anterior, ",", ".")
+End If
+End
+
+Public Sub tb4s_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = tb4s.Text
+  If (Key.Code = "44") Then
+tb4s.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub tb5s_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = tb5s.Text
+  If (Key.Code = "44") Then
+tb5s.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub tb6s_KeyRelease()
+Dim texto_anterior As String
+texto_anterior = tb6s.Text
+  If (Key.Code = "44") Then
+tb6s.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub tb3n_KeyRelease()
+
+  
+Dim texto_anterior As String
+texto_anterior = tb3n.Text
+  If (Key.Code = "44") Then
+tb3n.Text = Replace(texto_anterior, ",", ".")
+End If
+End
+
+Public Sub tb4n_KeyRelease()
+
+  Dim texto_anterior As String
+texto_anterior = tb4n.Text
+  If (Key.Code = "44") Then
+tb4n.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub tb5n_KeyRelease()
+  Dim texto_anterior As String
+texto_anterior = tb5n.Text
+  If (Key.Code = "44") Then
+tb5n.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub tb6n_KeyRelease()
+
+   Dim texto_anterior As String
+texto_anterior = tb6n.Text
+  If (Key.Code = "44") Then
+ tb6n.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End

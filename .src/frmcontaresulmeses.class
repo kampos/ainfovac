@@ -1,0 +1,675 @@
+' Gambas class file
+
+' Visita www.help-gambas.blogspot.com
+
+
+Public Sub DrawingArea1_Draw()
+Chart.Width = DrawingArea1.Width
+Chart.Height = DrawingArea1.Height
+
+ 
+Try Chart.Draw()
+End
+
+Public Sub grafica()
+
+'Texto de la leyenda
+'grafic.Headers.Values = ["Tic", "Tac", "Toes", "Toas"]
+Chart.CountDataSets = 3
+Chart.Headers.Values = [TableView1[0, 0].Text, TableView1[1, 0].Text, TableView1[2, 0].Text, TableView1[3, 0].Text, TableView1[4, 0].Text,
+ TableView1[5, 0].Text, TableView1[6, 0].Text, TableView1[7, 0].Text, TableView1[8, 0].Text, TableView1[9, 0].Text,
+  TableView1[10, 0].Text, TableView1[11, 0].Text]
+
+'Valores de las Grafica
+Chart[0].Values = [CFloat(TableView1[0, 1].Text), CFloat(TableView1[1, 1].Text), CFloat(TableView1[2, 1].Text), CFloat(TableView1[3, 1].Text),
+ CFloat(TableView1[4, 1].Text), CFloat(TableView1[5, 1].Text), CFloat(TableView1[6, 1].Text), CFloat(TableView1[7, 1].Text),
+ CFloat(TableView1[8, 1].Text), CFloat(TableView1[9, 1].Text), CFloat(TableView1[10, 1].Text), CFloat(TableView1[11, 1].Text)]
+
+'Valores de las Grafica
+Chart[1].Values = [CFloat(TableView1[0, 2].Text), CFloat(TableView1[1, 2].Text), CFloat(TableView1[2, 2].Text), CFloat(TableView1[3, 2].Text),
+ CFloat(TableView1[4, 2].Text), CFloat(TableView1[5, 2].Text), CFloat(TableView1[6, 2].Text), CFloat(TableView1[7, 2].Text),
+ CFloat(TableView1[8, 2].Text), CFloat(TableView1[9, 2].Text), CFloat(TableView1[10, 2].Text), CFloat(TableView1[11, 2].Text)]
+
+'Valores de TEsoreria
+Chart[2].Values = [CFloat(TableView1[0, 4].Text), CFloat(TableView1[1, 4].Text), CFloat(TableView1[2, 4].Text), CFloat(TableView1[3, 4].Text),
+ CFloat(TableView1[4, 4].Text), CFloat(TableView1[5, 4].Text), CFloat(TableView1[6, 4].Text), CFloat(TableView1[7, 4].Text),
+ CFloat(TableView1[8, 4].Text), CFloat(TableView1[9, 4].Text), CFloat(TableView1[10, 4].Text), CFloat(TableView1[11, 4].Text)]
+
+'grafic[2].Values = [CFloat(TableView1[0, 2].Text) - CFloat(TableView1[0, 1].Text), CFloat(TableView1[1, 2].Text) - CFloat(TableView1[1, 1].Text),
+' CFloat(TableView1[2, 2].Text) - CFloat(TableView1[2, 1].Text), CFloat(TableView1[3, 2].Text) - CFloat(TableView1[3, 1].Text),
+' CFloat(TableView1[4, 2].Text) - CFloat(TableView1[4, 1].Text), CFloat(TableView1[5, 2].Text) - CFloat(TableView1[5, 1].Text),
+' CFloat(TableView1[6, 2].Text) - CFloat(TableView1[6, 1].Text), CFloat(TableView1[7, 2].Text) - CFloat(TableView1[7, 1].Text),
+' CFloat(TableView1[8, 2].Text) - CFloat(TableView1[8, 1].Text), CFloat(TableView1[9, 2].Text) - CFloat(TableView1[9, 1].Text),
+' CFloat(TableView1[10, 2].Text) - CFloat(TableView1[10, 1].Text), CFloat(TableView1[11, 2].Text) - CFloat(TableView1[11, 1].Text)]
+
+
+
+
+'Titulo de la Grafica
+Chart.Title.Visible = False
+Chart.Title.Font = Font["Arial,+8"]
+Chart.Title.Text = "Meses"
+Chart[0].Text = "Saídas"
+Chart[1].Text = "Entradas"
+Chart[2].Text = "Tesoureria"
+'Leyenda
+Chart.Legend.Visible = True
+Chart.Legend.Font = Font["Arial,+4"]
+Chart.Legend.Title = "Compras"
+
+'Tipo de Grafica
+Chart.Type = ChartType.Lines
+
+'Colores
+Chart.Style = ChartStyle.Custom
+
+DrawingArea1.Refresh
+
+End
+
+
+Private Function cargar_datos() As Boolean
+Dim x As Integer
+Dim total As Float
+Dim hResultcompras As Result
+Dim hResultvendas As Result
+Dim data1 As String
+Dim data2 As String
+Dim mes As String
+Dim totalfacturas As Integer
+Dim gastointermedio As Float
+Dim hResult As Result
+Dim meses_arrendamento As Integer
+Dim meses_corresponden As Integer
+Dim quitamos_antes As Integer
+Dim quitamos_despois As Integer
+Dim arrendamento_parcial As Float
+Dim arrendamentos As Float
+
+TableView1.Clear
+
+TableView1.Columns.Count = 5
+TableView1.Columns[0].Text = "Mes"
+TableView1.Columns[0].Width = 70
+TableView1.Columns[1].Text = "Saídas"
+TableView1.Columns[1].Width = 80
+TableView1.Columns[2].Text = "Entradas"
+TableView1.Columns[2].Width = 80
+TableView1.Columns[3].Text = "Rto."
+TableView1.Columns[3].Width = 80
+TableView1.Columns[4].Text = "Tesoureria"
+TableView1.Columns[4].Width = 90
+
+TableView1.Rows.Count = 12
+TableView1[0, 0].Text = "Xaneiro"
+TableView1[1, 0].Text = "Febreiro"
+TableView1[2, 0].Text = "Marzo"
+TableView1[3, 0].Text = "Abril"
+TableView1[4, 0].Text = "Maio"
+TableView1[5, 0].Text = "Xuño"
+TableView1[6, 0].Text = "Xullo"
+TableView1[7, 0].Text = "Agosto"
+TableView1[8, 0].Text = "Setembro"
+TableView1[9, 0].Text = "Outubro"
+TableView1[10, 0].Text = "Novembro"
+TableView1[11, 0].Text = "Decembro"
+
+
+
+'lsbmeses.Clear
+'lsbmeses.Add("Xaneiro")
+'lsbmeses.Add("Febreiro")
+'lsbmeses.Add("Marzo")
+'lsbmeses.Add("Abril")
+'lsbmeses.Add("Maio")
+'lsbmeses.Add("Xuño")
+'lsbmeses.Add("Xullo")
+'l 'sbmeses.Add("Agosto")
+'l 'sbmeses.Add("Setembro")
+'lsbmeses.Add("Outubro")
+'lsbmeses.Add("Novembro")
+'lsbmeses.Add("Decembro")
+
+'meter os datos de cada mes
+
+
+For x = 0 To 11
+
+
+mes = CString(x + 1)
+
+If (Len(mes) = 1) Then mes = "0" & mes
+
+data1 = txtano.Text & "-" & mes & "-01 00:00:00"
+data2 = txtano.Text & "-" & mes & "-31 23:59:59"
+
+'buscamos todas as compras
+If conn.cb_kfactura() Then Return
+   hResultcompras = conn.hConn_kfactura.Exec("select * from facturas where data between &1 and &2", data1, data2)
+   
+   Do While hResultcompras.available
+      total = total + hResultcompras["subtotal"]
+      hResultcompras.MoveNext
+      Inc totalfacturas
+   Loop
+   
+'temos que meter o resto de custos fixos...
+' ARRENDAMENTOS
+
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from arrendamentos")
+    Do While hResult.Available
+    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 5)
+    meses_corresponden = meses_arrendamento
+      quitamos_antes = DateDiff(hResult["data_inicio"], "01/01/" & txtano.Text, 5)
+      quitamos_despois = DateDiff("12/31/" & txtano.Text, hResult["data_fin"], 5)
+      If (quitamos_antes > 0) Then meses_corresponden = meses_corresponden - quitamos_antes
+      If (quitamos_despois > 0) Then meses_corresponden = meses_corresponden - quitamos_despois
+      If (meses_arrendamento > 0 And meses_corresponden > 0) Then
+        arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+        arrendamentos = arrendamentos + arrendamento_parcial
+      End If
+      meses_arrendamento = 0
+      meses_corresponden = 0
+      quitamos_antes = 0
+      quitamos_despois = 0
+    hResult.MoveNext
+    Loop
+    arrendamentos = arrendamentos / 12
+   
+    total = total + arrendamentos
+   
+    'fin arrendamentos
+    
+    ' gastos financeiros
+
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from gastosfinanceiros where data between &1 and &2", data1, data2)
+    Do While hResult.Available
+    Try gastointermedio = gastointermedio + hResult["importe"] + hResult["capital"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+ total = total + gastointermedio
+'fin gastos financeiros
+    gastointermedio = 0
+'salarios
+mes = x + 1
+
+'nominas
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1 and mes=&2", txtano.Text, mes)
+    Do While hResult.Available
+    gastointermedio = gastointermedio + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+total = total + gastointermedio
+'
+gastointermedio = 0
+'fin salarios
+'seguros
+conn.cb_kfactura()
+     hResult = conn.hConn_gf.Exec("select * from seguros where data between &1 and &2", data1, data2)
+    Do While hResult.Available
+    gastointermedio = gastointermedio + hResult["importe"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+total = total + gastointermedio
+gastointermedio = 0
+
+'fin seguros
+'tributos
+conn.cb_kfactura()
+     hResult = conn.hConn_gf.Exec("select * from tributos where data between &1 and &2", data1, data2)
+ 
+    Do While hResult.Available
+    gastointermedio = gastointermedio + hResult["importe"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+total = total + gastointermedio
+
+gastointermedio = 0
+
+'fin tributos
+
+
+
+TableView1[x, 1].Text = Round(total, 0)
+TableView1[x, 1].Alignment = Align.Right
+total = 0
+
+
+'buscamos todas os ingresos
+'ingresos por vendas
+   If conn.cb_kfactura() Then Return
+   hResultvendas = conn.hConn_kfactura.Exec("select * from ventas where data between &1 and &2", data1, data2)
+   Do While hResultvendas.available
+      total = total + hResultvendas["subtotal"]
+      hResultvendas.MoveNext
+      Inc totalfacturas
+   Loop
+
+    
+'ingresos por subvencions
+If conn.cb_kfactura() Then Return
+   hResultvendas = conn.hConn_kfactura.Exec("select * from subvencions where data between &1 and &2", data1, data2)
+   
+   Do While hResultvendas.available
+      total = total + hResultvendas["importe"]
+      hResultvendas.MoveNext
+      Inc totalfacturas
+   Loop
+
+
+'ingresos por outros ingresos
+If conn.cb_kfactura() Then Return
+   hResultvendas = conn.hConn_kfactura.Exec("select * from outrosingresos where data between &1 and &2", data1, data2)
+   
+   Do While hResultvendas.available
+      total = total + hResultvendas["importe"]
+      hResultvendas.MoveNext
+      Inc totalfacturas
+   Loop
+
+
+'fin
+
+
+TableView1[x, 2].Text = Round(total, 0)
+TableView1[x, 2].Alignment = Align.Right
+
+total = 0
+
+TableView1[x, 3].Text = Round(CFloat(TableView1[x, 2].Text) - CFloat(TableView1[x, 1].Text), 0)
+TableView1[x, 3].Alignment = Align.Right
+
+Next
+
+TableView1[0, 4].Text = CFloat(TableView1[0, 2].Text) - CFloat(TableView1[0, 1].Text)
+TableView1[0, 4].Alignment = Align.Right
+TableView1[1, 4].Text = CFloat(TableView1[1, 2].Text) - CFloat(TableView1[1, 1].Text) + CFloat(TableView1[0, 4].Text)
+TableView1[1, 4].Alignment = Align.Right
+TableView1[2, 4].Text = CFloat(TableView1[2, 2].Text) - CFloat(TableView1[2, 1].Text) + CFloat(TableView1[1, 4].Text)
+TableView1[2, 4].Alignment = Align.Right
+TableView1[3, 4].Text = CFloat(TableView1[3, 2].Text) - CFloat(TableView1[3, 1].Text) + CFloat(TableView1[2, 4].Text)
+TableView1[3, 4].Alignment = Align.Right
+TableView1[4, 4].Text = CFloat(TableView1[4, 2].Text) - CFloat(TableView1[4, 1].Text) + CFloat(TableView1[3, 4].Text)
+TableView1[4, 4].Alignment = Align.Right
+TableView1[5, 4].Text = CFloat(TableView1[5, 2].Text) - CFloat(TableView1[5, 1].Text) + CFloat(TableView1[4, 4].Text)
+TableView1[5, 4].Alignment = Align.Right
+TableView1[6, 4].Text = CFloat(TableView1[6, 2].Text) - CFloat(TableView1[6, 1].Text) + CFloat(TableView1[5, 4].Text)
+TableView1[6, 4].Alignment = Align.Right
+TableView1[7, 4].Text = CFloat(TableView1[7, 2].Text) - CFloat(TableView1[7, 1].Text) + CFloat(TableView1[6, 4].Text)
+TableView1[7, 4].Alignment = Align.Right
+TableView1[8, 4].Text = CFloat(TableView1[8, 2].Text) - CFloat(TableView1[8, 1].Text) + CFloat(TableView1[7, 4].Text)
+TableView1[8, 4].Alignment = Align.Right
+TableView1[9, 4].Text = CFloat(TableView1[9, 2].Text) - CFloat(TableView1[9, 1].Text) + CFloat(TableView1[8, 4].Text)
+TableView1[9, 4].Alignment = Align.Right
+TableView1[10, 4].Text = CFloat(TableView1[10, 2].Text) - CFloat(TableView1[10, 1].Text) + CFloat(TableView1[9, 4].Text)
+TableView1[10, 4].Alignment = Align.Right
+TableView1[11, 4].Text = CInt((CFloat(TableView1[11, 2].Text) - CFloat(TableView1[11, 1].Text) + CFloat(TableView1[10, 4].Text)))
+TableView1[11, 4].Alignment = Align.Right
+
+
+
+
+
+ListBox1.Add("Columnas")
+ListBox1.Add("Col. Stac.")
+ListBox1.Add("Col. %")
+ListBox1.Add("Col. Liña")
+ListBox1.Add("Tarta")
+ListBox1.Add("Tar. Rings")
+ListBox1.Add("Tarta 2")
+ListBox1.Add("PieOffSet2")
+ListBox1.Add("Liñas")
+ListBox1.Add("Liñas Stac.")
+ListBox1.Add("Liñas %")
+ListBox1.Add("LinesSymbols")
+ListBox1.Add("Areas")
+ListBox1.Add("Are. Stac.")
+ListBox1.Add("Are. %")
+ListBox1.Add("Are. Sim")
+
+grafica()
+End
+
+
+
+Public Function tipo_grafica(tgrafica As String) As Integer
+Dim valor As Integer
+Select Case tgrafica
+Case "Columnas"
+valor = 0
+Case "Col. Stac."
+valor = 1
+Case "Col. %"
+valor = 2
+Case "Col. Liña"
+valor = 3
+Case "Tarta"
+valor = 10
+Case "Tar. Rings"
+valor = 11
+Case "PieOffSet1"
+valor = 12
+Case "Tarta 2"
+valor = 13
+Case "Liñas"
+valor = 20
+Case "Liñas Stac."
+valor = 21
+Case "Liñas %"
+valor = 22
+Case "Areas"
+valor = 30
+Case "Are. Stac."
+valor = 31
+Case "Are. %"
+valor = 32
+Case "Are. Sim"
+valor = 33
+End Select
+Return valor
+End
+
+Public Sub ListBox1_Click()
+Chart.Type = tipo_grafica(ListBox1.Text)
+DrawingArea1.Refresh
+End
+
+
+
+Public Sub txtano_Change()
+
+   cargar_datos()
+
+End
+
+Public Sub lsbmeses_Click()
+Inc Application.Busy
+TableView2.Clear
+Try completar_productos()
+Dec Application.Busy
+End
+
+
+Private Function completar_productos() As Boolean
+Dim hrfactura As Result
+Dim hrproduc As Result
+Dim hrlista As Result
+Dim buscar As String
+Dim mes As String
+Dim x As Integer
+Dim data1 As String
+Dim data2 As String
+Dim total As Float
+Dim maximo As Float
+Dim i As Integer
+Dim hResult As Result
+Dim meses_arrendamento As Integer
+Dim meses_corresponden As Integer
+Dim quitamos_antes As Integer
+Dim quitamos_despois As Integer
+Dim arrendamento_parcial As Float
+Dim arrendamentos As Float
+Dim gastointermedio As Float
+
+
+TableView2.Clear
+
+TableView2.Columns.Count = 3
+TableView2.Columns[0].Text = "Cod"
+TableView2.Columns[0].Width = 40
+TableView2.Columns[1].Text = "Concepto"
+TableView2.Columns[1].Width = 180
+TableView2.Columns[2].Text = "Total"
+TableView2.Columns[2].Width = 100
+
+x = 0
+
+
+If (TableView1.Current.Text = "Xaneiro") Then mes = "01"
+If (TableView1.Current.Text = "Febreiro") Then mes = "02"
+If (TableView1.Current.Text = "Marzo") Then mes = "03"
+If (TableView1.Current.Text = "Abril") Then mes = "04"
+If (TableView1.Current.Text = "Maio") Then mes = "05"
+If (TableView1.Current.Text = "Xuño") Then mes = "06"
+If (TableView1.Current.Text = "Xullo") Then mes = "07"
+If (TableView1.Current.Text = "Agosto") Then mes = "08"
+If (TableView1.Current.Text = "Setembro") Then mes = "09"
+If (TableView1.Current.Text = "Outubro") Then mes = "10"
+If (TableView1.Current.Text = "Novembro") Then mes = "11"
+If (TableView1.Current.Text = "Decembro") Then mes = "12"
+
+
+data1 = txtano.Text & "-" & mes & "-01"
+data2 = txtano.Text & "-" & mes & "-31 23:59:59"
+
+If conn.cb_kfactura() Then Return
+hrlista = conn.hConn_kfactura.Exec("select * from cuentas")
+Do While hrlista.Available
+   hrfactura = conn.hConn_kfactura.Exec("select * from facturas where data >= &1 and data <= &2", data1, data2)
+   Do While hrfactura.available
+   buscar = hrlista["id"] & "%"
+    hrproduc = conn.hConn_kfactura.Exec("select * from lineafactura where pedido = &1 and codigo LIKE &2", hrfactura["pedido"], buscar)
+    Do While hrproduc.Available
+      total = total + hrproduc["total"]
+        If (total > maximo) Then maximo = total
+    hrproduc.MoveNext
+   Loop
+   hrfactura.MoveNext
+   Loop
+
+
+
+  If (total > 0) Then
+  TableView2.Rows.Count = x + 1
+  TableView2[x, 0].Text = hrlista["id"]
+  TableView2[x, 1].Text = hrlista["nome"]
+  TableView2[x, 2].Text = total
+  TableView2[x, 2].Alignment = Align.Right
+  Inc x
+  total = 0
+End If
+
+hrlista.MoveNext
+
+Loop
+
+
+'meter o resto de conceptos
+
+' ARRENDAMENTOS
+
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from arrendamentos")
+    Do While hResult.Available
+    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 5)
+    meses_corresponden = meses_arrendamento
+      quitamos_antes = DateDiff(hResult["data_inicio"], "01/01/" & txtano.Text, 5)
+      quitamos_despois = DateDiff("12/31/" & txtano.Text, hResult["data_fin"], 5)
+      If (quitamos_antes > 0) Then meses_corresponden = meses_corresponden - quitamos_antes
+      If (quitamos_despois > 0) Then meses_corresponden = meses_corresponden - quitamos_despois
+      If (meses_arrendamento > 0 And meses_corresponden > 0) Then
+        arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+        arrendamentos = arrendamentos + arrendamento_parcial
+      End If
+      meses_arrendamento = 0
+      meses_corresponden = 0
+      quitamos_antes = 0
+      quitamos_despois = 0
+    hResult.MoveNext
+    Loop
+    arrendamentos = arrendamentos / 12
+    
+    total = total + arrendamentos
+    
+     If (total > 0) Then
+      TableView2.Rows.Count = x + 1
+      TableView2[x, 0].Text = "50"
+      TableView2[x, 1].Text = "ARRENDAMENTOS"
+      TableView2[x, 2].Text = Format$(total, "-#.##")
+      TableView2[x, 2].Alignment = Align.Right
+      Inc x
+      total = 0
+    End If
+    
+    
+    'fin arrendamentos
+    
+    ' gastos financeiros
+
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from gastosfinanceiros where data >= &1 AND data <= &2", data1, data2)
+    Do While hResult.Available
+     gastointermedio = gastointermedio + hResult["importe"] + hResult["capital"]
+    hResult.MoveNext
+    
+    Loop
+conn.CerrarC_gando()
+ total = total + gastointermedio
+ 
+ 
+     If (total > 0) Then
+      TableView2.Rows.Count = x + 1
+      TableView2[x, 0].Text = "40"
+      TableView2[x, 1].Text = "PRÉSTAMOS"
+      TableView2[x, 2].Text = total
+      TableView2[x, 2].Alignment = Align.Right
+      Inc x
+      total = 0
+    End If
+  'fin gastos financeiros
+   
+'salarios
+gastointermedio = 0
+    conn.cb_gf()
+    
+    hResult = conn.hConn_gf.Exec("select * from nominas where ano=&1 and mes=&2", txtano.Text, CInt(mes))
+    Do While hResult.Available
+    gastointermedio = gastointermedio + hResult["total"]
+    hResult.MoveNext
+    Loop
+    conn.CerrarC_gando()
+    total = total + gastointermedio
+    gastointermedio = 0
+     If (total > 0) Then
+      TableView2.Rows.Count = x + 1
+      TableView2[x, 0].Text = "35"
+      TableView2[x, 1].Text = "SALARIOS"
+      TableView2[x, 2].Text = total
+      TableView2[x, 2].Alignment = Align.Right
+      Inc x
+      total = 0
+    End If
+    gastointermedio = 0
+'fin salarios
+
+'seguros
+conn.cb_kfactura()
+     hResult = conn.hConn_gf.Exec("select * from seguros where data >= &1 and data <=&2", data1, data2)
+    Do While hResult.Available
+    gastointermedio = gastointermedio + hResult["importe"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+total = total + gastointermedio
+gastointermedio = 0
+ If (total > 0) Then
+      TableView2.Rows.Count = x + 1
+      TableView2[x, 0].Text = "402"
+      TableView2[x, 1].Text = "SEGUROS"
+      TableView2[x, 2].Text = total
+      TableView2[x, 2].Alignment = Align.Right
+      Inc x
+      total = 0
+    End If
+
+'fin seguros
+
+'tributos
+conn.cb_kfactura()
+     hResult = conn.hConn_gf.Exec("select * from tributos where data >= &1 and data <=&2", data1, data2)
+    Do While hResult.Available
+    gastointermedio = gastointermedio + hResult["importe"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+total = total + gastointermedio
+gastointermedio = 0
+If (total > 0) Then
+      TableView2.Rows.Count = x + 1
+      TableView2[x, 0].Text = "45"
+      TableView2[x, 1].Text = "TRIBUTOS"
+      TableView2[x, 2].Text = total
+      TableView2[x, 2].Alignment = Align.Right
+      Inc x
+      total = 0
+    End If
+'fin tributos
+
+
+'fin meter o resto de conceptos
+
+
+
+
+
+
+
+For i = 0 To x - 2
+If (TableView2[i, 2].Text = maximo) Then
+  'TableView2[i, 2].Foreground = Color.Red
+  'TableView2[i, 1].Forecolor = Color.Red
+  'TableView2[i, 0].Forecolor = Color.Red
+  End If
+Next
+
+
+
+
+
+
+
+End
+
+
+Public Sub TableView1_Click()
+Inc Application.Busy
+Try completar_productos()
+Dec Application.Busy
+
+
+ 
+End
+
+
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim anocompo As String
+Dim i As Integer
+
+  Me.Center
+  
+anocompo = Year(Now)
+For i = 1 To 5
+txtano.Add(anocompo, i)
+Dec anocompo
+Next
+txtano.Text = Year(Now)
+Try cargar_datos()
+
+End
+
+Public Sub Panel1_MouseDown()
+
+ 
+
+End

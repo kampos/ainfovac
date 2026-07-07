@@ -1,0 +1,81 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,86,23)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Informe")
+  { cbproovedor ComboBox
+    MoveScaled(13,2,36,4)
+  }
+  { pbar ProgressBar
+    MoveScaled(13,14,36,4)
+  }
+  { Label1 Label
+    MoveScaled(13,15,36,3)
+    Alignment = Align.Center
+    Text = ("Xerando Informe")
+  }
+  { txtdatamaior TextBox
+    MoveScaled(13,6,13,4)
+    Text = ("Data")
+  }
+  { txttotalmaior TextBox
+    MoveScaled(13,10,13,4)
+    Text = ("0")
+  }
+  { txtdatamenor TextBox
+    MoveScaled(33,6,13,4)
+    Text = ("Data")
+  }
+  { Label2 Label
+    MoveScaled(1,2,11,4)
+    Text = ("Cod. Cliente")
+  }
+  { Label3 Label
+    MoveScaled(1,6,10,4)
+    Text = ("Data")
+  }
+  { Label4 Label
+    MoveScaled(11,6,3,4)
+    Text = (">")
+  }
+  { Label5 Label
+    MoveScaled(29,6,3,4)
+    Text = ("<")
+  }
+  { Label6 Label
+    MoveScaled(1,10,10,4)
+    Text = ("Total")
+  }
+  { Label8 Label
+    MoveScaled(11,10,3,4)
+    Text = (">")
+  }
+  { Button1 Button
+    MoveScaled(32,10,17,4)
+    Text = ("Aceptar")
+  }
+  { dcdata DateChooser
+    MoveScaled(51,0,35,21)
+    Visible = False
+    Font = Font["Arial"]
+  }
+  { dcdata2 DateChooser
+    MoveScaled(51,0,35,21)
+    Visible = False
+  }
+  { cbproovedor_cif TextBox
+    MoveScaled(57,22,27,3)
+    Visible = False
+    Text = ("TextBox1")
+  }
+  { rbpdf RadioButton
+    MoveScaled(15,18,17,4)
+    Text = ("Imprimir (Pdf)")
+    Value = True
+  }
+  { rbcalc RadioButton
+    MoveScaled(33,18,17,4)
+    Text = ("Calc")
+  }
+}

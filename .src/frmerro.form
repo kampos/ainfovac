@@ -1,0 +1,36 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,63,37)
+  Font = Font["Helvetica Condensed"]
+  { TextLabel1 TextLabel
+    MoveScaled(1,1,56,4)
+    Text = ("Envío de Erros, Comentarios, etc")
+  }
+  { txtnombre TextBox
+    MoveScaled(1,31,36,5)
+    Enabled = False
+    Font = Font["-2"]
+    ReadOnly = True
+    Border = False
+  }
+  { txtemail TextBox
+    MoveScaled(15,7,47,4)
+  }
+  { txtcoment TextArea
+    MoveScaled(15,13,47,16)
+  }
+  { Label1 Label
+    MoveScaled(1,8,13,4)
+    Text = ("EMail")
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(1,14,13,13)
+    Text = ("Descripción, observacións, comentarios") & "..."
+  }
+  { btenviar ToolButton
+    MoveScaled(50,30,12,6)
+    Text = ("Enviar")
+    Picture = Picture["icons/avanzar.png"]
+  }
+}

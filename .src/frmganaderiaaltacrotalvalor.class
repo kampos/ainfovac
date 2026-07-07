@@ -1,0 +1,52 @@
+' Gambas class file
+
+Public valoractual As Float
+Public anosamortiza As Integer
+
+
+Public Sub Button2_Click()
+
+  Me.Close
+
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+  Me.Center
+TextLabel1.Text = "Vaise establecer un valor económico de " & valoractual & " € e un periodo de amortizacion de " & anosamortiza & " para todos os animais. ¿Desexa Continuar?"
+End
+
+Public Sub Button1_Click()
+Dim hResult As Result
+Dim hResult2 As Result
+Dim sCriteria As String
+Dim parametro As String
+Dim valor As Float
+
+
+
+  conn.cb_gando
+  hResult = conn.hConn_gando.Exec("select * from gando")
+  Do While hResult.Available
+  valor = 0
+    Try valor = hResult["valor_actual"]
+    If (valor = 0) Then
+      conn.cb_gando()
+      sCriteria = "codigo=&1"
+      parametro = hResult[0]
+      conn.hConn_gando.Begin
+      hResult2 = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+      hResult2["valor_actual"] = valoractual
+      hResult2["anos_amortizacion"] = anosamortiza
+      Try hResult2.Update
+      Try conn.hConn_gando.Commit
+    End If
+  
+  hResult.MoveNext
+  Loop
+  
+  
+  Me.Close
+
+End

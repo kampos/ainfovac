@@ -1,0 +1,99 @@
+' Gambas class file
+
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+If (frmcultivosparcelas.botonpulsado = 1) Then
+  completar_tabla()
+End If
+If (frmcultivosparcelas.botonpulsado = 2) Then
+  completar_tabla_productividad()
+End If
+
+End
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim hResult2 As Result
+  Dim Clave As String
+  Dim codcultivo As String
+  Dim contador As Integer
+  Tabla.Clear()
+  
+  If conn.cb_cultivos2() Then Return
+  Tabla.Columns.Count = 5
+  Tabla.Columns[0].Text = "Cod."
+  Tabla.Columns[0].Width = 0
+  Tabla.Columns[1].Text = "Data Inicio"
+  Tabla.Columns[2].Text = "Data Fin"
+  Tabla.Columns[3].Text = "Cultivo"
+  Tabla.Columns[4].Text = "Cod. Cultivo"
+  Tabla.Columns[4].Width = 0
+ 
+  hResult = conn.hConn_cultivos2.Exec("select * from cultivoparcela where parcela=&1", frmcultivosparcelas.codparcela)
+  
+  Do While hResult.Available
+  codcultivo = hResult["codcultivo"]
+  Inc contador
+     If conn.cb_cultivos2() Then Return
+      hResult2 = conn.hConn_cultivos2.Exec("select * from cultivos where id=&1", codcultivo)
+      If (hResult2.Available = True) Then
+      Clave = contador
+      Tabla.Add(Clave, Clave)
+      Tabla[Clave][1] = hResult2["datainicio"]
+      Tabla[Clave][2] = hResult2["datafin"]
+      Tabla[Clave][3] = hResult2["descricion"]
+      Tabla[Clave][4] = hResult2["id"]
+      End If
+  hResult.MoveNext
+  Loop
+
+
+conn.CerrarC_cultivos2()
+  
+End
+
+
+Private Function completar_tabla_productividad() As Boolean
+  
+  Dim hResult As Result
+  Dim hResult2 As Result
+  Dim Clave As String
+  Dim codcultivo As String
+  Dim contador As Integer
+  Tabla.Clear()
+  
+  If conn.cb_cultivos2() Then Return
+  Tabla.Columns.Count = 5
+  Tabla.Columns[0].Text = "Cod."
+  Tabla.Columns[0].Width = 0
+  Tabla.Columns[1].Text = "Cultivo"
+  Tabla.Columns[2].Text = "€/Has."
+  Tabla.Columns[3].Text = "Productividad"
+  Tabla.Columns[4].Text = "€/Uds"
+  
+ 
+  hResult = conn.hConn_cultivos2.Exec("select * from cultivoparcela where parcela=&1", frmcultivosparcelas.codparcela)
+  
+  Do While hResult.Available
+  codcultivo = hResult["codcultivo"]
+  Inc contador
+     If conn.cb_cultivos2() Then Return
+      hResult2 = conn.hConn_cultivos2.Exec("select * from cultivos where id=&1", codcultivo)
+      If (hResult2.Available = True) Then
+      Clave = contador
+      Tabla.Add(Clave, Clave)
+      Tabla[Clave][1] = hResult2["descricion"]
+      Tabla[Clave][2] = hResult2["costehectarea"]
+      Tabla[Clave][3] = hResult2["productividad"]
+      Tabla[Clave][4] = hResult2["costeporunidad"]
+      End If
+  hResult.MoveNext
+  Loop
+
+
+conn.CerrarC_cultivos2()
+  
+End

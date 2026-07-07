@@ -1,0 +1,633 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,116,75)
+  Font = Font["Ubuntu,+1"]
+  Text = ("INCIDENCIAS")
+  Icon = Picture["icons/21-incidencias.png"]
+  Arrangement = Arrange.Vertical
+  { Panel6 Panel
+    MoveScaled(1,1,115,18)
+    Font = Font["Ubuntu,+1"]
+    { txtcrotal TextBox
+      MoveScaled(15,3,13,4)
+      Font = Font["Ubuntu,+1"]
+    }
+    { cbnome ComboBox
+      MoveScaled(29,3,45,4)
+      Font = Font["Ubuntu,+1"]
+    }
+    { txtdata TextBox
+      MoveScaled(15,7,13,4)
+      Font = Font["Ubuntu,+1"]
+      ReadOnly = True
+    }
+    { txtdata2 TextBox
+      MoveScaled(39,7,13,4)
+      Visible = False
+      Font = Font["Arial"]
+    }
+    { TextLabel2 TextLabel
+      MoveScaled(3,7,11,4)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Data")
+      Alignment = Align.Left
+    }
+    { TextLabel1 TextLabel
+      MoveScaled(1,14,21,4)
+      Font = Font["Arial,+2"]
+      Text = ("Incidencia")
+      Alignment = Align.Left
+    }
+    { TextLabel3 TextLabel
+      MoveScaled(3,3,11,4)
+      Font = Font["Ubuntu,+1"]
+      Text = ("Código")
+      Alignment = Align.Left
+    }
+    { pbfoto PictureBox
+      MoveScaled(89,0,25,18)
+      Font = Font["Arial"]
+      Drop = True
+      Expand = True
+      Ignore = True
+      Stretch = True
+      Border = Border.Etched
+    }
+    { dcincidencias DateChooser
+      MoveScaled(76,0,33,18)
+      Visible = False
+      Font = Font["Arial"]
+    }
+    { Tabla2 ColumnView
+      MoveScaled(29,7,45,12)
+      Visible = False
+      Font = Font["Ubuntu,+1"]
+      Expand = True
+      Sorted = True
+      Editable = True
+      Header = False
+      Resizable = True
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(1,19,115,54)
+    Font = Font["Ubuntu,+1"]
+    AutoResize = True
+    { tb1 TabStrip
+      MoveScaled(0,1,114,53)
+      Font = Font["Ubuntu,+1"]
+      Expand = True
+      Count = 9
+      Index = 0
+      Text = ("Tratamento")
+      Picture = Picture["icons/7-tratamentos.png"]
+      { rbtratamentomamitis RadioButton
+        MoveScaled(4,4,20,4)
+        Text = ("Mamitis")
+      }
+      { Label29 Label
+        MoveScaled(1,1,23,4)
+        Text = ("CAUSA")
+      }
+      { rbtratamentoreproduccion RadioButton
+        MoveScaled(4,7,20,4)
+        Text = ("Reproducción")
+      }
+      { rbtratamentodixestion RadioButton
+        MoveScaled(4,10,20,4)
+        Text = ("Dixestión")
+      }
+      { rbtratamentopatas RadioButton
+        MoveScaled(4,13,24,4)
+        Text = ("Patas")
+      }
+      { Label30 Label
+        MoveScaled(2,35,22,4)
+        Text = ("OBSERVACIÓNS")
+      }
+      { tbgardar9 ToolButton
+        MoveScaled(25,38,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { rbtratamentooutros RadioButton
+        MoveScaled(4,19,20,4)
+        Text = ("Outros")
+      }
+      { rbtratamentotraumatismos RadioButton
+        MoveScaled(4,16,20,4)
+        Text = ("Traumatismos")
+      }
+      { Label6 Label
+        MoveScaled(1,24,23,4)
+        Text = ("SUPRESIÓN")
+      }
+      { Panel5 Panel
+        MoveScaled(1,27,13,7)
+        { rbleite RadioButton
+          MoveScaled(3,1,17,3)
+          Text = ("Leite")
+          Value = True
+        }
+        { rbcarne RadioButton
+          MoveScaled(3,4,17,3)
+          Text = ("Carne")
+        }
+      }
+      { txtdias TextBox
+        MoveScaled(18,29,6,4)
+      }
+      { Label7 Label
+        MoveScaled(13,29,5,4)
+        Text = ("Días")
+      }
+      { txtobservatratamentos TextArea
+        MoveScaled(2,38,22,6)
+      }
+      { Frame1 Frame
+        MoveScaled(34,1,77,41)
+        Text = ("Programación do Tratamento")
+        { Label36 Label
+          MoveScaled(2,35,9,4)
+          Text = ("Coste")
+        }
+        { Label35 Label
+          MoveScaled(2,31,10,4)
+          Text = ("Hora")
+        }
+        { Label34 Label
+          MoveScaled(2,27,11,4)
+          Text = ("Descripción")
+        }
+        { Label33 Label
+          MoveScaled(2,23,8,4)
+          Text = ("Data")
+        }
+        { txttradia TextBox
+          MoveScaled(13,23,10,4)
+        }
+        { txttrades TextBox
+          MoveScaled(13,27,27,4)
+        }
+        { txttrahora TextBox
+          MoveScaled(13,31,8,4)
+        }
+        { txttracoste TextBox
+          MoveScaled(13,35,8,4)
+          Alignment = Align.Right
+        }
+        { ToolButton1 ToolButton
+          MoveScaled(23,35,4,4)
+          Picture = Picture["icons/ok_small.jpg"]
+          Border = True
+        }
+        { Tabla3 ColumnView
+          MoveScaled(40,2,36,38)
+          Font = Font["Arial,-1"]
+          Expand = True
+          Sorted = True
+          Editable = True
+          Resizable = True
+        }
+        { dcincidencias2 DateChooser
+          MoveScaled(2,3,36,19)
+          Font = Font["Arial"]
+        }
+        { Tabla4 ColumnView
+          MoveScaled(40,21,36,19)
+          Visible = False
+          Font = Font["Arial,-1"]
+          Expand = True
+          Sorted = True
+          Editable = True
+          Resizable = True
+        }
+      }
+      Index = 1
+      Text = ("Celo N.C.")
+      Picture = Picture["icons/2-celo.png"]
+      { rbpeso RadioButton
+        MoveScaled(4,6,24,4)
+        Text = ("Por Peso")
+      }
+      { Label8 Label
+        MoveScaled(1,3,20,4)
+        Text = ("Causa")
+      }
+      { rbidade RadioButton
+        MoveScaled(4,9,27,4)
+        Text = ("Por Idade")
+      }
+      { rbproblemasrepro RadioButton
+        MoveScaled(4,12,32,4)
+        Text = ("Por Problemas Reproductivos")
+      }
+      { Label9 Label
+        MoveScaled(2,18,23,4)
+        Text = ("Observacións")
+      }
+      { tbgardar4 ToolButton
+        MoveScaled(76,29,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { txtobservacions4 TextArea
+        MoveScaled(2,21,74,15)
+      }
+      Index = 2
+      Text = ("Insem.")
+      Picture = Picture["icons/5-inseminacion.png"]
+      { Label10 Label
+        MoveScaled(4,2,6,4)
+        Text = ("Toro:")
+      }
+      { rbdosismedia RadioButton
+        MoveScaled(8,16,24,4)
+        Text = ("Media")
+      }
+      { rbdosisentera RadioButton
+        MoveScaled(8,19,24,4)
+        Text = ("Entera")
+      }
+      { Label11 Label
+        MoveScaled(23,12,19,4)
+        Text = ("Observacións:")
+      }
+      { txtgardar5 ToolButton
+        MoveScaled(96,38,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { Label12 Label
+        MoveScaled(4,12,6,4)
+        Text = ("Dose:")
+      }
+      { txttecnico TextBox
+        MoveScaled(13,6,49,4)
+      }
+      { Label13 Label
+        MoveScaled(4,6,9,4)
+        Text = ("Técnico:")
+      }
+      { txttoro ComboBox
+        MoveScaled(13,2,49,4)
+      }
+      { Label31 Label
+        MoveScaled(65,1,37,4)
+        Text = ("Toros Xenéticamente Recomendados")
+      }
+      { Tabla ColumnView
+        MoveScaled(65,4,37,33)
+        Font = Font["Ubuntu,+1"]
+        Expand = True
+        Editable = True
+        Header = False
+        Resizable = True
+        Border = False
+      }
+      { txtobservacions5 TextArea
+        MoveScaled(23,15,39,22)
+      }
+      { btlimpar ToolButton
+        MoveScaled(1,33,6,5)
+        Picture = Picture["icons/limpar.png"]
+        Border = True
+      }
+      { rbconstock RadioButton
+        MoveScaled(66,42,12,4)
+        Text = ("Con Stock")
+      }
+      { rbtodos RadioButton
+        MoveScaled(80,42,11,4)
+        Text = ("Todos")
+      }
+      Index = 3
+      Text = ("Aborto")
+      Picture = Picture["icons/1-aborto.png"]
+      { rbaborto1 RadioButton
+        MoveScaled(10,3,21,4)
+        Text = ("Novo Ciclo")
+      }
+      { Label1 Label
+        MoveScaled(10,11,23,3)
+        Text = ("Observacións")
+      }
+      { tbgardar ToolButton
+        MoveScaled(86,30,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { rbaborto2 RadioButton
+        MoveScaled(10,6,21,4)
+        Text = ("Parto")
+      }
+      { txtobservaciones TextArea
+        MoveScaled(10,14,82,16)
+      }
+      Index = 4
+      Text = ("Diag.Gestación")
+      Picture = Picture["icons/3-diagnostico.png"]
+      { Label19 Label
+        MoveScaled(1,4,20,4)
+        Text = ("Resultado")
+      }
+      { rbpositivod RadioButton
+        MoveScaled(6,7,24,4)
+        Text = ("Positivo")
+      }
+      { rbnegativod RadioButton
+        MoveScaled(6,10,27,4)
+        Text = ("Negativo")
+      }
+      { Label20 Label
+        MoveScaled(35,12,23,3)
+        Text = ("Observacións")
+      }
+      { tbgardar6 ToolButton
+        MoveScaled(98,31,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { txtobservacionsd TextArea
+        MoveScaled(35,15,69,16)
+      }
+      Index = 5
+      Text = ("Parto")
+      Picture = Picture["icons/8-parto.png"]
+      { Label21 Label
+        MoveScaled(1,0,20,4)
+        Text = ("Estado")
+      }
+      { Label22 Label
+        MoveScaled(48,2,23,3)
+        Text = ("Observacións")
+      }
+      { tbgardar7 ToolButton
+        MoveScaled(81,32,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { Label23 Label
+        MoveScaled(1,9,20,4)
+        Text = ("Sexo")
+      }
+      { txtnumerocrias TextBox
+        MoveScaled(6,21,7,4)
+      }
+      { Label24 Label
+        MoveScaled(1,18,15,4)
+        Text = ("Nº Crías")
+      }
+      { Label25 Label
+        MoveScaled(2,25,15,4)
+        Text = ("Futuro")
+      }
+      { rbfuturoventasacrificio RadioButton futuro2
+        Name = "rbfuturoventasacrificio"
+        MoveScaled(15,31,16,4)
+        Text = ("Sacrificio")
+      }
+      { rbfuturoventacria RadioButton futuro2
+        Name = "rbfuturoventacria"
+        MoveScaled(15,34,12,4)
+        Text = ("Cría")
+      }
+      { Label26 Label
+        MoveScaled(22,2,23,3)
+        Text = ("Problemas no Parto")
+      }
+      { panelproblemas Panel
+        MoveScaled(22,5,24,25)
+        { rbproblemasdificultade RadioButton problemas
+          Name = "rbproblemasdificultade"
+          MoveScaled(1,13,24,4)
+          Text = ("Dificultade Extrema")
+        }
+        { rbproblemascesarea RadioButton problemas
+          Name = "rbproblemascesarea"
+          MoveScaled(1,16,20,4)
+          Text = ("Cesarea")
+        }
+        { rbproblemasforces RadioButton problemas
+          Name = "rbproblemasforces"
+          MoveScaled(1,10,24,4)
+          Text = ("Forces ??? Necesario")
+        }
+        { rbproblemasasistencia RadioButton problemas
+          Name = "rbproblemasasistencia"
+          MoveScaled(1,7,23,4)
+          Text = ("Precisou Asistencia")
+        }
+        { rbproblemasleves RadioButton problemas
+          Name = "rbproblemasleves"
+          MoveScaled(1,4,20,4)
+          Text = ("Leves")
+        }
+        { rbproblemassenproblemas RadioButton problemas
+          Name = "rbproblemassenproblemas"
+          MoveScaled(1,1,20,4)
+          Text = ("Sen Problemas")
+          Value = True
+        }
+      }
+      { Panel1 Panel
+        MoveScaled(0,3,18,6)
+        { rbestadovivo RadioButton estado
+          Name = "rbestadovivo"
+          MoveScaled(2,0,16,4)
+          Text = ("Vivo")
+          Value = True
+        }
+        { rbestadomorto RadioButton estado
+          Name = "rbestadomorto"
+          MoveScaled(2,3,17,4)
+          Text = ("Morto")
+        }
+      }
+      { Panel2 Panel
+        MoveScaled(1,12,19,6)
+        { rbsexomacho RadioButton sexo
+          Name = "rbsexomacho"
+          MoveScaled(1,0,16,4)
+          Text = ("Macho")
+          Value = True
+        }
+        { rbsexofemia RadioButton sexo
+          Name = "rbsexofemia"
+          MoveScaled(1,3,16,4)
+          Text = ("Femia")
+        }
+      }
+      { Panel3 Panel
+        MoveScaled(2,29,11,7)
+        { rbfuturoventa RadioButton futuro
+          Name = "rbfuturoventa"
+          MoveScaled(2,4,9,4)
+          Text = ("Venta")
+        }
+        { rbfuturocria RadioButton futuro
+          Name = "rbfuturocria"
+          MoveScaled(2,0,11,4)
+          Text = ("Cría")
+          Value = True
+        }
+      }
+      { txtobservacionsp TextArea
+        MoveScaled(48,5,39,26)
+      }
+      Index = 6
+      Text = ("Trans.Embrións")
+      Picture = Picture["icons/4-embrions.png"]
+      { Label14 Label
+        MoveScaled(4,6,9,4)
+        Text = ("Técnico")
+      }
+      { Label15 Label
+        MoveScaled(4,2,6,4)
+        Text = ("Toro")
+      }
+      { txttorot TextBox
+        MoveScaled(16,2,28,4)
+      }
+      { txttecnicot TextBox
+        MoveScaled(16,6,28,4)
+      }
+      { Label16 Label
+        MoveScaled(4,20,23,3)
+        Text = ("Observacións")
+      }
+      { tbgardar5 ToolButton
+        MoveScaled(77,31,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { Label17 Label
+        MoveScaled(4,10,9,4)
+        Text = ("Mai")
+      }
+      { txtmait TextBox
+        MoveScaled(16,10,28,4)
+      }
+      { Label18 Label
+        MoveScaled(4,14,11,4)
+        Visible = False
+        Text = ("Donante")
+      }
+      { txtdonantet TextBox
+        MoveScaled(16,14,28,4)
+        Visible = False
+      }
+      { txtobservacionst TextArea
+        MoveScaled(4,23,72,14)
+      }
+      Index = 7
+      Text = ("Secado")
+      Picture = Picture["icons/6-secado.png"]
+      { Label27 Label
+        MoveScaled(1,1,23,4)
+        Text = ("Causas do Secado")
+      }
+      { txtsecadopreparacion RadioButton
+        MoveScaled(4,4,24,4)
+        Text = ("Preparación Parto")
+      }
+      { txtsecadomamitis RadioButton
+        MoveScaled(4,7,20,4)
+        Text = ("Mamitis")
+      }
+      { txtsecadotraumatismos RadioButton
+        MoveScaled(4,10,20,4)
+        Text = ("Traumatismos")
+      }
+      { txtsecadooutros RadioButton
+        MoveScaled(4,13,24,4)
+        Text = ("Outros")
+      }
+      { Label28 Label
+        MoveScaled(23,13,23,3)
+        Text = ("Observacións")
+      }
+      { tbgardarse ToolButton
+        MoveScaled(81,31,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { txtobservacionssecado TextArea
+        MoveScaled(23,16,64,15)
+      }
+      Index = 8
+      Text = ("Baixa")
+      Picture = Picture["icons/9-baixa.png"]
+      { tbgardar2 ToolButton
+        MoveScaled(80,31,6.375,6.375)
+        Picture = Picture["icons/save.png"]
+      }
+      { txtobservacions TextBox
+        MoveScaled(37,13,49,18)
+      }
+      { Label2 Label
+        MoveScaled(37,10,23,4)
+        Text = ("Observacións")
+      }
+      { Label3 Label
+        MoveScaled(0,3,15,4)
+        Text = ("Tipo de Baixa")
+      }
+      { Label4 Label
+        MoveScaled(0,8,18,4)
+        Text = ("Causa da Baixa")
+      }
+      { rbbaixaviabilidade RadioButton causabaixa
+        Name = "rbbaixaviabilidade"
+        MoveScaled(5,11,30,4)
+        Text = ("Baixa Viabilidade / Reproducción")
+        Value = True
+      }
+      { rbprocesodixestivo RadioButton causabaixa
+        Name = "rbprocesodixestivo"
+        MoveScaled(5,14,27,4)
+        Text = ("Proceso Dixestivo")
+      }
+      { rbenfermidade RadioButton causabaixa
+        Name = "rbenfermidade"
+        MoveScaled(5,17,31,4)
+        Text = ("Enfermidade, lesión ou trauma")
+      }
+      { rbprocesorespiratorio RadioButton causabaixa
+        Name = "rbprocesorespiratorio"
+        MoveScaled(5,20,24,4)
+        Text = ("Procesos Respiratorios")
+      }
+      { rboutros RadioButton causabaixa
+        Name = "rboutros"
+        MoveScaled(5,23,24,4)
+        Text = ("Outros")
+      }
+      { Label5 Label
+        MoveScaled(1,27,6,4)
+        Text = ("Peso")
+      }
+      { txtpeso TextBox
+        MoveScaled(7,27,13,4)
+      }
+      { Panel4 Panel
+        MoveScaled(15,2,49,5)
+        { rbmorte RadioButton tipobaixa
+          Name = "rbmorte"
+          MoveScaled(0,1,11,4)
+          Text = ("Morte")
+          Value = True
+        }
+        { rbreposicion RadioButton tipobaixa
+          Name = "rbreposicion"
+          MoveScaled(9,1,13,4)
+          Text = ("Reposición")
+        }
+        { rbventa RadioButton tipobaixa
+          Name = "rbventa"
+          MoveScaled(23,1,11,4)
+          Text = ("Venta")
+        }
+        { rbtraslado RadioButton tipobaixa
+          Name = "rbtraslado"
+          MoveScaled(32,1,12,4)
+          Text = ("Traslado")
+        }
+      }
+      Index = 0
+    }
+  }
+}

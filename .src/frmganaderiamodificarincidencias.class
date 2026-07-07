@@ -1,0 +1,682 @@
+' Gambas class file
+
+Public codigo As String
+Public data As String
+Public concepto As String
+Public idreal As String
+Public idlist As String
+Private hResultg As Result
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim hresult As Result
+Dim data2 As Date
+Dim ano As Integer
+Dim mes As Integer
+Dim dia As Integer
+
+Me.Center
+
+dia = Left$(data, 2)
+ano = Right$(data, 4)
+
+
+If (Len(data) = 10)
+mes = Mid$(data, 4, 2)
+Else
+mes = Mid$(data, 4, 1)
+End If
+Try data2 = mes & "/" & dia & "/" & ano
+
+dcincidencias.Value = data2
+
+txtcodigo.Text = codigo
+txtconcepto.Text = concepto
+txtdata.Text = data
+txtcodigoincidencia.Text = idreal
+
+'TRATAMENTOS
+If (concepto = "TRATAMENTO") Then
+tratamento.Show
+
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from tratamento where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+    
+    txtcodigoincidencia.Text = hresult["id"]
+    If (hresult["causa"] = 1) Then rbtratamentomamitis.Value = True
+    If (hresult["causa"] = 2) Then rbtratamentoreproduccion.Value = True
+    If (hresult["causa"] = 3) Then rbtratamentodixestion.Value = True
+    If (hresult["causa"] = 4) Then rbtratamentopatas.Value = True
+    If (hresult["causa"] = 5) Then rbtratamentotraumatismos.Value = True
+    If (hresult["causa"] = 6) Then rbtratamentooutros.Value = True
+    txtobservatratamentos.Text = hresult["observacions"]
+  End If
+hresult = conn.hConn_gando.Exec("Select * from supresion where codigo=&1 and data=&2", codigo, data2)
+ If (hresult.Available = True) Then
+ hresult.MoveLast
+  If (hresult["tipo"] = 0) Then rbleite.Value = True
+  If (hresult["tipo"] = 1) Then rbcarne.Value = True
+  txtdias.Text = hresult["dias"]
+ End If
+
+End If
+
+'CELOS NON CUBERTOS
+If (concepto = "CELO") Then
+celos.Show
+ 
+ 
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from celo where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+    txtcodigoincidencia.Text = hresult["id"]
+    If (hresult["causa"] = 1) Then rbpeso.Value = True
+    If (hresult["causa"] = 2) Then rbidade.Value = True
+    If (hresult["causa"] = 3) Then rbproblemasrepro.Value = True
+    txtobservacions4.Text = hresult["observacions"]
+  End If
+End If
+
+
+'INSEMINACIONS
+If (concepto = "INSEMINACIÓN") Then
+inseminacion.Show
+ 
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from inseminacion where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+    txtcodigoincidencia.Text = hresult["id"]
+    If (hresult["dosis"] = 1) Then rbdosismedia.Value = True
+    If (hresult["dosis"] = 2) Then rbdosisentera.Value = True
+    txttoro.Text = hresult["toro"]
+    txttecnico.Text = hresult["tecnico"]
+    
+    txtobservacions5.Text = hresult["observacions"]
+  End If
+End If
+
+
+'ABORTOS
+If (concepto = "ABORTO") Then
+abortos.Show
+
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from aborto where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+    txtcodigoincidencia.Text = hresult["id"]
+    If (hresult["parto"]) = True Then rbaborto2.Value = True
+    If (hresult["novociclo"]) = True Then rbaborto1.Value = True
+    txtobservacionesaborto.Text = hresult["observacions"]
+  End If
+End If
+
+'DIAGNÓSTICOS
+If (concepto = "DIAGNÓSTICO") Then
+diagnostico.Show
+
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from diagnostico where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+    txtcodigoincidencia.Text = hresult["id"]
+    If (hresult["resultado"]) = 2 Then rbnegativod.Value = True
+   If (hresult["resultado"]) = 1 Then rbpositivod.Value = True
+    txtobservacionsd.Text = hresult["observacions"]
+  End If
+End If
+
+'PARTOS
+If (concepto = "PARTO") Then
+parto.Show
+
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from parto where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+   txtcodigoincidencia.Text = hresult["id"]
+    If (hresult["estado"]) = 1 Then rbestadovivo.Value = True
+    If (hresult["estado"]) = 2 Then rbestadomorto.Value = True
+    
+    If (hresult["sexo"]) = 1 Then rbsexomacho.Value = True
+    If (hresult["sexo"]) = 2 Then rbsexofemia.Value = True
+    
+    If (hresult["sexo"]) = 2 Then rbsexofemia.Value = True
+    txtnumerocrias.Text = hresult["numerocrias"]
+    
+     If (hresult["futuro"]) = 1 Then rbfuturocria.Value = True
+     If (hresult["futuro"]) = 2 Then rbfuturoventa.Value = True
+
+     If (hresult["futuroventa"]) = 1 Then rbfuturoventasacrificio.Value = True
+     If (hresult["futuroventa"]) = 2 Then rbfuturoventacria.Value = True
+
+    If (hresult["problemas"]) = 1 Then rbproblemassenproblemas.Value = True
+    If (hresult["problemas"]) = 2 Then rbproblemasleves.Value = True
+    If (hresult["problemas"]) = 3 Then rbproblemasasistencia.Value = True
+    If (hresult["problemas"]) = 4 Then rbproblemasforces.Value = True
+    If (hresult["problemas"]) = 5 Then rbproblemasdificultade.Value = True
+    If (hresult["problemas"]) = 6 Then rbproblemascesarea.Value = True
+    
+    txtobservacionsp.Text = hresult["observacions"]
+  End If
+End If
+
+'EMBRIÓNS
+If (concepto = "EMBRIÓNS") Then
+embrions.Show
+
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from embrions where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+   txtcodigoincidencia.Text = hresult["id"]
+    txttorot.Text = hresult["toro"]
+    txttecnicot.Text = hresult["tecnico"]
+    txtmait.Text = hresult["mai"]
+    txtdonantet.Text = hresult["donante"]
+    txtobservacionst.Text = hresult["observacions"]
+  End If
+End If
+
+
+'EMBRIÓNS
+If (concepto = "SECADO") Then
+secado.Show
+
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from secado where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+   txtcodigoincidencia.Text = hresult["id"]
+     If (hresult["causa"] = 1) Then txtsecadopreparacion.Value = True
+     If (hresult["causa"] = 2) Then txtsecadomamitis.Value = True
+     If (hresult["causa"] = 3) Then txtsecadotraumatismos.Value = True
+     If (hresult["causa"] = 4) Then txtsecadooutros.Value = True
+    
+    txtobservacionssecado.Text = hresult["observacions"]
+  End If
+End If
+
+
+'BAIXAS
+If (concepto = "BAIXA") Then
+baixa.Show
+
+If conn.cb_gando() Then Return
+hresult = conn.hConn_gando.Exec("Select * from baixas where codigo=&1 and data=&2", codigo, data2)
+  If (hresult.Available = True) Then
+    txtcodigoincidencia.Text = hresult["id"]
+    If (hresult["tipobaixa"] = 1) Then rbmorte.Value = True
+    If (hresult["tipobaixa"] = 2) Then rbreposicion.Value = True
+    If (hresult["tipobaixa"] = 3) Then rbventa.Value = True
+    If (hresult["tipobaixa"] = 4) Then rbtraslado.Value = True
+    
+    If (hresult["causabaixa"] = 1) Then rbbaixaviabilidade.Value = True
+    If (hresult["causabaixa"] = 2) Then rbprocesodixestivo.Value = True
+    If (hresult["causabaixa"] = 3) Then rbenfermidade.Value = True
+    If (hresult["causabaixa"] = 4) Then rbprocesorespiratorio.Value = True
+    If (hresult["causabaixa"] = 5) Then rboutros.Value = True
+    txtobservacions.Text = hresult["observacions"]
+    txtpeso.Text = hresult["peso"]
+  End If
+End If
+
+
+
+If (txtcodigoincidencia.Text = "") Then
+Message.Info("Non se pode modificar esta incidencia \n Recoméndase eliminar a incidencia \n e volver a gravala")
+Me.Close
+End If
+
+End
+
+
+Public Sub tbgardar9_Click()
+
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim causa3 As Integer
+Dim numero As Integer
+Dim tipo As Integer
+
+
+If rbtratamentomamitis.Value = True Then causa3 = "1"
+If rbtratamentoreproduccion.Value = True Then causa3 = "2"
+If rbtratamentodixestion.Value = True Then causa3 = "3"
+If rbtratamentopatas.Value = True Then causa3 = "4"
+If rbtratamentotraumatismos.Value = True Then causa3 = "5"
+If rbtratamentooutros.Value = True Then causa3 = "6"
+
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("tratamento", sCriteria, parametro)
+  hResult["codigo"] = txtcodigo.Text
+  hResult["data"] = dcincidencias.Value
+  hResult["causa"] = causa3
+  hResult["observacions"] = txtobservatratamentos.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+Try conn.hConn_gando.Exec("delete from supresion where codigo=&1", txtcodigo.Text)
+conn.CerrarC_gando()
+
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from supresion ORDER BY id DESC")
+If hResult.Available = True Then
+numero = hResult["id"]
+Inc numero
+Else
+numero = 0
+End If
+conn.CerrarC_gando()
+If rbleite.Value = True Then tipo = "0"
+If rbcarne.Value = True Then tipo = "1"
+If conn.cb_gando() Then Return
+Try conn.hConn_gando.Exec("insert into supresion values (&1,&2,&3,&4,&5)", numero, txtcodigo.Text, dcincidencias.Value, tipo, txtdias.text)
+
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+Me.Close
+
+
+
+End
+
+
+
+Public Sub tbgardar4_Click()
+
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim celononcuberto As Integer
+
+
+If rbpeso.Value = True Then celononcuberto = "1"
+If rbidade.Value = True Then celononcuberto = "2"
+If rbproblemasrepro.Value = True Then celononcuberto = "3"
+
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("celo", sCriteria, parametro)
+  hResult["codigo"] = txtcodigo.Text
+  hResult["data"] = dcincidencias.Value
+  hResult["causa"] = celononcuberto
+  hResult["observacions"] = txtobservacions4.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+Me.Close
+
+
+End
+
+Public Sub txtgardar5_Click()
+
+  
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim dosis As Integer
+
+
+If rbdosismedia.Value = True Then dosis = "1"
+If rbdosisentera.Value = True Then dosis = "2"
+
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("inseminacion", sCriteria, parametro)
+  hResult["codigo"] = txtcodigo.Text
+  hResult["data"] = dcincidencias.Value
+  hResult["toro"] = txttoro.Text
+  hResult["tecnico"] = txttecnico.Text
+  hResult["dosis"] = dosis
+  hResult["observacions"] = txtobservacions5.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+Me.Close
+
+End
+
+Public Sub tbgardar_Click()
+
+  
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("aborto", sCriteria, parametro)
+  hResult["codigo"] = txtcodigo.Text
+  hResult["data"] = dcincidencias.Value
+  hResult["parto"] = rbaborto2.Value
+  hResult["novociclo"] = rbaborto1.Value
+  hResult["observacions"] = txtobservacionesaborto.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+Me.Close
+
+End
+
+Public Sub tbgardar6_Click()
+
+Dim parametro As String
+Dim hResult As Result
+
+Dim sCriteria As String
+Dim resultado As Integer
+
+If (rbpositivod.Value = True) Then resultado = 1
+If (rbnegativod.Value = True) Then resultado = 2
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("diagnostico", sCriteria, parametro)
+  hResult["data"] = dcincidencias.Value
+  hResult["resultado"] = resultado
+  hResult["observacions"] = txtobservacionsd.Text
+  hResult.Update
+  conn.hConn_gando.Commit
+conn.CerrarC_gando()
+
+
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+
+
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+Me.Close
+End
+
+Public Sub tbgardar7_Click()
+
+  
+   
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim estado As Integer
+Dim sexo As Integer
+Dim futuro As Integer
+Dim futuroventa As Integer
+Dim problemas As Integer
+
+If rbestadovivo.Value = True Then estado = "1"
+If rbestadomorto.Value = True Then estado = "2"
+
+If rbsexomacho.Value = True Then sexo = "1"
+If rbsexofemia.Value = True Then sexo = "2"
+
+If rbfuturocria.value = True Then futuro = "1"
+If rbfuturoventa.Value = True Then futuro = "2"
+
+If rbfuturoventasacrificio.Value = True Then futuroventa = "1"
+If rbfuturoventacria.Value = True Then futuroventa = "2"
+
+If rbproblemassenproblemas.Value = True Then problemas = "1"
+If rbproblemasleves.Value = True Then problemas = "2"
+If rbproblemasasistencia.Value = True Then problemas = "3"
+If rbproblemasforces.Value = True Then problemas = "4"
+If rbproblemasdificultade.Value = True Then problemas = "5"
+If rbproblemascesarea.Value = True Then problemas = "6"
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("parto", sCriteria, parametro)
+  hResult["data"] = dcincidencias.Value
+  hResult["estado"] = estado
+  hResult["sexo"] = sexo
+  hResult["numerocrias"] = txtnumerocrias.Text
+  hResult["futuro"] = futuro
+  hResult["futuroventa"] = futuroventa
+  hResult["problemas"] = problemas
+  hResult["observacions"] = txtobservacionsp.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+
+Me.Close
+  
+
+End
+
+Public Sub tbgardar5_Click()
+  
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("embrions", sCriteria, parametro)
+  hResult["codigo"] = txtcodigo.Text
+  hResult["data"] = dcincidencias.Value
+  hResult["toro"] = txttorot.Text
+  hResult["tecnico"] = txttecnicot.Text
+  hResult["mai"] = txtmait.Text
+  hResult["observacions"] = txtobservacionst.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+Me.Close
+  
+
+End
+
+Public Sub tbgardarse_Click()
+
+  
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim causa As Integer
+
+If (txtsecadopreparacion.Value = True) Then causa = 1
+If (txtsecadomamitis.Value = True) Then causa = 2
+If (txtsecadotraumatismos.Value = True) Then causa = 3
+If (txtsecadooutros.Value = True) Then causa = 4
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("secado", sCriteria, parametro)
+  hResult["codigo"] = txtcodigo.Text
+  hResult["data"] = dcincidencias.Value
+  hResult["causa"] = causa
+  hResult["observacions"] = txtobservacionssecado.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+'frmganaderiacentrogandeiro.Form_Open()
+Me.Close
+
+End
+
+Public Sub tbgardar2_Click()
+
+ 
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+Dim tipobaixa As Integer
+Dim causabaixa As Integer
+
+If rbmorte.Value = True Then tipobaixa = "1"
+If rbreposicion.Value = True Then tipobaixa = "2"
+If rbventa.Value = True Then tipobaixa = "3"
+If rbtraslado.Value = True Then tipobaixa = "4"
+
+If rbbaixaviabilidade.Value = True Then causabaixa = "1"
+If rbprocesodixestivo.Value = True Then causabaixa = "2"
+If rbenfermidade.Value = True Then causabaixa = "3"
+If rbprocesorespiratorio.Value = True Then causabaixa = "4"
+If rboutros.Value = True Then causabaixa = "5"
+
+conn.cb_gando()
+  sCriteria = "id=&1"
+  parametro = txtcodigoincidencia.Text
+  conn.hConn_gando.Begin
+  hResult = conn.hConn_gando.Edit("baixas", sCriteria, parametro)
+  hResult["tipobaixa"] = tipobaixa
+  hResult["causabaixa"] = causabaixa
+  Try hResult["peso"] = txtpeso.Text
+  hResult["observacions"] = txtobservacionsd.Text
+  Try hResult.Update
+  Try conn.hConn_gando.Commit
+ 
+conn.CerrarC_gando()
+
+'Modificar listado base
+ conn.cb_gandoincidencias()
+
+ sCriteria = "id=&1"
+ parametro = idlist
+ conn.hConn_gandoincidencias.Begin
+ hResultg = conn.hConn_gandoincidencias.Edit("incidencias", sCriteria, parametro)
+ hResultg["data"] = dcincidencias.Value
+ hresultg.Update
+ conn.hConn_gandoincidencias.Commit
+ 
+frmganaderiacentrogandeiro.codigo_externo = txtcodigo.Text
+frmganaderiacentrogandeiro.RECARGAR()
+Me.Close
+  
+  
+  
+
+
+End

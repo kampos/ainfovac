@@ -1,0 +1,1150 @@
+' Gambas class file
+
+Public hConn_ainfohor As Connection
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+ 
+
+
+
+End
+Public Procedure conectarainfohor() As Boolean
+  If hConn_ainfohor <> Null Then Return False
+  hConn_ainfohor = New Connection
+  hConn_ainfohor.Host = System.User.Home &/ ".ainfovac"
+ 
+  hConn_ainfohor.Name = "ainfodat"
+  hConn_ainfohor.Type = "sqlite3"
+  
+ Try hConn_ainfohor.Open()
+ 'hConn_kfactura.Open()
+  'hConn_kfactura.Open()
+  If Error Then
+    hConn_ainfohor = Null
+    frmerro.textoerro = "Non se atopou a base de datos"
+    frmerro.codigoerro = "0-001-sin"
+    frmerro.Show
+    Return True
+  End If
+  Return False
+  End
+  
+
+Public Sub btlocalizarbasedatos_Click()
+Dim comando As String
+Dim comando2 As String
+'adb devices
+lblinfo.Visible = False
+txtestado.Text = "Iniciando"
+Shell "adb devices" To txtsos.Text 
+Wait
+Exec ["adb", "devices"] To txtsos.Text 
+Wait 5.0
+LCDLabel1.Text = "1"
+If (Len(txtsos.Text) > 30) Then
+  'Eliminamos ficheiro anterior
+ 
+  Try Kill System.User.Home &/ ".ainfovac/ainfodat"
+  Wait 5.0
+  'Descargamos o ficheiro
+  'comando = "/sdcard/ainfohor/ainfodat" 
+  comando = "/sdcard/Android/data/com.kampos.AinfoHor/files/datos/ainfodat"
+  comando2 = System.User.Home &/ ".ainfovac/"
+  Try Exec ["adb", "pull", comando, comando2] Wait
+  
+   
+  If (Exist(System.User.Home &/ ".ainfovac/ainfodat") = True) Then
+    txtestado.Text = "Acedendo a bases de datos"
+    lblinfo.Visible = False
+     LCDLabel1.Visible = True
+    LCDLabel1.Text = "10"
+    'Traspasamos os datos dos traballadores a ainfodat
+    traballadores() 
+    Wait 1.0
+    txtestado.Text = "Comprobando Traballadores"
+    LCDLabel1.Text = "20"
+    'traspasamos datos de maquinaria
+    maquinaria()
+    Wait 1.0 
+    txtestado.Text = "Sincronizando Maquinaria"
+    LCDLabel1.Text = "30"
+    'traspasamos datos de instalacions
+    instalacions()
+    Wait 1.0 
+    txtestado.Text = "Sincronizando Instalacións"
+    LCDLabel1.Text = "40"
+    'traspasamos datos de compras
+    materiasprimas()
+    Wait 1.0
+    txtestado.Text = "Sincronizando Materias Primas"
+    LCDLabel1.Text = "50"
+    'traspasamos parcelas
+    parcelas()
+    Wait 1.0
+    txtestado.Text = "Sincronizando Parcelas"
+    LCDLabel1.Text = "60"
+    'traspasamos cultivos ainfohor-->ainfovac
+    'trascultivos()
+    Wait 1.0
+    txtestado.Text = "Sincronizando Cultivos"
+    LCDLabel1.Text = "70"
+    'traspasamos cultivos ainfohor-->ainfovac
+    trasdatoscultivos()
+    Wait 1.0
+    txtestado.Text = "Sincronizando Datos Cultivos"
+    LCDLabel1.Text = "80"
+
+    'Enviamos datos ao dispositivo
+    comando = "/sdcard/Android/data/com.kampos.AinfoHor/files/datos/"
+    'comando = "/sdcard/ainfohor/" 
+    comando2 = System.User.Home &/ ".ainfovac/ainfodat"
+    Try Exec ["adb", "push", comando2, comando] Wait
+    txtestado.Text = "Enviando datos ao dispositivo"
+    LCDLabel1.Text = "100"
+
+    lblinfo.Text = "Proceso rematado \n correctamente"
+    lblinfo.Visible = True
+ Else
+   lblinfo.Visible = True
+   lblinfo.Text = "Non se puido conectar con AinfoHor \n no Mobil, inicie a AinfoHor no mobil \n e volvao intentalo"
+   LCDLabel1.Visible = False
+   txtestado.Text = ""
+ End If
+Else
+  lblinfo.Visible = True
+  lblinfo.Text = "Non se atopou ningún\n dispositivo conectado"
+  LCDLabel1.Visible = False
+  txtestado.Text = ""
+End If
+
+'Catch 
+ 
+ '  lblinfo.Text = "Non se puido conectar con AinfoHor \n no Mobil, inicie a AinfoHor no mobil \n e volvao intentalo"
+   
+
+End
+
+
+Private Function traballadores() As Boolean
+Dim hResult As Result
+Dim hresulta As Result
+Dim gravar As String
+Dim id As Integer
+
+If conectarainfohor() Then Return
+ hResulta = hConn_ainfohor.Exec("select * from operarios")
+ hresulta.MoveLast
+ If (hresulta.Available = True) Then
+  id = hresulta["id"] + 1
+ Else
+  id = 0
+ End If
+ 
+ If conn.cb_gf() Then Return
+ hResult = conn.hConn_gf.Exec("select * from persoal")
+ Do While hResult.Available
+    gravar = "si"
+    hresulta.MoveFirst
+    Do While hresulta.Available
+        If (hResult["id"] == hresulta["dato"]) Then
+          gravar = "no"
+        Endif
+        hresulta.MoveNext
+    Loop  
+    If (gravar <> "no") Then
+      hConn_ainfohor.Exec("insert into operarios values (&1,&2,&3,&4,&5,&6,&7,&8)", id, hResult["nome"], hResult["costehora"], "", "", hResult["id"], "", "")
+      Inc id
+    End If
+    hResult.MoveNext
+  Loop
+conn.CerrarC_gf()
+Cerrar_ainfohor()
+End
+
+Private Function maquinaria() As Boolean
+Dim hResult As Result
+Dim hresulta As Result
+Dim gravar As String
+Dim id As Integer
+
+
+If conectarainfohor() Then Return
+ hResulta = hConn_ainfohor.Exec("select * from maquinaria")
+ hresulta.MoveLast
+   If (hresulta.Available = True) Then
+ id = hresulta["id"] + 1
+ Else
+   id = 0
+   End If
+ 
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from maquinaria")
+  hresult.MoveFirst
+  Do While hResult.Available
+    gravar = "si"
+    hresulta.MoveFirst
+    Do While hresulta.Available
+       If (hResult["identificador"] Like hresulta["maquinaria"]) Then
+          gravar = "no"
+       Endif
+       hresulta.MoveNext
+    Loop
+    If (gravar <> "no") Then
+      hConn_ainfohor.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11})", id, hResult["descripcion"], hResult["identificador"], hResult["ano_compra"], "", "", "", hResult["coste_total_hora"], "", "", "")
+      Inc id
+    End If
+    hResult.MoveNext  
+Loop
+conn.CerrarC_gf()
+Cerrar_ainfohor()
+End
+
+Private Function instalacions() As Boolean
+Dim hResult As Result
+Dim hresulta As Result
+Dim gravar As String
+Dim id As Integer
+
+
+If conectarainfohor() Then Return
+ hResulta = hConn_ainfohor.Exec("select * from instalacions")
+ hresulta.MoveLast
+ If (hresulta.Available = True) Then
+  id = hresulta["id"] + 1
+ Else
+  id = 0
+ End If
+ 
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from instalacions")
+  hresult.MoveFirst
+  Do While hResult.Available
+    gravar = "si"
+    hresulta.MoveFirst
+    Do While hresulta.Available
+        If (hResult["descripcion"] == hresulta["nome"]) Then
+          gravar = "no"
+        Endif
+        hresulta.MoveNext
+    Loop  
+    If (gravar <> "no") Then
+      hConn_ainfohor.Exec("insert into instalacions values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11})", id, "", "", "", "Almacén", "", hResult["descripcion"], "", hResult["amortizacionanual"], "", "")
+      Inc id
+    End If
+    hResult.MoveNext
+  Loop
+conn.CerrarC_gf()
+Cerrar_ainfohor()  
+End
+
+
+Private Function materiasprimas() As Boolean
+Dim hResult As Result
+Dim hResultproovedor As Result
+Dim hResultproainfohor As Result
+Dim hresulta As Result
+Dim hresultc As Result
+Dim gravar As String
+Dim id As Integer
+Dim idprodutos As Integer
+Dim data As String
+Dim datapaso As String
+Dim hresultprodutos As Result
+Dim idainfohor As Float
+Dim hresultprodutosbuscar As Result
+Dim hResultproainfohortotal As Result
+Dim hresultainfohorprimas As Result
+
+'buscamos id para materias primas
+If conectarainfohor() Then Return
+hResulta = hConn_ainfohor.Exec("select * from materiasprimas")
+hresulta.MoveLast
+If (hresulta.Available = True) Then
+  id = hresulta["id"] + 1
+Else
+  id = 0
+End If
+    
+ 'buscamos id para produtos
+ hresultprodutos = hConn_ainfohor.Exec("select * from produtos")
+ hresultprodutos.MoveLast
+ If (hresultprodutos.Available = True) Then
+  idprodutos = hresultprodutos["_id"] + 1
+ Else
+  idprodutos = 0
+ End If
+ 
+ 'buscamos id para provedores
+  hResultproainfohortotal = hConn_ainfohor.Exec("select * from provedores")
+  If (hResultproainfohortotal.Available = True) Then
+    hResultproainfohortotal.MoveLast
+    idainfohor = hResultproainfohortotal["_id"] + 1
+  Else
+   idainfohor = 0
+  End If
+    
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from lineafactura where codigo like &1", "25%")
+  hresult.MoveFirst
+  
+  Do While hResult.Available
+    gravar = "si"
+    hresulta.MoveFirst
+    Do While hresulta.Available
+        If (hResult["pedido"] == hresulta["nfactura"]) Then
+          gravar = "no"
+        Endif
+        hresulta.MoveNext
+    Loop  
+    If (gravar <> "no") Then
+      'buscamos a data da factura.
+      hresultc = conn.hConn_kfactura.Exec("select * from facturas where pedido=&1", hResult["pedido"])
+      datapaso = hresultc["data"]
+      data = Mid$(datapaso, 7, 4) & Mid$(datapaso, 1, 2) & Mid$(datapaso, 4, 2)
+      'data = Mid$(datapaso, 0, 4) & Mid$(datapaso, 5, 2) & Mid$(datapaso, 8, 2)
+      'fin buscar
+      'rexistramos o produto na taboa produtos
+      If conn.cb_kfactura() Then Return
+      hresultprodutosbuscar = conn.hConn_kfactura.Exec("select * from productos where id=&1", hResult["codigo"])
+      
+      hConn_ainfohor.Exec("insert into produtos values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10)", idprodutos, hresultprodutosbuscar["nome"], hresultprodutosbuscar["observacions"], " ", " ", " ", " ", " ", " ", " ")
+      'fin rexistro
+      'rexistramos o proovedor
+      hResultproainfohor = hConn_ainfohor.Exec("select * from provedores where razonsocial=&1", hresultc["proovedor"])
+      If (hResultproainfohor.Available = False) Then
+       If conn.cb_kfactura() Then Return
+        hResultproovedor = conn.hConn_kfactura.Exec("select * from proovedor where razon_social like &1", hresultc["proovedor"])
+        Try hConn_ainfohor.Exec("insert into provedores values (&1,&2,&3,&4,&5,&6,&7,&8)", idainfohor, hResultproovedor["dni"], hResultproovedor["razon_social"], hResultproovedor["dni"], hResultproovedor["nome"] & " " & hResultproovedor["apelidos"],
+        hResultproovedor["rua"] & " " & hResultproovedor["numero"] & " " & hResultproovedor["cp"] & " " & hResultproovedor["poboacion"], hResultproovedor["tlf"], hResultproovedor["email"], "")
+      End If
+      'fin rexistro proovedor
+      'materias primas
+      hresultainfohorprimas = hConn_ainfohor.Exec("select * from materiasprimas where descricion=&1", hResult["descripcion"])
+      If (hresultainfohorprimas.Available = False) Then
+       hConn_ainfohor.Exec("insert into materiasprimas values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15})", idainfohor, data, hResult["descripcion"], hResult["uds"], hresultc["proovedor"], hResult["total"], hResult["pedido"], "", "", "", "", "", "", "", "")
+      End If
+      
+      Inc idprodutos
+      Inc idainfohor
+   End If
+  
+    hResult.MoveNext
+  Loop
+
+conn.CerrarC_gf()
+Cerrar_ainfohor()
+End
+
+Private Function trascultivos() As Boolean
+Dim hResult As Result
+Dim hresulta As Result
+Dim gravar As String
+Dim id As Integer
+Dim datagravar As String
+
+'buscamos id para cultivos en ainfovac
+ If conn.cb_cultivos2() Then Return
+  hResult = conn.hConn_cultivos2.Exec("select * from cultivos")
+  hresult.MoveLast
+  If (hresult.Available = True) Then
+  id = hresult["id"] + 1
+  Else
+    id = 0
+  End If
+  
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from cultivos")
+    Do While hresulta.Available
+      gravar = "si"
+      hresult.MoveFirst
+      Do While hresult.Available
+        If (hResult["descricion"] == hResulta["nome"]) Then
+          gravar = "no"
+        Endif  
+        hresult.MoveNext     
+      Loop
+        If (gravar <> "no") Then
+          datagravar = Mid$(hResulta["data"], 1, 4) & "-" & Mid$(hResulta["data"], 5, 2) & "-" & Mid$(hResulta["data"], 7, 2)
+          If conn.cb_cultivos2() Then Return
+          conn.hConn_cultivos2.Exec("insert into cultivos values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13})", id, 
+          "", hResulta["nome"], datagravar, "00:00:00", hResulta["superficie"], "", "", "", "", "", "0", "")
+       
+          Inc id
+        End If 
+        hResulta.MoveNext
+     Loop
+
+conn.CerrarC_cultivos2()
+Cerrar_ainfohor()
+End
+
+Private Function trasdatoscultivos() As Boolean
+Dim hResult As Result
+Dim hresulta As Result
+Dim id As Integer
+Dim hresultprodutos As Result
+Dim hresultprodutos2 As Result
+Dim codigoproduto As String
+Dim hresultcod As Result
+Dim hresultproducion As Result
+Dim importe As Float
+Dim coste As Float
+Dim totalcoste As Float
+Dim totaltempo As Float
+Dim nomeoperario As String
+Dim datatras As String
+Dim cantidadee As Float
+Dim totalproducionsaidas As Float
+Dim cantidadea As Float
+Dim sumaimporte As Float
+Dim sumacantidade As Float
+
+  'rexistramos cultivo
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from cultivos")
+
+ 
+  Do While hresulta.Available
+    'Eliminamos rexistro anterior para actualizar
+    'calculamos data segundo necesidades ainfovac
+     datatras = Mid$(hResulta["data"], 1, 4) & "-" & Mid$(hResulta["data"], 5, 2) & "-" & Mid$(hResulta["data"], 7, 2)
+    'fin calculo
+    If conn.cb_cultivos2() Then Return
+    Try conn.hConn_cultivos2.Exec("delete from cultivos where id=&1", hresulta["id"])
+    'calculamos a produción co total de saidas
+    totalproducionsaidas = 0
+     If conectarainfohor() Then Return
+     hresultproducion = hConn_ainfohor.Exec("select * from saidas where cultivo=&1", hresulta["id"])
+     hresultproducion.MoveFirst
+     Do While hresultproducion.Available
+      Try totalproducionsaidas = hresultproducion["cantidad"]
+       hresultproducion.MoveNext
+     Loop
+    'fin calculo
+    Try conn.hConn_cultivos2.Exec("insert into cultivos values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13})", hresulta["id"], "", hresulta["nome"], 
+    datatras, "", hresulta["superficie"], "", totalproducionsaidas, "", "", "", "0", "")
+    'rexistramos o produto se non existe
+      'comprobamos que non exista
+    If conn.cb_kfactura() Then Return
+    hresultprodutos2 = conn.hConn_kfactura.Exec("select * from productos where nome = &1", hresulta["nome"])
+    If (hresultprodutos2.Available = False) Then
+      If conn.cb_kfactura() Then Return
+      hresultprodutos = conn.hConn_kfactura.Exec("select * from productos where id like &1", "251%")
+      hresultprodutos.MoveLast
+      codigoproduto = hresultprodutos["id"] + 1
+      conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", codigoproduto, hresulta["nome"], 
+      "0", "0", "0", "251", "", "0")
+    End If
+    'fin rexitramos o produto
+    Inc id
+  hResulta.MoveNext
+  Loop
+  'fin rexistro cultivo
+  
+  'fertilizacion
+  If conn.cb_cultivos2() Then Return
+  hresultcod = conn.hConn_cultivos2.Exec("select * from fertilizacion")
+  hresultcod.MoveLast
+  If (hresultcod.Available = True) Then 
+    id = hresultcod["id"] + 1
+  Else
+    id = 0
+  End If
+  
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from fertilizante")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+    'so o facemos cando a cantidade sexa positiva, do contrario non hai produto que introducir
+    If (hresulta["cantidade"] <> "") Then
+      'buscamos o prezo do produto
+     If conectarainfohor() Then Return
+     hResult = hConn_ainfohor.Exec("select * from materiasprimas where descricion=&1 and data<=&2", hresulta["produto"], hresulta["data"])
+     hresult.MoveLast
+     Do While hresult.Available
+      sumacantidade = sumacantidade + hresult["cantidade"]
+      sumaimporte = sumaimporte + hresult["importe"]
+      If (sumacantidade >= hresulta["cantidade"]) Then Break
+      hresult.MovePrevious     
+      Loop
+     Try coste = sumaimporte / sumacantidade
+     totalcoste = coste * hresulta["cantidade"]
+   
+     'fin buscamos prezo do produto
+     If conn.cb_cultivos2() Then Return
+     conn.hConn_cultivos2.Exec("delete from fertilizacion where produto=&1 and cultivo=&2 and unidades=&3", hresulta["produto"], hresulta["cultivo"], hresulta["cantidade"])
+     conn.CerrarC_cultivos2
+     If conn.cb_cultivos2() Then Return
+     conn.hConn_cultivos2.Exec("insert into fertilizacion values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14},&{15},&{16},&{17})", 
+     id, hresulta["cultivo"], hResulta["data"], hresulta["produto"], hresulta["cantidade"], coste, totalcoste, 
+     "", "", "", "", "", "", "", "", "", "")
+    Inc id
+    coste = 0
+    totalcoste = 0
+    sumacantidade = 0
+    sumaimporte = 0
+    End If
+  hresulta.MoveNext
+  Loop
+
+ 'tratamentos fitosanitarios
+  If conn.cb_cultivos2() Then Return
+  hresultcod = conn.hConn_cultivos2.Exec("select * from fitosanitarios")
+  hresultcod.MoveLast
+  If (hresultcod.Available = True) Then 
+    id = hresultcod["id"] + 1
+  Else
+    id = 0
+  End If
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from tratamento")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+    'so o facemos cando a cantidade sexa positiva, do contrario non hai produto que introducir
+    If (hresulta["cantidade"] <> "") Then
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from materiasprimas where descricion=&1 and data<=&2", hresulta["produto"], hresulta["data"])
+      hresult.MoveLast
+      Do While (hresult.Available = True) 
+        sumacantidade = sumacantidade + hresult["cantidade"]
+        sumaimporte = sumaimporte + hresult["importe"]
+        If (sumacantidade >= hresulta["cantidade"]) Then Break
+      hresult.MovePrevious
+      Loop
+      Try coste = sumaimporte / sumacantidade
+      totalcoste = coste * hresulta["cantidade"]
+      'fin buscamos prezo do produto
+      If conn.cb_cultivos2() Then Return
+      conn.hConn_cultivos2.Exec("delete from fitosanitarios where produto=&1 and cultivo=&2 and unidades=&3 and data=&4", hresulta["produto"], hresulta["cultivo"], hresulta["cantidade"], hresulta["data"])
+      conn.CerrarC_cultivos2
+      If conn.cb_cultivos2() Then Return
+      conn.hConn_cultivos2.Exec("insert into fitosanitarios values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12})", 
+      id, hresulta["cultivo"], hResulta["data"], hresulta["produto"], hresulta["cantidade"], coste, totalcoste, 
+      "", "", "", "", "")
+      Inc id
+    coste = 0
+    totalcoste = 0
+    sumacantidade = 0
+    sumaimporte = 0
+    End If
+  hresulta.MoveNext
+  Loop
+
+
+ 'semillas
+ 'borramos todo
+  id = 0
+  If conn.cb_cultivos2() Then Return
+  Try hresultcod = conn.hConn_cultivos2.Exec("delete from semillas")
+  
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from sementeira")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from materiasprimas where descricion=&1", hresulta["semente"])
+      hresult.MoveFirst
+      Do While hresult.Available
+        cantidadea = cantidadea + hresult["cantidade"]
+        importe = importe + hresult["importe"]
+      hresult.MoveNext
+      Loop
+      Try coste = importe / cantidadea
+      Try totalcoste = coste * hresulta["cantidade"]
+      'fin buscamos prezo do produto
+      
+      If conn.cb_cultivos2() Then Return
+      conn.hConn_cultivos2.Exec("insert into semillas values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+      id, hresulta["cultivo"], hResulta["data"], hresulta["semente"], hresulta["cantidade"], coste, totalcoste, "")
+      Inc id
+      
+    coste = 0
+    totalcoste = 0
+    cantidadea = 0
+    importe = 0
+  hresulta.MoveNext
+  Loop
+
+'______________________________________
+ 'Produtos do resto de bases de dastos
+    'eliminamos o que temos
+      If conn.cb_cultivos2() Then Return
+      conn.hConn_cultivos2.Exec("Delete from outros")
+    
+ 
+ 'manexo do solo
+  If conn.cb_cultivos2() Then Return
+  hresultcod = conn.hConn_cultivos2.Exec("select * from outros")
+  hresultcod.MoveLast
+  If (hresultcod.Available = True) Then 
+    id = hresultcod["id"] + 1
+  Else
+    id = 0
+  End If
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from manexosolo")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+   
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from materiasprimas where descricion=&1", hresulta["nomecomercial"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["importe"] / hresult["cantidade"]
+       Try totalcoste = coste * hresulta["cantidade"]
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into outros values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["nomecomercial"], hresulta["cantidade"], coste, totalcoste, "")
+        Inc id
+      End If
+      coste = 0
+      totalcoste = 0
+  hresulta.MoveNext
+  Loop
+
+ 'colleita
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from colleita")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from materiasprimas where descricion=&1", hresulta["produto"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        cantidadee = hresult["cantidade"]
+        coste = hresult["importe"] / hresult["cantidade"]
+        Try totalcoste = coste * hresulta["uds"]
+       'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into outros values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["produto"], hresulta["uds"], coste, totalcoste, "")
+        Inc id
+      End If
+  coste = 0
+  totalcoste = 0
+  cantidadee = 0
+  hresulta.MoveNext
+  Loop
+  
+  'outros
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from outros")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from materiasprimas where descricion=&1", hresulta["produto"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+         cantidadee = hresult["cantidade"]
+        Try coste = hresult["importe"] / cantidadee
+        Try totalcoste = coste * hresulta["cantidade"]
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into outros values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["produto"], hresulta["cantidade"], coste, totalcoste, "")
+        Inc id
+      End If
+  coste = 0
+  totalcoste = 0
+  cantidadee = 0
+  hresulta.MoveNext
+  Loop
+  
+  
+  '______________________________________
+ 'MAQUINARIA
+ 'eliminamos todos os datos
+    If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("delete from maquinaria")
+        conn.CerrarC_cultivos2
+ 
+ 'manexo do solo
+  If conn.cb_cultivos2() Then Return
+  hresultcod = conn.hConn_cultivos2.Exec("select * from maquinaria")
+  hresultcod.MoveLast
+  If (hresultcod.Available = True) Then 
+    id = hresultcod["id"] + 1
+  Else
+    id = 0
+  End If
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from manexosolo")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from maquinaria where maquinaria=&1", hresulta["dato"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["costehora"]
+        Try totalcoste = coste * (hresulta["tempo"] / 3600)
+        Try totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["dato"], totaltempo, coste, totalcoste, "Manexo Solo")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+  
+   'sementeira
+
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from sementeira")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from maquinaria where maquinaria=&1", hresulta["dato"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["costehora"]
+        Try totalcoste = coste * (hresulta["tempo"] / 3600)
+        Try totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["dato"], totaltempo, coste, totalcoste, "Sementeira")
+        Inc id
+      End If
+    totalcoste = 0
+    totaltempo = 0
+    coste = 0
+  hresulta.MoveNext
+  Loop
+  
+    'fertilizacion
+
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from fertilizante")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from maquinaria where maquinaria=&1", hresulta["dato"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["costehora"]
+        Try totalcoste = coste * (hresulta["tempo"] / 3600)
+        Try totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["dato"], totaltempo, coste, totalcoste, "Fertilización")
+        Inc id
+      End If
+    totalcoste = 0
+    totaltempo = 0
+    coste = 0
+  hresulta.MoveNext
+  Loop
+
+  'rega
+
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from rega")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from maquinaria where maquinaria=&1", hresulta["dato"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["costehora"]
+        Try totalcoste = coste * (hresulta["tempo"] / 3600)
+        Try totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["dato"], totaltempo, coste, totalcoste, "Regadio")
+        Inc id
+        End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+  
+    'tratamentofito
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from tratamento")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from maquinaria where maquinaria=&1", hresulta["dato"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["costehora"]
+        Try totalcoste = coste * (hresulta["tempo"] / 3600)
+        Try totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["dato"], totaltempo, coste, totalcoste, "Tratamentos Fitosanitarios")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+  
+    'colleita
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from colleita")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from maquinaria where maquinaria=&1", hresulta["maquinaria"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["costehora"]
+        Try totalcoste = coste * (hresulta["tempo"] / 3600)
+        Try totaltempo = (hresulta["tempo"] / 3600)
+       'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["dato"], totaltempo, coste, totalcoste, "Colleita")
+        Inc id
+        End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+  
+  'outros
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from outros")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from maquinaria where maquinaria=&1", hresulta["dato"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["costehora"]
+        Try totalcoste = coste * (hresulta["tempo"] / 3600)
+        Try totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into maquinaria values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], hresulta["dato"], totaltempo, coste, totalcoste, "Outros")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+
+
+
+  '______________________________________
+ 'PERSOAL
+   'borramos datos
+      If conn.cb_cultivos2() Then Return
+      conn.hConn_cultivos2.Exec("delete from personal")
+      conn.CerrarC_cultivos2
+ 'manexo do solo
+  If conn.cb_cultivos2() Then Return
+  hresultcod = conn.hConn_cultivos2.Exec("select * from personal")
+  hresultcod.MoveLast
+  If (hresultcod.Available = True) Then 
+    id = hresultcod["id"] + 1
+  Else
+    id = 0
+  End If
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from manexosolo")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+       totaltempo = (hresulta["tempo"] / 3600)
+       'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, "Manexo Solo")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+
+  'sementeira
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from sementeira")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+        totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, 
+        "Sementeira")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+  
+  'fertilizacion
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from fertilizante")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+        totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, 
+        "Fertilizacion")
+        Inc id
+      End If
+      
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+
+ 'rega
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from rega")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+        totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, 
+        "Regadio")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+  
+   'tratamentofito
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from tratamento")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+        totaltempo = (hresulta["tempo"] / 3600)
+       'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, 
+        "Tratamentos Fitosanitarios")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+
+ 'colleita
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from colleita")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+        totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, 
+        "Colleita")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+  
+   'saídas
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from saidas")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+        totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, 
+        "Saídas")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+
+ 'outros
+  If conectarainfohor() Then Return
+  hResulta = hConn_ainfohor.Exec("select * from outros")
+  hresulta.MoveFirst
+  Do While hresulta.Available
+      'buscamos o prezo do produto
+      If conectarainfohor() Then Return
+      hResult = hConn_ainfohor.Exec("select * from operarios where id=&1", hresulta["operario"])
+      If (hresult.Available = True) Then
+        hresult.MoveFirst
+        coste = hresult["coste"]
+        nomeoperario = hResult["nome"]
+        totalcoste = coste * (hresulta["tempo"] / 3600)
+        totaltempo = (hresulta["tempo"] / 3600)
+        'fin buscamos prezo do produto
+        If conn.cb_cultivos2() Then Return
+        conn.hConn_cultivos2.Exec("insert into personal values (&1,&2,&3,&4,&5,&6,&7,&8)", 
+        id, hresulta["cultivo"], hResulta["data"], nomeoperario, totaltempo, coste, totalcoste, 
+        "Outros")
+        Inc id
+      End If
+  totalcoste = 0
+  totaltempo = 0
+  coste = 0
+  hresulta.MoveNext
+  Loop
+
+conn.CerrarC_cultivos2()
+Cerrar_ainfohor()
+End
+
+Private Function parcelas() As Boolean
+Dim hResult As Result
+Dim hresulta As Result
+Dim gravar As String
+Dim id As Integer
+
+If conectarainfohor() Then Return
+ hResulta = hConn_ainfohor.Exec("select * from parcelas")
+ hresulta.MoveLast
+ If (hresulta.Available = True) Then
+  id = hresulta["id"] + 1
+ Else
+   id = 0
+ End If
+  If conn.cb_cultivos2() Then Return
+  hResult = conn.hConn_cultivos2.Exec("select * from parcelas")
+  Do While hResult.Available
+    gravar = "si"
+    hresulta.MoveFirst
+    Do While hresulta.Available
+        If (hResult["nome"] Like hresulta["nome"]) Then
+          gravar = "no"
+        Endif
+        hresulta.MoveNext
+    Loop  
+    If (gravar <> "no") Then
+      hConn_ainfohor.Exec("insert into parcelas values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&10,&11,&12,&13,&14,&15,&16,&17,&18)", id, hResult["provincia"], hResult["municipio"], "", "", "", hResult["nome"], hResult["superficiem"], "", "", "", "", "", "", "", "", "", "")
+      Inc id
+    End If
+    hResult.MoveNext
+Loop
+conn.CerrarC_gf()
+Cerrar_ainfohor()
+End
+
+
+
+Public Sub Cerrar_ainfohor()
+  If hConn_ainfohor = Null Then Return
+  hConn_ainfohor.Close()
+  hConn_ainfohor = Null
+End
+
+Public Sub lblinfo_MouseDown()
+
+  
+
+End
+
+Public Sub btcancelar_Click()
+
+ Me.Close
+
+End
+
+Public Sub tbpechar_Click()
+
+ Me.Close
+
+End

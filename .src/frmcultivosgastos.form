@@ -1,0 +1,778 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,123,85)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Costes por Cultivo")
+  Icon = Picture["icons/7.3-cultivosgastos.png"]
+  Resizable = False
+  { TabStrip1 TabStrip
+    MoveScaled(0,34,123,55)
+    ToolTip = ("Gardar Fertilización")
+    Count = 7
+    Index = 0
+    Text = ("MAQUINARIA")
+    Picture = Picture["icons/maquinaria.png"]
+    { TablaMaq ColumnView
+      MoveScaled(58,0,64,43)
+      Expand = True
+      Editable = True
+      Resizable = True
+    }
+    { Label27 Label
+      MoveScaled(1,5,10,4)
+      Font = Font["+1"]
+      Text = ("Produto")
+    }
+    { cbmaqproduto ComboBox
+      MoveScaled(13,5,41,3.7778)
+      Text = ("ComboBox1")
+    }
+    { Label28 Label
+      MoveScaled(1,9,10,4)
+      Font = Font["+1"]
+      Text = ("Unidades")
+    }
+    { txtmaquds TextBox
+      MoveScaled(13,9,6,3.7778)
+    }
+    { Label29 Label
+      MoveScaled(22,9,5,4)
+      Font = Font["+1"]
+      Text = ("Coste")
+    }
+    { txtmaqcoste TextBox
+      MoveScaled(27,9,9,3.7778)
+    }
+    { Label30 Label
+      MoveScaled(38,9,5,4)
+      Font = Font["+1"]
+      Text = ("Total")
+    }
+    { txtmaqcostetotal TextBox
+      MoveScaled(43,9,11,3.7778)
+    }
+    { tbmaqinxerir ToolButton
+      MoveScaled(50,37,6,6)
+      Enabled = False
+      ToolTip = ("Gardar Custo Maquinaria")
+      Picture = Picture["icons/guardar.png"]
+      Border = True
+    }
+    { Label31 Label
+      MoveScaled(1,1,10,4)
+      Font = Font["+1"]
+      Text = ("Data")
+    }
+    { txtmaquinariacoste TextBox
+      MoveScaled(110,43,12,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Alignment = Align.Right
+    }
+    { Label33 Label
+      MoveScaled(103,43,7,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Text = ("Coste")
+    }
+    { Label34 Label
+      MoveScaled(0,15,13,4)
+      Font = Font["+1"]
+      Text = ("Observacións")
+    }
+    { txtmaqobservacions TextArea
+      MoveScaled(13,16,41,12)
+    }
+    { datamaq DateBox
+      MoveScaled(13,1,13,3.7778)
+    }
+    Index = 1
+    Text = ("MAN OBRA")
+    Picture = Picture["icons/mandeobra.png"]
+    { txtperuds TextBox
+      MoveScaled(13,9,6,3.7778)
+    }
+    { txtpercostetotal TextBox
+      MoveScaled(43,9,11,3.7778)
+    }
+    { Label39 Label
+      MoveScaled(38,9,5,4)
+      Font = Font["+1"]
+      Text = ("Total")
+    }
+    { txtpercoste TextBox
+      MoveScaled(27,9,9,3.7778)
+    }
+    { Label38 Label
+      MoveScaled(22,9,5,4)
+      Font = Font["+1"]
+      Text = ("Coste")
+    }
+    { cbperproduto ComboBox
+      MoveScaled(13,5,41,3.7778)
+      Text = ("ComboBox1")
+    }
+    { Label35 Label
+      MoveScaled(1,1,10,4)
+      Font = Font["+1"]
+      Text = ("Data")
+    }
+    { Label36 Label
+      MoveScaled(1,5,10,4)
+      Font = Font["+1"]
+      Text = ("Produto")
+    }
+    { Label37 Label
+      MoveScaled(1,9,10,4)
+      Font = Font["+1"]
+      Text = ("Unidades")
+    }
+    { txtperobservacions TextArea
+      MoveScaled(13,16,41,12)
+    }
+    { Label40 Label
+      MoveScaled(0,15,13,4)
+      Font = Font["+1"]
+      Text = ("Observacións")
+    }
+    { tbperinxerir ToolButton
+      MoveScaled(50,37,6,6)
+      Enabled = False
+      ToolTip = ("Gardar Man de Obra")
+      Picture = Picture["icons/guardar.png"]
+      Border = True
+    }
+    { TablaPer ColumnView
+      MoveScaled(58,0,64,43)
+      Expand = True
+      Editable = True
+      Resizable = True
+    }
+    { Label41 Label
+      MoveScaled(103,43,7,4)
+      Font = Font["+1"]
+      Text = ("Coste")
+    }
+    { txtpersonalcoste TextBox
+      MoveScaled(110,43,12,4)
+      Font = Font["+1"]
+      Alignment = Align.Right
+    }
+    { dataman DateBox
+      MoveScaled(13,1,13,3.7778)
+    }
+    Index = 2
+    Text = ("FERTILIZACIÓN")
+    Picture = Picture["icons/abonos.png"]
+    { cbabonos ComboBox
+      MoveScaled(13,5,41,3.7778)
+      Text = ("ComboBox1")
+    }
+    { txtuds TextBox
+      MoveScaled(13,9,6,3.7778)
+    }
+    { txtcoste TextBox
+      MoveScaled(27,9,9,3.7778)
+    }
+    { txtestado TextBox
+      MoveScaled(13,16,41,3.7778)
+    }
+    { txttipo TextBox
+      MoveScaled(13,20,41,3.7778)
+    }
+    { txtsuperficie TextBox
+      MoveScaled(13,24,16,3.7778)
+    }
+    { txtkghas TextBox
+      MoveScaled(40,24,14,3.7778)
+    }
+    { Label1 Label
+      MoveScaled(1,1,10,4)
+      Font = Font["+1"]
+      Text = ("Data")
+    }
+    { Label2 Label
+      MoveScaled(1,16,10,4)
+      Font = Font["+1"]
+      Text = ("Estado")
+    }
+    { Label3 Label
+      MoveScaled(1,5,10,4)
+      Font = Font["+1"]
+      Text = ("Produto")
+    }
+    { Label4 Label
+      MoveScaled(1,20,10,4)
+      Font = Font["+1"]
+      Text = ("Tipo")
+    }
+    { Label5 Label
+      MoveScaled(1,24,10,4)
+      Font = Font["+1"]
+      Text = ("Superficie")
+    }
+    { Label6 Label
+      MoveScaled(32,24,7,4)
+      Font = Font["+1"]
+      Text = ("Kg/Ha")
+    }
+    { Label7 Label
+      MoveScaled(15,28,4,4)
+      Font = Font["+1"]
+      Text = ("N")
+    }
+    { txtn TextBox
+      MoveScaled(20,28,6,3.7778)
+    }
+    { txtpo TextBox
+      MoveScaled(20,32,6,3.7778)
+    }
+    { Label8 Label
+      MoveScaled(15,32,5,4)
+      Font = Font["+1"]
+      Text = ("P2O5")
+    }
+    { txtko TextBox
+      MoveScaled(20,36,6,3.7778)
+    }
+    { Label9 Label
+      MoveScaled(15,36,4,4)
+      Font = Font["+1"]
+      Text = ("K2O")
+    }
+    { txtmg TextBox
+      MoveScaled(34,28,6,3.7778)
+    }
+    { Label10 Label
+      MoveScaled(29,28,4,4)
+      Font = Font["+1"]
+      Text = ("MgO")
+    }
+    { txtca TextBox
+      MoveScaled(34,32,6,3.7778)
+    }
+    { Label11 Label
+      MoveScaled(29,32,4,4)
+      Font = Font["+1"]
+      Text = ("CaO")
+    }
+    { txtoutros TextBox
+      MoveScaled(34,36,6,3.7778)
+    }
+    { Label12 Label
+      MoveScaled(27,36,6,4)
+      Font = Font["+1"]
+      Text = ("Outros")
+    }
+    { Label13 Label
+      MoveScaled(103,43,7,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Text = ("Coste")
+    }
+    { txtcostefer TextBox
+      MoveScaled(110,43,12,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Alignment = Align.Right
+    }
+    { tbinserir ToolButton
+      MoveScaled(50,37,6,6)
+      Enabled = False
+      ToolTip = ("Gardar cultivo")
+      Picture = Picture["icons/guardar.png"]
+      Border = True
+    }
+    { Label14 Label
+      MoveScaled(20,9,7,4)
+      Font = Font["+1"]
+      Text = ("Coste")
+    }
+    { Label15 Label
+      MoveScaled(1,9,10,4)
+      Font = Font["+1"]
+      Text = ("Unidades")
+    }
+    { tablafertilizacion ColumnView
+      MoveScaled(58,0,64,43)
+      Expand = True
+      Editable = True
+      Resizable = True
+    }
+    { txttotalcoste TextBox
+      MoveScaled(43,9,11,3.7778)
+    }
+    { Label16 Label
+      MoveScaled(37,9,6,4)
+      Font = Font["+1"]
+      Text = ("Total")
+    }
+    { datafer DateBox
+      MoveScaled(13,1,13,3.7778)
+    }
+    Index = 3
+    Text = ("FITOSANITARIOS")
+    Picture = Picture["icons/parcelas.png"]
+    { tablafito ColumnView
+      MoveScaled(58,0,64,43)
+      Expand = True
+      Editable = True
+      Resizable = True
+    }
+    { Label17 Label
+      MoveScaled(1,1,10,4)
+      Font = Font["+1"]
+      Text = ("Data")
+    }
+    { cbfitproduto ComboBox
+      MoveScaled(13,5,41,3.7778)
+      Text = ("ComboBox1")
+    }
+    { Label18 Label
+      MoveScaled(1,5,10,4)
+      Font = Font["+1"]
+      Text = ("Produto")
+    }
+    { Label19 Label
+      MoveScaled(1,9,10,4)
+      Font = Font["+1"]
+      Text = ("Unidades")
+    }
+    { Label20 Label
+      MoveScaled(20,9,7,4)
+      Font = Font["+1"]
+      Text = ("Coste")
+    }
+    { txtfitcoste TextBox
+      MoveScaled(27,9,9,3.7778)
+    }
+    { Label21 Label
+      MoveScaled(37,9,6,4)
+      Font = Font["+1"]
+      Text = ("Total")
+    }
+    { txtfitcostetotal TextBox
+      MoveScaled(43,9,11,3.7778)
+    }
+    { Label22 Label
+      MoveScaled(1,15,10,4)
+      Font = Font["+1"]
+      Text = ("Estado")
+    }
+    { txtfitestado TextBox
+      MoveScaled(13,15,41,3.7778)
+    }
+    { Label23 Label
+      MoveScaled(1,19,10,4)
+      Font = Font["+1"]
+      Text = ("Praga")
+    }
+    { txtfitpraga TextBox
+      MoveScaled(13,19,41,3.7778)
+    }
+    { Label24 Label
+      MoveScaled(1,23,10,4)
+      Font = Font["+1"]
+      Text = ("Tratamento")
+    }
+    { txtfittratamento TextBox
+      MoveScaled(13,23,41,3.7778)
+    }
+    { Label25 Label
+      MoveScaled(1,27,10,4)
+      Font = Font["+1"]
+      Text = ("Superficie")
+    }
+    { txtfitsuperficie TextBox
+      MoveScaled(13,27,15,3.7778)
+    }
+    { Label26 Label
+      MoveScaled(1,33,13,4)
+      Font = Font["+1"]
+      Text = ("Observacións")
+    }
+    { tbfitinserir ToolButton
+      MoveScaled(50,37,6,6)
+      Enabled = False
+      ToolTip = ("Gardar Fitosanitarios")
+      Picture = Picture["icons/guardar.png"]
+      Border = True
+    }
+    { Label32 Label
+      MoveScaled(103,43,7,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Text = ("Coste")
+    }
+    { txtfitosanitarioscoste TextBox
+      MoveScaled(110,43,12,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Alignment = Align.Right
+    }
+    { txtfitobservacions TextArea
+      MoveScaled(13,33,36,10)
+    }
+    { txtfituds TextBox
+      MoveScaled(13,9,6,3.7778)
+    }
+    { datafit DateBox
+      MoveScaled(13,1,13,3.7778)
+    }
+    Index = 4
+    Text = ("SEMILLAS")
+    Picture = Picture["icons/iconfin_cultivos.png"]
+    { Label58 Label
+      MoveScaled(1,1,10,4)
+      Font = Font["+1"]
+      Text = ("Data")
+    }
+    { Label59 Label
+      MoveScaled(1,5,10,4)
+      Font = Font["+1"]
+      Text = ("Produto")
+    }
+    { cbsemproduto ComboBox
+      MoveScaled(13,5,41,3.7778)
+      Text = ("ComboBox1")
+    }
+    { Label60 Label
+      MoveScaled(1,9,10,4)
+      Font = Font["+1"]
+      Text = ("Unidades")
+    }
+    { txtsemuds TextBox
+      MoveScaled(13,9,6,3.7778)
+    }
+    { Label61 Label
+      MoveScaled(20,9,7,4)
+      Font = Font["+1"]
+      Text = ("Coste")
+    }
+    { txtsemcoste TextBox
+      MoveScaled(27,9,9,3.7778)
+    }
+    { Label62 Label
+      MoveScaled(37,9,6,4)
+      Font = Font["+1"]
+      Text = ("Total")
+    }
+    { txtsemcostetotal TextBox
+      MoveScaled(43,9,11,3.7778)
+    }
+    { txtsemobservacions TextArea
+      MoveScaled(13,18,41,12)
+    }
+    { Label63 Label
+      MoveScaled(1,15,12,4)
+      Font = Font["+1"]
+      Text = ("Observacións")
+    }
+    { txeminxerir ToolButton
+      MoveScaled(50,37,6,6)
+      Enabled = False
+      ToolTip = ("Gardar Semillas")
+      Picture = Picture["icons/guardar.png"]
+      Border = True
+    }
+    { TablaSem ColumnView
+      MoveScaled(58,0,64,43)
+      Expand = True
+      Editable = True
+      Resizable = True
+    }
+    { Label64 Label
+      MoveScaled(103,43,7,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Text = ("Coste")
+    }
+    { txtsemillascoste TextBox
+      MoveScaled(110,43,12,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Alignment = Align.Right
+    }
+    { datasem DateBox
+      MoveScaled(13,1,13,3.7778)
+    }
+    Index = 5
+    Text = ("OUTROS")
+    Picture = Picture["icons/tesoreria.png"]
+    { Label48 Label
+      MoveScaled(1,1,10,4)
+      Font = Font["+1"]
+      Text = ("Data")
+    }
+    { Label42 Label
+      MoveScaled(1,5,10,4)
+      Font = Font["+1"]
+      Text = ("Produto")
+    }
+    { cboutproduto ComboBox
+      MoveScaled(13,5,41,3.7778)
+      Text = ("ComboBox1")
+    }
+    { Label43 Label
+      MoveScaled(1,9,10,4)
+      Font = Font["+1"]
+      Text = ("Unidades")
+    }
+    { txtoutuds TextBox
+      MoveScaled(13,9,6,3.7778)
+    }
+    { Label44 Label
+      MoveScaled(20,9,7,4)
+      Font = Font["+1"]
+      Text = ("Coste")
+    }
+    { txtoutcoste TextBox
+      MoveScaled(27,9,9,3.7778)
+    }
+    { Label45 Label
+      MoveScaled(37,9,6,4)
+      Font = Font["+1"]
+      Text = ("Total")
+    }
+    { txtoutcostetotal TextBox
+      MoveScaled(43,9,11,3.7778)
+    }
+    { txtoutobservacions TextArea
+      MoveScaled(13,18,41,12)
+    }
+    { Label46 Label
+      MoveScaled(1,15,12,4)
+      Font = Font["+1"]
+      Text = ("Observacións")
+    }
+    { tboutinxerir ToolButton
+      MoveScaled(50,37,6,6)
+      Enabled = False
+      ToolTip = ("Gardar Outros")
+      Picture = Picture["icons/guardar.png"]
+      Border = True
+    }
+    { TablaOut ColumnView
+      MoveScaled(58,0,64,43)
+      Expand = True
+      Editable = True
+      Resizable = True
+    }
+    { Label47 Label
+      MoveScaled(103,43,7,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Text = ("Coste")
+    }
+    { txtoutroscoste TextBox
+      MoveScaled(110,43,12,4)
+      Font = Font["Ubuntu Condensed,+1"]
+      Alignment = Align.Right
+    }
+    { dataoutros DateBox
+      MoveScaled(13,1,13,3.7778)
+    }
+    Index = 6
+    Text = ("RESUMO")
+    Picture = Picture["icons/informeventas.png"]
+    { Label50 Label
+      MoveScaled(3,8,15,4)
+      Font = Font["+1"]
+      Text = ("Man de Obra")
+    }
+    { Label51 Label
+      MoveScaled(3,12,15,4)
+      Font = Font["+1"]
+      Text = ("Fertilización")
+    }
+    { Label52 Label
+      MoveScaled(3,16,15,4)
+      Font = Font["+1"]
+      Text = ("Fitosanitarios")
+    }
+    { Label53 Label
+      MoveScaled(3,24,15,4)
+      Font = Font["+1"]
+      Text = ("Outros")
+    }
+    { Label54 Label
+      MoveScaled(3,28,15,4)
+      Font = Font["Bold,+1"]
+      Text = ("TOTAL")
+    }
+    { txtrestotal TextBox
+      MoveScaled(20,28,15,3.7778)
+      Font = Font["Bold"]
+      Alignment = Align.Right
+    }
+    { txtrestotal2 TextBox
+      MoveScaled(37,28,8,3.7778)
+      Font = Font["Bold"]
+      Alignment = Align.Right
+    }
+    { txtresoutros2 TextBox
+      MoveScaled(37,24,8,3.7778)
+      Text = ("0")
+      Alignment = Align.Right
+    }
+    { txtresoutros TextBox
+      MoveScaled(20,24,15,3.7778)
+      Alignment = Align.Right
+    }
+    { txtresfitosanitarios TextBox
+      MoveScaled(20,16,15,3.7778)
+      Alignment = Align.Right
+    }
+    { txtresfitosanitarios2 TextBox
+      MoveScaled(37,16,8,3.7778)
+      Text = ("0")
+      Alignment = Align.Right
+    }
+    { txtresfertilizacion2 TextBox
+      MoveScaled(37,12,8,3.7778)
+      Text = ("0")
+      Alignment = Align.Right
+    }
+    { txtresfertilizacion TextBox
+      MoveScaled(20,12,15,3.7778)
+      Alignment = Align.Right
+    }
+    { txtresmanobra TextBox
+      MoveScaled(20,8,15,3.7778)
+      Alignment = Align.Right
+    }
+    { txtresmanobra2 TextBox
+      MoveScaled(37,8,8,3.7778)
+      Text = ("0")
+      Alignment = Align.Right
+    }
+    { txtresmaquinaria2 TextBox
+      MoveScaled(37,4,8,3.7778)
+      Text = ("0")
+      Alignment = Align.Right
+    }
+    { txtresmaquinaria TextBox
+      MoveScaled(20,4,15,3.7778)
+      Alignment = Align.Right
+    }
+    { Label56 Label
+      MoveScaled(70,4,25,4)
+      Font = Font["+1"]
+      Alignment = Align.Center
+      Text = ("CUSTO POR HECTÁREA")
+    }
+    { txtcostehectarea TextBox
+      MoveScaled(75,7,15,4)
+      Alignment = Align.Center
+    }
+    { Label57 Label
+      MoveScaled(65,12,35,4)
+      Font = Font["+1"]
+      Alignment = Align.Center
+      Text = ("PRODUCTIVIDADE POR HECTAREA")
+    }
+    { txtproductividadporhectarea TextBox
+      MoveScaled(75,15,15,4)
+      Alignment = Align.Right
+    }
+    { Label55 Label
+      MoveScaled(63,24,39,4)
+      Font = Font["Bold,+1"]
+      Alignment = Align.Center
+      Text = ("CUSTO POR UNIDADE PRODUCIDA")
+    }
+    { txtcosteporunidadproducida TextBox
+      MoveScaled(73,27,21,5)
+      Font = Font["+2"]
+      Alignment = Align.Right
+    }
+    { btcerraproducion Button
+      MoveScaled(71,38,26,6)
+      Font = Font["Bold,+2"]
+      Text = ("PECHAR  PRODUCIÓN")
+      Picture = Picture["icons/avanzar.png"]
+      Border = False
+    }
+    { Label49 Label
+      MoveScaled(3,4,15,4)
+      Font = Font["+1"]
+      Text = ("Maquinaria")
+    }
+    { Label65 Label
+      MoveScaled(3,20,15,4)
+      Font = Font["+1"]
+      Text = ("Semillas")
+    }
+    { txtressemillas TextBox
+      MoveScaled(20,20,15,3.7778)
+      Alignment = Align.Right
+    }
+    { txtressemillas2 TextBox
+      MoveScaled(37,20,8,3.7778)
+      Text = ("0")
+      Alignment = Align.Right
+    }
+    { btabrirproducion Button
+      MoveScaled(29,38,23,6)
+      Visible = False
+      Font = Font["Bold,+2"]
+      Text = ("Abrir Produción¡¡¡")
+      Picture = Picture["icons/cargardisco.png"]
+      Border = False
+    }
+    Index = 0
+  }
+  { Tabla ColumnView
+    MoveScaled(0,3,123,25)
+    Expand = True
+    Sorted = True
+    Editable = True
+    Resizable = True
+  }
+  { txtcultivoselecionado Label
+    MoveScaled(0,29,123,4)
+    Font = Font["Bold,+2"]
+  }
+  { lblcultivocodigo Label
+    MoveScaled(97,29,10,4)
+    Visible = False
+    Alignment = Align.Center
+    Text = ("Label14")
+  }
+  { rbaberto RadioButton
+    MoveScaled(88,0,14,3)
+    Text = ("Abertos")
+    Value = True
+  }
+  { rbcerrado RadioButton
+    MoveScaled(102,0,14,3)
+    Text = ("Cerrados")
+  }
+  { icona PictureBox
+    MoveScaled(3,89,7,6)
+    Visible = False
+  }
+  { icona2 PictureBox
+    MoveScaled(14,90,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/silo.png")
+  }
+  { icona3 PictureBox
+    MoveScaled(19,89,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/millo.png")
+  }
+  { icona4 PictureBox
+    MoveScaled(25,89,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/pradeiras.png")
+  }
+  { icona5 PictureBox
+    MoveScaled(30,90,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/horticola.png")
+  }
+  { icona6 PictureBox
+    MoveScaled(37,90,4,4)
+    Visible = False
+    Picture = Picture.Load("icons/outros.png")
+  }
+  { lblcultivocodproduto Label
+    MoveScaled(108,29,10,4)
+    Visible = False
+    Alignment = Align.Center
+    Text = ("Label14")
+  }
+}

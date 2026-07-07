@@ -1,0 +1,146 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+
+Public Sub header()
+
+ 
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String, p7 As String, p8 As String, p9 As String, p10 As String, p11 As String, p12 As String)
+Dim titulo As String
+
+titulo = "Datos Explotación"
+Print #hFile, "<head> "
+Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='10' class='header'>" & titulo & "</td>"
+Print #hFile, "    <td class='header'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png' height='28' width='90 align='right'" & "</td>"
+Print #hFile, "  </tr> "
+
+Print #hFile, "  <tr " & cor_fila & "> "
+Print #hFile, "   <tr> <td> NOME EXPLOTACION: </td> <td>" & p1 & "</td></tr>"
+Print #hFile, "   <tr> <td> RUA: </td> <td>" & p2 & "</td></tr>"
+Print #hFile, "   <tr> <td> N: </td> <td>" & p3 & "</td></tr>"
+Print #hFile, "   <tr> <td> CP: </td> <td>" & p4 & "</td></tr>"
+Print #hFile, "   <tr> <td> POBOACION: </td> <td>" & p5 & "</td></tr>"
+Print #hFile, "   <tr> <td> PROVINCIA: </td> <td>" & p6 & "</td></tr>"
+Print #hFile, "   <tr> <td> RESPONSABLE:</td> <td>" & p7 & "</td></tr>"
+Print #hFile, "   <tr> <td> CEA: </td> <td>" & p8 & "</td></tr>"
+Print #hFile, "   <tr> <td> MAIL: </td> <td>" & p9 & "</td></tr>"
+Print #hFile, "   <tr> <td> WEB: </td> <td>" & p10 & "</td></tr>"
+Print #hFile, "   <tr> <td> SAU: </td> <td>" & p11 & "</td></tr>"
+Print #hFile, "   <tr> <td> CUOTA: </td> <td>" & p12 & "</td></tr>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim numcolor As Integer
+
+numcolor = 0
+If connempresa.cb_Empresas() Then Return
+hResult = connempresa.hConn_Empresas.Exec("select * from configuracion where id=&1", Right$(conn.empresa_traballo, -4))
+
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+       header()
+      Do While hResult.Available
+      'movemos o pb1
+       Inc pb1.Value
+       If pb1.Value = 100 Then
+       pb1.Value = 0
+       End If
+       colorear = "bgcolor='#FFFFFF'"
+       'imos colorear
+       If numcolor = 1 Then
+       colorear = "bgcolor='#EDEDED'"
+       numcolor = -1
+       End If
+       'imprimimos o contido
+      content(CStr(colorear), Conv$(hResult["nome"], System.Charset, "ISO-8859-1"), Conv$(hResult["rua"], System.Charset, "ISO-8859-1"),
+       Conv$(hResult["numero"], System.Charset, "ISO-8859-1"), hResult["cp"], Conv$(hResult["poboacion"], System.Charset, "ISO-8859-1"),
+      Conv$(hResult["provincia"], System.Charset, "ISO-8859-1"), Conv$(hResult["responsable"], System.Charset, "ISO-8859-1"), hResult["cea"], Conv$(hResult["mail"], System.Charset, "ISO-8859-1"), hResult["web"],
+      hResult["sau"], hResult["cuota"])
+       hResult.MoveNext
+ 
+Inc numcolor
+      Loop
+        footer
+      Close #hFile
+      'show the report !
+       If (rbpdf.Value = True) Then
+       Dim sEntrada As String
+     Dim sSalida As String
+     
+     ' Definimos las rutas exactas
+     sEntrada = flname
+     sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+     
+     ' Borramos cualquier PDF previo por si acaso
+     Try Kill sSalida
+     
+     ' Ejecutamos la conversión. 
+     ' WeasyPrint no tiene problemas leyendo carpetas ocultas.
+     ' Sintaxis: weasyprint [entrada.html] [salida.pdf]
+     
+     Exec ["weasyprint", sEntrada, sSalida] Wait
+     
+     ' Verificación de seguridad
+     If Exist(sSalida) Then
+        ' Pequeña pausa para asegurar que el sistema de archivos terminó de escribir
+        Wait 0.5
+        Exec ["xdg-open", sSalida]
+     Else
+        Message.Error("Error crítico: WeasyPrint no generó el archivo." & gb.NewLine & "Asegúrate de haber instalado: sudo apt install weasyprint")
+     End If
+
+  Else If (rbcalc.Value = True) Then
+     ' Si es Calc, abrimos LibreOffice
+     Exec ["libreoffice", "-calc", flname]
+  End If
+  
+  ' Cerramos conexiones y formulario
+  conn.CerrarC_gf()
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+ Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Persoal.htm"
+  Me.center
+ Try printit(False)
+End
+
+Public Sub Label1_MouseDown()
+
+  
+
+End

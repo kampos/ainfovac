@@ -1,0 +1,312 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,115,58)
+  Font = Font["Helvetica Condensed"]
+  Text = ("RACIONAMENTO")
+  { TabStrip1 TabStrip
+    MoveScaled(0,0,115,58)
+    Count = 3
+    TextFont = Font["Ubuntu Condensed,+1"]
+    Index = 0
+    Text = ("Ración de Producción")
+    Picture = Picture["icons/vacasenproducion.png"]
+    { tb1 TextBox
+      MoveScaled(1,38,8,4)
+    }
+    { tb2 TextBox
+      MoveScaled(13,38,36,4)
+    }
+    { tbcosteunitario TextBox
+      MoveScaled(51,38,11,4)
+    }
+    { tb3 TextBox
+      MoveScaled(65,38,9,4)
+      Text = ("100")
+      Alignment = Align.Right
+    }
+    { Label4 Label
+      MoveScaled(77,35,8,3)
+      Alignment = Align.Center
+      Text = ("Kg")
+    }
+    { tb4 TextBox
+      MoveScaled(77,38,9,4)
+      Alignment = Align.Right
+    }
+    { Label5 Label
+      MoveScaled(88,35,12,3)
+      Text = ("Kg. mat. seca")
+    }
+    { tb5 TextBox
+      MoveScaled(89,38,9,4)
+      Alignment = Align.Right
+    }
+    { tb6 TextBox
+      MoveScaled(99,38,10,4)
+      Alignment = Align.Right
+    }
+    { Label6 Label
+      MoveScaled(101,35,6,3)
+      Text = ("Coste")
+    }
+    { Label7 Label
+      MoveScaled(88,28,12,4)
+      Font = Font["+1"]
+      Text = ("Total Coste")
+    }
+    { txtotal TextBox
+      MoveScaled(102,28,12,4)
+      Font = Font["+1"]
+      Text = ("0")
+      Alignment = Align.Right
+      Border = False
+    }
+    { Label8 Label
+      MoveScaled(51,35,12,3)
+      Drop = True
+      Expand = True
+      Ignore = True
+      AutoResize = True
+      Text = ("Coste Unitario")
+    }
+    { tbinserir ToolButton
+      MoveScaled(102,45,7,7)
+      ToolTip = ("Gardar Táboa de Racionamento")
+      Picture = Picture["icons/guardar.png"]
+    }
+    { Tabla ColumnView
+      MoveScaled(1,1,113,27)
+      Sorted = True
+      Resizable = True
+    }
+    { Label1 Label
+      MoveScaled(2,35,8,3)
+      Text = ("Código")
+    }
+    { Label2 Label
+      MoveScaled(14,35,15,3)
+      Text = ("Descripción")
+    }
+    { Label3 Label
+      MoveScaled(63,35,13,3)
+      Drop = True
+      Expand = True
+      Ignore = True
+      AutoResize = True
+      Alignment = Align.Center
+      Text = ("% materia seca")
+    }
+    { bt1 ToolButton
+      MoveScaled(9,38,4,4)
+      ToolTip = ("Buscar produtos")
+      Picture = Picture["icons/iconfinbt_buscar.png"]
+    }
+    { Button1 ToolButton
+      MoveScaled(110,38,4,4)
+      ToolTip = ("Engadir produto a ración")
+      Picture = Picture["icons/aceptar.png"]
+    }
+    Index = 1
+    Text = ("Ración de Secas")
+    Picture = Picture["icons/vacassecas.png"]
+    { tablas ColumnView
+      MoveScaled(1,1,113,27)
+      Sorted = True
+    }
+    { Label9 Label
+      MoveScaled(2,35,8,3)
+      Text = ("Código")
+    }
+    { tb1s TextBox
+      MoveScaled(1,38,8,4)
+    }
+    { tb2s TextBox
+      MoveScaled(13,38,36,4)
+    }
+    { Label10 Label
+      MoveScaled(14,35,15,3)
+      Text = ("Descripción")
+    }
+    { Label11 Label
+      MoveScaled(51,35,12,3)
+      Drop = True
+      Expand = True
+      Ignore = True
+      AutoResize = True
+      Text = ("Coste Unitario")
+    }
+    { tb3s TextBox
+      MoveScaled(51,38,11,4)
+    }
+    { Label12 Label
+      MoveScaled(63,35,13,3)
+      Drop = True
+      Expand = True
+      Ignore = True
+      AutoResize = True
+      Text = ("% materia seca")
+    }
+    { tb4s TextBox
+      MoveScaled(65,38,9,4)
+      Text = ("100")
+      Alignment = Align.Right
+    }
+    { tb5s TextBox
+      MoveScaled(77,38,9,4)
+      Alignment = Align.Right
+    }
+    { Label13 Label
+      MoveScaled(77,35,8,3)
+      Alignment = Align.Center
+      Text = ("Kg")
+    }
+    { Label14 Label
+      MoveScaled(88,35,12,3)
+      Text = ("Kg. mat. seca")
+    }
+    { tb6s TextBox
+      MoveScaled(89,38,9,4)
+      Alignment = Align.Right
+    }
+    { tb7s TextBox
+      MoveScaled(99,38,10,4)
+      Alignment = Align.Right
+    }
+    { Label15 Label
+      MoveScaled(101,35,6,3)
+      Text = ("Coste")
+    }
+    { Label16 Label
+      MoveScaled(88,28,15,4)
+      Text = ("Total Coste")
+    }
+    { txtotals TextBox
+      MoveScaled(102,28,12,4)
+      Text = ("0")
+      Alignment = Align.Right
+      Border = False
+    }
+    { tbgardar2 ToolButton
+      MoveScaled(102,45,7,7)
+      ToolTip = ("Gardar Táboa de Racionamento")
+      Picture = Picture["icons/guardar.png"]
+    }
+    { bt1s ToolButton
+      MoveScaled(9,38,4,4)
+      ToolTip = ("Buscar")
+      Picture = Picture["icons/iconfinbt_buscar.png"]
+    }
+    { bt2s ToolButton
+      MoveScaled(110,38,4,4)
+      ToolTip = ("Engadir produto a ración")
+      Picture = Picture["icons/aceptar.png"]
+    }
+    Index = 2
+    Text = ("Ración de Novillas")
+    Picture = Picture["icons/vacasnovillas.png"]
+    { tablan ColumnView
+      MoveScaled(1,1,113,27)
+      Sorted = True
+    }
+    { tb1n TextBox
+      MoveScaled(1,38,8,4)
+    }
+    { Label17 Label
+      MoveScaled(2,35,8,3)
+      Text = ("Código")
+    }
+    { tb2n TextBox
+      MoveScaled(13,38,36,4)
+    }
+    { Label18 Label
+      MoveScaled(14,35,15,3)
+      Text = ("Descripción")
+    }
+    { tb3n TextBox
+      MoveScaled(51,38,11,4)
+    }
+    { Label19 Label
+      MoveScaled(51,35,12,3)
+      Drop = True
+      Expand = True
+      Ignore = True
+      AutoResize = True
+      Text = ("Coste Unitario")
+    }
+    { Label20 Label
+      MoveScaled(63,35,13,3)
+      Drop = True
+      Expand = True
+      Ignore = True
+      AutoResize = True
+      Text = ("% materia seca")
+    }
+    { tb4n TextBox
+      MoveScaled(65,38,9,4)
+      Text = ("100")
+      Alignment = Align.Right
+    }
+    { tb5n TextBox
+      MoveScaled(77,38,9,4)
+      Alignment = Align.Right
+    }
+    { Label21 Label
+      MoveScaled(77,35,8,3)
+      Alignment = Align.Center
+      Text = ("Kg")
+    }
+    { Label22 Label
+      MoveScaled(88,35,12,3)
+      Text = ("Kg. mat. seca")
+    }
+    { tb6n TextBox
+      MoveScaled(89,38,9,4)
+      Alignment = Align.Right
+    }
+    { tb7n TextBox
+      MoveScaled(99,38,10,4)
+      Alignment = Align.Right
+    }
+    { Label23 Label
+      MoveScaled(101,35,6,3)
+      Text = ("Coste")
+    }
+    { txtotaln TextBox
+      MoveScaled(102,28,12,4)
+      Text = ("0")
+      Alignment = Align.Right
+      Border = False
+    }
+    { Label24 Label
+      MoveScaled(88,28,15,4)
+      Text = ("Total Coste")
+    }
+    { tbgardarn ToolButton
+      MoveScaled(102,45,7,7)
+      ToolTip = ("Gardar Táboa de Racionamento")
+      Picture = Picture["icons/guardar.png"]
+    }
+    { tbp ToolButton
+      MoveScaled(9,38,4,4)
+      ToolTip = ("Buscar produto")
+      Picture = Picture["icons/iconfinbt_buscar.png"]
+    }
+    { tbas ToolButton
+      MoveScaled(110,38,4,4)
+      ToolTip = ("Engadir producto a ración")
+      Picture = Picture["icons/aceptar.png"]
+    }
+    Index = 0
+  }
+  { pnverproductos Panel
+    MoveScaled(6,19,36,37)
+    Visible = False
+    { Tabla2 ColumnView
+      MoveScaled(1,2,34,34)
+      Sorted = True
+      Header = False
+      Border = False
+    }
+  }
+}

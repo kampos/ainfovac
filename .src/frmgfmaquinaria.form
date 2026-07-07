@@ -1,0 +1,537 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,109,74)
+  Font = Font["Helvetica Condensed"]
+  Text = ("GASTOS FIXOS - MAQUINARIA")
+  Icon = Picture["icons/35-maquinaria.png"]
+  Arrangement = Arrange.Vertical
+  { HBox1 HBox
+    MoveScaled(0,0,106,35)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,38)
+      { Button2 ToolButton
+        MoveScaled(1,3,6,6)
+        ToolTip = ("Novo Rexistro de Maquinaria")
+        Picture = Picture["icons/engadir.png"]
+      }
+      { btcancelar ToolButton
+        MoveScaled(1,15,6,6)
+        Visible = False
+        ToolTip = ("Cancelar")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(1,25,6,6)
+        Enabled = False
+        ToolTip = ("Gardar os Cambios")
+        Picture = Picture["icons/modificar.png"]
+      }
+    }
+    { Tabla ColumnView
+      MoveScaled(8,0,91,35)
+      Expand = True
+      Sorted = True
+      Editable = True
+    }
+  }
+  { HBox3 HBox
+    MoveScaled(0,35,106,4)
+    { Panel1 Panel
+      MoveScaled(0,0,8,30)
+    }
+    { Label22 Label
+      MoveScaled(9,0,17,4)
+      Font = Font["Bold,+1"]
+      Text = ("MAQUINARIA")
+    }
+    { cbmaquina ComboBox
+      MoveScaled(33,0,42,4)
+      Enabled = False
+      Text = ("(Elexir)")
+    }
+  }
+  { HBox2 HBox
+    MoveScaled(0,39,106,32)
+    AutoResize = True
+    { Panel3 Panel
+      MoveScaled(0,0,8,33)
+    }
+    { TabStrip1 TabStrip
+      MoveScaled(8,1,96,31)
+      Enabled = False
+      Count = 5
+      Index = 0
+      Text = ("Descrición")
+      { Label15 Label
+        MoveScaled(3,4,15,3.7778)
+        Text = ("Descrición")
+      }
+      { Label16 Label
+        MoveScaled(3,8,16,3.7778)
+        Text = ("Identificador")
+      }
+      { txtdescripcion TextBox
+        MoveScaled(28,4,40,3.7778)
+      }
+      { txtidentificador TextBox
+        MoveScaled(28,8,31,3.7778)
+      }
+      { txtano TextBox
+        MoveScaled(28,12,10,3.7778)
+      }
+      { TXTID TextBox
+        MoveScaled(77,1,6,4)
+        Visible = False
+      }
+      { txtvaloradquisicion TextBox
+        MoveScaled(28,16,21,3.7778)
+      }
+      { txtgrupovalorresidual TextBox
+        MoveScaled(77,5,6,4)
+        Visible = False
+      }
+      { Label25 Label
+        MoveScaled(3,12,16,3.7778)
+        Text = ("Ano Compra")
+      }
+      { Label11 Label
+        MoveScaled(3,16,24,3.7778)
+        Text = ("Valor Adquisición (€)")
+      }
+      { txtvelocidade TextBox
+        MoveScaled(77,9,6,4)
+        Visible = False
+      }
+      { txtcargamedia TextBox
+        MoveScaled(77,13,6,4)
+        Visible = False
+      }
+      { txtrf1 TextBox
+        MoveScaled(77,17,12,4)
+        Visible = False
+      }
+      { txtrf2 TextBox
+        MoveScaled(77,21,12,4)
+        Visible = False
+      }
+      Index = 1
+      Text = ("Datos")
+      { txtvidautil TextBox
+        MoveScaled(37,2,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label1 Label
+        MoveScaled(3,2,26,3)
+        Alignment = Align.Left
+        Text = ("Vida Útil (horas)")
+      }
+      { Label3 Label
+        MoveScaled(3,5,26,3)
+        Alignment = Align.Left
+        Text = ("Anchura de Traballo (m)")
+      }
+      { txtanchuratraballo TextBox
+        MoveScaled(37,5,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label5 Label
+        MoveScaled(3,8,35,3)
+        Alignment = Align.Left
+        Text = ("Superficie a Traballar Ano (ha)")
+      }
+      { txtsuperficieatraballar TextBox
+        MoveScaled(37,8,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label6 Label
+        MoveScaled(3,11,26,3)
+        Alignment = Align.Left
+        Text = ("Horas de Uso Anual")
+      }
+      { txthorasusoanual TextBox
+        MoveScaled(37,11,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtpotencianominal TextBox
+        MoveScaled(37,14,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label8 Label
+        MoveScaled(3,14,34,3)
+        Alignment = Align.Left
+        Text = ("Potencia Nominal do Motor")
+      }
+      { Label9 Label
+        MoveScaled(3,17,29,3)
+        Alignment = Align.Left
+        Text = ("Prezo do Combustible (€/L)")
+      }
+      { txtprezocombustible TextBox
+        MoveScaled(37,17,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtprezolubricante TextBox
+        MoveScaled(37,20,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label10 Label
+        MoveScaled(3,20,29,3)
+        Alignment = Align.Left
+        Text = ("Prezo do Lubricante (€/L)")
+      }
+      { Label13 Label
+        MoveScaled(3,23,29,3)
+        Alignment = Align.Left
+        Text = ("Tipo de Interese")
+      }
+      { txttipointeres TextBox
+        MoveScaled(37,23,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label7 Label
+        MoveScaled(53,11,14,3)
+        Text = ("Anos de Uso")
+      }
+      { Label12 Label
+        MoveScaled(53,14,25,3)
+        Text = ("Valor Residual")
+      }
+      { Label14 Label
+        MoveScaled(53,17,22,3)
+        Text = ("Consumo Específico")
+      }
+      { Label4 Label
+        MoveScaled(53,20,26,3)
+        Text = ("Capacidade Efectiva (ha/h)")
+      }
+      { Label2 Label
+        MoveScaled(53,23,26,3)
+        Text = ("Vida Económica (anos)")
+      }
+      { txtvidaeconomica TextBox
+        MoveScaled(80,23,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtcapacidadeefectiva TextBox
+        MoveScaled(80,20,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtconsumoespecifico TextBox
+        MoveScaled(80,17,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtvaloresidual TextBox
+        MoveScaled(80,14,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtanosuso TextBox
+        MoveScaled(80,11,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtconsumoespecifico2 TextBox
+        MoveScaled(80,17,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtvidaeconomica2 TextBox
+        MoveScaled(80,23,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      Index = 2
+      Text = ("Costes Variables")
+      { Label26 Label
+        MoveScaled(1,2,29,3)
+        Text = ("Reparacións e Mantemento")
+      }
+      { Label27 Label
+        MoveScaled(1,5,29,3)
+        Text = ("Combustible")
+      }
+      { Label28 Label
+        MoveScaled(1,8,29,3)
+        Text = ("Lubricante")
+      }
+      { Label29 Label
+        MoveScaled(1,14,29,4)
+        Text = ("Mao de Obra")
+      }
+      { Label30 Label
+        MoveScaled(1,18,29,4)
+        Text = ("Tracción")
+      }
+      { txtreparacions TextBox
+        MoveScaled(31,2,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtcombustible TextBox
+        MoveScaled(31,5,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtlubricante TextBox
+        MoveScaled(31,8,14,3)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtmandeobra TextBox
+        MoveScaled(31,14,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txttraccion TextBox
+        MoveScaled(31,18,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { cbtraballadores ComboBox
+        MoveScaled(52,14,42,4)
+        Text = ("(Elexir)")
+      }
+      { cbtractores ComboBox
+        MoveScaled(52,18,42,4)
+        Text = ("(Elexir)")
+      }
+      { txtcombustible2 TextBox
+        MoveScaled(53,5,14,3)
+        Visible = False
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtreparacions2 TextBox
+        MoveScaled(53,2,14,3)
+        Visible = False
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtlubricante2 TextBox
+        MoveScaled(53,8,14,3)
+        Visible = False
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label19 Label
+        MoveScaled(45,2,7,3)
+        Text = ("€/Hora")
+      }
+      { Label20 Label
+        MoveScaled(45,5,7,3)
+        Text = ("€/Hora")
+      }
+      { Label21 Label
+        MoveScaled(45,8,7,3)
+        Text = ("€/Hora")
+      }
+      { Label36 Label
+        MoveScaled(45,14,7,4)
+        Text = ("€/Hora")
+      }
+      { Label37 Label
+        MoveScaled(45,18,7,4)
+        Text = ("€/Hora")
+      }
+      { Label38 Label
+        MoveScaled(68,2,7,3)
+        Text = ("€/Ano")
+      }
+      { Label39 Label
+        MoveScaled(68,5,7,3)
+        Text = ("€/Ano")
+      }
+      { Label40 Label
+        MoveScaled(68,8,7,3)
+        Text = ("€/Ano")
+      }
+      Index = 3
+      Text = ("Costes Fixos")
+      { Label18 Label
+        MoveScaled(7,10,22,4)
+        Text = ("Intereses do Capital")
+      }
+      { txtsegurosporhora TextBox
+        MoveScaled(29,18,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtaloxamentoporhora TextBox
+        MoveScaled(29,14,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtinteresesdocapitalporhora TextBox
+        MoveScaled(29,10,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtinteresesdocapital TextBox
+        MoveScaled(53,10,14,4)
+        Text = ("0")
+      }
+      { txtamortizacionporhora TextBox
+        MoveScaled(29,6,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label31 Label
+        MoveScaled(7,6,21,4)
+        Text = ("Amortización")
+      }
+      { txtamortizacionanual TextBox
+        MoveScaled(53,6,14,4)
+        Text = ("0")
+      }
+      { txtaloxamento TextBox
+        MoveScaled(53,14,14,4)
+        Text = ("0")
+      }
+      { Label32 Label
+        MoveScaled(7,14,18,4)
+        Text = ("Aloxamento")
+      }
+      { Label33 Label
+        MoveScaled(7,18,22,4)
+        Text = ("Seguros e Impostos")
+      }
+      { txtseguros TextBox
+        MoveScaled(53,18,14,4)
+        Text = ("0")
+      }
+      { txtamortizacionanual2 TextBox
+        MoveScaled(53,6,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtinteresesdocapital2 TextBox
+        MoveScaled(53,10,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtaloxamento2 TextBox
+        MoveScaled(53,14,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { txtseguros2 TextBox
+        MoveScaled(53,18,14,4)
+        Text = ("0")
+        Alignment = Align.Right
+      }
+      { Label34 Label
+        MoveScaled(43,6,7,4)
+        Text = ("€/Hora")
+      }
+      { Label35 Label
+        MoveScaled(43,10,7,4)
+        Text = ("€/Hora")
+      }
+      { Label41 Label
+        MoveScaled(43,14,7,4)
+        Text = ("€/Hora")
+      }
+      { Label42 Label
+        MoveScaled(43,18,7,4)
+        Text = ("€/Hora")
+      }
+      { Label43 Label
+        MoveScaled(67,6,7,4)
+        Text = ("€/Ano")
+      }
+      { Label44 Label
+        MoveScaled(67,10,7,4)
+        Text = ("€/Ano")
+      }
+      { Label45 Label
+        MoveScaled(67,14,7,4)
+        Text = ("€/Ano")
+      }
+      { Label46 Label
+        MoveScaled(67,18,7,4)
+        Text = ("€/Ano")
+      }
+      Index = 4
+      Text = ("Total")
+      { Label23 Label
+        MoveScaled(7,2,29,4)
+        Font = Font["Bold,+1"]
+        Text = ("Custo Total (€/h)")
+      }
+      { txtcostetotalhora TextBox
+        MoveScaled(7,5,20,4)
+        Font = Font["Bold,+1"]
+        Alignment = Align.Center
+      }
+      { Label24 Label
+        MoveScaled(7,17,22,4)
+        Font = Font["Bold,+1"]
+        Text = ("Custo Total (€/ha)")
+      }
+      { txtcostetotalhectarea TextBox
+        MoveScaled(7,20,20,4)
+        Font = Font["Bold,+1"]
+        Alignment = Align.Center
+      }
+      { tbinserir ToolButton
+        MoveScaled(85,19,7,6)
+        Enabled = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar o rexistro")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { txtcostetotalanual TextBox
+        MoveScaled(7,14,24,4)
+        Font = Font["Bold,+1"]
+        Alignment = Align.Center
+      }
+      { Label17 Label
+        MoveScaled(7,11,29,4)
+        Font = Font["Bold,+1"]
+        Text = ("Custo Total Anual")
+      }
+      { Label47 Label
+        MoveScaled(48,4,23,4)
+        Font = Font["Bold,+1"]
+        Tag = "horas de uso rexistradas en cultivos"
+        Text = ("Horas de Uso Rexistradas")
+      }
+      { txthorasusorexistradas TextBox
+        MoveScaled(77,4,15,4)
+        Font = Font["Bold,+1"]
+        Background = Color.Background
+        Alignment = Align.Center
+      }
+      { Label48 Label
+        MoveScaled(48,8,23,4)
+        Font = Font["Bold,+1"]
+        Tag = "horas de uso rexistradas en cultivos"
+        Text = ("Media Anual")
+      }
+      { txthorasusorexistradasanual TextBox
+        MoveScaled(77,8,15,4)
+        Font = Font["Bold,+1"]
+        Background = Color.Background
+        Alignment = Align.Center
+      }
+      Index = 0
+    }
+  }
+  { HBox4 HBox
+    MoveScaled(0,71,106,1)
+    AutoResize = True
+  }
+}

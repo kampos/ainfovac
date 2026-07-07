@@ -1,0 +1,1190 @@
+' Gambas class file
+
+Private i As Integer
+Private existe As Boolean
+Private parar As Integer
+Private paso1 As Boolean
+Private paso2 As Boolean
+Private paso3 As Boolean
+Private paso4 As Boolean
+Private paso5 As Boolean
+Private paso6 As Boolean
+Private fallo As Boolean
+Private vaca_rentabilidad As String
+Private vaca_codigo_rentabilidad As String
+Public hcon_andro_sync As Connection
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+  Me.Center
+
+  paso1 = True
+  paso2 = False
+  paso3 = False
+  paso4 = False
+  paso5 = False
+  paso6 = False
+  fallo = False
+  i = 0
+  parar = 0
+
+  Try Kill System.User.Home &/ ".ainfovac/Android.db"
+  Try Copy "/usr/share/ainfovac/Android" To System.User.Home &/ ".ainfovac/Android.db"
+
+  Dim hFile As File
+  Dim primeraLinea As String
+
+  ' Abre el archivo para leer
+  Try hFile = Open System.User.Home &/ ".ainfovac/dirdropbox" For Read
+  If Not Error Then
+    ' Lee la primera línea del archivo
+    Try Line Input #hFile, primeraLinea
+    Try Close #hFile
+    dirdropbox.Path = Trim$(primeraLinea)
+  Endif
+
+  ' Se vas 100% por Dropbox, isto non é necesario:
+End
+
+' --- PASO 1: comprobar se hai ficheiro novo en Dropbox (NON ADB) ---
+Private Function paso_uno() As Boolean
+  existe = False
+
+  ' Hai datos novos cando existe o ficheiro de sync no Dropbox
+  If dirdropbox.Path <> "" Then
+    If Exist(dirdropbox.Path &/ "AinfoVac_sync") Then
+      existe = True
+    End If
+  End If
+End
+
+Public Sub Timer1_Timer()
+  Dim hResult As Result
+
+  Inc i
+  TextBox1.Text = i
+
+  pb1.Value = pb1.Value + 0.02
+
+  If (i = 1) Then
+    Inc Application.Busy
+
+    lblavisos.Text = "Buscando datos nuevos"
+    pb1.Visible = True
+    lblavisos.Visible = True
+
+    paso_uno()
+    Wait
+  End If
+
+ If (i = 5) Then
+  If (existe = False) Then
+    lblavisos.Text = "Sen cambios Android. Continuando..."
+  Else
+    lblavisos.Text = "Cambios Android detectados. Importando..."
+  End If
+End If
+
+  If (i = 6) Then
+    If (existe = True) Then
+      'descargamos o fichero do movil (Dropbox) a HOME e conectamos nel
+      Try Kill System.User.Home &/ "AinfoVac_sync"
+
+      Try Copy dirdropbox.Path &/ "AinfoVac_sync" To System.User.Home &/ "AinfoVac_sync"
+      If Not Error Then
+        Try Kill dirdropbox.Path &/ "AinfoVac_sync"
+      End If
+    End If
+    pb1.Value = pb1.Value + 0.02
+  Endif
+
+  If (i = 14) Then
+    If Exist(System.User.Home &/ "AinfoVac_sync") Then
+      sincronizar_datos_android()
+    End If
+    Wait
+    lblavisos.Text = "Buscando Cambios Android"
+    pb1.Value = pb1.Value + 0.03
+  End If
+
+  If (i = 15) Then
+    If (Fotografias.Value = True) Then
+      lblavisos.Text = "Actualizando Fotografías"
+      If conn.cb_gando() Then Return
+      hResult = conn.hConn_gando.Exec("select * from gando")
+      Do While hResult.Available
+        ' Copia por Dropbox
+        Try Copy dirdropbox.Path &/ hResult["codigo"] & ".jpg" To System.User.Home &/ ".ainfovac/fotografias" &/ conn.empresa_traballo &/ "frontal/" &/ hResult["codigo"] & ".jpg"
+        hResult.MoveNext
+      Loop
+    Endif
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 16) Then
+    lblavisos.Text = "Actualizando"
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 17) Then
+    lblavisos.Text = "Actualizando Ganadería"
+    preparar_base_android()
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 18) Then
+    lblavisos.Text = "Actualizando Incidencias"
+    preparar_base_incidencias()
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 19) Then
+    lblavisos.Text = "Actualizando Diagnosticos"
+    preparar_base_diagnosticos()
+    pb1.Value = pb1.Value + 0.02
+  Endif
+
+  If (i = 20) Then
+    lblavisos.Text = "Actualizando Inseminacións"
+    preparar_base_inseminacions()
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 21) Then
+    lblavisos.Text = "Actualizando Tratamentos"
+    preparar_base_tratamentos()
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 22) Then
+    lblavisos.Text = "Actualizando Partos"
+    preparar_base_partos()
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 23) Then
+    lblavisos.Text = "Actualizando Secas"
+    Try preparar_base_secas()
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 24) Then
+    If (producionvacas.Value = True) Then
+      lblavisos.Text = "Actualizando Ganadería - Datos de produción"
+      Try preparar_base_indices()
+    End If
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 25) Then
+    If (facturacion.Value = True) Then
+      lblavisos.Text = "Actualizando Facturación"
+      preparar_base_productos()
+      preparar_base_clientes()
+      preparar_base_proovedores()
+      preparar_base_pedidos()
+      preparar_base_ventas()
+    Endif
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 26) Then
+    If (cultivos.Value = True) Then
+      lblavisos.Text = "Actualizando Cultivos"
+      preparar_base_cultivos()
+    Endif
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 27) Then
+    If (informes.Value = True) Then
+      lblavisos.Text = "Actualizando Informes"
+      frmcontaresultadosmarxes.completar_android()
+    Endif
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 28) Then
+    conn.Cerrar_Android()
+    conn.Cerrar_rex()
+    conn.Cerrar_Tratamentos()
+    conn.CerrarC_coeficientes()
+    conn.CerrarC_cultivos()
+    conn.CerrarC_gando()
+    conn.CerrarC_gf()
+    conn.CerrarC_kabono()
+    conn.CerrarC_kfactura()
+    conn.CerrarC_xenes()
+
+    copiar_bases_datos()
+    lblavisos.Text = "Actualizando bases de datos"
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 29) Then
+    Dec Application.Busy
+    lblavisos.Text = "Limpando"
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  If (i = 30) Then
+    Dec Application.Busy
+
+    Timer1.Stop
+    tbpechar.Visible = True
+    pb1.Visible = False
+
+    conn.Cerrar_Android()
+    conn.Cerrar_rex()
+    conn.Cerrar_Tratamentos()
+    conn.CerrarC_coeficientes()
+    conn.CerrarC_cultivos()
+    conn.CerrarC_gando()
+    conn.CerrarC_gf()
+    conn.CerrarC_kabono()
+    conn.CerrarC_kfactura()
+    conn.CerrarC_xenes()
+
+    lblavisos.Text = "Actualización Finalizada Satisfactoriamente"
+    pb1.Value = pb1.Value + 0.02
+  End If
+
+  ' --- Control de fallo por reintentos (por Dropbox) ---
+  If (parar > 20 And existe = False) Then
+    Dec Application.Busy
+    Timer1.Stop
+    pb1.Visible = False
+    tbreintentar.Visible = True
+    tbpechar.Visible = True
+    fallo = True
+  End If
+
+End
+
+' Copia a base de datos móbil ao directorio de sincronización configurado.
+Private Function copiar_bases_datos() As Boolean
+  Try Kill dirdropbox.Path &/ "Android.db"
+
+  Copy System.User.Home &/ ".ainfovac/Android.db" To dirdropbox.Path &/ "Android.db"
+
+  paso3 = True
+End
+
+Private Function preparar_base_android() As Boolean
+  Dim hResult As Result
+  Dim data_ultima_inseminacion As Date
+  Dim data_ultimo_parto As Date
+  Dim hResult_calculos As Result
+  Dim hResult_borrar As Result
+  Dim data_proximo_parto As Date
+  Dim andro_prod_total As Float
+  Dim num_lactacions As Integer
+  Dim produccion_media As Float
+  Dim numero_partos As Integer
+  Dim id As Integer
+  Dim i As Integer
+  Dim mes As String
+
+  id = 0
+  numero_partos = 0
+
+  'borramos a base de datos de Android
+  If conn.cb_android() Then Return
+  hResult_borrar = conn.hConn_android.Exec("delete from cliente")
+  hResult_borrar = conn.hConn_android.Exec("delete from Gando")
+  hResult_borrar = conn.hConn_android.Exec("delete from Partos")
+  hResult_borrar = conn.hConn_android.Exec("delete from Gando")
+  hResult_borrar = conn.hConn_android.Exec("delete from productos")
+  hResult_borrar = conn.hConn_android.Exec("delete from proovedores")
+  hResult_borrar = conn.hConn_android.Exec("delete from Secados")
+  hResult_borrar = conn.hConn_android.Exec("delete from tratamento")
+  hResult_borrar = conn.hConn_android.Exec("delete from producion")
+  hResult_borrar = conn.hConn_android.Exec("delete from indices_vacas")
+  hResult_borrar = conn.hConn_android.Exec("delete from cultivos")
+  hResult_borrar = conn.hConn_android.Exec("delete from proxdiagnosticos")
+  hResult_borrar = conn.hConn_android.Exec("delete from proxinseminacions")
+  hResult_borrar = conn.hConn_android.Exec("delete from incidencias")
+  hResult_borrar = conn.hConn_android.Exec("delete from pedidos")
+  hResult_borrar = conn.hConn_android.Exec("delete from ventas")
+  hResult_borrar = conn.hConn_android.Exec("delete from marxes")
+
+  conn.Cerrar_Android()
+
+  'Preparar a base de datos a exportar
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando")
+  Do While hResult.Available
+    num_lactacions = 0
+    andro_prod_total = 0
+    i = 0
+    produccion_media = 0
+
+    Inc id
+
+    'ultima inseminacion
+    If conn.cb_gando() Then Return
+    hResult_calculos = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1", hResult["codigo"])
+    If (hResult_calculos.Available = True) Then
+      hResult_calculos.MoveLast
+      data_ultima_inseminacion = hResult_calculos["data"]
+    End If
+
+    'ultimo parto
+    If conn.cb_gando() Then Return
+    hResult_calculos = conn.hConn_gando.Exec("select * from parto where codigo=&1", hResult["codigo"])
+    If (hResult_calculos.Available = True) Then
+      hResult_calculos.MoveLast
+      data_ultimo_parto = hResult_calculos["data"]
+    End If
+
+    'proximo parto
+    If conn.cb_gando() Then Return
+    hResult_calculos = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1", hResult["codigo"])
+    If (hResult_calculos.Available = True) Then
+      hResult_calculos.MoveLast
+      data_proximo_parto = DateAdd(hResult_calculos["data"], 8, 9)
+    Endif
+
+    'producción (últimos 12)
+    If conn.cb_gando() Then Return
+    hResult_calculos = conn.hConn_gando.Exec("select * from lactacion where crotal=&1 ORDER BY id DESC", hResult["rexistro"])
+    Do While hResult_calculos.Available
+      Inc i
+
+      If (hResult_calculos["mes"] = 1) Then mes = "Xan"
+      If (hResult_calculos["mes"] = 2) Then mes = "Feb"
+      If (hResult_calculos["mes"] = 3) Then mes = "Mar"
+      If (hResult_calculos["mes"] = 4) Then mes = "Abr"
+      If (hResult_calculos["mes"] = 5) Then mes = "Mai"
+      If (hResult_calculos["mes"] = 6) Then mes = "Xuñ"
+      If (hResult_calculos["mes"] = 7) Then mes = "Xul"
+      If (hResult_calculos["mes"] = 8) Then mes = "Ago"
+      If (hResult_calculos["mes"] = 9) Then mes = "Set"
+      If (hResult_calculos["mes"] = 10) Then mes = "Out"
+      If (hResult_calculos["mes"] = 11) Then mes = "Nov"
+      If (hResult_calculos["mes"] = 12) Then mes = "Dec"
+
+      If conn.cb_android() Then Return
+      conn.hConn_Android.Exec("insert into producion values (&1,&2,&3,&4,&5,&6,&7)", hResult["codigo"] & i, hResult["codigo"], hResult_calculos["ano"], mes, hResult_calculos["leite"], hResult_calculos["g"], hResult_calculos["p"])
+
+      andro_prod_total = andro_prod_total + hResult_calculos["leite"]
+      Inc num_lactacions
+
+      hResult_calculos.MovePrevious
+      If (i = 12) Then Break
+    Loop
+
+    Try produccion_media = Round((andro_prod_total / num_lactacions), -2)
+
+    'numero partos
+    If conn.cb_gando() Then Return
+    hResult_calculos = conn.hConn_gando.Exec("select * from parto where codigo=&1", hResult["codigo"])
+    numero_partos = hResult_calculos.Count
+
+    'insert gando
+    If conn.cb_android() Then Return
+    Try conn.hConn_Android.Exec("insert into Gando values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", hResult["codigo"], hResult["rexistro"], hResult["nome"], Format(hResult["data_nacemento"], "dd/mm/yyy"), Format(data_ultima_inseminacion, "dd/mm/yyy"), Format(data_ultimo_parto, "dd/mm/yyy"), Format(data_proximo_parto, "dd/mm/yyy"), produccion_media, numero_partos, hResult["comentarios"])
+
+    hResult.MoveNext
+  Loop
+
+  conn.Cerrar_Android()
+  conn.CerrarC_gando()
+End
+
+Private Function preparar_base_partos() As Boolean
+  Dim data_actual As Date
+  Dim data_finalizacion As Date
+  Dim dias_gestacion As Integer
+  Dim hResult_vaca As Result
+  Dim hoxe As Date
+  Dim dias As Integer
+  Dim hResult_aborto As Result
+  Dim hResult_diag As Result
+  Dim data_inseminacion As Date
+  Dim data_inseminacion_vaca As Date
+  Dim hResult_ver_vacas As Result
+  Dim hResult_ver_vacas_inseminacion As Result
+  Dim data_parto As Date
+  Dim hResult_PARTO_POSTERIOR As Result
+
+  data_actual = Date(Now)
+  data_finalizacion = DateAdd(data_actual, 5, 30)
+  data_inseminacion = DateAdd(data_actual, 8, -11)
+
+  If conn.cb_gando() Then Return
+  hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+  Do While hResult_ver_vacas.Available
+    hResult_ver_vacas_inseminacion = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo=&1 AND data>&2", hResult_ver_vacas["codigo"], data_inseminacion)
+    hResult_ver_vacas_inseminacion.MoveLast
+    If (hResult_ver_vacas_inseminacion.Available = True) Then
+      data_inseminacion_vaca = hResult_ver_vacas_inseminacion["data"]
+      hResult_diag = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+      hResult_diag.MoveLast
+      If (hResult_diag.Available = True) Then
+        hResult_aborto = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+        If (hResult_aborto.Available = False) Then
+          hResult_PARTO_POSTERIOR = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+          If (hResult_PARTO_POSTERIOR.Available = False) Then
+            hoxe = Date(Now)
+            data_parto = DateAdd(data_inseminacion_vaca, 8, 9)
+            dias_gestacion = DateDiff(hResult_ver_vacas_inseminacion["data"], hoxe, 5)
+            dias = DateDiff(hoxe, data_parto, 5)
+
+            If (data_parto <= data_finalizacion) Then
+              hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+
+              If conn.cb_android() Then Return
+              conn.hConn_Android.Exec("insert into Partos values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", hResult_ver_vacas["codigo"], hResult_vaca["nome"], Format(hResult_vaca["data_nacemento"], "dd/mm/yyy"), Format(hResult_ver_vacas_inseminacion["data"], "dd/mm/yyy"), Format(data_parto, "dd/mm/yyyy"), hResult_vaca["num_partos"], hResult_ver_vacas_inseminacion["toro"], dias_gestacion, dias)
+            End If
+          End If
+        End If
+      End If
+    End If
+
+    hResult_ver_vacas.MoveNext
+    conn.Cerrar_Android()
+  Loop
+End
+
+Private Function preparar_base_secas() As Boolean
+  Dim numcolor As Integer
+  Dim data_actual As Date
+  Dim data_finalizacion As Date
+  Dim dias_gestacion As Integer
+  Dim hResult_vaca As Result
+  Dim hoxe As Date
+  Dim dias As Integer
+  Dim hResult_aborto As Result
+  Dim hResult_diag As Result
+  Dim data_inseminacion_vaca As Date
+  Dim hResult_ver_vacas As Result
+  Dim hResult_ver_vacas_inseminacion As Result
+  Dim data_secado As Date
+  Dim hResult_PARTO_POSTERIOR As Result
+  Dim data_parto As Date
+  Dim hResult_secado As Result
+  Dim hResultpartos As Result
+
+  numcolor = 0
+  data_actual = Date(Now)
+  data_finalizacion = DateAdd(data_actual, 5, 30)
+
+  If conn.cb_gando() Then Return
+  hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+  Do While hResult_ver_vacas.Available
+    hResult_ver_vacas_inseminacion = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo=&1", hResult_ver_vacas["codigo"])
+    hResult_ver_vacas_inseminacion.MoveLast
+    If (hResult_ver_vacas_inseminacion.Available = True) Then
+      data_inseminacion_vaca = hResult_ver_vacas_inseminacion["data"]
+      hResult_diag = conn.hConn_gando.Exec("select * from diagnostico where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+      hResult_diag.MoveLast
+      If (hResult_diag.Available = True) Then
+        hResult_aborto = conn.hConn_gando.Exec("select * from aborto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+        If (hResult_aborto.Available = False) Then
+          hResult_PARTO_POSTERIOR = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+          If (hResult_PARTO_POSTERIOR.Available = False) Then
+            hResult_secado = conn.hConn_gando.Exec("select * from secado where codigo=&1 and data>&2", hResult_ver_vacas_inseminacion["codigo"], data_inseminacion_vaca)
+            If (hResult_secado.Available = False) Then
+              hoxe = Date(Now)
+              data_parto = DateAdd(data_inseminacion_vaca, 8, 9)
+              data_secado = DateAdd(data_inseminacion_vaca, 8, 7)
+              dias_gestacion = DateDiff(hResult_ver_vacas_inseminacion["data"], hoxe, 5)
+              dias = DateDiff(hoxe, data_secado, 5)
+
+              If (data_secado <= data_finalizacion) Then
+                hResultpartos = conn.hConn_gando.Exec("select * from parto where codigo=&1", hResult_ver_vacas_inseminacion["codigo"])
+                If (hResultpartos.Count > 1) Then
+                  hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+
+                  If conn.cb_android() Then Return
+                  conn.hConn_Android.Exec("insert into Secados values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", hResult_ver_vacas["codigo"], hResult_vaca["nome"], Format(hResult_vaca["data_nacemento"], "dd/mm/yyy"), Format(hResult_ver_vacas_inseminacion["data"], "dd/mm/yyy"), Format(data_secado, "dd/mm/yyyy"), hResult_vaca["num_partos"], hResult_ver_vacas_inseminacion["toro"], dias_gestacion, dias)
+
+                  Inc numcolor
+                End If
+              End If
+            End If
+          End If
+        End If
+      End If
+    End If
+    hResult_ver_vacas.MoveNext
+  Loop
+
+  conn.CerrarC_gando()
+End
+
+Public Sub tbreintentar_Click()
+  pb1.Value = 0
+
+  fallo = False
+  i = 0
+  parar = 0
+  Timer1.Stop
+  tbreintentar.Visible = False
+  tbpechar.Visible = False
+  Timer1.Enabled = True
+  Timer1.Start
+End
+
+Public Sub tbpechar_Click()
+  Me.Close
+End
+
+Private Function preparar_base_clientes() As Boolean
+  Dim hResult_borrar As Result
+  Dim hResult As Result
+
+  If conn.cb_android() Then Return
+  hResult_borrar = conn.hConn_android.Exec("select * from cliente")
+  Do While hResult_borrar.Available
+    conn.hConn_android.Exec("delete from cliente where dni=&1", hResult_borrar["dni"])
+    hResult_borrar.MoveNext
+  Loop
+  conn.Cerrar_Android()
+
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from cliente")
+  Do While hResult.Available
+    If conn.cb_android() Then Return
+    conn.hConn_android.Exec("insert into cliente values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", hResult[0], hResult[1], hResult[2], hResult[3], hResult[4] & " " & hResult[5] & " " & hResult[6] & " " & hResult[7] & " " & hResult[8], hResult[9], hResult[10], hResult[11], hResult[12], hResult[13])
+    hResult.MoveNext
+  Loop
+  conn.CerrarC_kfactura()
+  conn.Cerrar_Android()
+End
+
+Private Function preparar_base_proovedores() As Boolean
+  Dim hResult_borrar As Result
+  Dim hResult As Result
+
+  If conn.cb_android() Then Return
+  hResult_borrar = conn.hConn_android.Exec("select * from proovedores")
+  Do While hResult_borrar.Available
+    conn.hConn_android.Exec("delete from proovedores where dni=&1", hResult_borrar["dni"])
+    hResult_borrar.MoveNext
+  Loop
+
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from proovedor")
+  Do While hResult.Available
+    If conn.cb_android() Then Return
+    conn.hConn_android.Exec("insert into proovedores values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", hResult[0], hResult[1], hResult[2], hResult[3], hResult[4] & " " & hResult[5] & " " & hResult[6] & " " & hResult[7] & " " & hResult[8], hResult[9], hResult[10], hResult[11], hResult[12], hResult[13])
+    hResult.MoveNext
+  Loop
+  conn.CerrarC_kfactura()
+  conn.Cerrar_Android()
+End
+
+Private Function preparar_base_productos() As Boolean
+  Dim hResult_borrar As Result
+  Dim hResult As Result
+
+  If conn.cb_android() Then Return
+  hResult_borrar = conn.hConn_android.Exec("select * from productos")
+  Do While hResult_borrar.Available
+    conn.hConn_android.Exec("delete from productos where id=&1", hResult_borrar["id"])
+    hResult_borrar.MoveNext
+  Loop
+
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos")
+  Do While hResult.Available
+    If conn.cb_android() Then Return
+    Try conn.hConn_android.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", hResult[0], hResult[1], hResult[2], hResult[3], hResult[4], hResult[5], hResult[6], hResult[7])
+    hResult.MoveNext
+  Loop
+  conn.CerrarC_kfactura()
+  conn.Cerrar_Android()
+End
+
+Private Function preparar_base_tratamentos() As Boolean
+  Dim hResult As Result
+
+  If conn.cb_tratamentos() Then Return
+  hResult = conn.hConn_Tratamentos.Exec("select * from tratamentos")
+  Do While hResult.Available
+    If conn.cb_android() Then Return
+    conn.hConn_android.Exec("insert into tratamento values (&1,&2,&3,&4,&5,&6)", hResult[0], hResult[1], Format(hResult[2], "dd/mm/yyy"), hResult[3], hResult[4], hResult[5])
+    hResult.MoveNext
+  Loop
+
+  conn.CerrarC_kfactura()
+  conn.Cerrar_Android()
+End
+
+Private Function preparar_base_indices() As Boolean
+  Dim hResult_Vac As Result
+  Dim hResult As Result
+  Dim hResult2 As Result
+  Dim hResult3 As Result
+  Dim anoactual As String
+  Dim mesactual As String
+  Dim produccion_Actual_xeral As Float
+  Dim numerovacasenlactacion As Integer
+  Dim vacaenlactacion As String
+  Dim produccion_Actual As Float
+  Dim kg_concentrado As Float
+  Dim numeropartos As Integer
+  Dim numerovivos As Integer
+  Dim numeroinseminacions As Integer
+  Dim prolificidade As Float
+  Dim indice_concentrado As Float
+  Dim indice_concentrado_medio As Float
+  Dim indice_fecundidade As Float
+  Dim anoproceso As Integer
+  Dim mesproceso As Integer
+  Dim produccion_total As Float
+  Dim produccion_total_vaca As Float
+  Dim recontocelulas_total As Float
+  Dim recontocelulas_total_vaca As Float
+  Dim contador_lactacions As Integer
+  Dim indice_abortos As Float
+  Dim total_inseminacions As Integer
+  Dim total_partos As Integer
+  Dim total_vacas As Integer
+
+  If conn.cb_gando() Then Return
+  hResult_Vac = conn.hConn_gando.Exec("select * from gando")
+  Do While hResult_Vac.Available
+    vaca_codigo_rentabilidad = hResult_Vac["codigo"]
+    vaca_rentabilidad = hResult_Vac["rexistro"]
+
+    ' total vacas
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from gando")
+    total_vacas = hResult.Count
+
+    ' último dato existente
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from lactacion")
+    hResult.MoveLast
+    Try anoproceso = hResult["ano"]
+    Try mesproceso = hResult["mes"]
+
+    ' índice xeral
+    numerovacasenlactacion = 0
+    anoactual = Year(Date(Now))
+    mesactual = Month(Date(Now))
+
+    produccion_Actual_xeral = 0
+    If conn.cb_gando() Then Return
+    hResult2 = conn.hConn_gando.Exec("select * from lactacion")
+    Do While hResult2.Available
+      If (hResult2["ano"] = anoproceso) Then
+        If (hResult2["mes"] = mesproceso) Then
+          produccion_Actual_xeral = produccion_Actual_xeral + CFloat(hResult2["leite"])
+          Inc numerovacasenlactacion
+        End If
+      End If
+      hResult2.MoveNext
+    Loop
+    Try produccion_Actual_xeral = produccion_Actual_xeral / numerovacasenlactacion
+
+    kg_concentrado = costeracionamento.racionamento_concentrado()
+    Try indice_concentrado_medio = (kg_concentrado / produccion_Actual_xeral)
+
+    vacaenlactacion = "no"
+    produccion_Actual = 0
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1", vaca_rentabilidad)
+    Do While hResult.Available
+      If (hResult["ano"] = anoproceso) Then
+        If (hResult["mes"] = mesproceso) Then
+          vacaenlactacion = "si"
+          produccion_Actual = CFloat(hResult["leite"])
+        End If
+      End If
+      hResult.MoveNext
+    Loop
+
+    If (vacaenlactacion = "si") Then
+      kg_concentrado = costeracionamento.racionamento_concentrado()
+      Try indice_concentrado = kg_concentrado / produccion_Actual
+    End If
+
+    contador_lactacions = 0
+    produccion_total_vaca = 0
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1", vaca_rentabilidad)
+    Do While hResult.Available
+      Inc contador_lactacions
+      Try produccion_total_vaca = produccion_total_vaca + hResult["leite"]
+      hResult.MoveNext
+    Loop
+    Try produccion_total_vaca = produccion_total_vaca / contador_lactacions
+
+    produccion_total = 0
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from lactacion")
+    Do While hResult.Available
+      Try produccion_total = produccion_total + hResult["leite"]
+      hResult.MoveNext
+    Loop
+    Try produccion_total = produccion_total / contador_lactacions / total_vacas
+
+    recontocelulas_total_vaca = 0
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from lactacion where crotal=&1", vaca_rentabilidad)
+    Do While hResult.Available
+      Try recontocelulas_total_vaca = recontocelulas_total_vaca + hResult["rcs"]
+      hResult.MoveNext
+    Loop
+    Try recontocelulas_total_vaca = recontocelulas_total_vaca / contador_lactacions
+
+    recontocelulas_total = 0
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from lactacion")
+    Do While hResult.Available
+      Try recontocelulas_total = recontocelulas_total + hResult["rcs"]
+      hResult.MoveNext
+    Loop
+    Try recontocelulas_total = recontocelulas_total / contador_lactacions / total_vacas
+
+    total_inseminacions = 0
+    total_partos = 0
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1", vaca_codigo_rentabilidad)
+    Do While hResult.Available
+      Try total_inseminacions = total_inseminacions + 1
+      hResult.MoveNext
+    Loop
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from parto where codigo=&1", vaca_codigo_rentabilidad)
+    Do While hResult.Available
+      Try total_partos = total_partos + 1
+      hResult.MoveNext
+    Loop
+    Try indice_fecundidade = total_inseminacions / total_partos
+
+    numerovivos = 0
+    numeropartos = 0
+    If conn.cb_gando() Then Return
+    hResult3 = conn.hConn_gando.Exec("select * from parto where codigo=&1", vaca_codigo_rentabilidad)
+    Do While hResult3.Available
+      If (hResult3["estado"] = "1") Then Inc numerovivos
+      Inc numeropartos
+      hResult3.MoveNext
+    Loop
+    If (numeropartos = 0) Then
+      prolificidade = 0
+    Else
+      Try prolificidade = (numerovivos / numeropartos)
+    End If
+
+    numeroinseminacions = 0
+    If conn.cb_gando() Then Return
+    hResult = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1", vaca_codigo_rentabilidad)
+    Do While hResult.Available
+      Inc numeroinseminacions
+      hResult.MoveNext
+    Loop
+    Try indice_fecundidade = numeroinseminacions / numeropartos
+
+    If (prolificidade > 0) Then
+      indice_abortos = 1 - prolificidade
+    Else
+      indice_abortos = 0
+    End If
+
+    If conn.cb_android() Then Return
+    conn.hConn_Android.Exec("insert into indices_vacas values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", vaca_codigo_rentabilidad, indice_concentrado_medio, indice_concentrado, produccion_total, produccion_total_vaca, recontocelulas_total, recontocelulas_total_vaca, indice_fecundidade, prolificidade, indice_abortos)
+
+    hResult_Vac.MoveNext
+  Loop
+End
+
+Private Function preparar_base_cultivos() As Boolean
+  Dim hResult As Result
+  Dim hResult2 As Result
+  Dim totalcoste As Float
+  Dim costeunitario As Float
+
+  If conn.cb_cultivos() Then Return
+  hResult = conn.hConn_cultivos.Exec("select * from cultivos")
+  Do While hResult.Available
+    totalcoste = 0
+    If conn.cb_cultivos() Then Return
+    hResult2 = conn.hConn_cultivos.Exec("select * from costecultivos where codigocultivo=&1", hResult["codigocultivo"])
+    Do While hResult2.Available
+      totalcoste = totalcoste + hResult2["total"]
+      hResult2.MoveNext
+    Loop
+    If conn.cb_android() Then Return
+    Try costeunitario = totalcoste / hResult["produccion"]
+    conn.hConn_Android.Exec("insert into cultivos values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", hResult["codigocultivo"], hResult["descripcion"], hResult["hectareas"], hResult["ubicacion"], hResult["datacultivo"], hResult["datarecolecion"], hResult["produccion"], hResult["estado"], costeunitario, totalcoste)
+    hResult.MoveNext
+  Loop
+End
+
+Private Function preparar_base_incidencias() As Boolean
+  Dim hResult As Result
+  Dim x As Integer
+
+  x = 0
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias ORDER BY data desc")
+  Do While hResult.Available
+    Inc x
+    If conn.cb_android() Then Return
+    conn.hConn_android.Exec("insert into incidencias values (&1,&2,&3,&4)", x, Format(hResult["data"], "dd/mm/yyy"), hResult["codigo"], hResult["incidencia"])
+    hResult.MoveNext
+  Loop
+End
+
+Private Function preparar_base_pedidos() As Boolean
+  Dim hResult As Result
+  Dim hResult_proovedor As Result
+  Dim proovedortxt As String
+  Dim x As Integer
+
+  x = 0
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from pedidos ORDER BY DATA DESC")
+  Do While hResult.Available
+    Inc x
+    If conn.cb_kfactura() Then Return
+    hResult_proovedor = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1", hResult["proovedor"])
+    If (hResult_proovedor.Available = True) Then proovedortxt = hResult_proovedor["razon_social"]
+    If conn.cb_android() Then Return
+    conn.hConn_android.Exec("insert into pedidos values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", hResult[0], hResult[1], Format(hResult[2], "dd/mm/yyyy"), proovedortxt, hResult[4], hResult[5], hResult[6], hResult[7], hResult[8])
+    hResult.MoveNext
+    If (x = 10) Then Break
+  Loop
+End
+
+Private Function preparar_base_ventas() As Boolean
+  Dim hResult As Result
+  Dim hResult_proovedor As Result
+  Dim proovedortxt As String
+  Dim x As Integer
+
+  x = 0
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from ventas ORDER BY DATA DESC")
+  Do While hResult.Available
+    Inc x
+    If conn.cb_kfactura() Then Return
+    hResult_proovedor = conn.hConn_kfactura.Exec("select * from cliente where dni=&1", hResult["cliente"])
+    If (hResult_proovedor.Available = True) Then proovedortxt = hResult_proovedor["razon_social"]
+    If conn.cb_android() Then Return
+    conn.hConn_android.Exec("insert into ventas values (&1,&2,&3,&4,&5,&6,&7,&8)", hResult[0], Format(hResult[1], "dd/mm/yyyy"), proovedortxt, hResult[3], hResult[4], hResult[5], hResult[6], hResult[7])
+    hResult.MoveNext
+    If (x = 10) Then Break
+  Loop
+End
+
+Public Sub Timer2_Timer()
+  pb1.Value = pb1.Value + 0.01
+  If (pb1.Value = 1) Then pb1.Value = 0
+End
+
+Private Function preparar_base_diagnosticos() As Boolean
+  Dim numcolor As Integer
+  Dim data_actual As Date
+  Dim data_finalizacion As Date
+  Dim fecha_parto As Date
+  Dim hResult_parto As Result
+  Dim hResult_comprobar As Result
+  Dim hResult_ver_vacas As Result
+  Dim continuar As Integer
+  Dim fecha_aviso As Date
+
+  numcolor = 0
+  data_actual = Date(Now)
+  data_finalizacion = DateAdd(data_actual, 5, 30)
+
+  If conn.cb_gando() Then Return
+  hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+  Do While hResult_ver_vacas.Available
+    continuar = 0
+    hResult_parto = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo = &1", hResult_ver_vacas["codigo"])
+    If (hResult_parto.Available = True) Then
+      hResult_parto.MoveLast
+      fecha_parto = hResult_parto["data"]
+      fecha_aviso = DateAdd(fecha_parto, 5, 40)
+
+      If (DateDiff(data_actual, fecha_aviso, 5) < 21) Then
+        hResult_comprobar = conn.hConn_gando.Exec("Select * from diagnostico where codigo=&1", hResult_ver_vacas["codigo"])
+        Try hResult_comprobar.MoveLast
+        If (hResult_comprobar.Available = True) Then
+          If (hResult_comprobar["data"] > fecha_parto) Then continuar = 1
+        End If
+
+        If (continuar = 0) Then
+          If conn.cb_android() Then Return
+          conn.hConn_Android.Exec("insert into proxdiagnosticos values (&1,&2,&3,&4,&5)", hResult_ver_vacas["codigo"], hResult_ver_vacas["nome"], Format(hResult_ver_vacas["data_nacemento"], "dd/mm/yyy"), Format(fecha_parto, "dd/mm/yyy"), Format(fecha_aviso, "dd/mm/yyy"))
+        End If
+      End If
+    End If
+
+    hResult_ver_vacas.MoveNext
+  Loop
+
+  conn.CerrarC_gando()
+End
+
+Private Function preparar_base_inseminacions() As Boolean
+  Dim data_actual As Date
+  Dim data_finalizacion As Date
+  Dim hResult_vaca As Result
+  Dim fecha_parto As Date
+  Dim dias As Integer
+  Dim hResult_parto As Result
+  Dim hResult_comprobar As Result
+  Dim hResult_ver_vacas As Result
+  Dim continuar As Integer
+  Dim fecha_aviso As Date
+
+  data_actual = Date(Now)
+  data_finalizacion = DateAdd(data_actual, 5, 30)
+
+  If conn.cb_gando() Then Return
+  hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+  Do While hResult_ver_vacas.Available
+    continuar = 0
+    hResult_parto = conn.hConn_gando.Exec("SELECT * FROM parto where codigo = &1", hResult_ver_vacas["codigo"])
+    If (hResult_parto.Available = True) Then
+      hResult_parto.MoveLast
+      fecha_parto = hResult_parto["data"]
+      fecha_aviso = DateAdd(fecha_parto, 5, 30)
+
+      dias = DateDiff(data_actual, fecha_aviso, 5)
+      If (dias < 21) Then
+        hResult_comprobar = conn.hConn_gando.Exec("Select * from celo where codigo=&1", hResult_ver_vacas["codigo"])
+        Try hResult_comprobar.MoveLast
+        If (hResult_comprobar.Available = True) Then
+          If (hResult_comprobar["data"] > fecha_parto) Then continuar = 1
+        End If
+
+        hResult_comprobar = conn.hConn_gando.Exec("Select * from inseminacion where codigo=&1", hResult_ver_vacas["codigo"])
+        Try hResult_comprobar.MoveLast
+        If (hResult_comprobar.Available = True) Then
+          If (hResult_comprobar["data"] > fecha_parto) Then continuar = 1
+        End If
+
+        If (continuar = 0) Then
+          hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+          If conn.cb_android() Then Return
+          conn.hConn_Android.Exec("insert into proxinseminacions values (&1,&2,&3,&4,&5)", hResult_ver_vacas["codigo"], hResult_ver_vacas["nome"], Format(hResult_ver_vacas["data_nacemento"], "dd/mm/yyy"), Format(fecha_parto, "dd/mm/yyy"), Format(fecha_aviso, "dd/mm/yyy"))
+        End If
+      End If
+    End If
+
+    hResult_ver_vacas.MoveNext
+  Loop
+End
+
+Private Function sincronizar_datos_android() As Boolean
+  Dim hResult_partos As Result
+  Dim hResult_secado As Result
+  Dim hResult_diagnosticos As Result
+  Dim hResult_inseminacions As Result
+  Dim numero As Integer
+  Dim hResult As Result
+  Dim data As Date
+  Dim dia As Integer
+  Dim mes As Integer
+  Dim ano As Integer
+  Dim id As Integer
+  Dim resultado As String
+
+  If hcon_andro_sync <> Null Then Return False
+  hcon_andro_sync = New Connection
+  hcon_andro_sync.Host = System.User.Home
+  hcon_andro_sync.Name = "AinfoVac_sync"
+  hcon_andro_sync.Type = "sqlite3"
+
+  hcon_andro_sync.Open()
+  If Error Then
+    Message.Info(Error.Text)
+    hcon_andro_sync = Null
+    Return
+  End If
+
+  'PARTOS
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from parto ORDER BY id DESC")
+  If hResult.Available = True Then
+    numero = hResult["id"]
+    Inc numero
+  Else
+    numero = 0
+  End If
+
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hResult.Available = True) Then
+    hResult.MoveLast
+    id = hResult[0] + 1
+  Else
+    id = 0
+  End If
+
+  Try hResult_partos = hcon_andro_sync.Exec("select * from partos")
+  If Not Error Then
+    Do While hResult_partos.Available
+      Inc numero
+      Inc id
+      ano = Right$(hResult_partos["data"], 4)
+      dia = Left$(hResult_partos["data"], 2)
+      mes = Mid$(hResult_partos["data"], 4, 2)
+      data = mes & "/" & dia & "/" & ano
+
+      conn.hConn_gando.Exec("insert into parto values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10})", numero, data, hResult_partos["codigo"], "", "", "", "", "", "", "")
+
+      If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, hResult_partos["codigo"], data, "PARTO", numero)
+
+      hResult_partos.MoveNext
+    Loop
+  End If
+
+  'DIAGNOSTICOS
+  If conn.cb_gando() Then Return
+  Try hResult = conn.hConn_gando.Exec("select * from diagnostico ORDER BY id DESC")
+  If hResult.Available = True Then
+    numero = hResult["id"]
+    Inc numero
+  Else
+    numero = 0
+  End If
+
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hResult.Available = True) Then
+    hResult.MoveLast
+    id = hResult[0] + 1
+  Else
+    id = 0
+  End If
+
+  Try hResult_diagnosticos = hcon_andro_sync.Exec("select * from diagnostico")
+  If Not Error Then
+    Do While hResult_diagnosticos.Available
+      Inc numero
+      Inc id
+
+      ano = Right$(hResult_diagnosticos["data"], 4)
+      dia = Left$(hResult_diagnosticos["data"], 2)
+      mes = Mid$(hResult_diagnosticos["data"], 4, 2)
+      data = mes & "/" & dia & "/" & ano
+
+      If (hResult_diagnosticos["resultado"] = "2") Then
+        resultado = 1
+      Else
+        resultado = 2
+      End If
+
+      If conn.cb_gando() Then Return
+      conn.hConn_gando.Exec("insert into diagnostico values (&1,&2,&3,&4,&5)", numero, data, hResult_diagnosticos["codigo"], resultado, "")
+
+      If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, hResult_diagnosticos["codigo"], data, "DIAGNÓSTICO", numero)
+
+      hResult_diagnosticos.MoveNext
+    Loop
+  End If
+
+  'INSEMINACIONS
+  If conn.cb_gando() Then Return
+  Try hResult = conn.hConn_gando.Exec("select * from inseminacion ORDER BY id DESC")
+  If hResult.Available = True Then
+    numero = hResult["id"]
+    Inc numero
+  Else
+    numero = 0
+  End If
+
+  If conn.cb_gandoincidencias() Then Return
+  hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+  If (hResult.Available = True) Then
+    hResult.MoveLast
+    id = hResult[0] + 1
+  Else
+    id = 0
+  End If
+
+  Try hResult_inseminacions = hcon_andro_sync.Exec("select * from inseminacions")
+  If Not Error Then
+    Do While hResult_inseminacions.Available
+      Inc numero
+      Inc id
+
+      ano = Right$(hResult_inseminacions["data"], 4)
+      dia = Left$(hResult_inseminacions["data"], 2)
+      mes = Mid$(hResult_inseminacions["data"], 4, 2)
+      data = mes & "/" & dia & "/" & ano
+
+      If conn.cb_gando() Then Return
+      conn.hConn_gando.Exec("insert into inseminacion values (&1,&2,&3,&4,&5,&6,&7,&8)", numero, data, hResult_inseminacions["codigo"], hResult_inseminacions["toro"], hResult_inseminacions["tecnico"], "", "", "")
+
+      If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, hResult_inseminacions["codigo"], data, "INSEMINACIÓN", numero)
+
+      hResult_inseminacions.MoveNext
+    Loop
+  End If
+
+  'SECADOS
+  If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from secado ORDER BY id DESC")
+  If hResult.Available = True Then
+    numero = hResult["id"]
+    Inc numero
+  Else
+    numero = 0
+  End If
+
+  Try hResult_secado = hcon_andro_sync.Exec("select * from secados")
+  If Not Error Then
+    Do While hResult_secado.Available
+      Inc numero
+
+      ano = Right$(hResult_secado["data"], 4)
+      dia = Left$(hResult_secado["data"], 2)
+      mes = Mid$(hResult_secado["data"], 4, 2)
+      data = mes & "/" & dia & "/" & ano
+
+      conn.hConn_gando.Exec("insert into secado values (&1,&2,&3,&4,&5)", numero, data, hResult_secado["codigo"], "", "", "")
+
+      If conn.cb_gandoincidencias() Then Return
+      hResult = conn.hConn_gandoincidencias.Exec("select * from incidencias")
+      If (hResult.Available = True) Then
+        hResult.MoveLast
+        id = hResult[0]
+        Inc id
+      Else
+        id = 0
+      End If
+
+      If conn.cb_gandoincidencias() Then Return
+      conn.hConn_gandoincidencias.Exec("insert into incidencias values (&1,&2,&3,&4,&5)", id, hResult_secado["codigo"], data, "SECADO", numero)
+
+      hResult_secado.MoveNext
+    Loop
+  End If
+
+  Try Kill System.User.Home &/ "AinfoVac_sync"
+End
+
+Public Sub btsincronizar_Click()
+  Dim archivo As File
+
+  If (dirdropbox.Path <> "") Then
+    archivo = Open System.User.Home &/ ".ainfovac/dirdropbox" For Create
+    Print #archivo, dirdropbox.Path
+    Close #archivo
+
+    btcancelar.Visible = False
+    Timer1.Enabled = True
+    lblavisos.Text = "Comprobando Dropbox"
+    btsincronizar.Visible = False
+  Else
+    Message.Info("Selecciona o directorio de Dropbox correspondente")
+  End If
+End
+
+Public Sub btcancelar_Click()
+  Me.Close
+End

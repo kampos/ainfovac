@@ -1,0 +1,120 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,129,65)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Listado de Pagos")
+  Icon = Picture["icons/10-pagos.png"]
+  Arrangement = Arrange.Column
+  { Panel1 Panel
+    MoveScaled(0,0,8,65)
+    Expand = True
+    { tbpagartodo ToggleButton
+      MoveScaled(1,48,6,6)
+      Visible = False
+      ToolTip = ("Marcar todos como pagados")
+      Picture = Picture["icon:/32/warning"]
+      Radio = True
+    }
+    { png PictureBox
+      MoveScaled(3,60,3,3)
+      Visible = False
+      Picture = Picture.Load("icons/ok-compras.png")
+    }
+    { tbfacturar ToolButton
+      MoveScaled(1,7,6,6)
+      ToolTip = ("Marcar como pagado")
+      Picture = Picture["icons/pagos.png"]
+    }
+    { tbdesfacturar ToolButton
+      MoveScaled(1,17,6,6)
+      ToolTip = ("Marcar como non pagado")
+      Picture = Picture["icons/eliminarpago.png"]
+    }
+  }
+  { Panel2 Panel
+    MoveScaled(8,0,121,65)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    AutoResize = True
+    { HBox2 HBox
+      MoveScaled(0,0,115,4)
+      AutoResize = True
+      { Pedido Label
+        MoveScaled(0,0,8,4)
+        Font = Font["Helvetica Condensed"]
+        Text = ("Factura")
+      }
+      { txtbfactura TextBox
+        MoveScaled(9,0,10,4)
+      }
+      { Pedido2 Label
+        MoveScaled(22,0,8,4)
+        Text = ("Data E.")
+      }
+      { txtbdataemision TextBox
+        MoveScaled(31,0,10,4)
+        ToolTip = ("Data de Emisión")
+      }
+      { Pedido5 Label
+        MoveScaled(44,0,8,4)
+        Text = ("Data P.")
+      }
+      { txtbdatapago TextBox
+        MoveScaled(53,0,10,4)
+        ToolTip = ("Data de Pago")
+      }
+      { Pedido3 Label
+        MoveScaled(66,0,10,4)
+        Text = ("Cantidad")
+      }
+      { txtbcantidad TextBox
+        MoveScaled(77,0,12,4)
+      }
+      { Pedido4 Label
+        MoveScaled(93,0,8,4)
+        Text = ("Pagado")
+      }
+      { txtbpagos ComboBox
+        MoveScaled(102,0,13,4)
+        List = [("Todos"), ("Pagado"), ("Non pagado")]
+        Text = ("Todos")
+      }
+    }
+    { HBox1 HBox
+      MoveScaled(0,4,121,60)
+      Expand = True
+      { cvpagos ColumnView
+        MoveScaled(0,0,118,36)
+        Expand = True
+        Sorted = True
+        Resizable = True
+      }
+    }
+    { fecha_pago Frame
+      MoveScaled(33,10,46,40)
+      Visible = False
+      Font = Font["Helvetica Condensed,Bold"]
+      Ignore = True
+      Text = ("Introducir Fecha de Efecto")
+      { data_pago TextBox
+        MoveScaled(2,3,23,4)
+        Alignment = Align.Center
+      }
+      { ToolButton1 ToolButton
+        MoveScaled(39,2,5,5)
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+        Border = True
+      }
+      { ToolButton2 ToolButton
+        MoveScaled(32,2,5,5)
+        Picture = Picture["icons/aceptar.png"]
+        Border = True
+      }
+      { dcpedidos DateChooser
+        MoveScaled(2,10,42,26)
+        Border = False
+      }
+    }
+  }
+}

@@ -1,0 +1,237 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Inc Application.Busy
+Me.Center
+completar_datos()
+
+cvproductos.Width = frmverventa.Width
+Dec Application.Busy
+End
+
+
+Private Function completar_datos() As Boolean
+Dim clave As String
+Dim hResult As Result
+Dim fecha As String
+Dim id As Integer
+id = 0
+If conn.cb_kfactura() Then Return
+
+
+
+
+cvproductos.Columns.Count = 6
+cvproductos.Columns[0].Title = ""
+cvproductos.Columns[0].Width = 0
+
+cvproductos.Columns[1].Text = "Codigo"
+cvproductos.Columns[1].Width = (cvproductos.Width - (cvproductos.Width * 0.04)) * 0.15
+cvproductos.Columns[2].Text = "Descrición"
+cvproductos.Columns[2].Width = (cvproductos.Width - (cvproductos.Width * 0.04)) * 0.40
+cvproductos.Columns[3].Text = "Uds"
+cvproductos.Columns[3].Width = (cvproductos.Width - (cvproductos.Width * 0.04)) * 0.15
+cvproductos.Columns[3].Alignment = 2
+cvproductos.Columns[4].Text = "Prezo Unitario"
+cvproductos.Columns[4].Width = (cvproductos.Width - (cvproductos.Width * 0.04)) * 0.15
+cvproductos.Columns[4].Alignment = 2
+cvproductos.Columns[5].Text = "Total"
+cvproductos.Columns[5].Width = (cvproductos.Width - (cvproductos.Width * 0.04)) * 0.19
+cvproductos.Columns[5].Alignment = 2
+
+
+hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1", frmlistarventas.codigo_pedido_ver)
+  Do While hResult.Available
+  Inc id
+  Clave = id
+  cvproductos.Add(Clave, Clave)
+  cvproductos[Clave][1] = hResult["codigo"]
+  cvproductos[Clave][2] = hResult["descripcion"]
+  cvproductos[Clave][3] = hResult["uds"]
+  cvproductos[Clave][4] = Format$(hResult["prezo"])
+  cvproductos[Clave][5] = Format$(hResult["total"])
+ ' cvproductos[Clave][5] = hResult["conta"]
+  hResult.MoveNext
+Loop
+conn.CerrarC_kfactura()
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from ventas where factura=&1", frmlistarventas.codigo_pedido_ver)
+txtpedido.Text = hResult["factura"]
+
+fecha = hResult["data"]
+txtdata.Text = Day(fecha) & "/" & Month(fecha) & "/" & Year(fecha)
+
+txtproovedor.Text = hResult["cliente"]
+txtive.Text = Format$(hResult["ive"])
+txtretencion.Text = Format$(hResult["retencion"])
+txtsubtotal.Text = Format$(hResult["subtotal"])
+txttotal.Text = Format$(hResult["total"])
+If (hResult["cobrado"] = "T") Then
+bmp_facturado.visible = True
+Else
+bmp_nonfacturado.visible = True
+End If
+conn.CerrarC_kfactura()
+
+' proovedor
+
+If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from cliente where dni=&1", txtproovedor.Text)
+  cbproovedor.Text = hResult["razon_social"]
+conn.CerrarC_kfactura()
+
+
+End
+
+Public Sub cvproductos_Click()
+
+  
+
+End
+
+Public Sub btimprimir_Click()
+
+ 
+
+Try Kill System.User.Home &/ ".ainfovac/informes/ventas.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/ventas.htm"
+  Me.center
+ Try printit(False)
+ 
+
+End
+
+
+
+Public Sub header()
+Dim titulo As String
+
+titulo = "Pedido: " & txtpedido.Text 
+Print #hFile, "<head> "
+Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=utf-8" ' />"
+Print #hFile, "<title> Pedido: " & txtpedido.Text & "</title>"
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='800' border='1' cellspacing='0' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td class='header'>" & titulo & "</td>"
+Print #hFile, "    <td class='header'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png'>" & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='110' class='cuadros2'> PROOVEDOR </td>"
+Print #hFile, "    <td width='95' class='cuadros2'>" & cbproovedor.Text & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='95' class='cuadros2'></td>"
+Print #hFile, "    <td width='95' class='cuadros2'>" & txtproovedor.Text & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='81' class='cuadros2'> DATA </td>"
+Print #hFile, "    <td class='cuadros2'>" & txtdata.Text & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  </table> "
+Print #hFile, "  <br><br> "
+
+Print #hFile, "<table width='800' border='1' cellspacing='0' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='100' class='cuadros2'> Código </td>"
+Print #hFile, "    <td width='400' class='cuadros2'> Descripción</td>"
+Print #hFile, "    <td width='100' class='cuadros2' align='right'> Unidades </td>"
+Print #hFile, "    <td width='100' class='cuadros2' align='right'> P.U. </td>"
+Print #hFile, "    <td width='100' class='cuadros2' align='right'> Total </td>"
+Print #hFile, "  </tr> "
+
+
+
+End
+
+Public Sub content(p1 As String, p2 As String, p3 As String, p4 As String, p5 As String)
+Print #hFile, "  <tr> "
+Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+Print #hFile, "    <td align='right' class='cuadros'>" & p3 & "</td>"
+Print #hFile, "    <td align='right' class='cuadros'>" & p4 & "</td>"
+Print #hFile, "    <td align='right' class='cuadros'>" & p5 & "</td>"
+Print #hFile, "  </tr> "
+End
+
+
+Public Sub footer()
+Print #hFile, "</table> "
+Print #hFile, "<table width='800' border='0' cellspacing='0' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='100' class='cuadros2'>  </td>"
+Print #hFile, "    <td width='400' class='cuadros2'> </td>"
+Print #hFile, "    <td width='100' class='cuadros2'>  </td>"
+Print #hFile, "    <td width='100' class='cuadros2'> Subtotal </td>"
+Print #hFile, "    <td width='100' class='cuadros2' div align='right'>" & txtsubtotal.Text & " </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  </table> "
+Print #hFile, "<table width='800' border='0' cellspacing='4' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='100' class='cuadros2'>  </td>"
+Print #hFile, "    <td width='400' class='cuadros2'> </td>"
+Print #hFile, "    <td width='100' class='cuadros2'>  </td>"
+Print #hFile, "    <td width='100' class='cuadros2'> IVE </td>"
+Print #hFile, "    <td width='100' class='cuadros2' div align='right'>" & txtive.Text & " </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  </table> "
+Print #hFile, "<table width='800' border='0' cellspacing='4' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='100' class='cuadros2'>  </td>"
+Print #hFile, "    <td width='400' class='cuadros2'> </td>"
+Print #hFile, "    <td width='100' class='cuadros2'>  </td>"
+Print #hFile, "    <td width='100' class='cuadros2'> Total </td>"
+Print #hFile, "    <td width='100' class='cuadros2' div align='right'>" & txttotal.Text & " </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  </table> "
+Print #hFile, "  </body> "
+Print #hFile, "  </html> "
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Inc Application.Busy
+     hFile = Open flname For Write Create
+     header()
+   
+      If conn.cb_kfactura() Then Return
+     hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1", txtpedido.Text)
+     Do While hResult.Available
+      content(hResult["codigo"], hResult["descripcion"], hResult["uds"], Format$(hResult["prezo"]), Format$(hResult["total"]))
+      hResult.MoveNext
+     Loop
+
+     footer
+      
+     Close #hFile
+      
+     Wait 1.0
+    Exec ["weasyprint", flname, System.User.Home &/ ".ainfovac/informes/ventas.pdf"] Wait
+      
+     Wait 1.0
+     Exec ["evince", System.User.Home &/ ".ainfovac/informes/ventas.pdf"]
+Dec Application.Busy
+End
+
+
+
+
+

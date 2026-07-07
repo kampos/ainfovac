@@ -1,0 +1,169 @@
+' Gambas module file
+
+Public Const FORCE_DARK As Boolean = False
+Private Const DARK_BASE As Integer = &H1E1E1E
+Private Const DARK_SURFACE As Integer = &H2B2730
+Private Const DARK_TEXT As Integer = &HE8E8E8
+Private aplicar_oscuro As Boolean
+
+Public Function IsDark() As Boolean
+  Dim s As String
+
+
+  s = ""
+  If Exist("/usr/bin/gsettings") Then
+    Try Exec ["/usr/bin/gsettings", "get", "org.gnome.desktop.interface", "color-scheme"] To s
+  Else
+    Try Exec ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"] To s
+  End If
+  s = LCase(Trim(s))
+  If InStr(s, "dark") > 0 Then Return True
+
+  s = ""
+  If Exist("/usr/bin/gsettings") Then
+    Try Exec ["/usr/bin/gsettings", "get", "org.gnome.desktop.interface", "gtk-theme"] To s
+  Else
+    Try Exec ["gsettings", "get", "org.gnome.desktop.interface", "gtk-theme"] To s
+  End If
+  s = LCase(Trim(s))
+  If InStr(s, "dark") > 0 Then Return True
+
+  Return False
+End
+
+Public Sub ApplyForm(f As Form)
+  aplicar_oscuro = FORCE_DARK Or IsDark()
+  _apply_control(f)
+  _apply_children(f, 0)
+End
+
+
+Public Sub ApplyFormForce(f As Form)
+  aplicar_oscuro = True
+  _apply_control(f)
+  _apply_children(f, 0)
+End
+
+Private Sub _apply_children(parent As Object, depth As Integer)
+  Dim c As Control
+  If depth > 12 Then Return
+
+  For Each c In parent.Children
+    _apply_control(c)
+    If c Is Container Then
+      _apply_children(c, depth + 1)
+    End If
+  Next
+End
+
+Private Sub _apply_control(c As Object)
+  Dim bg As Integer
+  Dim mapped As Integer
+
+  If (c Is Label) Or If (c Is TextLabel) Then
+    Try c.Background = Color.Default
+    If Not aplicar_oscuro Then
+      Try c.Foreground = Color.Default
+      Return
+    End If
+    _fix_foreground(c)
+    Return
+  End If
+
+  If Not aplicar_oscuro Then
+    If c Is Container Then
+      Try bg = c.Background
+      If bg = -1 Then Try c.Background = Color.Background
+    End If
+    Return
+  End If
+
+  Try bg = c.Background
+  If bg = -1 Then
+    ' In snap/qt6 the toolkit can stay light: force a dark surface by default.
+    Try c.Background = DARK_BASE
+  Else
+    mapped = _map_bg(bg)
+    If mapped <> -1 Then
+      Try c.Background = mapped
+    Else If _is_light_color(bg) Then
+      Try c.Background = DARK_SURFACE
+    End If
+  End If
+
+  _fix_foreground(c)
+End
+
+Private Sub _fix_foreground(c As Object)
+  Dim fg As Integer
+  Try fg = c.Foreground
+
+  Select Case fg
+    Case -1, &H000000, &H202020, &H303030, &H404040, &H004000, &H005500, &H304000, &H404000, &H808000
+      Try c.Foreground = DARK_TEXT
+  End Select
+End
+
+Private Function _is_light_color(c As Integer) As Boolean
+  Dim r As Integer
+  Dim g As Integer
+  Dim b As Integer
+  Dim luma As Integer
+
+  ' Ignore alpha and evaluate perceived brightness from RGB.
+  r = c And &HFF
+  g = (c Shr 8) And &HFF
+  b = (c Shr 16) And &HFF
+  luma = (299 * r) + (587 * g) + (114 * b)
+
+  Return luma > 155000
+End
+
+Private Function _map_bg(bg As Integer) As Integer
+  Select Case bg
+    Case &HD1C3DF
+      Return &H2B2730
+    Case &HD1C3E0
+      Return &H2B2730
+    Case &HEFDFFF
+      Return &H1F1D22
+    Case &HFFF0A0
+      Return &H2C2616
+    Case &HFFA939
+      Return &H5C3A00
+    Case &HFFA03B
+      Return &H5C3A00
+    Case &HDFBFFF
+      Return &H2A2230
+    Case &HB3A7C0
+      Return &H332C3C
+    Case &H80EFDFFF
+      Return &H1F1D22
+    Case &HC0EFDFFF
+      Return &H1F1D22
+    Case &H60EFDFFF
+      Return &H1F1D22
+    Case &HC3DFDF
+      Return &H203033
+    Case &HE7FFDF
+      Return &H1C2A1E
+    Case &HDFC3DF
+      Return &H2A2330
+    Case &HCAC3E0
+      Return &H282431
+    Case &HFFE08A
+      Return &H332711
+    Case &HFFD26E
+      Return &H3B2A0F
+    Case &HFFCFBF
+      Return &H332321
+    Case &HCFBFFF
+      Return &H2B2233
+    Case &HFFB79F
+      Return &H3A2520
+    Case &HFFFFFF
+      Return &H1E1E1E
+    Case Else
+      Return -1
+  End Select
+End

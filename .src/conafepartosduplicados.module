@@ -1,0 +1,43 @@
+' Gambas module file
+
+Private codigo As String
+
+Public Function partosconafe() As Boolean
+Dim hResult4 As Result
+
+
+conn.cb_gando()
+hResult4 = conn.hConn_gando.Exec("select * from gando")
+hResult4.MoveFirst
+
+Do While hResult4.Available
+    codigo = hResult4["codigo"]
+    Try editar_datos()
+    hResult4.MoveNext
+Loop
+'comprobacion
+
+End
+
+Private Function editar_datos() As Boolean
+
+Dim hResult2 As Result
+Dim hResult3 As Result
+Dim data As Date
+
+
+conn.cb_gando()
+
+hResult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1", codigo)
+Do While hResult2.Available
+  data = hResult2["data"]
+    hResult3 = conn.hConn_gando.Exec("select * from parto where codigo=&1 and data=&2", codigo, data)
+    If (hResult3.Count > 1) Then
+      conn.hConn_gando.Exec("delete from parto where id=&1", hResult3["id"])
+    End If
+  hResult2.MoveNext
+Loop
+    
+
+End ' Gambas module file
+

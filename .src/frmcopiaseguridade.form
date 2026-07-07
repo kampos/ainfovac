@@ -1,0 +1,33 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,75,53)
+  Font = Font["Helvetica Condensed"]
+  Icon = Picture["icons/40-seguridad.png"]
+  { Label1 Label
+    MoveScaled(1,0,60,4)
+    Text = ("Seleccione o Directorio onde gardar a copia de Seguridade")
+  }
+  { pb1 ProgressBar
+    MoveScaled(1,48,62,4)
+  }
+  { Timer1 #Timer
+    Delay = 200
+  }
+  { dchcopia DirChooser
+    MoveScaled(1,4,73,38)
+  }
+  { txtnome TextBox
+    MoveScaled(7,43,56,4)
+    Text = ("Seguridade")
+  }
+  { Label2 Label
+    MoveScaled(1,43,6,4)
+    Text = ("Nome")
+  }
+  { tbcopia ToolButton
+    MoveScaled(67,45,5,6)
+    ToolTip = ("Realizar Copia")
+    Picture = Picture["icons/avanzar.png"]
+  }
+}

@@ -1,0 +1,26 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,50,48)
+  Font = Font["Helvetica Condensed"]
+  { dcdata DateChooser
+    MoveScaled(4,3,42,28)
+  }
+  { tbengadir ToolButton
+    MoveScaled(21,41,5,5)
+    Font = Font["Arial"]
+    Drop = True
+    Expand = True
+    Picture = Picture["icons/7-pedidos.png"]
+    Border = True
+  }
+  { rbpdf RadioButton
+    MoveScaled(8,33,17,4)
+    Text = ("Imprimir (Pdf)")
+    Value = True
+  }
+  { rbcalc RadioButton
+    MoveScaled(26,33,17,4)
+    Text = ("Calc")
+  }
+}

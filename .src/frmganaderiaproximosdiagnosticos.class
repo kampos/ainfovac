@@ -1,0 +1,192 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+' Actualizado para Ubuntu 25.10 + WeasyPrint
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+
+Public Sub header()
+  Dim titulo As String
+  Dim sRutaCSS As String
+  Dim sRutaLogo As String
+
+  titulo = "Proximos Diagnosticos   " & Format(Date(Now), "dd/mm/yyyy")
+  
+  ' Rutas seguras
+  sRutaCSS = System.User.Home &/ ".ainfovac/informes/config.css"
+  sRutaLogo = System.User.Home &/ ".ainfovac/informes/logo.png"
+
+  Print #hFile, "<head> "
+  Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+  Print #hFile, "<title>INFORMES</title> "
+  
+  ' Protección CSS
+  If Exist(sRutaCSS) Then
+    Print #hFile, "<link href='file://" & sRutaCSS & "' rel='stylesheet' type='text/css'/> "
+  End If
+  
+  Print #hFile, "</head> "
+  Print #hFile, "<body> "
+  Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+  Print #hFile, "  <tr> "
+  Print #hFile, "    <td colspan='4' class='header'>" & titulo & "</td>"
+  
+  ' Protección Logo
+  If Exist(sRutaLogo) Then
+    Print #hFile, "    <td class='header'> <img src='file://" & sRutaLogo & "'></td>"
+  Else
+    Print #hFile, "    <td class='header'></td>"
+  End If
+  
+  Print #hFile, "  </tr> "
+  Print #hFile, "  <tr> "
+  Print #hFile, "    <td class='cuadros2'> CODIGO </td>"
+  Print #hFile, "    <td class='cuadros2'> NOME</td>"
+  Print #hFile, "    <td class='cuadros2'> NACEMENTO </td>"
+  Print #hFile, "    <td class='cuadros2'> DATA INSEMINACION </td>"
+  Print #hFile, "    <td class='cuadros2'> DATA DIAGNOSTICO </td>"
+  Print #hFile, "    <td class='cuadros2'> DIAS </td>"
+  Print #hFile, "  </tr> "
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String)
+  Print #hFile, "  <tr " & cor_fila & "> "
+  
+  ' Textos (Izquierda)
+  Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+  Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+  
+  ' Fechas y Números (Derecha)
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p3 & "</td>"
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p4 & "</td>"
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p5 & "</td>"
+  Print #hFile, "    <td class='cuadros' style='text-align: right; padding-right: 5px;'>" & p6 & "</td>"
+  
+  Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+Private Function cuerpo() As Boolean
+  Dim numcolor As Integer
+  Dim data_actual As Date
+  Dim hResult_vaca As Result
+  Dim fecha_parto As Date
+  Dim dias As Integer
+  Dim hResult_parto As Result
+  Dim hResult_comprobar As Result
+  Dim hResult_ver_vacas As Result
+  Dim continuar As Integer
+  Dim fecha_aviso As Date
+
+  data_actual = Date(Now)
+  
+  If conn.cb_gando() Then Return
+
+  hResult_ver_vacas = conn.hConn_gando.Exec("select * from gando where causa_baixa is null or causa_baixa=''")
+  
+  Do While hResult_ver_vacas.Available
+    continuar = 0
+    
+    ' Nota: En tu código original aquí usabas "inseminacion" aunque la variable se llame hResult_parto
+    ' He mantenido esa lógica suponiendo que buscas la última inseminación.
+    hResult_parto = conn.hConn_gando.Exec("SELECT * FROM inseminacion where codigo = &1", hResult_ver_vacas["codigo"])
+    
+    If (hResult_parto.Available = True) Then
+      hResult_parto.MoveLast
+      fecha_parto = hResult_parto["data"]
+      fecha_aviso = DateAdd(fecha_parto, 5, 40) ' Diagnóstico a los 40 días post-inseminación?
+      
+      dias = DateDiff(data_actual, fecha_aviso, 5)
+      
+      ' Si faltan menos de 21 días para la fecha de aviso (o ya pasó)
+      If (dias < 21) Then
+        ' Comprobar si ya se hizo diagnóstico posterior a la inseminación
+        hResult_comprobar = conn.hConn_gando.Exec("Select * from diagnostico where codigo=&1", hResult_ver_vacas["codigo"])
+        Try hResult_comprobar.MoveLast
+        
+        If (hResult_comprobar.Available = True) Then
+          If (hResult_comprobar["data"] >= fecha_parto) Then continuar = 1
+        End If
+     
+        If (continuar = 0) Then
+           Inc pb1.Value
+           If pb1.Value = 100 Then pb1.Value = 0
+           
+           colorear = "bgcolor='#FFFFFF'"
+           If numcolor = 1 Then
+              colorear = "bgcolor='#EDEDED'"
+              numcolor = -1
+           End If
+           
+           hResult_vaca = conn.hConn_gando.Exec("select * from gando WHERE codigo=&1", hResult_ver_vacas["codigo"])
+           
+           Try content(CStr(colorear), hResult_ver_vacas["codigo"], Conv$(hResult_vaca["nome"], System.Charset, "ISO-8859-1"), Format(hResult_vaca["data_nacemento"], "dd/mm/yyyy"), Format(fecha_parto, "dd/mm/yyyy"), Format(fecha_aviso, "dd/mm/yyyy"), dias)
+           Inc numcolor
+        End If
+      End If
+    End If
+    hResult_ver_vacas.MoveNext
+  Loop
+
+  conn.CerrarC_gando()
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+  Dim numcolor As Integer
+
+  numcolor = 0
+  If Exist(flname) Then Kill flname
+  
+  hFile = Open flname For Write Create
+  header()
+  cuerpo()
+  footer()
+  Close #hFile
+  
+  ' --- BLOQUE DE GENERACIÓN PDF (WEASYPRINT) ---
+  
+  Dim sEntrada As String
+  Dim sSalida As String
+  
+  sEntrada = flname
+  sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+  
+  ' Limpieza previa
+  Try Kill sSalida
+  
+  ' Ejecutamos WeasyPrint
+  Exec ["weasyprint", sEntrada, sSalida] Wait
+  
+  ' Verificación y apertura
+  If Exist(sSalida) Then
+     Wait 0.5
+     Exec ["xdg-open", sSalida]
+  Else
+     Message.Error("No se pudo generar el PDF de Diagnósticos.")
+  End If
+  
+  Me.Close
+
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+  Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Celos-Previstos.html"
+  Me.center
+  ' Llamamos a printit directamente
+  printit(False)
+End
+
+Public Sub Label1_MouseDown()
+End

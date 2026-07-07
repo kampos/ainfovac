@@ -1,0 +1,519 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Private data_alta As Date
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_gf() Then Return
+  Tabla.Columns.Count = 14
+  Tabla.Columns[0].Text = "DNI"
+  Tabla.Columns[0].Width = 90
+  Tabla.Columns[1].Text = "Nome"
+   Tabla.Columns[2].Width = 180
+  Tabla.Columns[2].Text = "Apelidos"
+  Tabla.Columns[2].Width = 220
+  Tabla.Columns[3].Text = "Data Nacemento"
+  Tabla.Columns[4].Text = "Nacionalidade"
+  Tabla.Columns[5].Text = "Dirección"
+  Tabla.Columns[6].Text = "Tlf"
+  Tabla.Columns[7].Text = "Data Alta"
+  Tabla.Columns[8].Text = "Data Baixa"
+  Tabla.Columns[9].Text = "Salario Neto"
+  Tabla.Columns[10].Text = "Seguridade Social"
+  Tabla.Columns[11].Text = "Coste Total"
+  Tabla.Columns[12].Text = "Xornada"
+  Tabla.Columns[13].Text = "Coste Hora"
+  
+  hResult = conn.hConn_gf.Exec("select * from persoal")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = hResult["nome"]
+  Tabla[Clave][2] = hResult["apelidos"]
+ Try Tabla[Clave][3] = Format$(hResult["datanacemento"], "dd/mm/yyyy")
+  Tabla[Clave][4] = hResult["nacionalidade"]
+  Tabla[Clave][5] = hResult["direccion"]
+  Tabla[Clave][6] = hResult["tlf"]
+  Try Tabla[Clave][7] = Format$(hResult["dataalta"], "dd/mm/yyyy")
+ Try Tabla[Clave][8] = Format$(hResult["databaixa"], "dd/mm/yyyy")
+  Tabla[Clave][9] = hResult["salario"]
+  Tabla[Clave][10] = hResult["ss"]
+  Tabla[Clave][11] = hResult["total"]
+  Tabla[Clave][12] = hResult["xornada"]
+  Tabla[Clave][13] = hResult["costehora"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_gf()
+  
+  'CATCH
+End
+
+
+Private Function inserir_rexistro() As Boolean
+Dim data_baixa As Date
+
+
+If conn.cb_gf() Then Return
+If txtdataalta.Text <> "" Then data_alta = dcdataalta.Value
+If txtdatabaixa.Text <> "" Then data_baixa = dcdatabaixa.Value
+ conn.hConn_gf.Exec("insert into persoal values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13},&{14})", txtdni.Text, txtnome.Text, txtapelidos.Text, dcdatanacemento.Value, txtnacionalidade.Text, txtdireccion.Text, txttelefono.Text, data_alta, data_baixa, txtsalario.Text, txtss.Text, txtcostetotal.Text, txtxornada.Text, txtcostehora.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+  Else
+  introducir_traballador_productos()
+  completar_tabla()
+  End If
+  
+conn.CerrarC_gf()
+
+
+End
+Private Function introducir_traballador_productos() As Boolean
+ ' introducir o traballador coma producto
+ Dim descripcion As String
+ Dim hResult As Result
+ Dim codigo_producto_traba As Integer
+
+    If conn.cb_kfactura() Then Return
+    hResult = conn.hConn_kfactura.Exec("select * from productos where id>&1 and id<&2", 351000, 352000)
+    hResult.MoveLast
+    If (hResult.Available = False) Then
+    codigo_producto_traba = 351001
+    Else
+    codigo_producto_traba = CInt(hResult["id"]) + 1
+    End If
+ 
+    descripcion = txtnome.Text & " " & txtapelidos.Text
+ 
+    If conn.cb_kfactura() Then Return
+    conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)", codigo_producto_traba, descripcion, txtcostehora.text, "0", "0", "351", "", "")
+    ' fin introducir traballadores coma producto
+conn.CerrarC_kfactura()
+End
+
+ 
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+completar_tabla()
+
+End
+
+Public Sub tbinserir_Click()
+If (txtdni.Text = "" Or txtcostetotal.Text = "" Or txtnome.Text = "") Then
+  Message.Error("Faltan Datos")
+Else
+  data_alta = dcdataalta.Value
+  Try inserir_rexistro()
+  limpar()
+  btmodificar.Visible = False
+Panel1.Enabled = False
+dcdataalta.Visible = False
+dcdatabaixa.Visible = False
+End If
+
+End
+
+Private Function calcular_coste_total() As Boolean
+  
+  Try txtcostetotal.Text = txtsalario.Text + txtss.Text
+  
+End
+
+Private Function calcular_coste_hora() As Boolean
+Dim coste_total_hora As Float
+  
+Try coste_total_hora = txtcostetotal.Text / 20
+Try coste_total_hora = coste_total_hora / txtxornada.Text
+Try txtcostehora.Text = Round(coste_total_hora, -2)
+   
+  
+End
+
+
+Public Sub txtsalario_Change()
+
+calcular_coste_total()
+calcular_coste_hora()
+
+End
+
+Public Sub txtss_Change()
+
+calcular_coste_total()
+calcular_coste_hora()
+
+End
+
+Public Sub txtcostetotal_Change()
+
+calcular_coste_total()
+calcular_coste_hora()
+
+End
+Private Function completar_txt() As Boolean
+  
+txtdni.Text = tabla.Current[0]
+txtnome.Text = tabla.Current[1]
+txtapelidos.Text = tabla.Current[2]
+txtdatanacemento.Text = tabla.Current[3]
+txtnacionalidade.text = tabla.Current[4]
+txtdireccion.Text = tabla.Current[5]
+txttelefono.Text = tabla.Current[6]
+txtdataalta.Text = tabla.Current[7]
+txtdatabaixa.Text = tabla.Current[8]
+txtsalario.Text = tabla.Current[9]
+txtss.Text = tabla.Current[10]
+txtcostetotal.Text = tabla.Current[11]
+txtxornada.Text = tabla.Current[12]
+txtcostehora.Text = tabla.Current[13]
+  
+End
+
+Public Sub Tabla_Click()
+btmodificar.Visible = True
+btcancelar.Visible = True
+completar_txt()
+tabla.SetFocus
+Panel1.Enabled = True
+End
+
+Public Sub txtxornada_Change()
+
+calcular_coste_total()
+calcular_coste_hora()
+
+End
+
+Public Sub btmodificar_Click()
+
+btmodificar.Visible = False
+dcdatabaixa.Visible = False
+dcdataalta.Visible = False
+btcancelar.Visible = False
+
+Try editar_datos()
+limpar()
+completar_tabla()
+Panel1.Enabled = False
+dcdataalta.Visible = False
+dcdatabaixa.Visible = False
+End
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_gf()
+  sCriteria = "id=&1"
+  parametro = tabla.Current[0]
+  conn.hConn_gf.Begin
+  hResult = conn.hConn_gf.Edit("persoal", sCriteria, parametro)
+  hResult["nome"] = txtnome.Text
+  hResult["apelidos"] = txtapelidos.Text
+  hResult["datanacemento"] = dcdatanacemento.Value
+  hResult["nacionalidade"] = txtnacionalidade.Text
+  hResult["direccion"] = txtdireccion.Text
+  hResult["tlf"] = txttelefono.Text
+  hResult["dataalta"] = dcdataalta.Value
+  hResult["databaixa"] = dcdatabaixa.Value
+  hResult["salario"] = txtsalario.Text
+  hResult["ss"] = txtss.Text
+  hResult["total"] = txtcostetotal.text
+  hResult["xornada"] = txtxornada.Text
+  hResult["costehora"] = txtcostehora.Text
+ 
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_gf.Commit
+  
+   conn.CerrarC_gf()
+   
+
+'modificar dato en productos
+conn.cb_kfactura()
+parametro = tabla.Current[1] & " " & tabla.Current[2]
+hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", parametro)
+If (hResult.Available = True) Then
+  parametro = hResult["id"]
+
+ conn.CerrarC_kfactura()
+ 
+  conn.cb_kfactura()
+  sCriteria = "id=&1"
+  'parametro = txtnome.Text & " " & txtapelidos.Text
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+   hResult["nome"] = txtnome.Text & " " & txtapelidos.Text
+  hResult["prezo"] = txtcostehora.Text
+' Update the value
+   hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+' fin modificar datos en productos
+conn.CerrarC_kfactura()
+completar_tabla()
+'    frmerro.textoerro = "Produciuse un erro na actualización dos datos"
+'    frmerro.codigoerro = "0081"
+'    frmerro.Show
+Endif
+End
+
+Public Sub txtdataalta_GotFocus()
+
+dcdataalta.Visible = True
+dcdatabaixa.Visible = False  
+dcdatanacemento.Visible = False
+
+End
+
+Public Sub dcdataalta_DblClick()
+
+txtdataalta.Text = dcdataalta.Value
+dcdataalta.Visible = False
+
+End
+
+Public Sub dcdataalta_Change()
+txtdataalta.SetFocus
+txtdataalta.Text = dcdataalta.Day & "/" & dcdataalta.Month & "/" & dcdataalta.Year
+
+End
+
+Public Sub txtdataalta_KeyRelease()
+
+ dcdataalta.Visible = True
+ txtdataalta.Text = ""
+
+End
+
+
+
+Public Sub dcdatabaixa_Change()
+
+txtdatabaixa.Text = dcdatabaixa.Day & "/" & dcdatabaixa.Month & "/" & dcdatabaixa.Year
+
+End
+
+Public Sub txtdatabaixa_GotFocus()
+
+dcdatabaixa.Visible = True
+dcdataalta.Visible = False
+dcdatanacemento.Visible = False
+End
+
+
+
+Public Sub txtdatabaixa_KeyRelease()
+
+ dcdatabaixa.Visible = True
+ txtdatabaixa.Text = ""
+
+End
+
+Public Sub txtdatanacemento_GotFocus()
+
+dcdatanacemento.Visible = True
+dcdatabaixa.Visible = False
+dcdatabaixa.Visible = False
+  
+End
+
+
+
+Public Sub dcdatanacemento_Change()
+
+txtdatanacemento.SetFocus
+txtdatanacemento.Text = dcdatanacemento.Day & "/" & dcdatanacemento.Month & "/" & dcdatanacemento.Year
+
+End
+
+Public Sub txtdatanacemento_KeyRelease()
+
+ txtdatanacemento.Visible = True
+ txtdatanacemento.Text = ""
+
+End
+
+Public Sub Tabla_KeyRelease()
+
+ Dim hdel As Integer
+ 
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+   
+
+End
+Private Function borrar_registro() As Boolean
+Dim nome_borrar As String
+nome_borrar = tabla.Current[1] & " " & tabla.Current[2]
+If conn.cb_gf() Then Return
+Try conn.hConn_gf.Exec("delete from persoal where id=&1", txtdni.Text)
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("delete from productos where nome=&1", nome_borrar)
+
+  If Error Then
+  message.Error(Error.Text)
+  Else
+  tabla.Current.Delete()
+  End If
+btmodificar.Visible = False
+conn.CerrarC_gf
+limpar()
+Panel1.Enabled = False
+End
+
+Public Sub txtxornada_KeyPress()
+
+   If (Key.Code = "44") Then
+txtxornada.Text = "0"
+End If
+
+End
+
+Public Sub txtsalario_KeyPress()
+
+   If (Key.Code = "44") Then
+txtsalario.Text = "0"
+End If
+
+End
+
+Public Sub txtss_KeyPress()
+
+   If (Key.Code = "44") Then
+txtss.Text = "0"
+End If
+
+End
+
+Public Sub txtcostetotal_KeyPress()
+
+   If (Key.Code = "44") Then
+txtcostetotal.Text = "0"
+End If
+
+End
+
+Private Function limpar() As Boolean
+  
+  txtdni.Text = ""
+txtnome.Text = ""
+txtapelidos.Text = ""
+txtdatanacemento.Text = ""
+txtnacionalidade.text = ""
+txtdireccion.Text = ""
+txttelefono.Text = ""
+txtdataalta.Text = ""
+txtdatabaixa.Text = ""
+txtsalario.Text = ""
+txtss.Text = ""
+txtcostetotal.Text = ""
+txtxornada.Text = ""
+txtcostehora.Text = ""
+  
+  
+End
+
+Public Sub txtxornada_KeyRelease()
+
+  Dim texto_anterior As String
+texto_anterior = txtxornada.Text
+If (Key.Code = "44") Then
+txtxornada.Text = Replace(texto_anterior, ",", ".")
+End If
+
+End
+
+Public Sub txtsalario_KeyRelease()
+  Dim texto_anterior As String
+texto_anterior = txtsalario.Text
+If (Key.Code = "44") Then
+txtsalario.Text = Replace(texto_anterior, ",", ".")
+End If
+  
+
+End
+
+Public Sub txtss_KeyRelease()
+
+Dim texto_anterior As String
+texto_anterior = txtss.Text
+If (Key.Code = "44") Then
+txtss.Text = Replace(texto_anterior, ",", ".")
+End If
+   
+
+End
+
+Public Sub HBox2_MouseDown()
+
+  
+
+End
+
+Public Sub btmodificar2_Click()
+limpar()
+Panel1.Enabled = True
+  tbinserir.Visible = True
+  
+  btmodificar.Visible = False
+
+End
+
+Public Sub Button1_Click()
+
+   Dim hdel As Integer
+
+  
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+
+End
+
+Public Sub Tabla_Select()
+
+ Try Tabla_Click
+
+End
+
+Public Sub btcancelar_Click()
+
+btmodificar.Visible = False
+dcdatabaixa.Visible = False
+dcdataalta.Visible = False
+btcancelar.Visible = False
+
+limpar()
+Panel1.Enabled = False
+dcdataalta.Visible = False
+dcdatabaixa.Visible = False
+Tabla.Current.Selected = Null
+End

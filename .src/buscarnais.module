@@ -1,0 +1,56 @@
+' Gambas module file
+
+Private codigo As String
+Private nai As String
+
+Public Function cambioconafe() As Boolean
+Dim hResult4 As Result
+Dim F As File
+
+conn.cb_gando()
+hResult4 = conn.hConn_gando.Exec("select * from gando")
+hResult4.MoveFirst
+
+Do While hResult4.Available
+    codigo = hResult4["codigo"]
+    nai = hResult4["nai"]
+    Try editar_datos()
+  hResult4.MoveNext
+Loop
+'comprobacion
+
+f = Open System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo & ".kkn" For Create 'abrir el archivo archivo.txt para crearlo.
+f.EndOfLine = gb.unix
+Print #f, "1"
+f.Close
+
+
+End
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult3 As Result
+Dim sCriteria As String
+Dim codigocambiar As String
+Dim hResult2 As Result
+
+'buscamos o codigo no programa da nai para subsistuir
+conn.cb_gando()
+
+hResult2 = conn.hConn_gando.Exec("select * from gando where conafe=&1", nai)
+If (hResult2.Available = True) Then
+codigocambiar = hResult2["codigo"]
+
+
+conn.cb_gando()
+  sCriteria = "codigo=&1"
+  parametro = codigo
+  conn.hConn_gando.Begin
+  hResult3 = conn.hConn_gando.Edit("gando", sCriteria, parametro)
+ 
+  hResult3["nai"] = codigocambiar
+
+  Try hResult3.Update
+
+  Try conn.hConn_gando.Commit
+End If
+End

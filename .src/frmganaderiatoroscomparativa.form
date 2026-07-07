@@ -1,0 +1,129 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,64,12)
+  Font = Font["Helvetica Condensed,-1"]
+  Resizable = False
+  { Tabla ColumnView
+    MoveScaled(10,36,37,33)
+    Font = Font["Ubuntu,+1"]
+    Expand = True
+    Editable = True
+    Header = False
+    Resizable = True
+    Border = False
+  }
+  { Tabla2 ColumnView
+    MoveScaled(0,38,60,14)
+    Font = Font["Ubuntu,+1"]
+    Expand = True
+    Editable = True
+    Header = False
+    Resizable = True
+    Border = False
+  }
+  { txtpos1 TextBox
+    MoveScaled(2,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos2 TextBox
+    MoveScaled(8,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos3 TextBox
+    MoveScaled(14,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos4 TextBox
+    MoveScaled(20,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos5 TextBox
+    MoveScaled(26,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos6 TextBox
+    MoveScaled(32,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos7 TextBox
+    MoveScaled(38,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos8 TextBox
+    MoveScaled(44,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos9 TextBox
+    MoveScaled(50,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { txtpos10 TextBox
+    MoveScaled(56,5,6,4)
+    Text = ("0")
+    Alignment = Align.Center
+  }
+  { TextArea1 TextArea
+    MoveScaled(31,42,33,16)
+    Visible = False
+  }
+  { Label1 Label
+    MoveScaled(2,2,5,4)
+    Alignment = Align.Center
+    Text = ("1º")
+  }
+  { Label2 Label
+    MoveScaled(14,2,5,4)
+    Alignment = Align.Center
+    Text = ("3º")
+  }
+  { Label3 Label
+    MoveScaled(8,2,5,4)
+    Alignment = Align.Center
+    Text = ("2º")
+  }
+  { Label4 Label
+    MoveScaled(56,2,5,4)
+    Alignment = Align.Center
+    Text = ("10º")
+  }
+  { Label5 Label
+    MoveScaled(50,2,5,4)
+    Alignment = Align.Center
+    Text = ("9º")
+  }
+  { Label6 Label
+    MoveScaled(44,2,5,4)
+    Alignment = Align.Center
+    Text = ("8º")
+  }
+  { Label7 Label
+    MoveScaled(38,2,5,4)
+    Alignment = Align.Center
+    Text = ("7º")
+  }
+  { Label8 Label
+    MoveScaled(32,2,5,4)
+    Alignment = Align.Center
+    Text = ("6º")
+  }
+  { Label9 Label
+    MoveScaled(26,2,5,4)
+    Alignment = Align.Center
+    Text = ("5º")
+  }
+  { Label10 Label
+    MoveScaled(20,2,5,4)
+    Alignment = Align.Center
+    Text = ("4º")
+  }
+}

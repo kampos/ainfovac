@@ -1,0 +1,538 @@
+' Gambas class file
+
+Public lineCtr As Integer
+Public codparcela As String
+Public botonpulsado As Integer
+
+
+
+
+
+' Gambas class file
+
+
+Public Sub Button1_Click()
+  Dim sURL, sCommand, sMun As String
+  Dim sPathHtml, sPathImg As String
+  Dim foto As Picture
+
+  ' 1. Verificación inicial
+  If Trim(txtcatastro.Text) = "" Then Return
+
+  ' Rutas directas no directorio .ainfovac do usuario
+  sPathHtml = User.Home &/ ".ainfovac/catastro.html"
+  sPathImg = User.Home &/ ".ainfovac/catastro.png"
+
+  ' Limpeza de arquivos e interface
+  Try Kill sPathHtml
+  Try Kill sPathImg
+  limpar_todo()
+
+  ' Encher códigos de provincia e municipio
+  txtprovincia.Text = Left(txtcatastro.Text, 2)
+  txtmunicipio.Text = Mid(txtcatastro.Text, 3, 3)
+  sMun = txtmunicipio.Text
+
+  pbar.Visible = True
+  pbar.Value = 0.1
+
+  ' 2. DESCARGA DOS DATOS (Síncrona)
+  sURL = "https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCConCiud.aspx?UrbRus=R&RefC=" & txtcatastro.Text & "&del=" & txtprovincia.Text & "&mun=" & sMun
+  sCommand = "curl -L -k -s -A 'Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0' " & Quote(sURL) & " -o " & Quote(sPathHtml)
+  
+  Shell sCommand Wait 
+  pbar.Value = 0.5
+
+  ' 3. DESCARGA DA IMAXE
+  sURL = "https://www1.sedecatastro.gob.es/Cartografia/GeneraGraficoParcela.aspx?del=" & txtprovincia.Text & "&mun=" & sMun & "&refcat=" & Left(txtcatastro.Text, 14) & "&AnchoPixels=420&AltoPixels=420"
+  Shell "curl -L -k -s -A 'Mozilla/5.0' " & Quote(sURL) & " -o " & Quote(sPathImg) Wait
+  
+  pbar.Value = 0.8
+
+  ' 4. PROCESAMENTO E LIMPEZA NUMÉRICA PARA SQL
+  If Exist(sPathHtml) And If Stat(sPathHtml).Size > 1000 Then
+     If cargar_datos(sPathHtml) Then
+        If Exist(sPathImg) Then 
+           Try foto = Picture.Load(sPathImg)
+           If Not Error Then pbfoto.Picture = foto
+        Endif
+     Else
+        Message.Error("Descargado, pero non se puideron extraer os datos do HTML.")
+     Endif
+  Else
+     Message.Error("O servidor non devolveu datos. Comprobe a referencia ou conexión.")
+  Endif
+
+  pbar.Visible = False
+End
+
+Private Function cargar_datos(ruta As String) As Boolean
+  Dim sData, sRawSuperficie, sSoloNumeros As String
+  Dim fSuperficie As Float
+  Dim bExito As Boolean = False
+
+  sData = File.Load(ruta)
+
+  ' --- CAMPOS DE TEXTO ---
+  txtlocalizacion.Text = ExtraerPorEtiqueta(sData, "Localización")
+  If txtlocalizacion.Text Then bExito = True
+  
+  txtclase.Text = ExtraerPorEtiqueta(sData, "Clase")
+  txtuso.Text = ExtraerPorEtiqueta(sData, "Uso principal")
+  
+  ' --- SUPERFICIE (Limpeza estrita para Base de Datos) ---
+  sRawSuperficie = ExtraerPorEtiqueta(sData, "Superficie gráfica")
+  
+  If sRawSuperficie Then
+     ' 1. Limpeza total de lixo: fóra "m2", "m", puntos de miles e espazos
+     sSoloNumeros = sRawSuperficie
+     sSoloNumeros = Replace(sSoloNumeros, " m2", "")
+     sSoloNumeros = Replace(sSoloNumeros, " m", "")
+     sSoloNumeros = Replace(sSoloNumeros, ".", "") ' Quitamos o punto de miles (ex: 3.598 -> 3598)
+     sSoloNumeros = Replace(sSoloNumeros, ",", ".") ' Cambiamos coma decimal por punto se existise
+     sSoloNumeros = Trim(sSoloNumeros)
+
+     ' 2. Conversión segura a número
+     If IsNumber(sSoloNumeros) Then 
+        fSuperficie = Val(sSoloNumeros)
+        
+        ' Gardamos m2 como enteiro limpo (ex: 3598)
+        txtsuperficie.Text = Str(Int(fSuperficie)) 
+        
+        ' Gardamos Hectáreas forzando o PUNTO como separador (ex: 0.3598)
+        ' Replace(Str(...)) asegura que se o sistema usa coma, se cambie a punto
+        txtsuperficiehas.Text = Replace(Str(fSuperficie / 10000), ",", ".") 
+     Else
+        txtsuperficie.Text = "0"
+        txtsuperficiehas.Text = "0.0000"
+     Endif
+  Endif
+
+  ' --- DATOS DA TÁBOA DE CULTIVOS ---
+  If InStr(sData, "tblCultivos") > 0 Then
+     Dim sTaboa As String = Scan(sData, "*tblCultivos*</table>*")[1]
+     Try txtclasecultivo.Text = Scan(sTaboa, "*<td><span>*</span></td>*<td><span>*</span></td>*")[3]
+     Try txtintensidad.Text = Scan(sTaboa, "*<td><span>*</span></td>*<td><span>*</span></td>*<td><span>*</span></td>*")[5]
+  Endif
+
+  Return bExito
+End
+
+' Busca o valor que hai dentro de <label> despois dun <span> co nome da Etiqueta
+Private Function ExtraerPorEtiqueta(Html As String, Etiqueta As String) As String
+  Dim iPos, iStart, iEnd As Integer
+  Dim sRes As String
+
+  iPos = InStr(Html, ">" & Etiqueta & "</span>")
+  
+  If iPos > 0 Then
+     iStart = InStr(Html, "<label", iPos)
+     iStart = InStr(Html, ">", iStart)
+     iEnd = InStr(Html, "</label>", iStart)
+     
+     If iStart > 0 And iEnd > iStart Then
+        sRes = Mid(Html, iStart + 1, iEnd - iStart - 1)
+        sRes = Replace(sRes, "<br>", " ")
+        sRes = Replace(sRes, "&nbsp;", " ")
+        sRes = Replace(sRes, "<sup>2</sup>", "")
+        Return Trim(sRes)
+     Endif
+  Endif
+  Return ""
+End
+
+
+
+
+
+
+
+
+' Limpa a interface
+Private Sub limpar_todo()
+  txtnome.Text = ""
+  txtlocalizacion.Text = ""
+  txtclase.Text = ""
+  txtuso.Text = ""
+  txtsuperficie.Text = ""
+  txtintensidad.Text = ""
+  txtclasecultivo.Text = ""
+  pbfoto.Picture = Null
+  Try tabla.Clear
+  Try Editor1.Clear
+  Try Editor2.Clear
+  pbar.Value = 0
+End
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ Public Sub btsixpac_Click()
+
+Dim parcela As String
+Dim poligono As String
+If tabla2.Current = Null Then Return
+  If tabla2.Current.Selected = False Then Return
+parcela = Right(txtcatastro.Text, 11)
+parcela = Left(parcela, 5)
+
+poligono = Right(txtcatastro.Text, 14)
+poligono = Left(poligono, 4)
+
+Try Exec ["chromium-browser", "http://sigpac.mapa.es/fega/visor/?provincia=" & txtprovincia.Text & "&municipio=" & txtmunicipio.Text & "&AGREGADO=0&zona=0&poligono=" & poligono & "&parcela=" & parcela]
+If Error Then
+Try Exec ["firefox", "http://sigpac.mapa.es/fega/visor/?provincia=" & txtprovincia.Text & "&municipio=" & txtmunicipio.Text & "&AGREGADO=0&zona=0&poligono=" & poligono & "&parcela=" & parcela]
+Endif
+End
+ 
+ 
+ 
+
+Function extraer_valor(sLine As String) As String
+
+Dim iStart As Integer
+Dim iEnd As Integer
+
+iStart = InStr(sLine, "<span class=")
+iEnd = InStr(sLine, "</span>")
+Return Trim(Mid(sLine, iStart + 6, iEnd - iStart - 6))
+End 
+
+Function extraer_valor2(sLine2 As String) As String
+    Dim iStart As Integer
+    Dim iEnd As Integer
+    
+    ' Busca la línea que contiene la dirección
+    If InStr(sLine2, "Localización") > 0 Then
+        iStart = InStr(sLine2, "<div")
+        iEnd = InStr(sLine2, "</div>")
+        Return Trim(Mid(sLine2, iStart + Len("<div"), iEnd - iStart - Len("</div>")))
+    Else
+    
+    ' Si la línea no contiene la dirección, devuelve una cadena vacía
+    Return ""
+    End If
+    
+End 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Public Sub tbinserir_Click()
+If (txtcatastro.Text <> "") Then
+If conn.cb_cultivos2() Then Return
+If txtsuperficie.Text = "" Then txtsuperficie.Text = "0"
+If txtsuperficiehas.Text = "" Then txtsuperficiehas.Text = "0"
+Try conn.hConn_cultivos2.Exec("insert into parcelas values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13})",
+txtcatastro.Text, txtnome.Text, txtprovincia.Text, txtmunicipio.Text, txtlocalizacion.text, txtclase.Text, txtporcentaxe.Text,
+txtintensidad.Text, txtuso.Text, CFloat(txtsuperficie.Text), CFloat(txtsuperficiehas.Text), txtsubparcelas.Text, txtclasecultivo.Text)
+  If Error Then
+  message.Error("Imposible inserir o rexistro, comprobe os datos (nome parcela, superficie...)")
+  Else
+  Try completar_tabla()
+  limpar()
+  End If
+conn.CerrarC_kfactura()
+End If
+
+End
+
+Private Function limpar() As Boolean
+  
+  txtnome.text = ""
+  txtcatastro.text = ""
+  txtclase.text = ""
+  txtclasecultivo.text = ""
+  txtintensidad.text = ""
+  txtlocalizacion.text = ""
+  txtmunicipio.text = ""
+  txtnome.text = ""
+  txtporcentaxe.text = ""
+  txtprovincia.text = ""
+  txtsubparcelas.text = ""
+  txtsuperficie.text = ""
+  txtsuperficiehas.text = ""
+  txtuso.text = ""
+  
+  
+End
+
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla2.Clear()
+  
+  If conn.cb_cultivos2() Then Return
+  Tabla2.Columns.Count = 13
+  Tabla2.Columns[0].Text = "Catastro"
+  Tabla2.Columns[0].Width = 90
+  Tabla2.Columns[1].Text = "Nome"
+  Tabla2.Columns[2].Text = "Prov."
+  Tabla2.Columns[3].Text = "Muni."
+  Tabla2.Columns[4].Text = "Localización"
+  Tabla2.Columns[5].Text = "Clase"
+  Tabla2.Columns[6].Text = "Participación"
+  Tabla2.Columns[7].Text = "Intensidad"
+  Tabla2.Columns[8].Text = "Uso"
+  Tabla2.Columns[9].Text = "Superficie"
+  Tabla2.Columns[10].Text = "Has."
+  Tabla2.Columns[11].Text = "Subparcelas"
+  Tabla2.Columns[12].Text = "Clase Cultivo"
+  
+   hResult = conn.hConn_cultivos2.Exec("select * from parcelas")
+  
+  Do While hResult.Available
+  Clave = hResult["catastro"]
+  Tabla2.Add(Clave, Clave)
+  Tabla2[Clave][1] = hResult["nome"]
+  Tabla2[Clave][2] = hResult["provincia"]
+  Tabla2[Clave][3] = hResult["municipio"]
+  Tabla2[Clave][4] = hResult["localizacion"]
+  Tabla2[Clave][5] = hResult["clase"]
+  Tabla2[Clave][6] = hResult["participacion"]
+  Tabla2[Clave][7] = hResult["intensidad"]
+  Tabla2[Clave][8] = hResult["uso"]
+  Tabla2[Clave][9] = hResult["superficiem"]
+  Tabla2[Clave][10] = hResult["superficiehas"]
+  Tabla2[Clave][11] = hResult["subparcelas"]
+  Tabla2[Clave][12] = hResult["clasecultivo"]
+  
+  
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Tabla.Columns.Count = 3
+Tabla.Columns[0].Text = "id"
+Tabla.Columns[1].Text = "Dato"
+Tabla.Columns[2].Text = "Datos"
+
+Try completar_tabla()
+
+End
+
+Public Sub Tabla2_KeyRelease()
+
+  Dim hdel As Integer
+
+  If key.code = key.Delete Then
+  If tabla2.Current = Null Then Return
+  If tabla2.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+
+
+End
+Private Function borrar_registro() As Boolean
+
+If conn.cb_cultivos2() Then Return
+ Try conn.hConn_cultivos2.Exec("delete from parcelas where catastro=&1", txtcatastro.Text)
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tabla2.Current.Delete()
+  End If
+  conn.CerrarC_cultivos2()
+End
+
+Public Sub Tabla2_Click()
+Dim foto As Picture
+
+  txtcatastro.Text = tabla2.Current[0]
+  txtnome.Text = tabla2.Current[1]
+  txtprovincia.Text = tabla2.Current[2]
+  txtmunicipio.Text = tabla2.Current[3]
+  txtlocalizacion.Text = tabla2.Current[4]
+  txtclase.Text = tabla2.Current[5]
+  txtporcentaxe.Text = tabla2.Current[6]
+  txtintensidad.Text = tabla2.Current[7]
+  txtuso.Text = tabla2.Current[8]
+  txtsuperficie.Text = tabla2.Current[9]
+  txtsuperficiehas.Text = tabla2.Current[10]
+  txtsubparcelas.Text = tabla2.Current[11]
+  txtclasecultivo.Text = tabla2.Current[12]
+  Try foto.Clear
+ 
+    Try pbfoto.Picture = foto
+     pbfoto.Refresh
+Try foto = Picture.Load(System.User.Home &/ ".ainfovac" &/ conn.empresa_traballo &/ "parcelas" &/ txtcatastro.Text & ".png")
+    Try pbfoto.Picture = foto
+btmodificar.Visible = True
+btcancelar.Visible = True
+End
+
+Public Sub txtprovincia_Change()
+
+ 
+
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+
+conn.cb_cultivos2()
+  sCriteria = "catastro=&1"
+  parametro = tabla2.Current[0]
+  conn.hConn_cultivos2.Begin
+  hResult = conn.hConn_cultivos2.Edit("parcelas", sCriteria, parametro)
+  hResult["nome"] = txtnome.Text
+  hResult["provincia"] = txtprovincia.Text
+  hResult["municipio"] = txtmunicipio.Text
+  hResult["localizacion"] = txtlocalizacion.Text
+  hResult["clase"] = txtclase.Text
+  hResult["participacion"] = txtporcentaxe.Text
+  hResult["intensidad"] = txtintensidad.Text
+  hResult["uso"] = txtuso.Text
+Try hResult["superficiem"] = txtsuperficie.Text
+Try hResult["superficiehas"] = txtsuperficiehas.Text
+  hResult["subparcelas"] = txtsubparcelas.Text
+  hResult["clasecultivo"] = txtclasecultivo.Text
+ 
+ 
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_cultivos2.Commit
+ 
+  Try completar_tabla()
+  btmodificar.Visible = False
+  If Error Then
+    frmerro.textoerro = "Non foi posible conectar coa base de datos"
+    frmerro.codigoerro = "0009-c2"
+    frmerro.Show
+  End If
+
+conn.CerrarC_kfactura()
+End
+
+Public Sub btmodificar_Click()
+
+ Try editar_datos()
+btmodificar.Visible = False
+btcancelar.Visible = False
+End
+
+Public Sub btcancelar_Click()
+
+  btcancelar.Visible = False
+  btmodificar.Visible = False
+  limpar()
+
+End
+
+Private Function limpar_sodatos() As Boolean
+
+txtnome.Text = ""
+txtprovincia.Text = ""
+txtmunicipio.Text = ""
+txtlocalizacion.Text = ""
+txtclase.Text = ""
+txtporcentaxe.Text = ""
+txtintensidad.Text = ""
+txtuso.Text = ""
+txtsuperficie.Text = ""
+txtsuperficiehas.Text = ""
+txtsubparcelas.Text = ""
+txtclasecultivo.Text = ""
+  
+End
+
+Public Sub Tabla2_Select()
+
+  Tabla2_Click()
+
+End
+
+Public Sub Button2_Click()
+If tabla2.Current = Null Then Return
+  If tabla2.Current.Selected = False Then Return
+codparcela = tabla2.Current[0]
+botonpulsado = 1
+  frmcultivosparcelasdatos.ShowDialog
+
+End
+
+Public Sub Button3_Click()
+If tabla2.Current = Null Then Return
+  If tabla2.Current.Selected = False Then Return
+  codparcela = tabla2.Current[0]
+  botonpulsado = 2
+  frmcultivosparcelasdatos.ShowDialog
+
+End

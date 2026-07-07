@@ -1,0 +1,831 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Private posicion As Integer
+Public codigo As String
+Public descripcion As String
+Public uds As String
+Public prezo As String
+Public total As String
+Public factura_subtotal As Float
+Public factura_ive As Float
+Public factura_retencion As Float
+Public factura_total As Float
+Public cuenta_contable As String
+Public editar_cod As String
+Public editar_des As String
+Public editar_uds As String
+Public editar_prezo As String
+Public editar_total As String
+Public editand_lineas As Boolean
+Private continuar As String
+Private porcentaxeinicial As Float
+Private actualizar_prezo As String
+Private novo_prezo As Float
+Public actualizar_stock As String
+Public stock As Integer
+
+Public Sub actualizar()
+  
+  completar_combo()
+  
+End
+
+Public Function completar_combo() As Boolean
+  
+ Dim hResult As Result
+ cbproovedor.Clear
+ 
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cbproovedor.Add("Escoller", 0)
+   'fin
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from proovedor ORDER BY razon_social")
+  Do While hResult.Available
+  cbproovedor.Add(hResult["razon_social"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+
+Loop
+ 
+conn.CerrarC_kfactura()
+  
+End
+
+Public Function blanquearfactura() As Boolean
+  
+  txtpedido.Text = ""
+
+  txtproovedor.Text = ""
+  txtsubtotal.Text = ""
+  txtive.Text = ""
+  txttotal.Text = ""
+  cbproovedor.Text = "Escoller"
+  txtpedproovedor.Text = ""
+  cvproductos.Clear
+End
+
+Public Function gardar_producto() As Boolean
+Dim Clave As String
+
+'comprobamos se estamos en modo edicion
+If (editand_lineas = True) Then
+Try restar_calcular_total()
+Try cvproductos.Current.Delete
+End If
+editand_lineas = False
+
+ posicion = posicion + 1
+ Clave = posicion
+ cvproductos.Add(Clave, Clave)
+ cvproductos[Clave][0] = codigo
+ cvproductos[Clave][1] = descripcion
+ cvproductos[Clave][2] = uds
+ cvproductos[Clave][3] = prezo
+ cvproductos[Clave][4] = total
+ cvproductos[Clave][5] = cuenta_contable
+ 
+ 
+Try factura_subtotal = CFloat(factura_subtotal + total)
+Try factura_ive = CFloat(factura_subtotal * txtporcentaxeive.Text / 100)
+Try factura_total = CFloat(factura_subtotal + factura_ive)
+
+Try txtsubtotal.Text = Round(factura_subtotal, -2)
+Try txtive.Text = Round(factura_ive, -2)
+Try txttotal.Text = Round(factura_total, -2)
+
+
+'CATCH
+End
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+
+
+Dim hResult As Result
+Dim clave As String
+
+'COLOCAR COLUMVIEW CORRECTAMENTE
+cvproductos.Width = frmpedidos.Width 
+
+dcpedidos.Value = Date(Now)
+calcular_codigo_factura_data()
+
+Me.Center
+dcpedidos.Value = Date(Now)
+'txtdata.Text = dcpedidos.Day & "/" & dcpedidos.Month & "/" & dcpedidos.Year
+
+'poñer número de factura, ano e numero continuo
+'txtpedido.Text = Year(Now) & "/"
+'txtpedido.Text = dcpedidos.Year & "/"
+
+'buscar ultimo numero de pedido
+'    lblpedidoanterior.Text = dcpedidos.Year & "/" & "0001"
+'    txtpedido.Text = lblpedidoanterior.Text
+    
+    ' comezo novo intento
+'    numero_factura = Right$(lblpedidoanterior.Text, 4) 
+'    numero_factura = numero_factura + 1   'o numero de factura sumamoslle un
+'    texto_factura = CString(numero_factura)
+'    numero_carateres_factura = Len(texto_factura) ' calculamos os caracteres do numero de factura, traballaremos con 4
+'    txtpedido.Text = Year(Now) & "/" & "000" & texto_factura
+'    txtpedido.Text = Year(Now) & "/" & "00" & texto_factura
+'    txtpedido.Text = Year(Now) & "/" & "0" & texto_factura
+'    txtpedido.Text = Year(Now) & "/" & texto_factura
+    'fin novo intento
+
+' fin detectar ultimo numero
+  
+' se estamos en edicion de facturas xa creadas
+If (frmlistarpedidos.editando_pedido = True) Then
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from pedidos where pedido=&1", frmlistarpedidos.codigoaeditar)
+  txtpedido.Text = hResult["pedido"]
+  txtpedproovedor.Text = hResult["pedido_proovedor"]
+  dcpedidos.Value = hResult["data"]
+  txtproovedor.Text = hResult["proovedor"]
+conn.CerrarC_kfactura()
+
+
+cvproductos.Columns.Count = 5
+cvproductos.Columns[0].Text = "Código"
+cvproductos.Columns[0].Width = cvproductos.Width * 0.15
+cvproductos.Columns[1].Text = "Descrición"
+cvproductos.Columns[1].Width = cvproductos.Width * 0.35
+cvproductos.Columns[2].Text = "Uds"
+cvproductos.Columns[2].Width = cvproductos.Width * 0.15
+cvproductos.Columns[2].Alignment = 2
+cvproductos.Columns[3].Text = "Prezo Unitario"
+cvproductos.Columns[3].Width = cvproductos.Width * 0.15
+cvproductos.Columns[3].Alignment = 2
+cvproductos.Columns[4].Text = "Total"
+cvproductos.Columns[4].Width = cvproductos.Width * 0.15
+cvproductos.Columns[4].Alignment = 2
+
+
+If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from lineapedido where pedido=&1", frmlistarpedidos.codigoaeditar)
+ Do While hResult.Available
+  Clave = hResult["codigo"]
+  cvproductos.Add(Clave, Clave)
+ ' cvproductos[Clave][1] = hResult["codigo"]
+  cvproductos[Clave][1] = hResult["descripcion"]
+  cvproductos[Clave][2] = hResult["uds"]
+  cvproductos[Clave][3] = Round(hResult["prezo"], -3)
+  cvproductos[Clave][4] = Round(hResult["total"], -2)
+  cvproductos[Clave][5] = hResult["conta"]
+  
+  
+
+hResult.MoveNext
+
+Loop
+'cvpedidos.Sorted("facturado")
+
+conn.CerrarC_kfactura()
+
+
+completar_combo()
+frmlistarpedidos.editando_pedido = False
+Else
+
+
+
+cvproductos.Editable = True
+
+
+posicion = 0
+conn.cb_kfactura()
+completar_combo()
+
+  
+'CUBRIR COLUMNAS DOS PRODUCTOS DA FACTURA
+
+cvproductos.Columns.Count = 5
+cvproductos.Columns[0].Text = "Código"
+cvproductos.Columns[0].Width = cvproductos.Width * 0.15
+cvproductos.Columns[1].Text = "Descrición"
+cvproductos.Columns[1].Width = cvproductos.Width * 0.35
+cvproductos.Columns[2].Text = "Uds"
+cvproductos.Columns[2].Width = cvproductos.Width * 0.15
+cvproductos.Columns[2].Alignment = 2
+cvproductos.Columns[3].Text = "Prezo Unitario"
+cvproductos.Columns[3].Width = cvproductos.Width * 0.15
+cvproductos.Columns[3].Alignment = 2
+cvproductos.Columns[4].Text = "Total"
+cvproductos.Columns[4].Width = cvproductos.Width * 0.15
+cvproductos.Columns[4].Alignment = 2
+
+'cvproductos.Columns[5].Width = 10
+'cvproductos.Columns[5].Width = 0
+'cvproductos.Columns[6].Width = 10
+
+
+
+End If
+
+cbproovedor.SetFocus
+End
+
+
+
+
+
+
+Public Sub txtproovedor_Change()
+Dim hResult As Result
+  conn.cb_kfactura()
+  If conn.cb_kfactura() Then Return
+  Try hResult = conn.hConn_kfactura.Exec("select * from proovedor where dni=&1", txtproovedor.Text)
+  Try cbproovedor.Text = hResult["razon_social"]
+  conn.CerrarC_kfactura()
+End
+
+Public Sub tbengadir_Click()
+Try editar_cod = ""
+Try editar_des = ""
+Try editar_uds = ""
+Try editar_prezo = ""
+Try editar_total = ""
+  frmengadir.ShowModal
+ 
+
+End
+
+
+
+
+Private Function borrar_registro() As Boolean
+
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("delete from pedidos where id=&1", cvproductos.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  cvproductos.Current.Delete()
+  End If
+End
+
+
+
+
+Public Sub cvproductos_KeyPress()
+
+tbeliminarlinea_Click()
+End
+
+
+Public Sub tbgardar_Click()
+Dim hdel As Integer
+tbgardar.Enabled = False
+continuar = "si"
+comprobar_datos()
+If (continuar = "si") Then
+gardar_pedido()
+'facturamos automaticamente
+If (rbfaacturar.Value = True) Then 
+
+facturaautomatica()
+
+pagoautomatico()
+End If
+Form_Open()
+'inicializo variables
+factura_subtotal = 0
+factura_ive = 0
+factura_total = 0
+'Aviso de rexistro inserido
+ hdel = Message.Warning("Rexistro Inserido Correctamente", "Aceptar")
+  If hdel = 1 Then blanquearfactura()
+  
+'limpamos os datos que quedan ao cargar engadir
+Try editar_cod = ""
+Try editar_des = ""
+Try editar_uds = ""
+Try editar_prezo = ""
+Try editar_total = ""
+End If
+txtporcentaxeive.Text = "8"
+
+tbgardar.Enabled = True
+dcpedidos_Change()
+End
+Private Function facturaautomatica() As Boolean
+  
+Dim hResul2 As Result
+Dim hResul3 As Result
+Dim fecha As Date
+
+'Inserir factura  
+'buscamos a data do pedido
+conn.CerrarC_kfactura
+If conn.cb_kfactura() Then Return
+hResul3 = conn.hConn_kfactura.Exec("select * from pedidos where pedido=&1", txtpedido.Text)
+fecha = hResul3["data"]
+  
+conn.hConn_kfactura.Exec("insert into pagos values (&1,&2,&3,&4,&5,&6)", txtpedido.Text, dcpedidos.Value, dcpedidos.Value, "0", "", txttotal.Text)
+' fin completar lineas pagos
+conn.hConn_kfactura.Exec("insert into facturas values (&1,&2,&3,&4,&5,&6,&7,&8)", txtpedido.Text, txtpedproovedor.Text, dcpedidos.Value, cbproovedor.Text, txtive.Text, txtsubtotal.Text, txttotal.Text, "0")
+ ' vexamos como ler as liñas do pedido e como poder insertalas en liñas de factura
+hResul2 = conn.hConn_kfactura.Exec("select * from lineapedido where pedido=&1", txtpedido.Text)
+  
+    Do While hResul2.Available
+    conn.hConn_kfactura.Exec("insert into lineafactura values (&1,&2,&3,&4,&5,&6,&7,&8)", hResul2["id"], hResul2["pedido"], hResul2["codigo"], hResul2["descripcion"], hResul2["uds"], hResul2["prezo"], hResul2["total"], hResul2["conta"])
+    'control de stocks, teño que actualizar os stocks de cada productos
+           actualizar_stock = hResul2["codigo"]
+           stock = hResul2["uds"]
+           actualizar_prezo = hResul2["codigo"]
+           novo_prezo = hResul2["prezo"]
+           control_stocks()
+           control_prezo_total()
+    hResul2.MoveNext
+    Loop
+             
+    If Error Then
+    message.Error("Imposible inserir o rexistro, ¡comprobe que non exista o código¡")
+    End If
+
+conn.CerrarC_kfactura()
+
+
+  
+  
+End
+
+Private Function pagoautomatico() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim sCriteria As String
+  If conn.cb_kfactura() Then Return
+  sCriteria = "cod_factura=&1"
+  parametro = txtpedido.Text
+  conn.hConn_kfactura.Begin
+  hResult = conn.hConn_kfactura.Edit("pagos", sCriteria, parametro)
+  hResult["pagado"] = True
+  hResult["data_pagado"] = dcpedidos.Value
+' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_kfactura.Commit
+  
+End
+
+Public Function control_stocks() As Boolean
+Dim sCriteria As String
+Dim parametro As String
+Dim stock_inicial As Integer
+Dim hResul4 As Result
+
+'actualizar a taboa de pedidos
+ If conn.cb_kfactura() Then Return
+ hResul4 = conn.hConn_kfactura.Exec("select * from productos where id=&1", actualizar_stock)
+Try stock_inicial = CFloat(hResul4["stock"])
+ 
+sCriteria = "id=&1"
+parametro = actualizar_stock
+conn.hConn_kfactura.Begin
+hResul4 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+Try hResul4["stock"] = CFloat(stock_inicial) + CFloat(stock)
+Try hResul4.Update
+Try conn.hConn_kfactura.Commit
+  
+End
+Public Function control_prezo_total() As Boolean
+Dim sCriteria As String
+Dim parametro As String
+Dim hResul8 As Result
+
+If conn.cb_kfactura() Then Return
+sCriteria = "id=&1"
+parametro = actualizar_prezo
+conn.hConn_kfactura.Begin
+hResul8 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+hResul8["prezo"] = novo_prezo
+Try hResul8.Update
+Try conn.hConn_kfactura.Commit
+      
+End
+
+Private Function comprobar_datos() As Boolean
+Dim hResult As Result
+
+   If conn.cb_kfactura() Then Return
+   Try hResult = conn.hConn_kfactura.Exec("select * from pedidos where pedido=&1", txtpedido.Text)
+   If (hResult.Count > 0) Then
+    message.Error("Código de pedido duplicado, por favor revise este dato")
+    continuar = "non"
+   End If
+   
+   If conn.cb_kfactura() Then Return
+   If (txtpedproovedor.Text <> "") Then
+    Try hResult = conn.hConn_kfactura.Exec("select * from pedidos where pedido_proovedor=&1", txtpedproovedor.Text)
+    If (hResult.Count > 0) Then
+      message.Error("A Referencia do Proovedor xa existe, por favor reviseo")
+      continuar = "non"
+    End If
+   End If
+   
+   
+   If (txtproovedor.Text = "") Then
+   message.Error("Por favor complete o proovedor")
+   continuar = "non"
+   End If
+   
+   
+   If (cvproductos.Count < 1) Then
+   message.Error("Non engadio producto algún, non ten sentido o pedido")
+    continuar = "non"
+   End If
+   
+   If (txtsubtotal.Text = "") Then
+   txtsubtotal.Text = 0
+   End If
+    If (txtive.Text = "") Then
+   txtive.Text = 0
+   End If
+    If (txttotal.Text = "") Then
+   txttotal.Text = 0
+   End If
+ conn.CerrarC_kfactura()
+  
+  
+End
+
+
+  
+
+
+Private Function gardar_pedido() As Boolean
+  
+Dim i As Integer
+Dim datoid As String
+Dim pedidoprovedorgardar As String
+
+
+If (txtpedproovedor.Text = "") Then
+pedidoprovedorgardar = Null
+Else
+  pedidoprovedorgardar = txtpedproovedor.Text
+End If
+  
+
+If conn.cb_kfactura() Then Return
+If (rbfaacturar.Value = True) Then 
+conn.hConn_kfactura.Exec("insert into pedidos values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", txtpedido.Text, pedidoprovedorgardar, dcpedidos.Value, txtproovedor.Text, Round(txtive.Text, -2), Round(txtsubtotal.Text, -2), Round(txttotal.Text, -2), "1", "0")
+Else
+conn.hConn_kfactura.Exec("insert into pedidos values (&1,&2,&3,&4,&5,&6,&7,&8,&9)", txtpedido.Text, pedidoprovedorgardar, dcpedidos.Value, txtproovedor.Text, Round(txtive.Text, -2), Round(txtsubtotal.Text, -2), Round(txttotal.Text, -2), "0", "0")
+End If
+' inserir na taboa lineapedidos cada unha das liñas da factura
+'cvproductos.Current.MoveFirst
+'datoid = txtpedido.Text & i
+'cvproductos.Current.MoveAfter
+'Next
+cvproductos.MoveFirst
+For i = 1 To cvproductos.Count
+datoid = txtpedido.Text & i
+conn.hConn_kfactura.Exec("insert into lineapedido values (&1,&2,&3,&4,&5,&6,&7,&8)", datoid, txtpedido.Text, cvproductos.item[0], cvproductos.item[1], cvproductos.item[2], cvproductos.item[3], cvproductos.item[4], cvproductos.item[5])
+cvproductos.MoveNext
+
+Next
+
+
+
+'Aviso de rexistro inserido
+ 'hdel = Message.Warning("Rexistro Inserido Correctamente", "Aceptar")
+
+'fin aviso
+ ' cvproductos.Current.Delete()
+  
+End
+
+
+
+Public Sub dcpedidos_Change()
+
+'txtdata.Text = dcpedidos.Day & "/" & dcpedidos.Month & "/" & dcpedidos.Year
+
+calcular_codigo_factura_data()
+
+End
+
+
+
+
+Public Sub txtproovedor_GotFocus()
+
+'dcpedidos.Hide
+
+End
+
+Public Sub txtproovedor_KeyPress()
+
+  
+
+End
+
+Public Sub cbproovedor_Change()
+
+Dim hResult As Result
+Dim hResultb As Result
+
+
+  
+  conn.cb_kfactura()
+  If conn.cb_kfactura() Then Return
+  Try hResult = conn.hConn_kfactura.Exec("select * from proovedor where razon_social=&1", cbproovedor.Text)
+  Try txtproovedor.Text = hResult["dni"]
+ conn.CerrarC_kfactura()
+ 
+ If (txtproovedor.Text = "") Then
+    If conn.cb_kfactura() Then Return
+     hResultb = conn.hConn_kfactura.Exec("select * from proovedor where razon_social like &1", "%" & cbproovedor.Text & "%")
+    If (hResultb.Count = 1) Then
+       hResultb.MoveFirst
+      cbproovedor.Text = hResultb["razon_social"]
+     ' txtproovedor.Text = hResultb["dni"]
+    Endif
+   
+    conn.CerrarC_kfactura()
+ Endif
+
+
+End
+
+
+Public Sub tbeliminarlinea_Click()
+
+
+End
+Private Function restar_calcular_total() As Boolean
+Try factura_subtotal = CFloat(factura_subtotal - cvproductos.Current[4])
+Try factura_ive = CFloat(factura_subtotal * txtporcentaxeive.Text / 100)
+Try factura_total = CFloat(factura_subtotal + factura_ive)
+
+Try txtsubtotal.Text = Round(factura_subtotal, -2)
+Try txtive.Text = Round(factura_ive, -2)
+Try txttotal.Text = Round(factura_total, -2)
+  
+  
+End
+Public Sub tbmodificarlinea_Click()
+
+
+End
+
+Public Sub tbcerrar_Click()
+
+Me.Hide
+Me.Close
+  
+
+End
+
+Public Sub Panel1_MouseUp()
+
+
+Me.X = Mouse.X
+Me.y = Mouse.y
+
+End
+
+
+
+Public Sub txtporcentaxeive_Change()
+
+Try factura_ive = CFloat(factura_subtotal * txtporcentaxeive.Text / 100)
+Try factura_total = CFloat(factura_subtotal + factura_ive)
+
+Try txtsubtotal.Text = Round(factura_subtotal, -2)
+Try txtive.Text = Round(factura_ive, -2)
+Try txttotal.Text = Round(factura_total, -2)
+
+End
+
+Public Sub txtdata_DblClick()
+
+dcpedidos.Visible = True
+  
+
+End
+
+
+
+Public Sub pbmodificar_MouseDown()
+
+If cvproductos.Current = Null Then Return
+editand_lineas = True
+
+Try editar_cod = cvproductos.Current[0]
+Try editar_des = cvproductos.Current[1]
+Try editar_uds = cvproductos.Current[2]
+Try editar_prezo = cvproductos.Current[3]
+Try editar_total = cvproductos.Current[4]
+Try frmengadir.ShowModal
+
+End
+
+Public Sub PictureBox2_MouseDown()
+
+If cvproductos.Current = Null Then Return
+If cvproductos.Current.Selected = False Then Return
+Try restar_calcular_total()
+cvproductos.Current.Delete
+
+End
+
+Public Sub txtdata_MouseDown()
+
+  dcpedidos.Visible = True
+
+End
+
+Public Sub txtive_KeyPress()
+'txtporcentaxeive.Text = ""
+
+End
+
+Private Function calcular_codigo_factura_data() As Boolean
+Dim hResult As Result
+Dim numero_factura As Integer
+Dim texto_factura As String
+Dim numero_carateres_factura As Integer
+Dim numero_factura_texto As String
+Dim buscar_ano As String
+
+
+numero_factura = 0
+texto_factura = ""
+numero_carateres_factura = 0
+numero_factura_texto = ""
+lblpedidoanterior.Text = "?"
+buscar_ano = ""
+
+'buscar ultimo numero de pedido
+If conn.cb_kfactura() Then Return
+
+buscar_ano = Year(dcpedidos.value) & "%"
+
+    hResult = conn.hConn_kfactura.Exec("select * from pedidos where pedido LIKE &1", buscar_ano)
+    hResult.MoveLast
+    Try lblpedidoanterior.Text = hResult["pedido"]
+    If (lblpedidoanterior.Text = "?") Then ' se non existe pedido algun
+    lblpedidoanterior.Text = Year(dcpedidos.Value) & "/" & "0001"
+    txtpedido.Text = lblpedidoanterior.Text
+    Else
+    
+    ' comezo novo intento
+    numero_factura = Right$(lblpedidoanterior.Text, 4)
+    numero_factura = numero_factura + 1   'o numero de factura sumamoslle un
+    texto_factura = CString(numero_factura)
+    numero_carateres_factura = Len(texto_factura) ' calculamos os caracteres do numero de factura, traballaremos con 4
+    If (numero_carateres_factura = 1) Then
+    txtpedido.Text = Year(dcpedidos.value) & "/" & "000" & texto_factura
+    End If
+    If (numero_carateres_factura = 2) Then
+    txtpedido.Text = Year(dcpedidos.value) & "/" & "00" & texto_factura
+    End If
+    If (numero_carateres_factura = 3) Then
+    txtpedido.Text = Year(dcpedidos.value) & "/" & "0" & texto_factura
+    End If
+    If (numero_carateres_factura = 4) Then
+    txtpedido.Text = Year(dcpedidos.value) & "/" & texto_factura
+    End If
+    End If
+    'fin novo intento
+
+  conn.CerrarC_kfactura()
+' fin detectar ultimo numero
+  
+End
+
+
+Public Sub txtdata_Change()
+
+  calcular_codigo_factura_data()
+
+End
+
+Public Sub txtive_Change()
+
+  Try CALCULAR_TOTAIS_FACTURA()
+
+End
+
+Private Function CALCULAR_TOTAIS_FACTURA() As Boolean
+
+Try factura_total = CFloat(factura_subtotal + txtive.Text)
+Try txttotal.Text = Round(factura_total, -2)
+  
+End
+
+
+Public Sub txtive_KeyRelease()
+
+
+Dim texto_anterior As String
+texto_anterior = txtive.Text
+If (Key.Code = "44") Then
+txtive.Text = Replace(texto_anterior, ",", ".")
+End If
+
+
+End
+
+Public Sub Form_Close()
+
+  Dim hdel As Integer
+If (cvproductos.Count > 0) Then
+hdel = Message.Warning("O Pedido non se gardou, ¿Seguro que quere Pechar?", "Si", "Non")
+  If hdel = 2 Then
+  Stop Event
+  End If
+End If
+
+
+
+End
+
+Public Sub txtdesconto_Change()
+ 
+
+Try actualizar_desconto_xeral()
+
+End
+
+Private Function actualizar_desconto_xeral() As Boolean
+  Dim prezo As Float
+  Dim subtotal As Float
+  Dim i As Integer
+
+    'restauramos a porcentaxe inicial de desconto, ousea ao 0 %
+ 
+  If (txtdesconto.Text = "" And porcentaxeinicial > 0) Then
+  cvproductos.MoveFirst
+  For i = 1 To cvproductos.Count
+  prezo = cvproductos.Current[3]
+  cvproductos.Current[3] = Round((prezo + ((prezo * (porcentaxeinicial)) / 100)), -3)
+  cvproductos.Current[4] = Round((cvproductos.Current[3] * cvproductos.Current[4]), -2)
+  subtotal = Round((subtotal + cvproductos.Current[4]), -2)
+  cvproductos.Current.MoveAfter
+  Next
+  txtsubtotal.Text = Round(subtotal, -2)
+  txtive.Text = Round(((subtotal * txtporcentaxeive.Text) / 100), -2)
+  txttotal.Text = Round((subtotal + txtporcentaxeive.Text), -2)
+  End If
+  'fin da restauración
+  porcentaxeinicial = txtdesconto.Text
+  cvproductos.MoveFirst
+  For i = 1 To cvproductos.Count
+  prezo = cvproductos.Current[3]
+  cvproductos.Current[3] = Round((prezo - ((prezo * txtdesconto.Text) / 100)), -3)
+  cvproductos.Current[4] = Round((cvproductos.Current[3] * cvproductos.Current[2]), -2)
+  subtotal = Round((subtotal + cvproductos.Current[4]), -2)
+  cvproductos.Current.MoveAfter
+  Next
+  txtsubtotal.Text = Round(subtotal, -2)
+  txtive.Text = Round(((subtotal * txtporcentaxeive.Text) / 100), -2)
+  txttotal.Text = Round((subtotal + txtporcentaxeive.Text), -2)
+  
+End
+
+
+
+Public Sub cvproductos_DblClick()
+
+  pbmodificar_MouseDown()
+
+End
+
+
+
+Public Sub cbproovedor_KeyPress()
+
+If (Key.Code = Key.BackSpace Or Key.code = Key.Delete) Then
+txtproovedor.Text = ""
+
+End If
+
+End
+
+Public Sub tbengadirproovedor_Click()
+
+  frmproovedores.ShowModal
+
+End
+
+Public Sub cbproovedor_Click()
+
+  
+
+End

@@ -1,0 +1,221 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,131,72)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("Produción Agraria - Cultivos")
+  Icon = Picture["icons/27-cultivos.png"]
+  { Tabla ColumnView
+    MoveScaled(0,4,131,25)
+    Font = Font["Helvetica Condensed,+1"]
+    Expand = True
+    Editable = True
+    Resizable = True
+  }
+  { lblnome Label
+    MoveScaled(4,36,89,4)
+    Text = ("Seleccionar un Cultivo para ver os custos asociados")
+  }
+  { tablacostes ColumnView
+    MoveScaled(4,40,89,23)
+    Sorted = True
+    Editable = True
+    Resizable = True
+  }
+  { TextLabel8 TextLabel
+    MoveScaled(4,63,20,4)
+    Text = ("Código Producto")
+  }
+  { txtcostescodigo TextBox
+    MoveScaled(4,66,14,4)
+    Enabled = False
+  }
+  { TextLabel10 TextLabel
+    MoveScaled(1,29,11,4)
+    Text = ("Código")
+  }
+  { txtcodigo TextBox
+    MoveScaled(1,32,10,4)
+    Enabled = False
+  }
+  { Button2 Button
+    MoveScaled(11,32,4,4)
+    Font = Font["Arial"]
+    Text = ("v")
+  }
+  { tmrecuperar #Timer
+    Delay = 500
+  }
+  { btvisualizaproductos Button
+    MoveScaled(18,66,4,4)
+    Text = ("v")
+  }
+  { Id TextLabel
+    MoveScaled(15,29,11,4)
+    Text = ("Descripción")
+  }
+  { txtdescripcion TextBox
+    MoveScaled(15,32,25,4)
+  }
+  { TextLabel9 TextLabel
+    MoveScaled(23,63,11,4)
+    Text = ("Descripción")
+  }
+  { txtcostesdescripcion TextBox
+    MoveScaled(23,66,33,4)
+  }
+  { tmrecuperar1 #Timer
+    Delay = 500
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(40,29,11,4)
+    Text = ("Hectareas")
+  }
+  { txthectareas TextBox
+    MoveScaled(41,32,8,4)
+    Alignment = Align.Right
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(50,29,16,4)
+    Text = ("Secano / Regadio")
+  }
+  { txtsecano ComboBox
+    MoveScaled(51,32,13,4)
+    List = [("Secano"), ("Regadio")]
+    Text = ("Secano")
+  }
+  { TextLabel11 TextLabel
+    MoveScaled(58,63,11,4)
+    Text = ("Unidades")
+  }
+  { txtcostesunidades TextBox
+    MoveScaled(58,66,9,4)
+    Alignment = Align.Right
+  }
+  { txtubicacion TextBox
+    MoveScaled(65,32,17,4)
+  }
+  { TextLabel12 TextLabel
+    MoveScaled(69,63,11,4)
+    Text = ("Coste")
+  }
+  { txtcostescoste TextBox
+    MoveScaled(69,66,11,4)
+    Alignment = Align.Right
+  }
+  { TextLabel6 TextLabel
+    MoveScaled(69,29,11,4)
+    Text = ("Ubicación")
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(82,63,10,4)
+    Text = ("Total")
+  }
+  { txtcostestotal TextBox
+    MoveScaled(82,66,11,4)
+    Alignment = Align.Right
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(83,29,12,4)
+    Text = ("Data Cultivo")
+  }
+  { txtdatacultivo TextBox
+    MoveScaled(83,32,11,4)
+    ReadOnly = True
+  }
+  { Label3 Label
+    MoveScaled(87,0,8,4)
+    Text = ("FILTRAR")
+  }
+  { Label2 Label
+    MoveScaled(94,48,23,3)
+    Text = ("COSTE X UD. PRODUCIDA")
+  }
+  { btengadir2 ToolButton
+    MoveScaled(96,60,7,7)
+    Font = Font["Arial"]
+    ToolTip = ("Gardar Custos do Cultivo")
+    Picture = Picture["icons/guardar.png"]
+  }
+  { txtcostetotal TextBox
+    MoveScaled(96,42,16,4)
+    Alignment = Align.Right
+  }
+  { txtcosteunitario TextBox
+    MoveScaled(96,51,17,4)
+    Alignment = Align.Right
+  }
+  { dcdatacultivo DateChooser
+    MoveScaled(96,8,34,20)
+    Visible = False
+    Font = Font["Arial"]
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(95,29,13,4)
+    Text = ("D. Recoleción")
+  }
+  { Label1 Label
+    MoveScaled(98,39,13,3)
+    Text = ("COSTE TOTAL")
+  }
+  { RadioButton1 RadioButton
+    MoveScaled(96,0,9,4)
+    Text = ("Todos")
+    Value = True
+  }
+  { txtdatarecolecion TextBox
+    MoveScaled(96,32,11,4)
+  }
+  { btcerrarcultivo Button
+    MoveScaled(105,60,25,7)
+    Font = Font["Helvetica Condensed,+2"]
+    ToolTip = ("Cerrar a Producción e pasar os datos a stock")
+    Text = ("Pechar Producción")
+    Picture = Picture["icons/avanzar.png"]
+    Border = False
+  }
+  { RadioButton2 RadioButton
+    MoveScaled(106,0,10,4)
+    Text = ("Abertos")
+  }
+  { TextLabel5 TextLabel
+    MoveScaled(109,29,11,4)
+    Text = ("Producción")
+  }
+  { txtproducion TextBox
+    MoveScaled(109,32,11,4)
+    Alignment = Align.Right
+  }
+  { RadioButton3 RadioButton
+    MoveScaled(117,0,15,4)
+    Text = ("Cerrados")
+  }
+  { tbinserir ToolButton
+    MoveScaled(121,30,5,5)
+    Enabled = False
+    ToolTip = ("Gardar cultivo")
+    Picture = Picture["icons/guardar.png"]
+    Border = True
+  }
+  { dcdatarecolecion DateChooser
+    MoveScaled(96,8,34,20)
+    Visible = False
+  }
+  { btmodificar ToolButton
+    MoveScaled(126,30,5,5)
+    Visible = False
+    Font = Font["Arial"]
+    ToolTip = ("Gardar Custos do Cultivo")
+    Picture = Picture["icons/modificar.png"]
+    Border = True
+  }
+  { tabla2 ColumnView
+    MoveScaled(24,47,33,14)
+    Visible = False
+    Sorted = True
+    Editable = True
+    Header = False
+    Resizable = True
+    AutoResize = False
+  }
+}

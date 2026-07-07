@@ -1,0 +1,305 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+
+Private valor3ugm As Float
+Private utas As Float
+Private produccion As Integer
+Private litrosleiteporvacaano As Integer
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+
+calcular_ugm()
+calcular_carga_gandeira()
+calcular_utas()
+produccion_poruta()
+litrosleitevacaano()
+litrosleiteporhectarea()
+concentradoporlitro()
+End
+
+
+Private Function calcular_ugm() As Boolean
+  Dim hresult As Result
+  Dim hresult2 As Result
+  Dim hresult3 As Result
+  
+  Dim datacalculo As Date
+  Dim dataactual As Date
+  Dim datacalculoinseminacion As Date
+  
+  Dim valor1ugm As Float
+  Dim valor2ugm As Float
+ 
+  
+  dataactual = Date(Now)
+  datacalculo = DateAdd(dataactual, gb.Month, -3)
+  datacalculoinseminacion = DateAdd(dataactual, gb.Month, 2)
+  If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento>&1", datacalculo)
+   Do While hResult.Available
+  
+       hresult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1", hresult["codigo"])
+          If (hresult2.Available = True) Then
+          Else
+           Inc valor1ugm
+               ' buscamos que falten non falten mais de dous meses para o parto e restamolo
+                 hresult3 = conn.hConn_gando.Exec("select * from inseminacion where data_parto<&1 and data_parto>&2", datacalculoinseminacion, dataactual)
+                  If (hresult3.Available = True) Then
+                  valor1ugm = valor1ugm - 1
+                  End If
+          End If
+  hresult.MoveNext
+  Loop
+conn.cb_kfactura()
+conn.CerrarC_gando()
+
+valor2ugm = valor1ugm * 0.7
+ 
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from gando")
+  Do While hResult.Available
+  hresult2 = conn.hConn_gando.Exec("select * from parto where codigo=&1", hresult["codigo"])
+   If (hresult2.Available = True) Then
+   Inc valor1ugm
+   Else
+    hresult3 = conn.hConn_gando.Exec("select * from inseminacion where data_parto<&1 and data_parto>&2", datacalculoinseminacion, dataactual)
+    If (hresult3.Available = True) Then
+    Inc valor1ugm
+    End If
+   End If
+  hresult.MoveNext
+  Loop
+valor3ugm = valor2ugm + valor3ugm
+txtugm.Text = Format$(valor3ugm, "-#0.###")
+
+'CATCH 
+' frmerro.textoerro = "Erro NON determinado"
+'    frmerro.codigoerro = "0104"
+'    frmerro.Show
+End
+
+
+Private Function calcular_carga_gandeira() As Boolean
+Dim valor1carga As Float
+
+Try valor1carga = valor3ugm / frminicial.SAU
+Try txtcg.Text = Format$(valor1carga, "-#0.###")
+
+
+If (valor1carga < 2) Then
+LBLUGM.Text = "Baixa (Extensiva)"
+End If
+If (valor1carga > 1.999 And valor1carga < 3.5) Then
+LBLUGM.Text = "Media"
+End If
+If (valor1carga > 3.4999 And valor1carga < 5) Then
+LBLUGM.Text = "Alta"
+End If
+If (valor1carga > 4.9999) Then
+LBLUGM.Text = "Alta (Intensiva)"
+End If
+
+'CATCH 
+'  frmerro.textoerro = "Erro NON determinado"
+'    frmerro.codigoerro = "0105"
+'    frmerro.Show
+
+End
+
+Private Function calcular_utas() As Boolean
+Dim hresult As Result
+Dim xornada As Integer
+
+If conn.cb_gf() Then Return
+ hResult = conn.hConn_gf.Exec("select * from persoal")
+ Do While hresult.Available
+ xornada = xornada + CFloat(hresult["xornada"])
+  hresult.MoveNext
+ Loop
+ utas = xornada / 8
+ txtutas.Text = Format$(utas, "-#0.###")
+
+'CATCH 
+' frmerro.textoerro = "Erro NON determinado"
+'    frmerro.codigoerro = "0106"
+'    frmerro.Show
+
+conn.CerrarC_gf()
+
+End
+
+Private Function produccion_poruta() As Boolean
+Dim hresult As Result
+Dim hresult2 As Result
+Dim data As Date
+Dim data_filtrado As Date
+
+Dim produccionporuta As Float
+Dim ugmporuta As Float
+
+
+data = Date(Now)
+data_filtrado = "01/01/" & Year(data)
+ 
+ If conn.cb_kfactura() Then Return
+  hresult = conn.hConn_kfactura.Exec("select * from ventas where data>&1", data_filtrado)
+  Do While hresult.Available
+     hResult2 = conn.hConn_kfactura.Exec("select * from lineaventas where factura=&1 and conta=&2", hresult["factura"], "70%")
+      Do While hresult2.Available
+      produccion = produccion + hresult2["uds"]
+      hresult2.MoveNext
+      Loop
+  hresult.MoveNext
+ Loop
+Try produccionporuta = produccion / utas
+txtproduporuta.Text = Format$(produccionporuta, "-#0.###")
+
+If (produccionporuta < 150) Then
+lblutas.Text = "Baixo"
+End If
+If (produccionporuta > 149.999 And produccionporuta < 225) Then
+lblutas.Text = "Media"
+End If
+If (produccionporuta > 224.999 And produccionporuta < 300) Then
+lblutas.Text = "Alta"
+End If
+If (produccionporuta > 299.999) Then
+lblutas.Text = "Moi Alta"
+End If
+
+'calculamos o seguinte indice
+Try ugmporuta = valor3ugm / utas
+txtugmporuta.Text = Format$(ugmporuta, "-#0.###")
+
+If (ugmporuta < 25) Then
+lblugmporuta.Text = "Baixa"
+End If
+If (ugmporuta > 24.999 And ugmporuta < 35) Then
+lblugmporuta.Text = "Media"
+End If
+If (ugmporuta > 34.999 And ugmporuta < 50) Then
+lblugmporuta.Text = "Alta"
+End If
+If (ugmporuta > 49.999) Then
+lblugmporuta.Text = "Moi alta (Intensiva)"
+End If
+
+conn.CerrarC_kfactura()
+
+'CATCH 
+' frmerro.textoerro = "Erro NON determinado"
+'    frmerro.codigoerro = "0107"
+'    frmerro.Show
+
+End
+
+Private Function litrosleitevacaano() As Boolean
+Dim mesanterior As Integer
+Dim hresult As Result
+Dim ano As Integer
+Dim vacasenlactacion As Integer
+
+mesanterior = Month(Date(Now))
+Dec mesanterior
+ano = Year(Date(Now))
+If conn.cb_gando() Then Return
+  hresult = conn.hConn_gando.Exec("select * from lactacion where mes=&1 and ano=&2", mesanterior, ano)
+  Do While hresult.Available
+  Inc vacasenlactacion
+  hresult.MoveNext
+  Loop
+ Try litrosleiteporvacaano = produccion / vacasenlactacion
+  txtlitrosvacaano.Text = Format$(litrosleiteporvacaano, "-#0.###")
+  
+If (litrosleiteporvacaano < 6000) Then
+lbllitrosvacaano.Text = "Baixo (Moito forraxe na ración ou mala xenética)"
+End If
+If (litrosleiteporvacaano > 5999.999 And litrosleiteporvacaano < 7500) Then
+lbllitrosvacaano.Text = "Medio (Pouca cantidade de concentrado ou mala xenética)"
+End If
+If (litrosleiteporvacaano > 7499.999 And litrosleiteporvacaano < 9500) Then
+lbllitrosvacaano.Text = "Alto (Moito concentrado ou boa xenética)"
+End If
+If (litrosleiteporvacaano > 9499.999) Then
+lbllitrosvacaano.Text = "Moi Alto (Alta cantidade de concentrado ou moi boa xenética)"
+End If
+
+conn.CerrarC_gando()
+
+'CATCH 
+' frmerro.textoerro = "Erro NON determinado"
+'    frmerro.codigoerro = "0108"
+'    frmerro.Show
+
+End
+
+Private Function litrosleiteporhectarea() As Boolean
+Dim litrosleiteporsau As Float
+
+Try litrosleiteporsau = litrosleiteporvacaano / frminicial.SAU
+txtlitroshectarea.Text = Format$(litrosleiteporsau, "-#0.###")
+
+If (litrosleiteporsau < 15000) Then
+lbllitroshectarea.Text = "Baixo"
+End If
+If (litrosleiteporsau > 14999.999 And litrosleiteporsau < 27000) Then
+lbllitroshectarea.Text = "Medio"
+End If
+If (litrosleiteporsau > 26999.999 And litrosleiteporsau < 40000) Then
+lbllitroshectarea.Text = "Alto"
+End If
+If (litrosleiteporsau > 39999.999) Then
+lbllitroshectarea.Text = "Moi Alto"
+End If
+
+  
+' CATCH 
+' frmerro.textoerro = "Erro NON determinado"
+'    frmerro.codigoerro = "0109"
+'    frmerro.Show
+ 
+End
+Private Function concentradoporlitro() As Boolean
+Dim hresult As Result
+Dim total_compras_concentrado As Float
+Dim total_produccion_leite As Float
+
+  If conn.cb_kfactura() Then Return
+  hresult = conn.hConn_kfactura.Exec("select * from lineafactura where conta>&1 AND conta<&2", "100999", "102000")
+  Do While hresult.Available
+Try total_compras_concentrado = total_compras_concentrado + hresult["uds"]
+  hresult.MoveNext
+  Loop
+  
+  If conn.cb_gando() Then Return
+  hresult = conn.hConn_gando.Exec("select * from lactacion")
+  Do While hresult.Available
+  total_produccion_leite = total_produccion_leite + (hresult["leite"] * 30)
+  hresult.MoveNext
+  Loop
+ Try txtconcentradolitroleite.Text = Format$(total_compras_concentrado / total_produccion_leite, "-#0.###")
+  
+  conn.CerrarC_gando()
+
+' CATCH 
+'  frmerro.textoerro = "Erro NON determinado"
+'    frmerro.codigoerro = "0110"
+'    frmerro.Show
+ 
+End
+
+Public Sub txtconcentradolitroleite_KeyPress()
+
+  
+
+End

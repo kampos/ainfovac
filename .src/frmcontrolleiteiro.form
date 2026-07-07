@@ -1,0 +1,247 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,122,57)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Datos de Produción Láctea - Control Leiteiro")
+  Icon = Picture["icons/24-controlleiteiro.png"]
+  Resizable = False
+  SkipTaskbar = True
+  { Tabla ColumnView
+    MoveScaled(8,0,114,51)
+    Expand = True
+    Sorted = True
+    Editable = True
+    Resizable = True
+  }
+  { tmweb #Timer
+    #MoveScaled(111,22)
+  }
+  { Timer1 #Timer
+    #MoveScaled(111,13)
+  }
+  { pnestado Panel
+    MoveScaled(38,15,42,19)
+    Visible = False
+    { txtestado TextLabel
+      MoveScaled(1,1,40,8)
+      Border = Border.Plain
+      Text = ("Intentando Conectar co Control Leiteiro")
+      Alignment = Align.Center
+    }
+    { btcancelar Button
+      MoveScaled(1,13,10,4)
+      Visible = False
+      Text = ("Cancelar")
+    }
+    { pbar ProgressBar
+      MoveScaled(0,10,42,3)
+      Label = False
+    }
+  }
+  { pnamao Panel
+    MoveScaled(-1,57,135,20)
+    { txtcrotal TextBox
+      MoveScaled(6,10,17,4)
+    }
+    { cbnome ComboBox
+      MoveScaled(25,10,33,4)
+    }
+    { txtdata TextBox
+      MoveScaled(6,4,19,4)
+      ReadOnly = True
+    }
+    { txtleite TextBox
+      MoveScaled(59,10,7,4)
+    }
+    { txtgrasa TextBox
+      MoveScaled(67,10,5,4)
+    }
+    { txtproteina TextBox
+      MoveScaled(72,10,5,4)
+    }
+    { txt11 TextBox
+      MoveScaled(77,10,5,4)
+      Visible = False
+    }
+    { txtrcs TextBox
+      MoveScaled(82,10,8,4)
+    }
+    { btengadirtabla Button
+      MoveScaled(91,10,4,4)
+      Picture = Picture["icons/ok_small.jpg"]
+    }
+    { Label3 Label
+      MoveScaled(25,8,9,2)
+      Text = ("Nome")
+    }
+    { txt3 TextBox
+      MoveScaled(111,9,9,4)
+      Visible = False
+    }
+    { txt4 TextBox
+      MoveScaled(111,12,9,4)
+      Visible = False
+    }
+    { txt5 TextBox
+      MoveScaled(111,15,9,4)
+      Visible = False
+    }
+    { Label7 Label
+      MoveScaled(6,2,7,2)
+      Text = ("F.CONT")
+    }
+    { Label9 Label
+      MoveScaled(73,8,4,2)
+      Text = ("%P")
+    }
+    { Label10 Label
+      MoveScaled(68,8,4,2)
+      Text = ("%G")
+    }
+    { Label11 Label
+      MoveScaled(59,8,5,2)
+      Text = ("Leite")
+    }
+    { txt7 TextBox
+      MoveScaled(116,18,4,4)
+      Visible = False
+    }
+    { Label12 Label
+      MoveScaled(113,19,4,3)
+      Visible = False
+      Text = ("NC")
+    }
+    { Label8 Label
+      MoveScaled(78,8,4,2)
+      Visible = False
+      Text = ("%L")
+    }
+    { Label13 Label
+      MoveScaled(83,8,4,2)
+      Text = ("RCS")
+    }
+    { txt15 TextBox
+      MoveScaled(116,4,7,4)
+      Visible = False
+    }
+    { txt14 TextBox
+      MoveScaled(109,4,7,4)
+      Visible = False
+    }
+    { txt13 TextBox
+      MoveScaled(103,4,6,4)
+      Visible = False
+    }
+    { Label14 Label
+      MoveScaled(103,2,4,3)
+      Visible = False
+      Text = ("DIAS")
+    }
+    { Label15 Label
+      MoveScaled(109,2,6,3)
+      Visible = False
+      Text = ("LC_AC")
+    }
+    { Label16 Label
+      MoveScaled(116,2,7,3)
+      Visible = False
+      Text = ("%G_AC")
+    }
+    { txt16 TextBox
+      MoveScaled(123,4,7,4)
+      Visible = False
+    }
+    { Label17 Label
+      MoveScaled(123,2,7,3)
+      Visible = False
+      Text = ("%P_AC")
+    }
+    { txt17 TextBox
+      MoveScaled(130,4,7,4)
+      Visible = False
+    }
+    { Label18 Label
+      MoveScaled(130,2,7,3)
+      Visible = False
+      Text = ("%L_AC")
+    }
+    { tbcerrar2 ToggleButton
+      MoveScaled(126,0,3,2)
+      Text = ("X")
+    }
+    { Label2 Label
+      MoveScaled(6,8,8,2)
+      Text = ("Crotal")
+    }
+    { dcdata DateChooser
+      MoveScaled(25,0,34,18)
+      Visible = False
+      Font = Font["Arial"]
+    }
+  }
+  { txtdatadocontrol TextBox
+    MoveScaled(105,52,16,4)
+    Border = False
+  }
+  { Label4 Label
+    MoveScaled(92,52,13,4)
+    Text = ("Data do Control")
+  }
+  { pnmanual Panel
+    MoveScaled(20,4,84,47)
+    Visible = False
+    { filec FileChooser
+      MoveScaled(1,4,82,35)
+    }
+    { Label1 Label
+      MoveScaled(1,1,75,4)
+      Font = Font["Bold"]
+      Text = ("Seleccione o ficheiro cos datos do Control Leiteiro")
+    }
+    { Button1 Button
+      MoveScaled(76,39,7,7)
+      ToolTip = ("Procesar")
+      Picture = Picture["icons/avanzar.png"]
+    }
+    { tbcerrar ToggleButton
+      MoveScaled(78,0,3,2)
+      Text = ("X")
+    }
+  }
+  { txtnontraspasos TextLabel
+    MoveScaled(8,0,115,57)
+    Visible = False
+    Background = Color.Background
+    Text = ("TextLabel1")
+  }
+  { Panel1 Panel
+    MoveScaled(0,0,8,58)
+    { btdiscoduro2 ToolButton
+      MoveScaled(1,2,6,6)
+      ToolTip = ("Descargar os datos da Internete")
+      Picture = Picture["icons/download.png"]
+    }
+    { btdiscoduro ToolButton
+      MoveScaled(1,12,6,6)
+      ToolTip = ("Cargar os Datos dende o disco duro")
+      Picture = Picture["icons/cargardisco.png"]
+    }
+    { btmanual ToolButton
+      MoveScaled(1,22,6,6)
+      ToolTip = ("Introducir os datos manualmente")
+      Picture = Picture["icons/engadir.png"]
+    }
+    { tgbgardar ToolButton
+      MoveScaled(1,33,6,6)
+      ToolTip = ("Gardar os Datos")
+      Picture = Picture["icons/guardar.png"]
+    }
+  }
+  { Editor1 TextEdit
+    MoveScaled(2,85,136,31)
+  }
+  { Editor2 TextEdit
+    MoveScaled(9,90,136,31)
+  }
+}

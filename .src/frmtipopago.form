@@ -1,0 +1,45 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,32,36)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("Seleccione Forma de Pago")
+  Icon = Picture["logos/ainfovac.xpm"]
+  Resizable = False
+  { rb1 RadioButton
+    MoveScaled(10,7,17,4)
+    Text = ("Contado")
+  }
+  { rb2 RadioButton
+    MoveScaled(10,11,17,4)
+    Text = ("10 Días")
+  }
+  { rb3 RadioButton
+    MoveScaled(10,15,17,4)
+    Text = ("30 Días")
+  }
+  { rb4 RadioButton
+    MoveScaled(10,19,17,4)
+    Text = ("45 Días")
+  }
+  { rb5 RadioButton
+    MoveScaled(10,23,17,4)
+    Text = ("60 Días")
+  }
+  { rb7 RadioButton
+    MoveScaled(10,31,17,4)
+    Text = ("120 Días")
+  }
+  { rb6 RadioButton
+    MoveScaled(10,27,17,4)
+    Text = ("90 Días")
+  }
+  { Panel1 Panel
+    MoveScaled(0,0,4,36)
+  }
+  { rb0 RadioButton
+    MoveScaled(7,2,21,4)
+    Text = ("Escolla forma de Pago")
+    Value = True
+  }
+}

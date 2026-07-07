@@ -1,0 +1,335 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim x As Integer
+
+  lbano.Add(Year(Now))
+  For x = 1 To 31
+  lbano.Add(Year(Now) - x)
+  Next
+
+End
+
+Public Sub lbano_Click()
+Dim hResult As Result
+Dim clave As String
+Dim data1 As Date
+Dim data2 As Date
+
+cvcultivos.Clear
+
+data1 = "1/1/" & lbano.Text
+data2 = "12/31/" & lbano.Text & " 23:59:59"
+  cvcultivos.Columns.Count = 2
+  cvcultivos.Columns[0].Width = 0
+  
+If conn.cb_cultivos2() Then Return
+hResult = conn.hConn_cultivos2.Exec("select * from cultivos where datainicio>=&1 and datafin<=&2", data1, data2)
+Do While hResult.Available
+Clave = hResult["id"]
+  cvcultivos.Add(Clave, Clave)
+  cvcultivos[Clave][1] = hResult["descricion"]
+
+hResult.MoveNext
+Loop
+End
+
+Public Sub lbcultivos_Click()
+
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Cultivos.htm"
+  Me.center
+  printit(False)
+
+End
+
+
+
+
+
+
+
+
+
+
+
+Public Sub header()
+Dim titulo As String
+
+titulo = cvcultivos.Current[1]
+Print #hFile, "<head> "
+Print #hFile, "<meta http-equiv='Content-Type' content='text/html; charset=ISO-8859-1' />"
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='4' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='9' class='header'>" & titulo & "</td>"
+Print #hFile, "    <td class='header'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png' height='28' width='90 align='right'" & "</td>"
+Print #hFile, "  </tr> "
+
+ 
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String, p7 As String, p8 As String, p9 As String, p10 As String, p11 As String, p12 As String, p13 As String, p14 As String, p15 As String, p16 As String, p17 As String)
+Print #hFile, "  <tr " & cor_fila & "> "
+Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p3 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p4 & "</td>"
+Print #hFile, "    <td align='right' class='cuadros'>" & p5 & "</td>"
+Print #hFile, "    <td align='right' class='cuadros'>" & p6 & "</td>"
+Print #hFile, "    <td align='right' class='cuadros'>" & p7 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p8 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p9 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p10 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p11 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p12 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p13 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p14 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p15 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p16 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p17 & "</td>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim total As Float
+
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+       header()
+
+
+'COSTES DE MAQUINARIA
+colorear = "bgcolor='#FFFFFF'"
+total = 0
+Print #hFile, "  <tr bgcolor='#FFFFFF'> "
+Print #hFile, "    <td colspan='17' class='cuadros2'> CUSTOS DE MAQUINARIA </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr bgcolor='#FFFFFF'> "
+Print #hFile, "    <td class='cuadros2'> DATA </td>"
+Print #hFile, "    <td class='cuadros2'> MAQUINA</td>"
+Print #hFile, "    <td class='cuadros2'> UDS </td>"
+Print #hFile, "    <td class='cuadros2'> PREZO </td>"
+Print #hFile, "    <td class='cuadros2'> COSTE </td>"
+Print #hFile, "    <td class='cuadros2'> OBSERVACIONS</td>"
+Print #hFile, "  </tr> "
+If conn.cb_cultivos2() Then Return
+hResult = conn.hConn_cultivos2.Exec("select * from maquinaria where cultivo=&1", cvcultivos.Current[0])
+      Do While hResult.Available
+      content(CStr(colorear), Format$(hResult["2"], "dd/mm/yyyy"), hResult["3"], hResult["4"], hResult["5"], hResult["6"],
+      hResult["7"], "", "", "", "", "", "", "", "", "", "", "")
+     Try total = total + hResult["6"]
+      hResult.MoveNext
+     
+      Loop
+      content(CStr(colorear), "", "", "", "TOTAL  ", total,
+      "", "", "", "", "", "", "", "", "", "", "", "")
+      
+'COSTES DE FERTILIZACION
+total = 0
+ colorear = "bgcolor='#EDEDED'"
+Print #hFile, "  <tr bgcolor='#EDEDED'> "
+Print #hFile, "    <td colspan='17' class='cuadros2'> CUSTOS DE FERTILIZACION </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr bgcolor='#EDEDED'> "
+Print #hFile, "    <td class='cuadros2'> DATA </td>"
+Print #hFile, "    <td class='cuadros2'> PRODUTO</td>"
+Print #hFile, "    <td class='cuadros2'> UDS </td>"
+Print #hFile, "    <td class='cuadros2'> PREZO </td>"
+Print #hFile, "    <td class='cuadros2'> COSTE </td>"
+Print #hFile, "    <td class='cuadros2'> ESTADO</td>"
+Print #hFile, "    <td class='cuadros2'> TIPO</td>"
+Print #hFile, "    <td class='cuadros2'> SUP.</td>"
+Print #hFile, "    <td class='cuadros2'> KG</td>"
+Print #hFile, "    <td class='cuadros2'> N</td>"
+Print #hFile, "    <td class='cuadros2'> PO</td>"
+Print #hFile, "    <td class='cuadros2'> KO</td>"
+Print #hFile, "    <td class='cuadros2'> MG</td>"
+Print #hFile, "    <td class='cuadros2'> CA</td>"
+Print #hFile, "    <td class='cuadros2'> OUTROS</td>"
+Print #hFile, "  </tr> "
+If conn.cb_cultivos2() Then Return
+hResult = conn.hConn_cultivos2.Exec("select * from fertilizacion where cultivo=&1", cvcultivos.Current[0])
+      Do While hResult.Available
+      content(CStr(colorear), Format$(hResult["2"], "dd/mm/yyyy"), hResult["3"], hResult["4"], hResult["5"], hResult["6"],
+      hResult["7"], hResult["8"], hResult["9"], hResult["10"], hResult["11"], hResult["12"],
+      hResult["13"], hResult["14"], hResult["15"], hResult["16"], "", "")
+       Try total = total + hResult["6"]
+      hResult.MoveNext
+      Loop
+        content(CStr(colorear), "", "", "", "TOTAL  ", total,
+      "", "", "", "", "", "", "", "", "", "", "", "")
+      
+'COSTES DE FITOSANITARIOS
+total = 0
+colorear = "bgcolor='#FFFFFF'"
+Print #hFile, "  <tr bgcolor='#FFFFFF'> "
+Print #hFile, "    <td colspan='17' class='cuadros2'> CUSTOS DE FITOSANITARIOS </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr bgcolor='#FFFFFF'> "
+Print #hFile, "    <td class='cuadros2'> DATA </td>"
+Print #hFile, "    <td class='cuadros2'> PRODUTO</td>"
+Print #hFile, "    <td class='cuadros2'> UDS </td>"
+Print #hFile, "    <td class='cuadros2'> PREZO </td>"
+Print #hFile, "    <td class='cuadros2'> COSTE </td>"
+Print #hFile, "    <td class='cuadros2'> ESTADO</td>"
+Print #hFile, "    <td class='cuadros2'> PRAGA</td>"
+Print #hFile, "    <td class='cuadros2'> TRA.</td>"
+Print #hFile, "    <td class='cuadros2'> SUP.</td>"
+Print #hFile, "    <td class='cuadros2'> OBS.</td>"
+Print #hFile, "  </tr> "
+If conn.cb_cultivos2() Then Return
+hResult = conn.hConn_cultivos2.Exec("select * from fitosanitarios where cultivo=&1", cvcultivos.Current[0])
+      Do While hResult.Available
+      content(CStr(colorear), Format$(hResult["2"], "dd/mm/yyyy"), hResult["3"], hResult["4"], hResult["5"], hResult["6"],
+      hResult["7"], hResult["8"], hResult["9"], hResult["10"], hResult["11"], "", "", "", "", "", "", "")
+       Try total = total + hResult["6"]
+      hResult.MoveNext
+      Loop
+        content(CStr(colorear), "", "", "", "TOTAL  ", total,
+      "", "", "", "", "", "", "", "", "", "", "", "")
+      
+
+'COSTES DE SEMILLAS
+total = 0
+ colorear = "bgcolor='#EDEDED'"
+Print #hFile, "  <tr bgcolor='#EDEDED'> "
+Print #hFile, "    <td colspan='17' class='cuadros2'> CUSTOS DE SEMILLAS </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr bgcolor='#EDEDED'> "
+Print #hFile, "    <td class='cuadros2'> DATA </td>"
+Print #hFile, "    <td class='cuadros2'> PRODUTO</td>"
+Print #hFile, "    <td class='cuadros2'> UDS </td>"
+Print #hFile, "    <td class='cuadros2'> PREZO </td>"
+Print #hFile, "    <td class='cuadros2'> COSTE </td>"
+Print #hFile, "    <td class='cuadros2'> OBSERVACIONS</td>"
+Print #hFile, "  </tr> "
+If conn.cb_cultivos2() Then Return
+hResult = conn.hConn_cultivos2.Exec("select * from semillas where cultivo=&1", cvcultivos.Current[0])
+      Do While hResult.Available
+      content(CStr(colorear), Format$(hResult["2"], "dd/mm/yyyy"), hResult["3"], hResult["4"], hResult["5"], hResult["6"],
+      hResult["7"], "", "", "", "", "", "", "", "", "", "", "")
+       Try total = total + hResult["6"]
+      hResult.MoveNext
+      Loop
+        content(CStr(colorear), "", "", "", "TOTAL  ", total,
+      "", "", "", "", "", "", "", "", "", "", "", "")
+      
+'COSTES DE PERSONAL
+total = 0
+colorear = "bgcolor='#FFFFFF'"
+Print #hFile, "  <tr bgcolor='#FFFFFF'> "
+Print #hFile, "    <td colspan='17' class='cuadros2'> CUSTOS DE PERSONAL </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr bgcolor='#FFFFFF'> "
+Print #hFile, "    <td class='cuadros2'> DATA </td>"
+Print #hFile, "    <td class='cuadros2'> TRABALLADOR</td>"
+Print #hFile, "    <td class='cuadros2'> UDS </td>"
+Print #hFile, "    <td class='cuadros2'> PREZO </td>"
+Print #hFile, "    <td class='cuadros2'> COSTE </td>"
+Print #hFile, "    <td class='cuadros2'> OBSERVACIONS</td>"
+Print #hFile, "  </tr> "
+If conn.cb_cultivos2() Then Return
+hResult = conn.hConn_cultivos2.Exec("select * from personal where cultivo=&1", cvcultivos.Current[0])
+      Do While hResult.Available
+      content(CStr(colorear), Format$(hResult["2"], "dd/mm/yyyy"), hResult["3"], hResult["4"], hResult["5"], hResult["6"],
+      hResult["7"], "", "", "", "", "", "", "", "", "", "", "")
+       Try total = total + hResult["6"]
+      hResult.MoveNext
+      Loop
+        content(CStr(colorear), "", "", "", "TOTAL  ", total,
+      "", "", "", "", "", "", "", "", "", "", "", "")
+      
+'COSTES DE OUTROS
+total = 0
+ colorear = "bgcolor='#EDEDED'"
+Print #hFile, "  <tr bgcolor='#EDEDED'> "
+Print #hFile, "    <td colspan='17' class='cuadros2'> OUTROS CUSTOS </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr bgcolor='#EDEDED'> "
+Print #hFile, "    <td class='cuadros2'> DATA </td>"
+Print #hFile, "    <td class='cuadros2'> PRODUTO</td>"
+Print #hFile, "    <td class='cuadros2'> UDS </td>"
+Print #hFile, "    <td class='cuadros2'> PREZO </td>"
+Print #hFile, "    <td class='cuadros2'> COSTE </td>"
+Print #hFile, "    <td class='cuadros2'> OBSERVACIONS</td>"
+Print #hFile, "  </tr> "
+If conn.cb_cultivos2() Then Return
+hResult = conn.hConn_cultivos2.Exec("select * from outros where cultivo=&1", cvcultivos.Current[0])
+      Do While hResult.Available
+      content(CStr(colorear), Format$(hResult["2"], "dd/mm/yyyy"), hResult["3"], hResult["4"], hResult["5"], hResult["6"],
+      hResult["7"], "", "", "", "", "", "", "", "", "", "", "")
+       Try total = total + hResult["6"]
+      hResult.MoveNext
+      Loop
+        content(CStr(colorear), "", "", "", "TOTAL  ", total,
+      "", "", "", "", "", "", "", "", "", "", "", "")
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      footer
+      Close #hFile
+      'show the report !
+       If (rbpdf.Value = True) Then
+       Exec ["weasyprint", flname, System.User.Home &/ ".ainfovac/informes/cultivosgastos.pdf"] Wait
+        Wait 1.0
+        Exec ["evince", System.User.Home &/ ".ainfovac/informes/cultivosgastos.pdf"]
+      End If
+      If (rbcalc.Value = True) Then
+                  Exec ["libreoffice", "-calc", flname]
+  End If
+conn.CerrarC_cultivos()
+Me.Close
+End
+
+
+
+Public Sub Button1_Click()
+If (cvcultivos.Current = Null) Then
+Else
+
+
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Cultivos.htm"
+  printit(False)
+End If
+End

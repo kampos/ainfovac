@@ -1,0 +1,26 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(42.8889,19.2222,106,61)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("Lista de Parcelas")
+  Icon = Picture["logos/ainfovac.xpm"]
+  { Tabla ColumnView
+    MoveScaled(8,0,82,52)
+    Font = Font["10"]
+    Sorted = True
+  }
+  { Panel1 Panel
+    MoveScaled(0,0,8,52)
+    { btengadir ToolButton
+      MoveScaled(1,1,6,6)
+      ToolTip = ("Nova Análise")
+      Picture = Picture["icons/engadir.png"]
+    }
+    { btparcela ToolButton
+      MoveScaled(1,12,6,6)
+      ToolTip = ("CULTIVOS")
+      Picture = Picture["icons/cultivos.png"]
+    }
+  }
+}

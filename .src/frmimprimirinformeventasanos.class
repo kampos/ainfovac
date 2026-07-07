@@ -1,0 +1,231 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+
+Public Sub header()
+ Print #hFile, "<head> "
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='1' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='7'class='header3'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png'" & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='7' class='header3'>Ventas a  " & cbproovedor.Text & "  dende o  " & txtdatamaior.Text & "  ata o  " & txtdatamenor.Text & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td width='110' class='cuadros'> FACTURA </td>"
+Print #hFile, "    <td width='95' class='cuadros'> DATA</td>"
+Print #hFile, "    <td width='81' class='cuadros'> CLIENTE </td>"
+Print #hFile, "    <td class='cuadros2'><div align='right'> IVE</div> </td>"
+Print #hFile, "    <td class='cuadros2'><div align='right'> SUBTOTAL </div></td>"
+Print #hFile, "    <td class='cuadros2'><div align='right'> TOTAL</div></td>"
+Print #hFile, "    <td class='cuadros2'><div align='right'> COBRADO </div></td>"
+Print #hFile, "  </tr> "
+ 
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String, p7 As String)
+Print #hFile, "  <tr " & cor_fila & "> "
+Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p3 & "</td>"
+Print #hFile, "    <td align='Right' class='cuadros'>" & p4 & "</div></td>"
+Print #hFile, "    <td align='Right' class='cuadros'>" & p5 & "</div></td>"
+Print #hFile, "    <td align='Right' class='cuadros'>" & p6 & "</div></td>"
+Print #hFile, "    <td align='Center' class='cuadros'>" & p7 & "</td>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim numcolor As Integer
+
+
+Dim totalive As Float
+Dim totalsubtotal As Float
+Dim totaltotal As Float
+
+numcolor = 0
+If conn.cb_kfactura() Then Return
+
+ hResult = conn.hConn_kfactura.Exec("select * from ventas where cliente=&1 and data>=&2 and data<=&3 and total>=&4", cbproovedor_cif.text, dcdata.Value, dcdata2.Value, txttotalmaior.text)
+
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+      header()
+      Do While hResult.Available
+        colorear = "bgcolor='#FFFFFF'"
+       'imos colorear
+        If numcolor = 1 Then
+        colorear = "bgcolor='#EDEDED'"
+        numcolor = -1
+        End If
+        'imprimimos o contido
+       content(CStr(colorear), CStr(hResult["factura"]), Format$(hResult["data"], "dd/mm/yyyy"), CStr(hResult["cliente"]), Format$(hResult["ive"], "#.###"), Format$(hResult["subtotal"], "#.###"), Format$(hResult["total"], "#.###"), CStr(hResult["cobrado"]))
+     
+  totalive = totalive + hResult["ive"]
+ totalsubtotal = totalsubtotal + hResult["subtotal"]
+ totaltotal = totaltotal + hResult["total"]
+   hResult.MoveNext
+ Inc numcolor
+ 
+      Loop
+        content(CStr(colorear), "", "", "TOTAL", Format$(totalive, "#.###"), Format$(totalsubtotal, "#.###"), Format$(totaltotal, "#.###"), "")
+      totalive = 0
+      totalsubtotal = 0
+      totaltotal = 0
+        footer
+      Close #hFile
+      'show the report !
+       If (rbpdf.Value = True) Then
+       Dim sEntrada As String
+     Dim sSalida As String
+     
+     ' Definimos las rutas exactas
+     sEntrada = flname
+     sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+     
+     ' Borramos cualquier PDF previo por si acaso
+     Try Kill sSalida
+     
+     ' Ejecutamos la conversión. 
+     ' WeasyPrint no tiene problemas leyendo carpetas ocultas.
+     ' Sintaxis: weasyprint [entrada.html] [salida.pdf]
+     
+     Exec ["weasyprint", sEntrada, sSalida] Wait
+     
+     ' Verificación de seguridad
+     If Exist(sSalida) Then
+        ' Pequeña pausa para asegurar que el sistema de archivos terminó de escribir
+        Wait 0.5
+        Exec ["xdg-open", sSalida]
+     Else
+        Message.Error("Error crítico: WeasyPrint no generó el archivo." & gb.NewLine & "Asegúrate de haber instalado: sudo apt install weasyprint")
+     End If
+
+  Else If (rbcalc.Value = True) Then
+     ' Si es Calc, abrimos LibreOffice
+     Exec ["libreoffice", "-calc", flname]
+  End If
+  
+  ' Cerramos conexiones y formulario
+  conn.CerrarC_gf()
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+completar_combo()
+txtdatamenor.Text = Format$(dcdata.Value, "dd/mm/yyyy")
+txtdatamaior.Text = Format$(dcdata.Value, "dd/mm/yyyy")
+End
+
+Public Sub Button1_Click()
+
+Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Informe_Ventas.htm"
+
+  Me.center
+Try printit(False)
+
+End
+
+Private Function completar_combo() As Boolean
+  Dim hResult As Result
+ Dim posicion As Integer
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   cbproovedor.Add("Escoller", 0)
+   'fin
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from cliente")
+  Do While hResult.Available
+  cbproovedor.Add(hResult["razon_social"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+
+Loop
+ 
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub txtdatamaior_GotFocus()
+
+  
+ Try dcdata2.Visible = False
+  dcdata.Visible = True
+
+End
+
+Public Sub txtdatamenor_GotFocus()
+
+  Try dcdata.Visible = False
+
+  dcdata2.Visible = True
+
+
+End
+
+
+Public Sub dcdata2_Change()
+
+Try txtdatamenor.Text = Format$(dcdata2.Value, "dd/mm/yyyy")
+
+
+End
+
+Public Sub dcdata_Change()
+
+ Try txtdatamaior.Text = Format$(dcdata.Value, "dd/mm/yyyy")
+
+
+
+End
+
+Public Sub txttotalmaior_GotFocus()
+ 
+ Try dcdata.Visible = False
+ Try dcdata2.Visible = False
+
+End
+
+Public Sub txttotalmenor_GotFocus()
+
+ Try dcdata.Visible = False
+ Try dcdata2.Visible = False
+
+End
+
+Public Sub cbproovedor_Change()
+Dim hResult As Result
+
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from cliente where razon_social=&1", cbproovedor.Text)
+  If (hResult.Available = True) Then cbproovedor_cif.Text = hResult["dni"]
+  
+End

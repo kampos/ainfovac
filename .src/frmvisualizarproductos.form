@@ -1,0 +1,14 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,45,44)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Produtos")
+  Icon = Picture["logos/ainfovac.xpm"]
+  Resizable = False
+  Stacking = Window.Above
+  { Tabla ColumnView
+    MoveScaled(0,0,45,44)
+    Sorted = True
+  }
+}

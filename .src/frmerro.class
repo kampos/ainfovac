@@ -1,0 +1,113 @@
+' Gambas class file
+
+' Gambas class file
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public textoerro As String
+Public codigoerro As String
+Public direccion As String
+
+Public Sub Form_Resize()
+
+
+End
+
+Public Sub webTest_Change()
+
+'  txtLink.Text = LAST.Path
+  
+End
+
+Public Sub webTest_Click()
+
+ ' txtLink.Text = LAST.Link
+  
+End
+
+Public Sub webTest_Link()
+
+ ' lblLink.Text = LAST.Link
+'
+End
+
+Public Sub txtLink_Activate()
+
+  Dim sPath As String
+  
+'  sPath = txtLink.Text
+  If Not (sPath Like "http://*") Then sPath = "http://" & sPath
+
+  'webTest.Path = Trim(sPath)
+
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+ 
+ Me.Center
+ txtnombre.Text = "Codigo-Erro:" & frmerro.codigoerro & "(Texto-Erro:" & frmerro.textoerro & ")"
+
+End
+
+
+Public Sub btenviar_Click()
+Dim sMailTo As String
+Dim sSubject As String
+Dim sBody As String
+
+If (txtnombre.Text = "") Then txtnombre.Text = "Comentario"
+
+sSubject = "AinfoVac - informe de erro"
+sBody = txtnombre.Text & gb.NewLine & gb.NewLine
+sBody &= "Email: " & Trim$(txtemail.Text) & gb.NewLine & gb.NewLine
+sBody &= "Comentario:" & gb.NewLine & txtcoment.Text
+
+sMailTo = "mailto:ainfovac@efagalicia.org?subject=" & EncodeMailTo(sSubject) & "&body=" & EncodeMailTo(sBody)
+
+Try Exec ["xdg-open", sMailTo]
+If Error Then
+  Message.Error("Non se puido abrir o cliente de correo predeterminado.")
+Else
+  Message.Info("Abrindo o cliente de correo predeterminado.")
+End If
+
+End
+
+Private Function EncodeMailTo(sText As String) As String
+Dim i As Integer
+Dim iCode As Integer
+Dim sChar As String
+Dim sEncoded As String
+
+For i = 1 To Len(sText)
+  sChar = Mid$(sText, i, 1)
+  iCode = Asc(sChar)
+  
+  Select Case iCode
+    Case 10, 13, 32, 34, 35, 37, 38, 39, 43, 61, 63
+      sEncoded &= "%" & Right$("0" & Hex$(iCode), 2)
+    Case Else
+      sEncoded &= sChar
+  End Select
+Next
+
+Return sEncoded
+End
+
+
+
+Public Sub txtemail_KeyPress()
+
+End
+
+Public Sub txtnombre_KeyPress()
+
+ 
+
+End

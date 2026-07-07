@@ -1,0 +1,1086 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private cor_fila_alterna As String
+
+Public Sub header()
+Dim titulo As String
+titulo = "BALANCE DE SITUACION"
+Print #hFile, "<head> "
+Print #hFile, "<title>DATOS XESTIÓN</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='0' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td class='header'>" & titulo & "</td>"
+Print #hFile, "    <td class='header'> <img src='file:///" & System.User.Home &/ ".ainfovac/informes/logo.png' height='28' width='90 align='right'" & "</td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td class='footer'>Data:  " & Format(Date(Now), "dd/mm/yyyy") & "</td>"
+Print #hFile, "    <td class='footer'> </td>"
+Print #hFile, "  </tr> "
+ 
+End
+
+Public Sub content(p1 As String, p2 As String)
+
+If (cor_fila_alterna = "#E9E3E3") Then
+cor_fila_alterna = "#FFFFFF"
+Else
+cor_fila_alterna = "#E9E3E3"
+End If
+
+Print #hFile, "  <tr bgcolor=" & cor_fila_alterna & ">"
+Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+Print #hFile, "    <td class='cuadros'><div align='right'>" & p2 & "</div></td>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+Dim ano_de_traballo As Integer
+Dim i As Float
+Dim hResult As Result
+Dim dato_a_imprimir As String
+Dim titulo_a_imprimir As String
+Dim ano_actual As Integer
+Dim data1 As Date
+Dim data2 As Date
+Dim Produccion As Float
+Dim Prod_acumulada As Float
+Dim ano1 As Integer
+Dim mes1 As Integer
+Dim mes2 As Integer
+Dim x As Integer
+Dim materia_grasa As Float
+Dim materia_proteica As Float
+Dim celulas_somaticas As Float
+Dim Produccion_leite As Float
+Dim mes_de_traballo As Integer
+Dim hResult2 As Result
+Dim buscar As String
+Dim buscar2 As String
+Dim Venda_Gando As Float
+Dim total As Float
+Dim total_producto_bruto As Float
+Dim Compra_Gando As Float
+Dim concentrado_Vacas_cebo As Float
+Dim concentrado_Vacas_Leite As Float
+Dim concentrado_Vacas_Recria As Float
+Dim forraxes_externos As Float
+Dim forraxes_propios As Float
+Dim ganacia_novillas As Float
+Dim ano_nacemento As Integer
+Dim reparacion_maquinaria As Float
+Dim veterinarios As Float
+Dim hixiene As Float
+Dim intereses_cretos As Float
+Dim gastos_sociais As Float
+Dim mantemento_instalacions As Float
+Dim salarios As Float
+Dim mezclas_outros As Float
+Dim Amortiza_animais As Float
+Dim Amortiza_instalacions As Float
+Dim Amortiza_maquinaria As Float
+Dim arrendamentos As Float
+Dim Gastos_xerais As Float
+Dim ano_final As Integer
+Dim TOTAL_CUSTO_PRODUCCION As Float
+Dim TOTAL_GASTOS_FIXOS As Float
+Dim TOTAL_GASTOS_VARIABLES As Float
+Dim MARXE_NETA As Float
+Dim TOTAL_CUSTO_AMORTIZACIONS As Float
+Dim MARXE_NETA_FORMAT As String
+Dim custos_alimentacion As Float
+Dim data_amortizacion As Date
+Dim dias_amortizar As Integer
+Dim meses_arrendamento As Integer
+Dim meses_corresponden As Integer
+Dim quitamos_antes As Integer
+Dim quitamos_despois As Integer
+Dim arrendamento_parcial As Float
+Dim litrostotaisproducidos As Float
+Dim dividirmil As Float
+ano_de_traballo = Year(Now)
+mes_de_traballo = Month(Now)
+total_producto_bruto = 0
+
+If Exist(flname) Then Kill flname
+      hFile = Open flname For Write Create
+       header()
+ 
+'busqueda dos datos
+'DATOS TÉCNICOS
+titulo_a_imprimir = "<hr />"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "<hr />")
+
+titulo_a_imprimir = "<b bg='#FF9900'>  DATOS TÉCNICOS"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "")
+
+titulo_a_imprimir = "SAU (has.)"
+dato_a_imprimir = frminicial.SAU
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Vacas de Leite"
+dato_a_imprimir = clasificaciongando.vacas_latacion() + clasificaciongando.vacas_secas()
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+      
+titulo_a_imprimir = "Xovencas"
+dato_a_imprimir = clasificaciongando.vacas_novillas()
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+   
+titulo_a_imprimir = "% Recría Total"
+Try dato_a_imprimir = Round((clasificaciongando.vacas_novillas() / (clasificaciongando.vacas_latacion() + clasificaciongando.vacas_secas())) * 100, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "% Recría Medio Anual"
+Try dato_a_imprimir = Round(((clasificaciongando.vacas_novillas() / (clasificaciongando.vacas_latacion() + clasificaciongando.vacas_secas())) * 100) / 2, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+               
+titulo_a_imprimir = "Partos/Vaca ano"
+conn.cb_gando()
+ano_actual = ano_de_traballo
+data1 = "01/01/" & ano_actual
+data2 = "12/31/" & ano_actual
+hResult = conn.hConn_gando.Exec("select * from parto where data >= &1 and data <= &2", data1, data2)
+Try dato_a_imprimir = Round(hResult.Count / (clasificaciongando.vacas_latacion() + clasificaciongando.vacas_secas()), -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+conn.CerrarC_gando()
+
+titulo_a_imprimir = "Lits. Producidos"
+dato_a_imprimir = frminicial.PRODUCCION_ACUMULADA
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Lits/Vaca Presente (365 dias)"
+Produccion = 0
+Prod_acumulada = 0
+ano1 = ano_de_traballo
+x = 0
+mes1 = mes_de_traballo
+For I = 0 To 11
+mes1 = mes_de_traballo
+    If (mes2 > mes1) Then
+    ano1 = ano_de_traballo - 1
+    mes1 = 12
+    End If
+mes2 = mes1 - x
+If (mes2 = 0) Then
+mes2 = 12
+x = 0
+Dec ano1
+End If
+Inc x
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from lactacion where ano = &1 AND mes = &2", ano1, mes2)
+Do While hResult.Available
+Produccion = hResult["leite"] * 30
+Prod_acumulada = Prod_acumulada + Produccion
+hResult.MoveNext
+Loop
+Next
+Try dato_a_imprimir = Round(Prod_acumulada / (clasificaciongando.vacas_latacion() + clasificaciongando.vacas_secas()), 0)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+conn.CerrarC_gando()
+
+titulo_a_imprimir = "% MG"
+materia_grasa = 0
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from lactacion")
+Do While hResult.Available
+materia_grasa = materia_grasa + hResult["g"]
+hResult.MoveNext
+Loop
+Try dato_a_imprimir = Round(materia_grasa / hResult.Count, -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+conn.CerrarC_gando()
+
+titulo_a_imprimir = "% MP"
+materia_proteica = 0
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from lactacion")
+Do While hResult.Available
+materia_proteica = materia_proteica + hResult["p"]
+hResult.MoveNext
+Loop
+Try dato_a_imprimir = Round(materia_proteica / hResult.Count, -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+conn.CerrarC_gando()
+
+titulo_a_imprimir = "Células Somáticas"
+celulas_somaticas = 0
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from lactacion")
+Do While hResult.Available
+Try celulas_somaticas = celulas_somaticas + hResult["rcs"]
+hResult.MoveNext
+Loop
+Try dato_a_imprimir = Round(celulas_somaticas / hResult.Count, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+conn.CerrarC_gando()
+
+titulo_a_imprimir = "<hr />"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "<hr />")
+
+
+
+
+'PRODUCTO BRUTO
+titulo_a_imprimir = "<b bg='#FF9900'>PRODUCTO BRUTO"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "")
+
+titulo_a_imprimir = "Vendas de Leite"
+Produccion_leite = 0
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "701%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Produccion_leite = Produccion_leite + hResult["total"]
+    hResult.MoveNext
+    Loop
+dato_a_imprimir = Produccion_leite
+total_producto_bruto = dato_a_imprimir
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Vendas de Leite (e/1000L)"
+
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+    hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura LIKE &1 and codigo LIKE &2", buscar, "701000")
+    Do While hResult.Available
+    
+     litrostotaisproducidos = litrostotaisproducidos + hResult["uds"]
+    hResult.MoveNext
+    Loop
+
+    ' Isto facemolo para calcular as cantidades por cada 1000 litros producidos
+Try dividirmil = 1000 / litrostotaisproducidos
+
+' fin do calculo
+dato_a_imprimir = Round(Produccion_leite * dividirmil, -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+
+titulo_a_imprimir = "Vendas de Gando"
+Produccion_leite = 0
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "702%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+  Try Venda_Gando = Venda_Gando + hResult["total"]
+    hResult.MoveNext
+    Loop
+dato_a_imprimir = Round(Venda_Gando, -2)
+total_producto_bruto = total_producto_bruto + dato_a_imprimir
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Vendas de Gando (e/1000L)"
+dato_a_imprimir = Round(Venda_Gando * dividirmil, -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Subvencións"
+total = 0
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from subvencions where data LIKE &1", buscar)
+    Do While hResult.Available
+    Try total = Round(total + hResult["importe"], -2)
+    hResult.MoveNext
+    Loop
+dato_a_imprimir = total
+total_producto_bruto = total_producto_bruto + dato_a_imprimir
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Subvencións (e/1000l)"
+dato_a_imprimir = Round(total * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Outros Ingresos"
+total = 0
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from outrosingresos where data LIKE &1", buscar)
+    Do While hResult.Available
+  Try total = Round(total + hResult["importe"], -2)
+    hResult.MoveNext
+    Loop
+conn.CerrarC_kfactura()
+
+buscar2 = "705%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+Try total = Round(total + hResult["total"], -2)
+    hResult.MoveNext
+    Loop
+conn.CerrarC_kfactura()
+
+buscar2 = "703%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Try total = Round(total + hResult["total"], -2)
+    hResult.MoveNext
+    Loop
+conn.CerrarC_kfactura()
+
+dato_a_imprimir = total
+total_producto_bruto = total_producto_bruto + dato_a_imprimir
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Outros Ingresos (e/1000l)"
+dato_a_imprimir = Round(total * dividirmil, -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Variación Inventario Gando"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "702%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineaventas where factura LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+   Try Venda_Gando = Venda_Gando + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+buscar2 = "80%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where id LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Compra_Gando = Compra_Gando + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+
+'na variacion do inventario gando engadimos as novillas que pasan a vacas que teñan amortizacións
+ganacia_novillas = 0
+ano_nacemento = ano_de_traballo - 2
+data1 = "01/01/" & ano_nacemento
+data2 = "12/31/" & ano_nacemento
+conn.cb_gando()
+hResult = conn.hConn_gando.Exec("select * from amortizacions where ano=&1", ano_de_traballo)
+Do While hResult.Available
+    If (hResult["amortizacion"] > 0) Then
+        hResult2 = conn.hConn_gando.Exec("select * from gando where codigo=&1", hResult["codigo"])
+        If (hResult2.Available = True) Then
+          If (hResult2["data_nacemento"] >= data1) Then
+              If (hResult2["data_nacemento"] <= data2) Then
+              ganacia_novillas = ganacia_novillas + hResult["amortizacion"]
+              End If
+          End If
+        End If
+    End If
+hResult.MoveNext
+Loop
+conn.CerrarC_gando()
+
+'fin do calculo e sumamos ao resultado
+
+dato_a_imprimir = ganacia_novillas
+total_producto_bruto = total_producto_bruto + dato_a_imprimir
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Variación Inventario Gando (e/1000L)"
+dato_a_imprimir = Round((ganacia_novillas) * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "TOTAL PRODUCTO BRUTO"
+dato_a_imprimir = Round(total_producto_bruto, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "PRODUCTO BRUTO(e/1000L)"
+dato_a_imprimir = Round(total_producto_bruto * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+
+'GASTOS VARIABLES
+titulo_a_imprimir = "<hr />"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "<hr />")
+
+titulo_a_imprimir = "<b bg='#FF9900'>GASTOS VARIABLES"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "")
+
+
+titulo_a_imprimir = "Compra de Gando"
+'COMPRA DE GANDO
+buscar = ano_de_traballo & "%"
+buscar2 = "80%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where id LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Compra_Gando = Compra_Gando + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+dato_a_imprimir = Round(Compra_Gando, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Compra Gando (e/1000 L)"
+dato_a_imprimir = Round(Compra_Gando * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Concentrado Vacas Leite"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "101%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    concentrado_Vacas_Leite = concentrado_Vacas_Leite + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+dato_a_imprimir = Round(concentrado_Vacas_Leite, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Concentrado Vacas Leite e/1000L"
+Try dato_a_imprimir = Round(concentrado_Vacas_Leite * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Concentrado Vacas Recría"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "105%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    concentrado_Vacas_Recria = concentrado_Vacas_Recria + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+dato_a_imprimir = Round(concentrado_Vacas_Recria, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Concentrado Vacas Recría e/1000L"
+Try dato_a_imprimir = Round(concentrado_Vacas_Recria * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Concentrado Arranque e Cebo"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "106%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    concentrado_Vacas_cebo = concentrado_Vacas_cebo + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+dato_a_imprimir = Round(concentrado_Vacas_cebo, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Concentrado Arranque e Cebo e/1000L"
+Try dato_a_imprimir = Round(concentrado_Vacas_cebo * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Compra de Forraxes Externos"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "103%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    forraxes_externos = forraxes_externos + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+dato_a_imprimir = Round(forraxes_externos, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Compra de Forraxes Externos e/1000L"
+Try dato_a_imprimir = Round(forraxes_externos * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Producción Forraxes Propios"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "25%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    forraxes_propios = forraxes_propios + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+dato_a_imprimir = Round(forraxes_propios, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Producción Forraxes Propios e/1000L"
+Try dato_a_imprimir = Round(forraxes_propios * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+'titulo_a_imprimir = "Producción Forraxes Propios e/1000L"
+'content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Mezclas e Outros"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "102%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    mezclas_outros = mezclas_outros + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+buscar2 = "104%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    mezclas_outros = mezclas_outros + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(mezclas_outros, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Mezclas e Outros e/1000L"
+Try dato_a_imprimir = Round(mezclas_outros * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+titulo_a_imprimir = "Subtotal: Custo Alimentación"
+Try dato_a_imprimir = Round(concentrado_Vacas_Leite + concentrado_Vacas_cebo + concentrado_Vacas_Recria + forraxes_externos + forraxes_propios + mezclas_outros, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+Try custos_alimentacion = concentrado_Vacas_Leite + concentrado_Vacas_cebo + concentrado_Vacas_Recria + forraxes_externos + forraxes_propios + mezclas_outros
+
+'Reparación de Maquinaria
+titulo_a_imprimir = "Reparación de Maquinaria e Combustibles"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "60%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    reparacion_maquinaria = reparacion_maquinaria + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+buscar2 = "551%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    reparacion_maquinaria = reparacion_maquinaria + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(reparacion_maquinaria, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Reparación maquinaria e combustibles (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+'Veterinarios
+titulo_a_imprimir = "Veterinarios"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "20%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    veterinarios = veterinarios + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(veterinarios, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Veterinarios (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+'Hixiene
+titulo_a_imprimir = "Hixiene"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "301%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    hixiene = hixiene + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(hixiene, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Hixiene (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+'TOTAL GASTOS VARIABLES EUROS
+titulo_a_imprimir = "TOTAL GASTOS VARIABLES"
+Try TOTAL_GASTOS_VARIABLES = custos_alimentacion + reparacion_maquinaria + veterinarios + hixiene
+dato_a_imprimir = Round(TOTAL_GASTOS_VARIABLES, -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "TOTAL GASTOS VARIABLES (e/1000L)"
+dato_a_imprimir = Round(TOTAL_GASTOS_VARIABLES * dividirmil, -2)
+content(titulo_a_imprimir, Format(dato_a_imprimir, "-#.00"))
+
+
+'GASTOS FIXOS
+titulo_a_imprimir = "<hr />"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "<hr />")
+
+titulo_a_imprimir = "<b bg='#FF9900'>  GASTOS FIXOS"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "")
+'Intereses de cretos
+titulo_a_imprimir = "Intereses de Cretos"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from gastosfinanceiros where data >= &1 AND data <= &2", data1, data2)
+    Do While hResult.Available
+    intereses_cretos = intereses_cretos + hResult["importe"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+
+  'incluimos aquelas posibles facturas conta 401
+ '   buscar = ano_de_traballo & "%"
+ '   buscar2 = "401%"
+ '   Do While hResult.Available
+ '       intereses_cretos = intereses_cretos + hResult["total"]
+ '   Loop
+  
+
+
+
+dato_a_imprimir = Round(intereses_cretos, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Intereses de cretos (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+'Gatos sociais e seguros
+titulo_a_imprimir = "Gastos Sociais e Seguros"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from nominas where ano = &1", ano_de_traballo)
+    Do While hResult.Available
+    gastos_sociais = gastos_sociais + hResult["ss"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+conn.cb_kfactura()
+     hResult = conn.hConn_gf.Exec("select * from seguros where data >= &1 and data <=&2", data1, data2)
+    Do While hResult.Available
+    gastos_sociais = gastos_sociais + hResult["importe"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(gastos_sociais, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Gastos Sociais e Seguros (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+
+'Mantemento instalacions
+titulo_a_imprimir = "Mantemento Instalacions"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "552%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    mantemento_instalacions = mantemento_instalacions + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(mantemento_instalacions, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Mantemento Instalacions (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+'Salarios
+titulo_a_imprimir = "Salarios"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from nominas where ano = &1", ano_de_traballo)
+    Do While hResult.Available
+    salarios = salarios + hResult["base"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(salarios, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Salarios (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+' ARRENDAMENTOS
+titulo_a_imprimir = "Arrendamentos"
+If conn.cb_gf() Then Return
+   hResult = conn.hConn_gf.Exec("select * from arrendamentos")
+    Do While hResult.Available
+    meses_arrendamento = DateDiff(hResult["data_inicio"], hResult["data_fin"], 5)
+    meses_corresponden = meses_arrendamento
+      quitamos_antes = DateDiff(hResult["data_inicio"], "01/01/" & ano_de_traballo, 5)
+      quitamos_despois = DateDiff("12/31/" & ano_de_traballo, hResult["data_fin"], 5)
+      If (quitamos_antes > 0) Then meses_corresponden = meses_corresponden - quitamos_antes
+      If (quitamos_despois > 0) Then meses_corresponden = meses_corresponden - quitamos_despois
+      If (meses_arrendamento > 0 And meses_corresponden > 0) Then
+        arrendamento_parcial = (CFloat(hResult["total"]) / CFloat(meses_arrendamento)) * CFloat(meses_corresponden)
+        arrendamentos = arrendamentos + arrendamento_parcial
+      End If
+      meses_arrendamento = 0
+      meses_corresponden = 0
+      quitamos_antes = 0
+      quitamos_despois = 0
+    hResult.MoveNext
+    Loop
+
+'buscamos arrendamentos en factura
+titulo_a_imprimir = "Arrendamentos"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+buscar2 = "50%"
+conn.cb_kfactura()
+    hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    arrendamentos = arrendamentos + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+dato_a_imprimir = Round(arrendamentos, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Arrendamentos (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+'Gastos Xerais
+titulo_a_imprimir = "Gastos Xerais (Outros Suministros,Impostos, Seguros...)"
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar2 = "302%"
+conn.cb_kfactura()
+     hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Gastos_xerais = Gastos_xerais + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+buscar2 = "303%"
+conn.cb_kfactura()
+     hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Gastos_xerais = Gastos_xerais + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+buscar2 = "304%"
+conn.cb_kfactura()
+     hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Gastos_xerais = Gastos_xerais + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+buscar2 = "45%"
+conn.cb_kfactura()
+     hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Gastos_xerais = Gastos_xerais + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+'FALTA BASE DE DATOS DE TRIBUTOS 
+data1 = "01/01/" & ano_de_traballo
+data2 = "12/31/" & ano_de_traballo
+buscar = ano_de_traballo & "%"
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from tributos where data >= &1 AND data <= &2", data1, data2)
+    Do While hResult.Available
+    Gastos_xerais = Gastos_xerais + hResult["importe"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+buscar2 = "40%"
+conn.cb_kfactura()
+     hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Gastos_xerais = Gastos_xerais + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+'imos meter eiquí a conta 35, salarios, por se metemos algo en factura que non debemos.
+buscar2 = "35%"
+conn.cb_kfactura()
+     hResult = conn.hConn_kfactura.Exec("select * from lineafactura where pedido LIKE &1 AND codigo LIKE &2", buscar, buscar2)
+    Do While hResult.Available
+    Gastos_xerais = Gastos_xerais + hResult["total"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+
+'fin meter
+dato_a_imprimir = Round(Gastos_xerais, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Gastos Xerais (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+titulo_a_imprimir = "TOTAL DE GASTOS FIXOS"
+Try TOTAL_GASTOS_FIXOS = intereses_cretos + gastos_sociais + mantemento_instalacions + salarios + arrendamentos + Gastos_xerais
+Try dato_a_imprimir = Round(TOTAL_GASTOS_FIXOS, -2)
+
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+titulo_a_imprimir = "TOTAL DE GASTOS FIXOS (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+
+'AMORTIZACIÓNS
+'ponderamos as amortizacions por días do ano pasados
+data_amortizacion = Date(Now)
+dias_amortizar = DateDiff("01/01/" & Year(Now), data_amortizacion, 5)
+
+titulo_a_imprimir = "<hr />"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "<hr />")
+
+titulo_a_imprimir = "<b bg='#FF9900'>  AMORTIZACIÓNS TÉCNICAS"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "")
+titulo_a_imprimir = "Amortizacións Maquinaria"
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from maquinaria")
+    Do While hResult.Available
+    ano_final = (hResult["ano_compra"] + hResult["vida_util"])
+    If (ano_final > ano_de_traballo) Then
+        If (hResult["ano_compra"] <= ano_de_traballo) Then
+          Amortiza_maquinaria = Amortiza_maquinaria + hResult["amortizacionanual"]
+        End If
+    End If
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+'ponderamos
+Amortiza_maquinaria = (Amortiza_maquinaria / 365) * dias_amortizar
+'fin ponderamos
+dato_a_imprimir = Round(Amortiza_maquinaria, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Amortización Maquinaria (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Amortizacións Instalacións"
+conn.cb_gf()
+    hResult = conn.hConn_gf.Exec("select * from instalacions")
+    Do While hResult.Available
+    ano_final = (hResult["anocompra"] + hResult["periodoamortizacion"])
+    If (ano_final > ano_de_traballo) Then
+       If (hResult["anocompra"] <= ano_de_traballo) Then
+          Amortiza_instalacions = Amortiza_instalacions + hResult["amortizacionanual"]
+       End If
+    End If
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+'ponderamos
+Amortiza_instalacions = (Amortiza_instalacions / 365) * dias_amortizar
+'fin ponderamos
+dato_a_imprimir = Round(Amortiza_instalacions, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Amortización Instalacións (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Amortizacións Animais"
+conn.cb_gando
+    hResult = conn.hConn_gando.Exec("select * from amortizacions where ano = &1", ano_de_traballo)
+    Do While hResult.Available
+    Amortiza_animais = Amortiza_animais + hResult["amortizacion"]
+    hResult.MoveNext
+    Loop
+conn.CerrarC_gando()
+'ponderamos
+Amortiza_animais = (Amortiza_animais / 365) * dias_amortizar
+'fin ponderamos
+dato_a_imprimir = Round(Amortiza_animais, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "Amortización Animais (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "TOTAL AMORTIZACIÓNS TÉCNICAS"
+Try dato_a_imprimir = Round(Amortiza_animais + Amortiza_instalacions + Amortiza_maquinaria, -2)
+TOTAL_CUSTO_AMORTIZACIONS = Round(Amortiza_animais + Amortiza_instalacions + Amortiza_maquinaria, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+titulo_a_imprimir = "TOTAL AMORTIZACIÓNS TÉCNICAS (e/1000L)"
+Try dato_a_imprimir = Round(dato_a_imprimir * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+'CUSTO DE PRODUCCTION
+titulo_a_imprimir = "<hr />"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "<hr />")
+titulo_a_imprimir = "<b bg='#FF9900'>  CUSTO PRODUCCIÓN"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "")
+
+titulo_a_imprimir = "CUSTO DE PRODUCCIÓN"
+
+Try TOTAL_CUSTO_PRODUCCION = TOTAL_GASTOS_VARIABLES + TOTAL_GASTOS_FIXOS + TOTAL_CUSTO_AMORTIZACIONS
+Try dato_a_imprimir = Round(TOTAL_CUSTO_PRODUCCION, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+titulo_a_imprimir = "CUSTO DE PRODUCCIÓN (e/1000L)"
+Try dato_a_imprimir = Round(TOTAL_CUSTO_PRODUCCION * dividirmil, -2)
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), Format(dato_a_imprimir, "-#.00"))
+
+
+'MARXES
+titulo_a_imprimir = "<hr />"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "<hr />")
+titulo_a_imprimir = "<b bg='#FF9900'> RESULTADOS"
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), "")
+
+titulo_a_imprimir = "MARXE NETA (euros)"
+
+MARXE_NETA = Round((total_producto_bruto - TOTAL_CUSTO_PRODUCCION), -2)
+'MARXE_NETA = Round((total_producto_bruto - TOTAL_CUSTO_AMORTIZACIONS - TOTAL_GASTOS_FIXOS - TOTAL_GASTOS_VARIABLES), -2)
+MARXE_NETA_FORMAT = Format(MARXE_NETA, "-#.00")
+Try dato_a_imprimir = "<b bg='#FF9900'>" & MARXE_NETA_FORMAT
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), dato_a_imprimir)
+
+titulo_a_imprimir = "MARXE NETA (euros/1000L)"
+Try dato_a_imprimir = "<b bg='#FF9900'>" & Format((MARXE_NETA * dividirmil), "-#.00")
+content(Conv$(titulo_a_imprimir, System.Charset, "ISO-8859-1"), dato_a_imprimir)
+
+'GRAVAR FICHEIRO
+      footer
+      Close #hFile
+     
+       If (rbpdf.Value = True) Then
+     Dim sEntrada As String
+     Dim sSalida As String
+     
+     ' Definimos las rutas exactas
+     sEntrada = flname
+     sSalida = System.User.Home &/ ".ainfovac/informes/report.pdf"
+     
+     ' Borramos cualquier PDF previo por si acaso
+     Try Kill sSalida
+     
+     ' Ejecutamos la conversión. 
+     ' WeasyPrint no tiene problemas leyendo carpetas ocultas.
+     ' Sintaxis: weasyprint [entrada.html] [salida.pdf]
+     
+     Exec ["weasyprint", sEntrada, sSalida] Wait
+     
+     ' Verificación de seguridad
+     If Exist(sSalida) Then
+        ' Pequeña pausa para asegurar que el sistema de archivos terminó de escribir
+        Wait 0.5
+        Exec ["xdg-open", sSalida]
+     Else
+        Message.Error("Error crítico: WeasyPrint no generó el archivo." & gb.NewLine & "Asegúrate de haber instalado: sudo apt install weasyprint")
+     End If
+
+  Else If (rbcalc.Value = True) Then
+     ' Si es Calc, abrimos LibreOffice
+     Exec ["libreoffice", "-calc", flname]
+  End If
+  
+  ' Cerramos conexiones y formulario
+  conn.CerrarC_gf()
+  Me.Close
+End
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+End
+
+Public Sub Label1_MouseDown()
+
+  
+
+End
+
+Public Sub ToggleButton1_Click()
+
+Inc Application.Busy
+ Try Kill [System.User.Home &/ ".ainfovac/informes/Informe-Xestion.htm"]
+ 
+  flname = System.User.Home &/ ".ainfovac/informes/Informe-Xestion.htm"
+  Me.center
+ Try printit(False)
+Dec Application.Busy
+End
+
+Public Sub rbcalc_Click()
+
+  
+
+End

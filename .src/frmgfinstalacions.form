@@ -1,0 +1,138 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,124,72)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Gastos Fixos - Instalacións")
+  Icon = Picture["icons/34-instalacions.png"]
+  Arrangement = Arrange.Vertical
+  { HBox2 HBox
+    MoveScaled(0,0,108,37)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,37)
+      { tbinserir ToolButton
+        MoveScaled(1,21,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar o rexistro")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(2,3,4,5)
+        ToolTip = ("Eliminar o rexistro")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      { btmodificar3 ToolButton
+        MoveScaled(1,11,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Novo Rexistro")
+        Picture = Picture["icons/engadir.png"]
+      }
+      { btmodificar ToolButton
+        MoveScaled(1,21,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar os cambios")
+        Picture = Picture["icons/modificar.png"]
+      }
+      { btcancelar ToolButton
+        MoveScaled(1,30,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Cancelar")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+    }
+    { Tabla ColumnView
+      MoveScaled(9,0,93,37)
+      Expand = True
+      Sorted = True
+      Editable = True
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(3,43,110,30)
+    { Panel1 Panel
+      MoveScaled(0,0,106,28)
+      { txtsanocompra TextBox
+        MoveScaled(27,0,8,3.7778)
+      }
+      { txtdescripcion TextBox
+        MoveScaled(27,4,64,3.7778)
+      }
+      { txtvaloractual TextBox
+        MoveScaled(27,8,13,3.7778)
+        Alignment = Align.Right
+      }
+      { txtvidautil TextBox
+        MoveScaled(51,8,5,3.7778)
+        Alignment = Align.Right
+      }
+      { txtvalorresidual TextBox
+        MoveScaled(76,8,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txtperiodoamortizacion TextBox
+        MoveScaled(27,12,8,3.7778)
+        Alignment = Align.Right
+      }
+      { txtamortizacionanual TextBox
+        MoveScaled(27,16,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txtcalcularamortizacionlineal ToggleButton
+        MoveScaled(42,16,4,3.7778)
+        Font = Font["Ubuntu,+1"]
+        Text = ("A")
+      }
+      { Label1 Label
+        MoveScaled(9,0,16,3.7778)
+        Text = ("Ano Compra")
+      }
+      { Label2 Label
+        MoveScaled(9,4,16,3.7778)
+        Text = ("Descripción")
+      }
+      { Label3 Label
+        MoveScaled(9,8,16,3.7778)
+        Text = ("Valor Compra")
+      }
+      { Label4 Label
+        MoveScaled(62,8,14,4)
+        Text = ("Valor Residual")
+      }
+      { Label5 Label
+        MoveScaled(9,12,17,4)
+        Text = ("Periodo Amortización")
+      }
+      { lblconcrecion Label
+        MoveScaled(42,8,9,4)
+        Text = ("Vida Util")
+      }
+      { Label6 Label
+        MoveScaled(9,16,17,4)
+        Text = ("Amortización Anual")
+      }
+      { Label7 Label
+        MoveScaled(9,20,16,3.7778)
+        Text = ("Observacións")
+      }
+      { lblaviso TextLabel
+        MoveScaled(49,17,40,3)
+        Visible = False
+        Text = ("Se calculará la amortización lineal")
+      }
+      { Label8 Label
+        MoveScaled(35,12,19,4)
+        Text = ("Anos")
+      }
+      { txtobservacions TextArea
+        MoveScaled(27,20,51,6)
+      }
+      { Panel3 Panel
+        MoveScaled(0,0,8,30)
+      }
+    }
+  }
+}

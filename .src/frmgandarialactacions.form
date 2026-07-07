@@ -1,0 +1,143 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,104,58)
+  Font = Font["Helvetica Condensed"]
+  Resizable = False
+  { Panel1 Panel
+    MoveScaled(31,24,73,35)
+    Font = Font["Ubuntu Condensed"]
+  }
+  { Frame1 Frame
+    MoveScaled(0,0,31,16)
+    Text = ("Periodo")
+    Alignment = Align.Top
+    { dbinicio DateBox
+      MoveScaled(10,2,13,4)
+    }
+    { dbfin DateBox
+      MoveScaled(10,7,13,4)
+    }
+    { Label3 Label
+      MoveScaled(1,2,9,4)
+      Text = ("Data Inicio")
+    }
+    { Label4 Label
+      MoveScaled(1,7,8,4)
+      Text = ("Data Fin")
+    }
+    { btcalculo ToggleButton
+      MoveScaled(25,6,5,5)
+      ToolTip = ("Cargar datos")
+      Picture = Picture["icons/avanzar.png"]
+      Border = False
+    }
+  }
+  { Frame2 Frame
+    MoveScaled(0,16,31,46)
+    Text = (" Datos Medios")
+    Alignment = Align.Top
+    { Label1 Label
+      MoveScaled(4,3,11,3)
+      Text = ("Prod. Máxima")
+    }
+    { Label2 Label
+      MoveScaled(4,6,11,3)
+      Text = ("Prod. Mínima")
+    }
+    { Label6 Label
+      MoveScaled(4,11,11,3)
+      Text = ("Leite")
+    }
+    { Label7 Label
+      MoveScaled(4,14,11,3)
+      Text = ("Grasa")
+    }
+    { Label8 Label
+      MoveScaled(4,17,11,3)
+      Text = ("Proteina")
+    }
+    { Label9 Label
+      MoveScaled(4,22,10,3)
+      Text = ("Leite Acu.")
+    }
+    { Label10 Label
+      MoveScaled(4,25,9,3)
+      Text = ("Grasa Acu.")
+    }
+    { Label11 Label
+      MoveScaled(4,28,10,3)
+      Text = ("Proteina Acu.")
+    }
+    { Label12 Label
+      MoveScaled(4,34,8,3)
+      Font = Font["+1"]
+      Text = ("RCS")
+    }
+    { txtpromaxima TextBox
+      MoveScaled(15,3,9,3)
+      Alignment = Align.Center
+    }
+    { txtprominima TextBox
+      MoveScaled(15,6.1111,9,3)
+      Alignment = Align.Center
+    }
+    { txtp TextBox
+      MoveScaled(15,17,9,3)
+      Alignment = Align.Center
+    }
+    { txtl TextBox
+      MoveScaled(15,11,9,3)
+      Alignment = Align.Center
+    }
+    { txtg TextBox
+      MoveScaled(15,14,9,3)
+      Alignment = Align.Center
+    }
+    { txtla TextBox
+      MoveScaled(15,22,9,3)
+      Alignment = Align.Center
+    }
+    { txtga TextBox
+      MoveScaled(15,25,9,3)
+      Alignment = Align.Center
+    }
+    { txtpa TextBox
+      MoveScaled(15,28,9,3)
+      Alignment = Align.Center
+    }
+    { txtrcs TextBox
+      MoveScaled(15,34,9,3)
+      Font = Font["+1"]
+      Alignment = Align.Center
+    }
+  }
+  { CVPRODUCCION ColumnView
+    MoveScaled(31,0,73,24)
+    Font = Font["-1"]
+    Drop = True
+  }
+  { dw DrawingArea
+    MoveScaled(31,28,73,29)
+    Font = Font["Ubuntu Condensed,-1"]
+    Border = Border.Plain
+    Cached = True
+  }
+  { rbleite RadioButton
+    MoveScaled(32,25,10,2)
+    Text = ("Leite")
+  }
+  { rbgrasa RadioButton
+    MoveScaled(41,25,10,2)
+    Text = ("Grasa")
+  }
+  { rbproteina RadioButton
+    MoveScaled(49,25,10,2)
+    Text = ("Proteina")
+  }
+  { rbrcs RadioButton
+    MoveScaled(60,25,10,2)
+    Text = ("RCS")
+    Value = True
+  }
+}

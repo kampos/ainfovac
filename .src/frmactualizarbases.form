@@ -1,0 +1,23 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,64,17)
+  Font = Font["Helvetica Condensed"]
+  { btrevisar ToggleButton
+    MoveScaled(9,1,47,5)
+    Text = ("Revisar Bases de Datos")
+  }
+  { pb1 ProgressBar
+    MoveScaled(9,7,47,3)
+    Visible = False
+  }
+  { aaaa Label
+    MoveScaled(7,9,52,5)
+    Foreground = Color.Background
+    Text = ("Realizar solamente ante un mal funcionamiento del programa")
+  }
+  { Button1 Button
+    MoveScaled(69,4,20,3)
+    Visible = False
+  }
+}

@@ -1,0 +1,203 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Private total_ventas As Float
+Private total_compras As Float
+Private iva_soportado As Float
+Private iva_repercutido As Float
+
+'para imprimir
+hFile As File
+flname As String
+Public XERAL_DIRECTORIO_INSTALACION As String
+Private colorear As String
+' fin imprimir
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+
+Me.Center
+
+
+txtfechaincial.Value = "01/01/" & Year(Now)
+txtfechafinal.Value = Date(Now)
+
+
+End
+
+Public Sub btcalcular_Click()
+  total_compras = 0
+  total_ventas = 0
+  iva_repercutido = 0
+  iva_soportado = 0
+Try calcular()
+
+End
+Private Function calcular() As Boolean
+  Dim hResult As Result
+  
+ 
+    If conn.cb_kfactura() Then Return
+    hResult = conn.hConn_kfactura.Exec("select * from facturas")
+    Do While hResult.Available
+        If (hResult["data"] >= txtfechaincial.Value And hResult["data"] <= txtfechafinal.value) Then
+          total_compras = total_compras + hResult["total"]
+          iva_soportado = iva_soportado + hResult["ive"]
+        End If
+    hResult.MoveNext
+    Loop
+   
+    
+    If conn.cb_kfactura() Then Return
+    hResult = conn.hConn_kfactura.Exec("select * from ventas")
+    Do While hResult.Available
+      If (hResult["data"] >= txtfechaincial.Value And hResult["data"] <= txtfechafinal.value) Then
+      total_ventas = total_ventas + hResult["total"]
+      iva_repercutido = iva_repercutido + hResult["ive"]
+      End If
+    hResult.MoveNext
+    Loop
+   
+    
+    txttotalcompras.Text = Format$(total_compras, "#.###")
+    txttotalventas.Text = Format$(total_ventas, "#.###")
+    txtiverepercutido.Text = Format$(iva_repercutido, "#.###")
+    txtivesoportado.Text = Format$(iva_soportado, "#.###")
+    txtregularizacion.Text = Format$(CFloat(iva_soportado - iva_repercutido), "#.###")
+    
+    
+End
+
+' imprimir 
+Public Sub header()
+Print #hFile, "<head> "
+Print #hFile, "<title>INFORMES</title> "
+Print #hFile, "<link href='" "file:///" & System.User.Home &/ ".ainfovac/informes/config.css' rel='stylesheet' type='text/css'/> "
+Print #hFile, "</head> "
+Print #hFile, "<body> "
+Print #hFile, "<table width='801' border='0' cellspacing='0' cellpadding='0'> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td colspan='3' class='header'>INFORME - AINFOVAC </td>"
+Print #hFile, "    <td width='179' class ='header'> </td>"
+Print #hFile, "    <td width='92' class ='header'> </td>"
+Print #hFile, "    <td width='116' class ='header'> </td>"
+Print #hFile, "    <td width='112' class='header'> </td>"
+Print #hFile, "  </tr> "
+Print #hFile, "  <tr> "
+Print #hFile, "    <td class='footer'> C&OacuteDIGO </td>"
+Print #hFile, "    <td class='footer'> DATA.</td>"
+Print #hFile, "    <td class='footer'> PROOVEDOR </td>"
+Print #hFile, "    <td class='footer'> IVE </td>"
+Print #hFile, "    <td class='footer'> SUBTOTAL </td>"
+Print #hFile, "    <td class='footer'> TOTAL</td>"
+Print #hFile, "  </tr> "
+ 
+End
+
+Public Sub content(cor_fila As String, p1 As String, p2 As String, p3 As String, p4 As String, p5 As String, p6 As String)
+Print #hFile, "  <tr " & cor_fila & "> "
+Print #hFile, "    <td class='cuadros'>" & p1 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p2 & "</td>"
+Print #hFile, "    <td class='cuadros'>" & p3 & "</td>"
+Print #hFile, "    <td class='cuadros'><div align='right'>" & p4 & "</div></td>"
+Print #hFile, "    <td class='cuadros'><div align='right'>" & p5 & "</div></td>"
+Print #hFile, "    <td class='cuadros'><div align='right'>" & p6 & "</div></td>"
+Print #hFile, "  </tr> "
+End
+
+Public Sub footer()
+  Print #hFile, "</table>"
+  Print #hFile, "</body>"
+  Print #hFile, "</html>"
+End
+Public Sub printit(prn As Boolean)
+If prn Then prn = True
+
+Dim hResult As Result
+Dim numcolor As Integer
+
+numcolor = 0
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from facturas")
+If Exist(flname) Then Kill flname
+       hFile = Open flname For Write Create
+       header()
+
+content(CStr(colorear), "COMPRAS", "", "", "", "", "")
+
+       Do While hResult.Available
+           If (hResult["data"] >= txtfechaincial.Value And hResult["data"] <= txtfechafinal.value) Then
+       
+       colorear = "bgcolor='#FFFFFF'"
+       'imos colorear
+       If numcolor = 1 Then
+       colorear = "bgcolor='#EDEDED'"
+       numcolor = -1
+       End If
+       'imprimimos o contido
+       content(CStr(colorear), CStr(hResult["pedido"]), CStr(Format(hResult["data"], "dd/mm/yyyy")), CStr(hResult["proovedor"]), CStr(hResult["ive"]), CStr(hResult["subtotal"]), CStr(hResult["total"]))
+      End If
+       hResult.MoveNext
+       Inc numcolor
+      Loop
+
+' IMPRIMIMOS O CONTIDO DA SEGUNTA TABOA
+content(CStr(colorear), "VENTAS", "", "", "", "", "")
+If conn.cb_kfactura() Then Return
+hResult = conn.hConn_kfactura.Exec("select * from ventas")
+ Do While hResult.Available
+     If (hResult["data"] >= txtfechaincial.Value And hResult["data"] <= txtfechafinal.value) Then
+ 
+       colorear = "bgcolor='#FFFFFF'"
+       'imos colorear
+       If numcolor = 1 Then
+       colorear = "bgcolor='#EDEDED'"
+       numcolor = -1
+       End If
+       'imprimimos o contido
+       content(CStr(colorear), CStr(hResult["factura"]), Format$(hResult["data"], "dd/mm/yyyy"), CStr(hResult["cliente"]), CStr(hResult["ive"]), CStr(hResult["subtotal"]), CStr(hResult["total"]))
+     End If
+       hResult.MoveNext
+       Inc numcolor
+      Loop
+      
+        footer
+      Close #hFile
+      'show the report !
+       'show the report !
+      If (rbpdf.Value = True) Then
+        Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+        
+       Exec ["weasyprint", flname, System.User.Home &/ ".ainfovac/informes/report.pdf"] Wait
+        
+        Exec ["evince", System.User.Home &/ ".ainfovac/informes/report.pdf"]
+      End If
+      If (rbcalc.Value = True) Then
+         
+         Exec ["libreoffice", "-calc", flname]
+      End If
+conn.CerrarC_kfactura()
+Me.Close
+End
+
+
+
+
+Public Sub TBimprimir_Click()
+
+Try Kill System.User.Home &/ ".ainfovac/informes/report.pdf"
+  flname = System.User.Home &/ ".ainfovac/informes/Regularizacion-IVE.html"
+  Me.center
+ Try printit(False)
+
+End

@@ -1,0 +1,245 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+ txtano.Text = Year(Now)
+  completar_tabla()
+ 
+End
+
+
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim hResult_amortizacion As Result
+  Dim Clave As String
+  Dim total_amortizado As Float
+  Dim valor5 As Float
+  Dim valor6 As Float
+  Dim data_actual As Date
+  Dim data_comparar As Date
+  Dim data_actual2 As Date
+  Dim data_comparar2 As Date
+  Dim anos_amortizacion As Integer
+  Dim dataacalcularfinal As Date
+  Dim anoacalcularfinal As Integer
+  
+  
+  Tabla.Clear()
+  
+  If conn.cb_gando() Then Return
+  Tabla.Columns.Count = 7
+  Tabla.Columns[0].Text = "COD"
+  Tabla.Columns[0].Width = 70
+  Tabla.Columns[1].Text = "NOME"
+  Tabla.Columns[1].Width = 200
+  Tabla.Columns[2].Text = "DATA NACEMENTO"
+  Tabla.Columns[3].Text = "VALOR"
+  Tabla.Columns[3].Alignment = 2
+  Tabla.Columns[4].Text = "ANOS AMOR."
+  Tabla.Columns[4].Alignment = 2
+  Tabla.Columns[5].Text = "FALTA AMORTIZAR"
+  Tabla.Columns[5].Alignment = 2
+  Tabla.Columns[6].Text = "AMORTIZACIÓN LINEAL"
+  Tabla.Columns[6].Alignment = 2
+  
+  data_actual2 = "12/31/" & txtano.Text
+  data_comparar2 = DateAdd(data_actual2, 10, -2)
+  
+  ''feito de segundas
+  anoacalcularfinal = CInt(txtano.Text) - 2
+  dataacalcularfinal = CDate("09/06/" & anoacalcularfinal & " 00:00:00")
+ ' CDate("09/06/1972 01:45:12")
+  'dataacalcularfinal = "05-05-2014 00:00:00"
+  hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento<&1", dataacalcularfinal)
+
+Do While hResult.Available
+ 
+'miramos que non estea de baixa
+If (hResult["data_baixa"] == "" Or hResult["data_baixa"] == Null) Then
+    'calculamos se está en periodo de amortizacion ou xa finalizou
+    data_actual = CDate("1/1/" & txtano.Text)
+    Try anos_amortizacion = hResult["anos_amortizacion"] + 2
+    Try data_comparar = DateAdd(hResult["data_nacemento"], 10, anos_amortizacion)
+    Try valor5 = 0
+    Try valor6 = 0
+    If (data_comparar < data_actual) Then
+    Else
+    'fin do calculo
+    hResult_amortizacion = conn.hConn_gando.Exec("select * from amortizacions where codigo=&1", hResult["codigo"])
+    Do While hResult_amortizacion.Available
+      total_amortizado = total_amortizado + hResult_amortizacion["amortizacion"]
+      hResult_amortizacion.MoveNext
+    Loop
+    If (total_amortizado = hResult["valor_actual"]) Then
+    'Tabla[Clave][5] = "0"
+    Else
+      Try valor5 = hResult["valor_actual"] - total_amortizado
+      If (valor5 > 1) Then
+        Clave = hResult["codigo"]
+        Tabla.Add(Clave, Clave)
+        Tabla[Clave][1] = hResult["nome"]
+        Tabla[Clave][2] = Format$(hResult["data_nacemento"], "dd/mm/yyyy")
+        Tabla[Clave][3] = hResult["valor_actual"]
+        Tabla[Clave][4] = hResult["anos_amortizacion"]
+        Tabla[Clave][5] = valor5
+        Try valor6 = Round(hResult["valor_actual"] / hResult["anos_amortizacion"], -2)
+        If (valor6 > valor5 Or valor6 = 0) Then
+          Tabla[Clave][6] = Tabla[Clave][5]
+        Else
+          Tabla[Clave][6] = valor6
+        End If
+      End If
+    End If
+   End If
+End If
+
+total_amortizado = 0
+hResult.MoveNext
+Loop
+conn.CerrarC_gando()
+
+
+End
+
+Public Sub Tabla_Click()
+
+  'txtano.Text = Format$(Date(Now))
+  txtamortizacion.Text = Tabla.Current[6]
+
+End
+
+Public Sub bttraspasar_Click()
+Dim dato0 As String
+Dim dato1 As String
+Dim dato2 As String
+Dim dato3 As Float
+Dim dato4 As Integer
+Dim dato5 As Float
+Dim clave As String
+ If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+
+Try dato0 = Tabla.Current[0]
+Try dato1 = Tabla.Current[1]
+Try dato2 = Tabla.Current[2]
+Try dato3 = Tabla.Current[3]
+Try dato4 = Tabla.Current[4]
+Try dato5 = Tabla.Current[5]
+
+tabla.Current.Delete
+
+ Clave = dato0
+  Tabla.Add(Clave, Clave)
+  Tabla[Clave][1] = dato1
+  Tabla[Clave][2] = dato2
+  Tabla[Clave][3] = dato3
+  Tabla[Clave][4] = dato4
+  Tabla[Clave][5] = dato5
+  Tabla[Clave][6] = txtamortizacion.Text
+txtamortizacion.Text = ""
+End
+
+
+Private Function inserir_rexistro() As Boolean
+Dim i As Integer
+Dim id As Integer
+Dim hResult4 As Result
+
+'comprobamos se hai datos dese ano
+If conn.cb_gando() Then Return
+hResult4 = conn.hConn_gando.Exec("select * from amortizacions where ano=&1", txtano.Text)
+If (hResult4.Available = True) Then
+message.Info("Xa existen amortizacións imputadas para este ano")
+Else
+    If conn.cb_gando() Then Return
+    'comprobamos ultimo id gardado
+    hResult4 = conn.hConn_gando.Exec("select * from amortizacions")
+    If (hResult4.Available = True) Then
+    hResult4.MoveLast
+    id = hResult4["id"]
+    Else
+    id = 0
+    End If
+    
+    tabla.MoveFirst
+    For i = 1 To tabla.Count
+     Inc id
+    
+    Try conn.hConn_gando.Exec("insert into amortizacions values (&1,&2,&3,&4)", id, tabla.item[0], txtano.Text, tabla.item[6])
+    tabla.MoveNext
+    Next
+   
+
+message.Info("Amortizacións ano " & txtano.Text & " Gardadas")
+End If
+tabla.Clear
+completar_tabla()
+End
+
+Public Sub Button1_Click()
+
+  inserir_rexistro()
+
+End
+
+
+Public Sub txtano_Change()
+
+  Tabla.Clear
+  If (txtano.Length = 4) Then
+  Try completar_tabla()
+  End If
+  
+End
+
+Public Sub Button2_Click()
+
+Dim hdel As Integer
+ If txtano.Text = Null Then Return
+ tabla.Clear
+ hdel = Message.Warning("Desexa Borrar os rexistros?", "Aceptar", "Cancelar")
+ If hdel = 1 Then borrar_rexistros()
+
+End
+Private Function borrar_rexistros() As Boolean
+Dim hResult As Result
+ 
+If conn.cb_gando() Then Return
+hResult = conn.hConn_gando.Exec("select * from amortizacions where ano=&1", txtano.Text)
+Do While hResult.Available
+Try conn.hConn_gando.Exec("delete from amortizacions where id=&1", hResult["id"])
+hResult.MoveNext
+Loop
+
+  If Error Then
+  message.Error(Error.Text)
+  Else
+   completar_tabla()
+   message.Info("Amortizacións do ano " & txtano.Text & " borradas")
+  End If
+  conn.CerrarC_gando()
+End
+  
+  
+
+Public Sub Panel1_MouseDown()
+
+  
+
+End
+
+Public Sub HBox1_MouseDown()
+
+ 
+
+End

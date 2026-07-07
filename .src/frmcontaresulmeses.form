@@ -1,0 +1,43 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,168,87)
+  Font = Font["Helvetica Condensed"]
+  { Panel1 Panel
+    MoveScaled(-1,-1,20,91)
+    Font = Font["Ubuntu Condensed"]
+  }
+  { TableView1 TableView
+    MoveScaled(19,1,78,44)
+    Border = False
+    Mode = Select.Single
+    Header = GridView.Both
+  }
+  { Label3 Label
+    MoveScaled(1,11,14,3)
+    Text = ("Tipo de Grafica:")
+  }
+  { ListBox1 ListBox
+    MoveScaled(1,14,17,62)
+    Font = Font["Helvetica,-1"]
+  }
+  { DrawingArea1 DrawingArea
+    MoveScaled(19,48,149,39)
+  }
+  { Label1 Label
+    MoveScaled(1,1,6,4)
+    Font = Font["Helvetica,+2"]
+    Text = ("Ano")
+  }
+  { TableView2 TableView
+    MoveScaled(99,1,69,44)
+    Border = False
+    Mode = Select.Single
+    Header = GridView.Both
+    Resizable = False
+  }
+  { txtano ComboBox
+    MoveScaled(7,1,11,4)
+    Border = False
+  }
+}

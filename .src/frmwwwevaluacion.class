@@ -1,0 +1,185 @@
+' Gambas class file
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Dim hResult As Result
+Dim total As Integer
+Dim totalsenconafe As Integer
+
+  txtcultivos.Text = "0"
+  txtcostecultivos.Text = "0"
+ txtaborto.text = "0"
+ txtamortizanimais.text = "0"
+ txtbaixa.text = "0"
+ txtcelo.text = "0"
+ txtdiagnostico.text = "0"
+ txtembrions.text = "0"
+ txtgando.text = "0"
+ txtinseminacions.text = "0"
+ txtlactacion.text = "0"
+ txtparto.text = "0"
+ txtracionamento.text = "0"
+ txtsecado.text = "0"
+ txtsupresion.text = "0"
+ txttratamento.text = "0"
+  txtarrendamentos.Text = "0"
+  txtgastosfinanceiros.Text = "0"
+  txtinseminacions.Text = "0"
+  txtmaquinaria.Text = "0"
+  txtnominas.Text = "0"
+  txtpersonal.Text = "0"
+  txtseguros.Text = "0"
+  txttributos.Text = "0"
+ txtcliente.Text = "0"
+ txtcobros.Text = "0"
+ txtfacturas.Text = "0"
+ txtlineafactura.Text = "0"
+ txtlineapedido.Text = "0"
+ txtlineaventas.Text = "0"
+ txtoutrosingresos.Text = "0"
+ txtpagos.Text = "0"
+ txtcliente.Text = "0"
+ txtproductos.Text = "0"
+ txtproovedores.Text = "0"
+ txtsubvencions.Text = "0"
+ txtventas.Text = "0"
+
+If conn.cb_cultivos() Then Return
+  hResult = conn.hConn_cultivos.Exec("select * from cultivos")
+  txtcultivos.Text = hResult.Count
+  
+If conn.cb_cultivos() Then Return
+  hResult = conn.hConn_cultivos.Exec("select * from costecultivos")
+  txtcostecultivos.Text = hResult.Count
+
+If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from aborto")
+ txtaborto.text = hResult.Count
+ 
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from amortizaanimais")
+ txtamortizanimais.text = hResult.Count
+ 
+
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from baixas")
+ txtbaixa.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from celo")
+ txtcelo.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from diagnostico")
+ txtdiagnostico.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from embrions")
+ txtembrions.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from gando")
+ txtgando.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from inseminacion")
+ txtinseminacions.text = hResult.Count
+ 
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from lactacion")
+ txtlactacion.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from parto")
+ txtparto.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from racionamento")
+ txtracionamento.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from secado")
+ txtsecado.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from supresion")
+ txtsupresion.text = hResult.Count
+ If conn.cb_gando() Then Return
+ hResult = conn.hConn_gando.Exec("select * from tratamento")
+ txttratamento.text = hResult.Count
+  
+  
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from arrendamentos")
+  txtarrendamentos.Text = hResult.Count
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from gastosfinanceiros")
+  txtgastosfinanceiros.Text = hResult.Count
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from instalacions")
+  txtinstalacions.Text = hResult.Count
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from maquinaria")
+  txtmaquinaria.Text = hResult.Count
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from nominas")
+  txtnominas.Text = hResult.Count
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from persoal")
+  txtpersonal.Text = hResult.Count
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from seguros")
+  txtseguros.Text = hResult.Count
+  If conn.cb_gf() Then Return
+  hResult = conn.hConn_gf.Exec("select * from tributos")
+  txttributos.Text = hResult.Count
+  
+  
+  If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from cliente")
+ txtcliente.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from cobros")
+ txtcobros.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from facturas")
+ txtfacturas.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from lineafactura")
+ txtlineafactura.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from lineapedido")
+ txtlineapedido.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from lineaventas")
+ txtlineaventas.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from outrosingresos")
+ txtoutrosingresos.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from pagos")
+ txtpagos.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from pedidos")
+ txtpedidos.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from productos")
+ txtproductos.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from proovedor")
+ txtproovedores.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from subvencions")
+ txtsubvencions.Text = hResult.Count
+   If conn.cb_kfactura() Then Return
+ hResult = conn.hConn_kfactura.Exec("select * from ventas")
+ txtventas.Text = hResult.Count
+ 
+
+ total = txtcultivos.Text + txtcostecultivos.Text + txtaborto.text + txtamortizanimais.text + txtbaixa.text + txtcelo.text + txtdiagnostico.text + txtembrions.text + txtgando.text + txtinseminacions.text + txtlactacion.text + txtparto.text + txtracionamento.text + txtsecado.text + txtsupresion.text + txttratamento.text + txtarrendamentos.Text + txtgastosfinanceiros.Text + txtinseminacions.Text + txtmaquinaria.Text + txtnominas.Text + txtpersonal.Text + txtseguros.Text + txttributos.Text + txtcliente.Text + txtcobros.Text + txtfacturas.Text + txtlineafactura.Text + txtlineapedido.Text + txtlineaventas.Text + txtoutrosingresos.Text + txtpagos.Text + txtcliente.Text + txtproductos.Text + txtproovedores.Text + txtsubvencions.Text + txtventas.Text
+ TXTTOTAL.Text = total - 67
+ 
+ totalsenconafe = txtcultivos.Text + txtcostecultivos.Text + txtaborto.text + txtamortizanimais.text + txtbaixa.text + txtcelo.text + txtdiagnostico.text + txtembrions.text + txtinseminacions.text + txtracionamento.text + txtsupresion.text + txttratamento.text + txtarrendamentos.Text + txtgastosfinanceiros.Text + txtinseminacions.Text + txtmaquinaria.Text + txtnominas.Text + txtpersonal.Text + txtseguros.Text + txttributos.Text + txtcliente.Text + txtcobros.Text + txtfacturas.Text + txtlineafactura.Text + txtlineapedido.Text + txtlineaventas.Text + txtoutrosingresos.Text + txtpagos.Text + txtcliente.Text + txtproductos.Text + txtproovedores.Text + txtsubvencions.Text + txtventas.Text
+ TXTTOTAL2.Text = totalsenconafe - 67
+
+
+End
+
+Public Sub TXTTOTAL_KeyPress()
+
+  
+
+End

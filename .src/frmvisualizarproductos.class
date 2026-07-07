@@ -1,0 +1,73 @@
+' Gambas class file
+
+' AinfoVac
+' Autor: José Manuel Campos Gerpe (kampos@kampos.info)
+'        FEDERACIÓN EFA GALICIA
+'        http://www.efagalicia.org
+'        http://www.ainfogra.com
+' LICENZA: GNU/GPL
+
+
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+Me.Center
+  completar_tabla()
+
+End
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  
+  Tabla.Clear()
+  
+  If conn.cb_kfactura() Then Return
+  Tabla.Columns.Count = 2
+  Tabla.Columns[0].Text = "Ref"
+  tabla.Columns[0].Alignment = "1"
+  tabla.Columns[0].Width = 60
+  Tabla.Columns[1].Text = "Nome"
+ 
+  hResult = conn.hConn_kfactura.Exec("select * from productos")
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+Try Tabla.Add(Clave, Clave)
+Try Tabla[Clave][1] = hResult["nome"]
+  
+  
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_kfactura()
+  
+End
+
+Public Sub Tabla_DblClick()
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+  
+frmengadir.codigo_lectura = tabla.Current[0]
+
+frmengadirventasmodificado.codigo_lectura = tabla.Current[0]
+frmengadirmodificado.codigo_lectura = tabla.Current[0]
+frmengadirventas.codigo_lectura = tabla.Current[0]
+
+frmcultivosengadir.codigo_producto = tabla.Current[0]
+frmcultivosengadir.nome_producto = tabla.Current[1]
+frmcultivosengadir.codigo_producto1 = tabla.Current[0]
+frmcultivosengadir.nome_producto1 = tabla.Current[1]
+Me.Close
+  
+
+End
+
+
+
+Public Sub Tabla_Click()
+
+ 
+
+End

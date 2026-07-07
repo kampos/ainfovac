@@ -1,0 +1,67 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,88,53)
+  Font = Font["Helvetica Condensed"]
+  Resizable = False
+  Arrangement = Arrange.Column
+  { Panel2 Panel
+    MoveScaled(0,0,8,62)
+    Expand = True
+    { tbinserir ToolButton
+      MoveScaled(1,13,6,6)
+      Font = Font["Arial"]
+      ToolTip = ("Gardar Novo Cliente")
+      Picture = Picture["icons/guardar.png"]
+    }
+    { btcancelar ToolButton
+      MoveScaled(1,22,6,6)
+      Visible = False
+      Font = Font["Arial"]
+      ToolTip = ("Cancelar")
+      Picture = Picture["icons/iconfinbt_cancelar.png"]
+    }
+    { Button1 ToolButton
+      MoveScaled(2,2,4,4)
+      ToolTip = ("Eliminar")
+      Picture = Picture["icons/iconfinbt_eliminar.png"]
+    }
+    { btmodificar ToolButton
+      MoveScaled(1,13,6,6)
+      Visible = False
+      Font = Font["Arial"]
+      ToolTip = ("Gardar as Modificacións")
+      Picture = Picture["icons/modificar.png"]
+    }
+  }
+  { Panel3 Panel
+    MoveScaled(8,0,80,53)
+    Expand = True
+    Arrangement = Arrange.Vertical
+    { HBox1 HBox
+      MoveScaled(0,0,80,47)
+      { Tabla ColumnView
+        MoveScaled(1,1,46,39)
+        Expand = True
+        Sorted = True
+        Editable = True
+        Resizable = True
+      }
+    }
+    { Panel1 Panel
+      MoveScaled(0,48,80,5)
+      { txtdescricion TextBox
+        MoveScaled(13,0,41,4)
+      }
+      { Id TextLabel
+        MoveScaled(2,0,11,4)
+        Text = ("Descripción:")
+        Alignment = Align.Left
+      }
+    }
+  }
+  { txtid TextBox
+    MoveScaled(38,67,41,4)
+    Visible = False
+  }
+}

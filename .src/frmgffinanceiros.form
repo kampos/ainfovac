@@ -1,0 +1,123 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,115,65)
+  Font = Font["Helvetica Condensed"]
+  Text = ("Gastos Fixos - Gastos Financeiros")
+  Icon = Picture["icons/30-gastosfinanceiros.png"]
+  Arrangement = Arrange.Vertical
+  { HBox3 HBox
+    MoveScaled(0,0,115,5)
+    { Panel4 Panel
+      MoveScaled(0,0,8,30)
+    }
+    { Pedido Label
+      MoveScaled(9,0,6,5)
+      Font = Font["+2"]
+      Alignment = Align.Left
+      Text = ("Ano")
+    }
+    { txtfano TextBox
+      MoveScaled(15,0,12,5)
+      Font = Font["+2"]
+    }
+  }
+  { HBox2 HBox
+    MoveScaled(0,5,115,37)
+    Expand = True
+    { Panel2 Panel
+      MoveScaled(0,0,8,37)
+      { tbinserir ToolButton
+        MoveScaled(1,21,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar o rexistro")
+        Picture = Picture["icons/guardar.png"]
+      }
+      { Button1 ToolButton
+        MoveScaled(2,1,4,5)
+        ToolTip = ("Eliminar rexistro")
+        Picture = Picture["icons/iconfinbt_eliminar.png"]
+      }
+      { btmodificar3 ToolButton
+        MoveScaled(1,11,6,6)
+        Font = Font["Arial"]
+        ToolTip = ("Novo Rexistro")
+        Picture = Picture["icons/engadir.png"]
+      }
+      { btmodificar ToolButton
+        MoveScaled(1,21,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Gardar os cambios")
+        Picture = Picture["icons/modificar.png"]
+      }
+      { btcancelar ToolButton
+        MoveScaled(1,30,6,6)
+        Visible = False
+        Font = Font["Arial"]
+        ToolTip = ("Cancelar")
+        Picture = Picture["icons/iconfinbt_cancelar.png"]
+      }
+    }
+    { Tabla ColumnView
+      MoveScaled(8,0,103,37)
+      Expand = True
+      Sorted = True
+      Editable = True
+    }
+  }
+  { HBox1 HBox
+    MoveScaled(0,42,115,23)
+    { Panel1 Panel
+      MoveScaled(0,0,113,23)
+      Enabled = False
+      { txtdata TextBox
+        MoveScaled(25,1,15,3.7778)
+        ReadOnly = True
+      }
+      { txtdescripcion TextBox
+        MoveScaled(25,5,47,3.7778)
+      }
+      { txtimporte TextBox
+        MoveScaled(25,9,15,3.7778)
+        Alignment = Align.Right
+      }
+      { Label1 Label
+        MoveScaled(9,1,16,3.7778)
+        Text = ("Data")
+      }
+      { Label2 Label
+        MoveScaled(9,5,16,3.7778)
+        Text = ("Descripción")
+      }
+      { Label4 Label
+        MoveScaled(9,9,16,3.7778)
+        Text = ("Importe Intereses")
+      }
+      { Label5 Label
+        MoveScaled(9,13,16,3.7778)
+        Text = ("Observacións")
+      }
+      { txtimportecapital TextBox
+        MoveScaled(57,9,15,3.7778)
+        Alignment = Align.Right
+      }
+      { txtobservacions TextArea
+        MoveScaled(25,13,47,6)
+      }
+      { dcdata DateChooser
+        MoveScaled(75,1,36,21)
+        Visible = False
+        Border = False
+      }
+      { Label3 Label
+        MoveScaled(42,9,15,3.7778)
+        Text = ("Importe Capital")
+      }
+      { Panel3 Panel
+        MoveScaled(0,0,8,30)
+      }
+    }
+  }
+}

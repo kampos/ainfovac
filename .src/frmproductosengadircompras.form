@@ -1,0 +1,98 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,37,78)
+  Font = Font["Helvetica Condensed"]
+  Resizable = False
+  { fr_contas Frame
+    MoveScaled(2,15,33,33)
+    Text = ("Escolla o Grupo correspondente")
+    { tvcontas TreeView
+      MoveScaled(0,3,33,30)
+      Drop = True
+      Expand = True
+      Sorted = True
+    }
+  }
+  { txtnome TextBox
+    MoveScaled(3,4,31,4)
+  }
+  { TextLabel1 TextLabel
+    MoveScaled(3,50,6,2)
+    Text = ("Prezo")
+  }
+  { txtprezo TextBox
+    MoveScaled(19,49,16,3)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { TextLabel4 TextLabel
+    MoveScaled(3,53,5,2)
+    Text = ("Stock")
+  }
+  { txtstock TextBox
+    MoveScaled(19,52,16,3)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { TextLabel7 TextLabel
+    MoveScaled(3,56,8,2)
+    Text = ("Stock Mín.")
+  }
+  { txtstockminimo TextBox
+    MoveScaled(19,55,16,3)
+    Text = ("0")
+    Alignment = Align.Right
+  }
+  { TextLabel5 TextLabel
+    MoveScaled(3,59,7,2)
+    Text = ("IVE")
+  }
+  { txtive TextBox
+    MoveScaled(19,58,16,3)
+    Text = ("8")
+    Alignment = Align.Right
+  }
+  { TextLabel3 TextLabel
+    MoveScaled(37,38,6,3)
+    Visible = False
+    Font = Font["Arial"]
+    Text = ("Conta")
+  }
+  { txtconta TextBox
+    MoveScaled(43,37,7,4)
+    Visible = False
+    Enabled = False
+    Font = Font["Arial"]
+  }
+  { TextLabel6 TextLabel
+    MoveScaled(3,62,16,2)
+    Text = ("Observacións")
+  }
+  { txtobservacions TextBox
+    MoveScaled(3,65,21,7)
+  }
+  { TextLabel2 TextLabel
+    MoveScaled(3,0,30,4)
+    Font = Font["Bold"]
+    Text = ("Nome do Producto")
+    Alignment = Align.Left
+  }
+  { TextLabel8 TextLabel
+    MoveScaled(3,9,31,5)
+    Font = Font["-1"]
+    Text = ("Escolla o Grupo ao que pertenece este producto. (Faga dobre clic sobre o grupo elexido)")
+    Alignment = Align.Center
+  }
+  { txtid TextBox
+    MoveScaled(39,31,14,4)
+    #Translate = False
+    Visible = False
+    Enabled = False
+    Font = Font["Arial"]
+  }
+  { Button1 ToolButton
+    MoveScaled(27,64,8,8)
+    Picture = Picture["icons/guardar.png"]
+  }
+}

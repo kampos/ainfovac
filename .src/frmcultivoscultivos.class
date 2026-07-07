@@ -1,0 +1,560 @@
+' Gambas class file
+
+Public lanzar As String
+Public ENGADIR_PRODUCTO_NOME As String
+Public altaproducto As String
+
+Public Sub Form_Open()
+  theme.ApplyForm(Me)
+'traspasarcultivos.traspasar_cultivos()
+completar_tipos_cultivo()
+  completar_parcelas()
+  completar_tabla()
+  Tabla3.Columns.Count = 3
+  Tabla3.Columns[0].Text = "Cod"
+  Tabla3.Columns[0].Width = 50
+  Tabla3.Columns[1].Text = "Nome"
+  Tabla3.Columns[2].Text = "Superficie"
+End
+
+Private Function completar_parcelas() As Boolean
+Dim hResult As Result
+Dim clave As String
+  
+  If conn.cb_cultivos2() Then Return
+  Tabla2.Columns.Count = 3
+  Tabla2.Columns[0].Text = "Cod"
+  Tabla2.Columns[0].Width = 90
+  Tabla2.Columns[1].Text = "Nome"
+  Tabla2.Columns[2].Text = "Has"
+  hResult = conn.hConn_cultivos2.Exec("select * from parcelas")
+  
+  Do While hResult.Available
+  Clave = hResult["catastro"]
+  Tabla2.Add(Clave, Clave)
+  Tabla2[Clave][1] = hResult["nome"]
+  Tabla2[Clave][2] = hResult["superficiehas"]
+hResult.MoveNext
+Loop
+End
+
+
+
+Public Sub Tabla2_DblClick()
+Dim clave As String
+
+
+  Clave = Tabla2.Current[0]
+ Try Tabla3.Add(Clave, Clave)
+  If Error Then
+  message.Error("Xa está engadida esa parcela")
+  Else
+Try txtsuperficie.Text = txtsuperficie.Text + Tabla2.Current[2]
+  End If
+ Try Tabla3[Clave][1] = Tabla2.Current[1]
+ Try Tabla3[Clave][2] = Tabla2.Current[2]
+  
+  
+End
+
+Public Sub Tabla_KeyRelease()
+
+   Dim hdel As Integer
+
+  If key.code = key.Delete Then
+  If tabla.Current = Null Then Return
+  If tabla.Current.Selected = False Then Return
+     
+  hdel = Message.Warning("Desexa Borrar o rexistro?", "Aceptar", "Cancelar")
+  If hdel = 1 Then borrar_registro()
+  End If
+
+End
+
+Private Function borrar_registro() As Boolean
+  
+  If conn.cb_cultivos2() Then Return
+ Try conn.hConn_cultivos2.Exec("delete from cultivos where id=&1", tabla.Current[0])
+ Try conn.hConn_cultivos2.Exec("delete from cultivoparcela where codcultivo=&1", tabla.Current[0])
+ Try conn.hConn_cultivos2.Exec("delete from fertilizacion where cultivo=&1", tabla.Current[0])
+ Try conn.hConn_cultivos2.Exec("delete from fitosanitarios where cultivo=&1", tabla.Current[0])
+ Try conn.hConn_cultivos2.Exec("delete from maquinaria where cultivo=&1", tabla.Current[0])
+ Try conn.hConn_cultivos2.Exec("delete from outros where cultivo=&1", tabla.Current[0])
+ Try conn.hConn_cultivos2.Exec("delete from personal where cultivo=&1", tabla.Current[0])
+  If Error Then
+  message.Error("Imposible borrar o rexistro")
+  Else
+  tbcancelar.Visible = False
+  tbmodificar.Visible = False
+  tabla3.Clear
+  tabla.Current.Delete()
+  End If
+  conn.CerrarC_cultivos2()
+End
+  
+
+
+
+Public Sub Tabla3_KeyRelease()
+
+  If key.code = key.Delete Then
+  If tabla3.Current = Null Then Return
+  If tabla3.Current.Selected = False Then Return
+Try txtsuperficie.Text = txtsuperficie.Text - tabla3.Current[2]
+  tabla3.Current.Delete
+  
+  End If
+  
+
+End
+
+
+
+Public Sub datainicio_Change()
+
+  txtdatainicio.Text = Format(datainicio.Value, "dd/mm/yyyy")
+  'txtdatainicio.SetFocus
+
+End
+
+Public Sub datafin_Change()
+
+  txtdatafin.Text = Format(datafin.Value, "dd/mm/yyyy")
+'txtdatafin.SetFocus
+End
+
+Public Sub txtdatainicio_GotFocus()
+
+ datainicio.Visible = True
+ datafin.Visible = False
+
+End
+
+Public Sub txtdatainicio_LostFocus()
+
+ 'datainicio.Visible = False
+
+End
+
+Public Sub txtdatafin_GotFocus()
+
+  datafin.Visible = True
+  datainicio.Visible = False
+
+End
+
+Public Sub txtdatafin_LostFocus()
+
+   'datafin.Visible = False
+
+End
+
+Public Sub tbinserir_Click()
+Dim codigo As Integer
+Dim hResult As Result
+Dim hResult2 As Result
+Dim hResultp As Result
+Dim x As Integer
+Dim codauto As Integer
+Dim id As Integer
+
+
+'comprobar que exista o cultivo na base de productos, do contrario crealo
+If (txtcodigocultivo.Text = "") Then
+'buscamos o ultimo id de cultivos
+If conn.cb_kfactura() Then Return
+hResultp = conn.hConn_kfactura.Exec("select * from productos where conta=&1", "251")
+If (hResultp.Available) Then
+hResultp.MoveLast
+txtcodigocultivo.Text = hResultp["id"] + 1
+Else
+txtcodigocultivo.Text = "251001"
+End If
+conn.CerrarC_kfactura
+If conn.cb_kfactura() Then Return
+Try conn.hConn_kfactura.Exec("insert into productos values (&1,&2,&3,&4,&5,&6,&7,&8)",
+txtcodigocultivo.Text, txtdescricion.Text, "0", "0", "18", "251", "", "0")
+
+End If
+
+'buscar id de cultivos
+  If conn.cb_cultivos2() Then Return
+   hResult = conn.hConn_cultivos2.Exec("select * from cultivos")
+   If (hResult.Available = True) Then
+   hResult.MoveLast
+   codigo = hResult[0] + 1
+   If (codigo < 1000000) Then codigo = codigo + 1000000
+   Else
+   codigo = 0
+   End If
+
+'inxerir cultivos
+If conn.cb_cultivos2() Then Return
+conn.hConn_cultivos2.Exec("insert into cultivos values (&1,&2,&3,&4,&5,&6,&7,&8,&9,&{10},&{11},&{12},&{13})",
+codigo, cbtipo.Text, txtdescricion.Text, datainicio.Value, datafin.Value, txtsuperficie.Text, txtregadio.Text,
+txtproducion.Text, "", "", "", "0", txtcodigocultivo.Text)
+  If Error Then
+  message.Error("Produciuse un erro ao gardar, revise os datos e volva intentalo")
+  Else
+  'gardar as parcelas e os cultivos
+  If conn.cb_cultivos2() Then Return
+   hResult = conn.hConn_cultivos2.Exec("select * from cultivoparcela")
+   If (hResult.Available = True) Then
+    hResult.MoveLast
+    codauto = hResult[0] + 1
+   Else
+   codauto = 0
+   End If
+Try Tabla3.Current.MoveFirst
+  If conn.cb_cultivos2() Then Return
+  For x = 0 To Tabla3.Count
+   Try conn.hConn_cultivos2.Exec("insert into cultivoparcela values (&1,&2,&3)", codauto, codigo, Tabla3.Current[0])
+    Inc codauto
+ Try Tabla3.Current.MoveAfter
+  Next
+  tabla.Clear
+  completar_tabla()
+  tabla3.Clear
+  End If
+conn.CerrarC_cultivos2()
+ 
+
+'ao introducir un tipo de cultivo a man engadilo ao listado de cultivos
+If conn.cb_cultivos2() Then Return
+   hResult = conn.hConn_cultivos2.Exec("select * from tipocultivo where tipo=&1", cbtipo.Text)
+    If (hResult.Available <> True) Then
+       hResult2 = conn.hConn_cultivos2.Exec("select * from tipocultivo")
+       If (hResult2.Available = True) Then
+       hResult2.MoveLast
+        id = hResult2[0] + 1
+       Else
+       id = 0
+       End If
+       conn.hConn_cultivos2.Exec("insert into tipocultivo values (&1,&2)", id, cbtipo.Text)
+      cbtipo.Add(cbtipo.Text, cbtipo.Count + 1)
+    End If
+'fin da introducion
+
+  txtcodigocultivo.Text = ""
+  limpar()
+  
+End
+Private Function completar_tabla() As Boolean
+  
+  Dim hResult As Result
+  Dim Clave As String
+  Dim cerrado As Boolean
+  
+  Tabla.Clear()
+  
+  If conn.cb_cultivos2() Then Return
+  Tabla.Columns.Count = 9
+  Tabla.Columns[0].Text = "id"
+  Tabla.Columns[0].Width = 20
+  Tabla.Columns[1].Text = "Tipo"
+  Tabla.Columns[2].Text = "Descrición."
+  Tabla.Columns[3].Text = "Inicio"
+  Tabla.Columns[4].Text = "Fin"
+  Tabla.Columns[5].Text = "Superficie"
+  Tabla.Columns[6].Text = "Regadio"
+  Tabla.Columns[7].Text = "Produción"
+  Tabla.Columns[8].Text = "Cod.Prod."
+    If (rbaberto.Value = True) Then cerrado = 0
+  If (rbcerrado.Value = True) Then cerrado = 1
+  
+  hResult = conn.hConn_cultivos2.Exec("select * from cultivos where cerrado=&1", cerrado)
+  
+  
+  Do While hResult.Available
+  Clave = hResult["id"]
+   'listavisos.Add(Clave, Clave, icona1.Picture)
+   If (hResult["tipo"] = "Silo Herba") Then icona.Picture = icona2.Picture
+   If (hResult["tipo"] = "Silo Millo") Then icona.Picture = icona3.Picture
+   If (hResult["tipo"] = "Pradeira") Then icona.Picture = icona4.Picture
+   If (hResult["tipo"] = "Hortícola") Then icona.Picture = icona5.Picture
+   If (hResult["tipo"] <> "Silo Herba" And hResult["tipo"] <> "Silo Millo" And hResult["tipo"] <> "Pradeira" And hResult["tipo"] <> "Hortícola") Then icona.Picture = icona6.Picture
+   
+  Tabla.Add(Clave, Clave, icona.Picture)
+  Tabla[Clave][1] = hResult["tipo"]
+  Tabla[Clave][2] = hResult["descricion"]
+  Tabla[Clave][3] = Format(hResult["datainicio"], "dd/mm/yyyy")
+  Try Tabla[Clave][4] = Format(hResult["datafin"], "dd/mm/yyyy")
+  Tabla[Clave][5] = hResult["superficie"]
+  Tabla[Clave][6] = hResult["regadio"]
+  Tabla[Clave][7] = hResult["producion"]
+  Try Tabla[Clave][8] = hResult["codproduto"]
+  
+hResult.MoveNext
+
+Loop
+conn.CerrarC_cultivos2()
+  
+End
+
+
+
+Public Sub Tabla_Click()
+Dim hResult As Result
+Dim hResult2 As Result
+Dim clave As String
+Tabla3.Clear
+tbmodificar.Visible = True
+tbcancelar.Visible = True
+  cbtipo.Text = tabla.Current[1]
+  txtdescricion.Text = tabla.Current[2]
+  txtdatainicio.Text = tabla.Current[3]
+  txtdatafin.Text = tabla.Current[4]
+  txtsuperficie.Text = tabla.Current[5]
+  txtregadio.Text = tabla.Current[6]
+  txtproducion.Text = tabla.Current[7]
+  txtcodigocultivo.Text = tabla.Current[8]
+   If conn.cb_cultivos2() Then Return
+   
+  hResult = conn.hConn_cultivos2.Exec("select * from cultivoparcela where codcultivo=&1", Tabla.Current[0])
+  
+  Do While hResult.Available
+      hResult2 = conn.hConn_cultivos2.Exec("select * from parcelas where catastro = &1", hResult["parcela"])
+      If (hResult2.Available = True) Then
+        Clave = hResult2["catastro"]
+       Try Tabla3.Add(Clave, Clave)
+        Tabla3[Clave][1] = hResult2["nome"]
+        Tabla3[Clave][2] = hResult2["superficiehas"]
+      End If
+  hResult.MoveNext
+  Loop
+  conn.CerrarC_cultivos2()
+End
+
+Public Sub tbcancelar_Click()
+
+  tbcancelar.Visible = False
+  tbmodificar.Visible = False
+  txtcodigocultivo.Text = ""
+  limpar()
+
+End
+
+Private Function limpar() As Boolean
+  
+   cbtipo.Text = ""
+  txtdescricion.Text = ""
+  txtdatainicio.Text = ""
+  txtdatafin.Text = ""
+  txtsuperficie.Text = ""
+  txtregadio.Text = ""
+  txtproducion.Text = ""
+  Tabla3.Clear
+  
+  
+End
+
+Private Function editar_datos() As Boolean
+Dim parametro As String
+Dim hResult As Result
+Dim hResult2 As Result
+Dim sCriteria As String
+
+Dim codauto As Integer
+Dim x As Integer
+
+If (txtregadio.Text = "") Then
+  txtregadio.Text = "0"
+Endif
+
+conn.cb_cultivos2()
+  sCriteria = "id=&1"
+  parametro = Tabla.Current[0]
+  conn.hConn_cultivos2.Begin
+  hResult = conn.hConn_cultivos2.Edit("cultivos", sCriteria, parametro)
+  hResult["tipo"] = cbtipo.Text
+  hResult["descricion"] = txtdescricion.Text
+  hResult["datainicio"] = datainicio.Value
+  hResult["datafin"] = datafin.Value
+  hResult["superficie"] = txtsuperficie.Text
+  hResult["regadio"] = txtregadio.Text
+  hResult["producion"] = txtproducion.Text
+  hResult["codproduto"] = txtcodigocultivo.Text
+  
+
+  ' Update the value
+  Try hResult.Update
+  'hConn.Update
+  Try conn.hConn_cultivos2.Commit
+ 
+   
+ 
+  If Error Then
+    frmerro.textoerro = "Non foi posible conectar coa base de datos"
+    frmerro.codigoerro = "0009-c2"
+    frmerro.Show
+  Else
+    
+    
+    'gardar as parcelas e os cultivos, e eliminar as que había
+    If conn.cb_cultivos2() Then Return
+    conn.hConn_cultivos2.Exec("delete from cultivoparcela where codcultivo=&1", Tabla.Current[0])
+  
+    hResult2 = conn.hConn_cultivos2.Exec("select * from cultivoparcela")
+    If (hResult2.Available = True) Then
+      hResult2.MoveLast
+      codauto = hResult2[0] + 1
+   Else
+      codauto = 0
+   End If
+  Try Tabla3.Current.MoveFirst
+  
+  For x = 0 To Tabla3.Count
+     Try conn.hConn_cultivos2.Exec("insert into cultivoparcela values (&1,&2,&3)", codauto, tabla.Current[0], Tabla3.Current[0])
+      Inc codauto
+     Try Tabla3.Current.Delete
+     Try Tabla3.Current.MoveFirst
+  Next
+  completar_tabla()
+   tbmodificar.Visible = False
+  tbcancelar.Visible = False
+  End If
+
+'actualizar nome en productos...
+conn.cb_kfactura()
+  sCriteria = "id=&1"
+  parametro = txtcodigocultivo.Text
+  conn.hConn_kfactura.Begin
+  hResult2 = conn.hConn_kfactura.Edit("productos", sCriteria, parametro)
+  ' Replace$("Gambas is a cool basic", "bas", "BAS")
+  hResult2["nome"] = txtdescricion.Text
+  Try hResult2.Update
+  Try conn.hConn_kfactura.Commit
+'fin actualiar
+
+conn.CerrarC_cultivos2()
+End
+
+Public Sub tbmodificar_Click()
+
+ Try editar_datos()
+ limpar()
+
+End
+
+Private Function completar_tipos_cultivo() As Boolean
+  
+ Dim hResult As Result
+ Dim posicion As Integer
+ cbtipo.Clear
+ 
+ posicion = 1
+  ' Introducir de primeiro a palabra escoller
+   'cbtipo.Add("Escoller", 0)
+   'fin
+  If conn.cb_cultivos2() Then Return
+  hResult = conn.hConn_cultivos2.Exec("select * from tipocultivo")
+  Do While hResult.Available
+  cbtipo.Add(hResult["tipo"], posicion)
+  posicion = posicion + 1
+  hResult.MoveNext
+
+Loop
+ 
+conn.CerrarC_cultivos2()
+  
+End
+
+Public Sub txtdescricion_KeyRelease()
+
+ Try buscarbuscar()
+ 
+  If (key.Code = key.Return) Then
+   If (tabla4.Count = 1) Then
+      txtcodigocultivo.Text = tabla4.Current[0]
+      txtdescricion.Text = tabla4.Current[1]
+   Else
+     Me.ENGADIR_PRODUCTO_NOME = txtdescricion.Text
+     frmproductosengadircompras.ShowDialog
+   End If
+   
+  End If
+End
+Public Sub recuperaraltaproducto()
+
+buscarbuscar()
+txtdescricion_KeyRelease()
+
+End
+
+
+Private Function buscarbuscar() As Boolean
+  
+  Dim Clave As String
+  Dim hResult As Result
+  Dim textodescripcion As String
+  tabla4.Visible = True
+Tabla4.Columns.Count = 3
+  Tabla4.Columns[0].Text = "Cod"
+  Tabla4.Columns[0].Width = 60
+  Tabla4.Columns[1].Text = "DESCRIPCIÓN"
+  Tabla4.Columns[1].Width = 250
+  Tabla4.Columns[2].Text = "UNIDADES"
+  Tabla4.Columns[2].Width = 0
+Tabla4.Visible = True
+  Tabla4.Clear
+  
+  textodescripcion = "%" & txtdescricion.Text & "%"
+  If conn.cb_kfactura() Then Return
+  hResult = conn.hConn_kfactura.Exec("select * from productos where nome LIKE &1", textodescripcion)
+   Do While hResult.Available
+      Clave = hResult["id"]
+      Tabla4.Add(Clave, Clave)
+      Tabla4[Clave][1] = hResult["nome"]
+      Tabla4[Clave][2] = hResult["prezo"]
+      hResult.MoveNext
+    Loop
+  conn.CerrarC_kfactura()
+  
+End
+
+
+Public Sub tabla4_Click()
+
+   txtcodigocultivo.Text = tabla4.Current[0]
+  txtdescricion.Text = tabla4.Current[1]
+ ' txtcostescoste.Text = tabla2.Current[2]
+  tabla4.Visible = False
+
+End
+
+
+Public Sub Tabla_Select()
+
+  Tabla_Click()
+
+End
+
+Public Sub rbaberto_Click()
+limpar()
+    rbcerrado.Value = False
+completar_tabla()
+tbmodificar.Enabled = True
+tbinserir.Enabled = True
+tbcancelar.Enabled = True
+End
+
+Public Sub rbcerrado_Click()
+limpar()
+    rbaberto.Value = False
+
+
+completar_tabla()
+tbmodificar.Enabled = False
+tbinserir.Enabled = False
+tbcancelar.Enabled = False
+End
+
+Public Sub Tabla_DblClick()
+
+  lanzar = tabla.Current[0]
+  frmcultivosgastos.ShowDialog
+
+End
+
+
+

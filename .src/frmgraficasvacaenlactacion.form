@@ -1,0 +1,26 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,111,62)
+  Font = Font["Helvetica Condensed"]
+  { cbperiodo ComboBox
+    MoveScaled(76,1,16,4)
+    List = [("1 ano"), ("2 anos"), ("3 anos"), ("4 anos"), ("5 anos")]
+    Text = ("1 ano")
+  }
+  { Label1 Label
+    MoveScaled(1,0,40,6)
+    Font = Font["+4"]
+    Text = ("Vacas en Produción")
+  }
+  { Label2 Label
+    MoveScaled(68,1,7,4)
+    Text = ("Periodo")
+  }
+  { dw DrawingArea
+    MoveScaled(0,6,111,56)
+    Font = Font["Ubuntu Condensed,-1"]
+    Border = Border.Plain
+    Cached = True
+  }
+}

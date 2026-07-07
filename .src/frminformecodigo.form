@@ -1,0 +1,72 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,101,27)
+  Font = Font["Helvetica Condensed,+1"]
+  Text = ("Informe por código")
+  Icon = Picture["icons/12-informeporcodigo.png"]
+  Resizable = False
+  { txtfechaincial TextBox
+    MoveScaled(16,1,13,3.7778)
+    ReadOnly = True
+  }
+  { txtfechafinal TextBox
+    MoveScaled(43,1,12,3.7778)
+    ReadOnly = True
+  }
+  { Label1 Label
+    MoveScaled(1,1,14,3.7778)
+    Text = ("Fecha Inicial")
+  }
+  { Label2 Label
+    MoveScaled(32,1,10,3.7778)
+    Text = ("Fecha Final")
+  }
+  { txtcodigo TextBox
+    MoveScaled(16,5,13,3.7778)
+  }
+  { Label3 Label
+    MoveScaled(1,5,14,3.7778)
+    Text = ("Código Producto")
+  }
+  { txttotaluds TextBox
+    MoveScaled(28,11,19,3.7778)
+    Alignment = Align.Right
+  }
+  { Label4 Label
+    MoveScaled(1,11,25,3.7778)
+    Text = ("Total uds compradas")
+  }
+  { txtprezomedio TextBox
+    MoveScaled(28,15,19,3.7778)
+    Alignment = Align.Right
+  }
+  { Label5 Label
+    MoveScaled(1,15,18,3.7778)
+    Text = ("Prezo Medio")
+  }
+  { txttotaleuros TextBox
+    MoveScaled(28,19,19,3.7778)
+    Alignment = Align.Right
+  }
+  { Label6 Label
+    MoveScaled(1,19,21,3.7778)
+    Text = ("Total Compras (€)")
+  }
+  { lblproducto Label
+    MoveScaled(29,5,30,4)
+    Font = Font["Ubuntu Condensed,+1"]
+    Text = ("-     -    -     -     -")
+  }
+  { btcalcular Button
+    MoveScaled(48,17,6,6)
+    Font = Font["Ubuntu,+1"]
+    ToolTip = ("Calcular")
+    Picture = Picture["icons/avanzar.png"]
+  }
+  { dcinforme DateChooser
+    MoveScaled(61,1,39,25)
+    Visible = False
+    Border = False
+  }
+}

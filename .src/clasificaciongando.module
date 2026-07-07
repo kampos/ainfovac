@@ -1,0 +1,96 @@
+' Gambas module file
+
+
+Public Function vacas_latacion() As Float
+Dim hResult As Result
+Dim mes As Integer
+Dim ano As Integer
+
+ano = Year(Now)
+mes = Month(Now)
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from lactacion where ano=&1 and mes=&2", ano, mes)
+  
+   ' se non hai datos do mes actual busca o mes anterior
+   If (hResult.Count = 0) Then
+      If (mes = 1) Then
+        mes = 12
+        Dec ano
+      Else
+      Dec mes
+      End If
+      
+   hResult = conn.hConn_gando.Exec("select * from lactacion where ano=&1 and mes=&2", ano, mes)
+   
+   End If
+   
+   If (hResult.Count = 0) Then
+      If (mes = 1) Then
+        mes = 12
+        Dec ano
+      Else
+      Dec mes
+      End If
+      
+   hResult = conn.hConn_gando.Exec("select * from lactacion where ano=&1 and mes=&2", ano, mes)
+   
+   End If
+ Return hResult.Count
+ conn.CerrarC_gando()
+End
+
+Public Function vacas_novillas() As Float
+Dim hResult As Result
+Dim hResult2 As Result
+Dim total As Integer
+Dim datanacemento As Date
+Dim data_parto As Date
+Dim data_comprobacion As Date
+
+total = 0
+datanacemento = DateAdd(Date(Now), 10, -2)
+'data_inseminacion = DateAdd(Now, 7, -2) 'dous meses atrás
+
+If conn.cb_gando() Then Return
+   hResult = conn.hConn_gando.Exec("select * from gando where data_nacemento >&1", datanacemento)
+   Do While hResult.Available
+     hResult2 = conn.hConn_gando.Exec("select * from inseminacion where codigo=&1", hResult["codigo"])
+      hResult2.MoveLast
+      'calculamos a data de parto da inseminacion
+        If hResult2.Available Then data_parto = DateAdd(hResult2["data"], 8, 9) 'data prevista de parto
+        If hResult2.Available Then data_comprobacion = DateAdd(hResult2["data"], 8, 2) 'ata dous meses despois da data actual
+        If (data_parto < data_comprobacion) Then
+        Dec total
+        End If
+   Inc total
+   hResult.MoveNext
+   Loop
+   
+
+Return total
+conn.CerrarC_gando()
+End
+
+Public Function vacas_secas() As Float
+  Dim vacasenlactacion As Integer
+  Dim vacassecas As Integer
+  Dim vacasnovillas As Integer
+  Dim totalvacas As Integer
+  Dim hResult As Result
+  
+  vacasenlactacion = vacas_latacion()
+  vacasnovillas = vacas_novillas()
+  
+ If conn.cb_gando() Then Return
+  hResult = conn.hConn_gando.Exec("select * from gando")
+  If hResult.Available Then totalvacas = hResult.Count
+  
+  vacassecas = totalvacas - vacasenlactacion - vacasnovillas
+ 
+conn.CerrarC_gando()
+
+ Return vacassecas
+End
+
+
